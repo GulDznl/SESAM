@@ -2,11 +2,11 @@
   <div class="imprint-container">
     <h1>Impressum</h1>
     <div class="imprint-content">
-      <p>Company Name GmbH</p>
-      <p>Address:</p>
-      <p>123 Main Street</p>
-      <p>12345 City</p>
-      <p>Country</p>
+      <p>GP-SE Gruppe 4.1 GmbH</p>
+      <p>Addresse:</p>
+      <p>Universitätsstraße 25</p>
+      <p>33615 Bielefeld</p>
+      <p>Deutschland</p>
       <p>Phone: +1 123-456-7890</p>
       <p>Email: info@companyname.com</p>
     </div>
