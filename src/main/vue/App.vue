@@ -10,14 +10,13 @@ import {RouterView} from 'vue-router'
     <q-header elevated class="bg-primary text-white" height-hint="98">
       <q-toolbar>
         <q-toolbar-title>
-          GPSE 2023 Template Project
+          SESAM
         </q-toolbar-title>
       </q-toolbar>
 
       <q-tabs align="left">
-        <q-route-tab to="/page1" label="Page One"/>
-        <q-route-tab to="/page2" label="Page Two"/>
-        <q-route-tab to="/page3" label="Page Three"/>
+        <q-route-tab to="/" label="Start"/>
+        <q-route-tab to="/impressum" label="Impressum"/>
       </q-tabs>
     </q-header>
 
@@ -28,7 +27,7 @@ import {RouterView} from 'vue-router'
     <q-footer elevated class="bg-grey-8 text-white">
       <q-toolbar>
         <q-toolbar-title>
-          <div>This is a footer. Hi!</div>
+          <div></div>
         </q-toolbar-title>
       </q-toolbar>
     </q-footer>
