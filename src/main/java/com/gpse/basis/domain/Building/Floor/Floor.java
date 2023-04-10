@@ -1,29 +1,31 @@
-package com.gpse.basis.domain;
+package com.gpse.basis.domain.Building.Floor;
 
+import com.gpse.basis.domain.Building.Building;
+import com.gpse.basis.domain.Room.Room;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "floor")
+@Table
 public class Floor {
 
     @ManyToOne(fetch = FetchType.LAZY, targetEntity =
             Building.class)
-    @JoinColumn(name="buildingId", referencedColumnName = "building_Id", nullable = false)
+    @JoinColumn(name="BUILDING_ID", referencedColumnName = "BUILDING_ID", nullable = false)
     private Building building;
 
     @Id
-    @Column(name = "floor_number")
-    private int floorNumber;
+    @Column(name = "FLOOR_NUMBER")
+    private int number;
 
     @OneToMany(mappedBy="floor",fetch=FetchType.LAZY,cascade = CascadeType.PERSIST)
     private List<Room> roomList = new ArrayList<>();
 
     protected Floor(){}
 
-    public Floor(int floorNumber){
-        this.floorNumber = floorNumber;
+    public Floor( int floorNumber){
+        this.number = floorNumber;
     }
 }
