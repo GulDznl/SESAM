@@ -1,5 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import StartView from '../views/Start.vue'
+import Page2View from '../views/Floorplan.vue'
+import Page3View from '../views/Credentials.vue'
+import Page4View from '../views/Imprint.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -9,6 +12,21 @@ const router = createRouter({
       name: 'home',
       component: StartView
     },
+    {
+      path: '/floorplan',
+      name: 'RAUMPLAN',
+      component: Page2View
+    },
+    {
+      path: '/credentials',
+      name: 'CREDENTIALS',
+      component: Page3View
+    },
+    {
+      path: '/imprint',
+      name: 'IMPRESSUM',
+      component: Page4View
+    }
   ]
 })
 
