@@ -1,4 +1,4 @@
-package com.gpse.basis.domain.users;
+package com.gpse.basis.domain.Users;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
