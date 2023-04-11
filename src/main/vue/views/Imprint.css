@@ -1,0 +1,47 @@
+.imprint-container {
+    max-width: 800px;
+    margin: auto;
+    padding: 20px;
+    background-color: #f0f0f0;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 80vh;
+}
+
+.imprint-container h2 {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.imprint-container p {
+    margin-bottom: 20px;
+    text-align: justify;
+}
+
+.imprint-container ul {
+    margin-bottom: 20px;
+    text-align: justify;
+}
+
+.imprint-container ul li {
+    margin-bottom: 5px;
+    text-align: justify;
+}
+
+.imprint-container .imprint-info {
+    margin-top: 30px;
+    text-align: center;
+}
+
+.imprint-container .imprint-info p {
+    margin-bottom: 5px;
+    text-align: justify;
+}
+
+.imprint-container .imprint-info a {
+    color: #0033cc;
+}
