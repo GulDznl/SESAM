@@ -1,10 +1,22 @@
 <template>
-
+<q-scroll-area style = "height: 85vh; width: 40vw; border: 1px solid gray">
+  <q-list>
+   <q-item v-for="i in nbuttons">
+     <q-btn>Test!</q-btn>
+   </q-item>
+  </q-list>
+</q-scroll-area>
 </template>
 
 <script>
 export default {
-  name: "Credentials"
+  name: "Credentials",
+
+  data() {
+    return {
+      nbuttons: 20
+    }
+  },
 }
 </script>
 
