@@ -1,0 +1,82 @@
+package com.gpse.basis.domain.Credentials;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.gpse.basis.domain.Users.Users;
+import com.gpse.basis.domain.Credentials.CredentialScheme;
+import jakarta.persistence.*;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+public class Credential {
+
+    @OneToOne
+    private CredentialScheme scheme;
+
+    @Id
+    @Column
+    private int id;
+
+    @Column
+    private String name;
+
+    @ManyToMany
+    private List<Users> issuers = new ArrayList<>();
+
+    @Lob
+    @Column
+    private String description;
+
+
+    protected Credential(){
+
+    }
+
+    public Credential(final int id, final String name, final String description )
+    {
+        this.id = id;
+        this.name = name;
+        this.description = description;
+    }
+
+    public CredentialScheme getScheme() {
+        return scheme;
+    }
+
+    public void setScheme(CredentialScheme scheme) {
+        this.scheme = scheme;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public List<Users> getIssuers() {
+        return issuers;
+    }
+
+    public void setIssuers(List<Users> issuers) {
+        this.issuers = issuers;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+}
