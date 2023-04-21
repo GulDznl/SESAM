@@ -22,11 +22,19 @@ public class CredentialsController
     }
 
     @GetMapping("/credentials")
-    public List<Credential> showCredentials()
+    public List<Credential> showCredentialList()
     {
         List<Credential> credentials = service.getCredentialList();
         return credentials;
     }
 
+    @GetMapping("/credentials/{id:\\d+}")
+    public Credential showCredential(@PathVariable("id") final Long id) {
+        if (service.getCredentialById(id).isPresent()) {
+            return service.getCredentialById(id).get();
+        } else {
+            throw new BadRequestException();
+        }
+    }
 
 }

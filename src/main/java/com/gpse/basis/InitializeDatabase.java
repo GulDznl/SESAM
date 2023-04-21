@@ -1,0 +1,30 @@
+package com.gpse.basis;
+
+import com.gpse.basis.*;
+import com.gpse.basis.domain.Credentials.Credential;
+import com.gpse.basis.domain.Credentials.CredentialService;
+import org.springframework.beans.factory.InitializingBean;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+
+@Service
+public class InitializeDatabase implements InitializingBean {
+
+    private final CredentialService credentialService;
+
+    @Autowired
+    public InitializeDatabase(final CredentialService credentialService) {
+        this.credentialService = credentialService;
+    }
+
+    @Override
+    public void afterPropertiesSet() {
+
+        credentialService.createCredential(Long.valueOf(1),"U-Example", "This credential is an example");
+        credentialService.createCredential(Long.valueOf(2),"T-Example", "This credential is another example");
+        credentialService.createCredential(Long.valueOf(3),"ExampleTraining", "This is an example training credential");
+
+    }
+}

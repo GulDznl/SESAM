@@ -16,7 +16,7 @@ public class Credential {
 
     @Id
     @Column
-    private int id;
+    private Long id;
 
     @Column
     private String name;
@@ -33,7 +33,7 @@ public class Credential {
 
     }
 
-    public Credential(final int id, final String name, final String description )
+    public Credential(final Long id, final String name, final String description )
     {
         this.id = id;
         this.name = name;
@@ -48,11 +48,11 @@ public class Credential {
         this.scheme = scheme;
     }
 
-    public int getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(int id) {
+    public void setId(Long id) {
         this.id = id;
     }
 
