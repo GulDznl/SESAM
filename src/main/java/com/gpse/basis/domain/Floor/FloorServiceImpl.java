@@ -1,4 +1,4 @@
-package com.gpse.basis.domain.Building.Floor;
+package com.gpse.basis.domain.Floor;
 
 public class FloorServiceImpl implements FloorService{
 }
