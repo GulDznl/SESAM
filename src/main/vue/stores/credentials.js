@@ -1,5 +1,6 @@
 import {defineStore} from 'pinia'
 import {ref} from 'vue'
+import api from '../api'
 
 export const useCredentialStore = defineStore('credentials', () => {
     const credentials = ref([])
@@ -16,5 +17,21 @@ export const useCredentialStore = defineStore('credentials', () => {
         )
     }
 
-    return {credentials, addCredential}
+
+    function requestCredentials() {
+        return new Promise((resolve, reject) => {
+            api.credential.list().then(res => {
+                credentials.value = res.data
+                resolve()
+            }).catch(() => {
+                credentials.value = []
+                reject()
+            })
+        })
+    }
+
+
+
+
+    return {credentials, addCredential,requestCredentials}
 })

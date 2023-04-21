@@ -54,8 +54,7 @@ export default {
   name: "Credentials",
   setup() {
     const credentialStore = useCredentialStore()
-    credentialStore.addCredential()
-    credentialStore.addCredential()
+    credentialStore.requestCredentials()
 
     return {credentialStore}
   }
@@ -64,3 +63,4 @@ export default {
 
 <style scoped>
 </style>
+
