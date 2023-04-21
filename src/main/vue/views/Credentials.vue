@@ -5,14 +5,16 @@
       <div style="display: inline">
         <q-scroll-area style="height: 85vh; width: 25vw">
           <q-list>
-            <q-item v-for="[name, x] in credentials">
+            <q-item v-for="credential in credentialStore.credentials">
               <q-card class="full-width">
                 <q-card-section>
                   <div style="display: flex; justify-content: space-between;">
                     <div
                         style="display: flex; align-items: center;">
 
-                      {{ name }}
+                      {{ credential.name }}
+                      {{ credential.id }}
+
 
                     </div>
                     <div style="text-align: right; display: flex">
@@ -46,28 +48,17 @@
 </template>
 
 <script>
+import {useCredentialStore} from "../stores/credentials";
+
 export default {
   name: "Credentials",
+  setup() {
+    const credentialStore = useCredentialStore()
+    credentialStore.addCredential()
+    credentialStore.addCredential()
 
-  data() {
-    return {
-
-      // dummy data
-      credentials: [
-        ['Training 1', 'Aussteller 1'],
-        ['Training 2', 'Aussteller 2'],
-        ['Training 3', 'Aussteller 3'],
-        ['Training 4', 'Aussteller 4'],
-        ['Training 5', 'Aussteller 5'],
-        ['Member 1', 'Aussteller 1'],
-        ['Member 2', 'Aussteller 2'],
-        ['Member 3', 'Aussteller 3'],
-        ['Member 4', 'Aussteller 4'],
-        ['Member 5', 'Aussteller 5'],
-
-      ]
-    }
-  },
+    return {credentialStore}
+  }
 }
 </script>
 
