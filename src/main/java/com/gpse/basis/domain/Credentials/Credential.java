@@ -28,7 +28,7 @@ public class Credential {
     private String description;
 
     @ElementCollection
-    private List<String> attribute= new ArrayList<>();;
+    private List<String> attribute= new ArrayList<>();
 
 
     @ElementCollection

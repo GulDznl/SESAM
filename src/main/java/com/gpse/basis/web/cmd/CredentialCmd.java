@@ -2,12 +2,21 @@ package com.gpse.basis.web.cmd;
 
 import java.util.ArrayList;
 
-public class SchemaDefinitionCmd {
+public class CredentialCmd {
 
     private ArrayList<String> knownAttributes;
     private ArrayList<String> attributes;
     private String name;
 
+    private String description;
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
 
     public String getName() {
         return name;

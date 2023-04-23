@@ -1,10 +1,7 @@
 package com.gpse.basis.domain.CredentialScheme;
 
 import com.gpse.basis.domain.Credentials.Credential;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.OneToMany;
+import jakarta.persistence.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,4 +14,50 @@ public class CredentialScheme {
 
     @OneToMany
     List<Credential> credentials = new ArrayList<>();
+
+    @ElementCollection
+    private List<String> attributes= new ArrayList<>();
+
+    @Column
+    private String name;
+
+    protected CredentialScheme(){
+
+    }
+    public CredentialScheme(String name, List<String> attributes){
+        this.name = name;
+        this.attributes = attributes;
+    }
+
+
+    public List<String> getAttributes() {
+        return attributes;
+    }
+
+    public void setAttributes(List<String> attributes) {
+        this.attributes = attributes;
+    }
+    public List<Credential> getCredentials() {
+        return credentials;
+    }
+
+    public void setCredentials(List<Credential> credentials) {
+        this.credentials = credentials;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
 }
