@@ -4,6 +4,7 @@ import api from '../api'
 
 export const useCredentialStore = defineStore('credentials', () => {
     const credentials = ref([])
+    let id = null
 
     function addCredential() {
         const newId = credentials.value.length + 1
@@ -30,8 +31,11 @@ export const useCredentialStore = defineStore('credentials', () => {
         })
     }
 
+    // handle click on credential card //
+    function credentialClicked(id)
+    { this.id = id }
 
 
 
-    return {credentials, addCredential,requestCredentials}
+    return {credentials, addCredential,requestCredentials, credentialClicked, id}
 })

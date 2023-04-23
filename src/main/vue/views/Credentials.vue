@@ -5,8 +5,8 @@
       <div style="display: inline">
         <q-scroll-area style="height: 85vh; width: 25vw">
           <q-list>
-            <q-item v-for="credential in credentialStore.credentials">
-              <q-card class="full-width">
+            <q-item v-for="credential in store.credentials">
+              <q-card class="full-width"  @click = "store.credentialClicked(credential.id)">
                 <q-card-section>
                   <div style="display: flex; justify-content: space-between;">
                     <div
@@ -26,7 +26,6 @@
                         </q-tooltip>
                       </q-btn>
 
-                      <q-btn round color="primary" style="margin-left: 5px" icon="info"/>
 
                     </div>
                   </div>
@@ -39,7 +38,7 @@
 
       <div class="col">
 
-        <div style="background-color: #4b4ba8">detailansicht</div>
+        <div style="background-color: #4b4ba8">{{ store.id }}</div>
         <div style="background-color: #2b9a19">ausstellen</div>
 
       </div>
@@ -53,10 +52,10 @@ import {useCredentialStore} from "../stores/credentials";
 export default {
   name: "Credentials",
   setup() {
-    const credentialStore = useCredentialStore()
-    credentialStore.requestCredentials()
+    const store = useCredentialStore()
+    store.requestCredentials()
 
-    return {credentialStore}
+    return {store: store}
   }
 }
 </script>
