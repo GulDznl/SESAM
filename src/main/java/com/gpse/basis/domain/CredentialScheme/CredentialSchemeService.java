@@ -13,5 +13,5 @@ public interface CredentialSchemeService {
     // Returns a single credential by its id //
     Optional<CredentialScheme> getCredentialSchemeById(Long id);
 
-    CredentialScheme createCredentialScheme(String name, ArrayList<String> attributes);
+    CredentialScheme createCredentialScheme(int id, String name, ArrayList<String> attributes);
 }

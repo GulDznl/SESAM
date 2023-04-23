@@ -24,7 +24,8 @@ public class CredentialScheme {
     protected CredentialScheme(){
 
     }
-    public CredentialScheme(String name, List<String> attributes){
+    public CredentialScheme(int id,String name, List<String> attributes){
+        this.id = id;
         this.name = name;
         this.attributes = attributes;
     }
@@ -45,7 +46,7 @@ public class CredentialScheme {
         this.credentials = credentials;
     }
 
-    public int getId() {
+    public long getId() {
         return id;
     }
 
