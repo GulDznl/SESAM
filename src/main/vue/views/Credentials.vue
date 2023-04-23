@@ -6,7 +6,7 @@
         <q-scroll-area style="height: 85vh; width: 25vw">
           <q-list>
             <q-item v-for="credential in store.credentials">
-              <q-card class="full-width"  @click = "store.credentialClicked(credential.id)">
+              <q-card class="full-width"  @click = "store.credentialClickedHandler(credential.id)">
                 <q-card-section>
                   <div style="display: flex; justify-content: space-between;">
                     <div
@@ -38,7 +38,13 @@
 
       <div class="col">
 
-        <div style="background-color: #4b4ba8">{{ store.id }}</div>
+        <div v-if="store.selectedCredential != null">
+          <!-- TODO make this look better -->
+          {{ "name="+store.selectedCredential.name+" id="+store.selectedCredential.id+" desc="+store.selectedCredential.description}}
+        </div>
+        <div v-else>Klicken Sie auf ein Credential, um weitere Informationen anzuzeigen</div>
+
+        <!-- TODO -->
         <div style="background-color: #2b9a19">ausstellen</div>
 
       </div>
