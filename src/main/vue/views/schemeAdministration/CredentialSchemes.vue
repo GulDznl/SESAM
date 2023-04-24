@@ -25,9 +25,9 @@
                         </q-tooltip>
                       </q-btn>
 
-                      <q-btn @click="component='SchemeInfo'" round color="primary" style="margin-left: 5px"
+                      <q-btn @click="schemeId=credentialScheme.id; component='SchemeInfo'" round color="primary" style="margin-left: 5px"
                              icon="info"/>
-
+<!--                      component='SchemeInfo'-->
                     </div>
                   </div>
                 </q-card-section>
@@ -38,7 +38,7 @@
         </q-scroll-area>
       </div>
       <div>
-        <component :is="component"/>
+        <component :is="component" :scheme="schemeId"/>
       </div>
     </div>
 
@@ -55,9 +55,10 @@ export default {
   name: "CredentialSchemes",
   components: {SchemeInfo, SchemeStartPage},
   data() {
-    return {component: "SchemeStartPage",};
+    return {component: "SchemeStartPage", schemeId: 0};
   },
   methods: {
+
   },
   setup() {
     const credentialSchemeStore = useCredentialSchemeStore()

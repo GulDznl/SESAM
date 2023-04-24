@@ -17,6 +17,19 @@ export const useCredentialStore = defineStore('credentials', () => {
         )
     }
 
+    function requestCredential(id){
+        return new Promise((resolve, reject) => {
+            api.credential.get(id).then(res => {
+                credentials.value = res.data
+                resolve()
+            }).catch(() => {
+                credentials.value = []
+                reject()
+            })
+        })
+
+    }
+
 
     function requestCredentials() {
         return new Promise((resolve, reject) => {
@@ -33,5 +46,5 @@ export const useCredentialStore = defineStore('credentials', () => {
 
 
 
-    return {credentials, addCredential,requestCredentials}
+    return {credentials, addCredential,requestCredentials,requestCredential}
 })

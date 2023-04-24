@@ -30,6 +30,7 @@ attributes.add("Nachname");
 ArrayList<String> knownAttributes = new ArrayList<>();
 knownAttributes.add("Training: Brandschutz");
 credentialSchemeService.createCredentialScheme(1,"T-Member",attributes);
+        credentialSchemeService.createCredentialScheme(34,"T-Training",attributes);
         credentialService.createCredential(Long.valueOf(1),"U-Example", "This credential is an example", attributes, null);
         credentialService.createCredential(Long.valueOf(2),"T-Example", "This credential is another example",attributes,null);
         credentialService.createCredential(Long.valueOf(3),"ExampleTraining", "This is an example training credential", attributes,knownAttributes);
