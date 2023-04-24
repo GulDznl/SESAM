@@ -5,7 +5,7 @@
       <div style="display: inline">
         <q-scroll-area style="height: 85vh; width: 25vw">
           <q-list>
-           <q-item v-for="credentialScheme in credentialSchemeStore.credentialSchemes">
+            <q-item v-for="credentialScheme in credentialSchemeStore.credentialSchemes">
               <q-card class="full-width">
                 <q-card-section>
                   <div style="display: flex; justify-content: space-between;">
@@ -25,37 +25,43 @@
                         </q-tooltip>
                       </q-btn>
 
-                      <q-btn round color="primary" style="margin-left: 5px" icon="info"/>
+                      <q-btn @click="component='SchemeInfo'" round color="primary" style="margin-left: 5px"
+                             icon="info"/>
 
                     </div>
                   </div>
                 </q-card-section>
               </q-card>
 
-           </q-item>
+            </q-item>
           </q-list>
         </q-scroll-area>
       </div>
-
-<!--      <div class="col">-->
-
-<!--        <div style="background-color: #4b4ba8">detailansicht</div>-->
-<!--        <div style="background-color: #2b9a19">ausstellen</div>-->
-
-<!--      </div>-->
+      <div>
+        <component :is="component"/>
+      </div>
     </div>
+
   </div>
 </template>
 
 
 <script>
-import {useCredentialSchemeStore} from "../stores/credentialSchemes";
+import {useCredentialSchemeStore} from "../../stores/credentialSchemes";
+import SchemeInfo from "./SchemeInfo.vue"
+import SchemeStartPage from "./SchemeStartPage.vue"
 
 export default {
   name: "CredentialSchemes",
+  components: {SchemeInfo, SchemeStartPage},
+  data() {
+    return {component: "SchemeStartPage",};
+  },
+  methods: {
+  },
   setup() {
     const credentialSchemeStore = useCredentialSchemeStore()
-   credentialSchemeStore.requestCredentialSchemes()
+    credentialSchemeStore.requestCredentialSchemes()
 
     return {credentialSchemeStore}
   }
