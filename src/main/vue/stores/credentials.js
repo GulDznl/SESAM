@@ -6,17 +6,6 @@ export const useCredentialStore = defineStore('credentials', () => {
     const credentials = ref([])
     let selectedCredential = ref(null)
 
-    function addCredential() {
-        const newId = credentials.value.length + 1
-        credentials.value.push(
-            {
-
-                id: newId,
-                name: "credential"
-
-            }
-        )
-    }
 
     // loads credential list from api //
     function requestCredentials() {
@@ -46,5 +35,5 @@ export const useCredentialStore = defineStore('credentials', () => {
         return null
     }
 
-    return {credentials, addCredential,requestCredentials, credentialClickedHandler, selectedCredential}
+    return {credentials,requestCredentials, credentialClickedHandler, selectedCredential}
 })
