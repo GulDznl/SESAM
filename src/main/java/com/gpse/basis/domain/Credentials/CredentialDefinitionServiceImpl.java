@@ -3,6 +3,8 @@ package com.gpse.basis.domain.Credentials;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class CredentialDefinitionServiceImpl implements  CredentialDefinitionService{
 
@@ -20,5 +22,10 @@ public class CredentialDefinitionServiceImpl implements  CredentialDefinitionSer
 
         final CredentialDefinition saved = this.credentialDefinitionRepository.save(newCredential);
         return saved;
+    }
+
+    @Override
+    public List<CredentialDefinition> getAllCredentialDefinition() {
+        return (List<CredentialDefinition>) this.credentialDefinitionRepository.findAll();
     }
 }

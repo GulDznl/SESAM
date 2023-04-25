@@ -24,6 +24,14 @@ public class CredentialDefinition {
 
     }
 
+    public String getCredentialDefinitionId() {
+        return credentialDefinitionId;
+    }
+
+    public void setCredentialDefinitionId(String credentialDefinitionId) {
+        this.credentialDefinitionId = credentialDefinitionId;
+    }
+
     public void setId(Long id) {
         this.id = id;
     }
