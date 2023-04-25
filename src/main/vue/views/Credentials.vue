@@ -1,8 +1,16 @@
 <template>
 
-  <div>
+  <!-- if the credential list is empty -->
+  <div v-if="store.credentials.length == 0" style = "text-align: center; background-color: #f36363">
+    Keine Credentials gefunden
+  </div>
+
+  <!-- else -->
+  <div v-else>
     <div class="row">
       <div style="display: inline">
+
+
         <q-scroll-area style="height: 85vh; width: 25vw">
           <q-list>
             <q-item v-for="credential in store.credentials">
@@ -33,7 +41,7 @@
               </q-card>
             </q-item>
           </q-list>
-        </q-scroll-area>
+        </q-scroll-area >
       </div>
 
       <div class="col">
