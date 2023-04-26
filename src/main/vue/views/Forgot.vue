@@ -8,6 +8,8 @@
             <q-form
                     @submit="onSubmit"
                     class="q-gutter-md"
+                    style="margin-left: -18px"
+
             >
                 <q-input
                         v-model="email"
@@ -15,14 +17,14 @@
                         outlined
                         bg-color="white"
                         lazy-rules
-                        :rules="[val => !!val || 'Email is missing', isValidEmail]"
-                        hint="Enter valid email"
+                        :rules="[val => !!val || 'Email-Adresse fehlt', isValidEmail]"
+                        hint="Geben Sie eine gültige Email-Adresse ein."
 
 
                 />
                 <div>
-                    <q-btn class="fixed-bottom-right" style="margin-bottom: 20px; margin-right: 20px;" label="Bestätigen" type="submit" color="primary"/>
-                    <q-btn label="Reset" type="reset" color="primary" flat class="q-ml-sm" />
+                    <q-btn class="fixed-bottom-right" style="margin-bottom: 20px; margin-right: 10px;" label="Bestätigen" type="submit" color="primary"/>
+                    <q-btn class="fixed-bottom-left" style="margin-bottom: 20px; margin-left: 40px;" label="Abbrechen" type="cancel" color="primary"/>
                 </div>
             </q-form>
         </div>
@@ -35,22 +37,18 @@
 import {useQuasar} from "quasar";
 import {ref} from "vue";
 
+function isValidEmail (val) {
+    const emailPattern = /^(?=[a-zA-Z0-9@._%+-]{6,254}$)[a-zA-Z0-9._%+-]{1,64}@(?:[a-zA-Z0-9-]{1,63}\.){1,8}[a-zA-Z]{2,63}$/;
+    return emailPattern.test(val) || 'Ungültige Email-Adresse';
+}
+
 export default {
     name: "Forgot",
     methods: {
-        isValidEmail (val) {
-          const emailPattern = /^(?=[a-zA-Z0-9@._%+-]{6,254}$)[a-zA-Z0-9._%+-]{1,64}@(?:[a-zA-Z0-9-]{1,63}\.){1,8}[a-zA-Z]{2,63}$/;
-          return emailPattern.test(val) || 'Invalid email';
-        }
+        isValidEmail
     },
 
     setup () {
-        function isValidEmail (val) {
-            const emailPattern = /^(?=[a-zA-Z0-9@._%+-]{6,254}$)[a-zA-Z0-9._%+-]{1,64}@(?:[a-zA-Z0-9-]{1,63}\.){1,8}[a-zA-Z]{2,63}$/;
-            return emailPattern.test(val) || 'Invalid email';
-        }
-
-
         const $q = useQuasar()
 
         const email = ref(null)
