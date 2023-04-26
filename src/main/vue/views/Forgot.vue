@@ -4,7 +4,7 @@
             <p class="text-weight-bold text-left" style="font-size: 18px">Zurücksetzung des Passwortes</p>
         </div>
         <div  style="height:40px; width: 280px; padding: 1px">
-            <p  style="margin-top: 10px; margin-bottom: 30px; font-size: 13px">Bitte gib deine E-Mail-Adresse ein, um das Passwort deines Kontos per Email zurückzusetzen.</p>
+            <p  style="margin-top: 10px; margin-bottom: 30px; font-size: 13px">Bitte geben Sie Ihre E-Mail-Adresse ein, um das Passwort Ihres Kontos per Email zurückzusetzen.</p>
             <q-form
                     @submit="onSubmit"
                     class="q-gutter-md"
@@ -15,10 +15,14 @@
                         outlined
                         bg-color="white"
                         lazy-rules
-                        :rules="nameRules"
+                        :rules="[val => !!val || 'Email is missing', isValidEmail]"
+                        hint="Enter valid email"
+
+
                 />
                 <div>
                     <q-btn class="fixed-bottom-right" style="margin-bottom: 20px; margin-right: 20px;" label="Bestätigen" type="submit" color="primary"/>
+                    <q-btn label="Reset" type="reset" color="primary" flat class="q-ml-sm" />
                 </div>
             </q-form>
         </div>
@@ -28,10 +32,55 @@
 </template>
 
 <script>
+import {useQuasar} from "quasar";
+import {ref} from "vue";
+
 export default {
-    name: "Forgot"
+    name: "Forgot",
+    methods: {
+        isValidEmail (val) {
+          const emailPattern = /^(?=[a-zA-Z0-9@._%+-]{6,254}$)[a-zA-Z0-9._%+-]{1,64}@(?:[a-zA-Z0-9-]{1,63}\.){1,8}[a-zA-Z]{2,63}$/;
+          return emailPattern.test(val) || 'Invalid email';
+        }
+    },
+
+    setup () {
+        function isValidEmail (val) {
+            const emailPattern = /^(?=[a-zA-Z0-9@._%+-]{6,254}$)[a-zA-Z0-9._%+-]{1,64}@(?:[a-zA-Z0-9-]{1,63}\.){1,8}[a-zA-Z]{2,63}$/;
+            return emailPattern.test(val) || 'Invalid email';
+        }
+
+
+        const $q = useQuasar()
+
+        const email = ref(null)
+
+
+        return {
+            email,
+            onSubmit () {
+                if (isValidEmail(email.value) === true) {
+                    $q.notify({
+                        color: 'green-4',
+                        textColor: 'white',
+                        icon: 'mail',
+                        message: 'Die Email zum Zurücksetzen ihres Kontos wurde abgeschickt.'
+                    })
+                }
+            },
+
+            onReset () {
+                email.value = null
+
+            }
+        }
+    }
 };
+
+
+
 </script>
+
 
 <style src="./Forgot.scss" scoped>
 </style>
