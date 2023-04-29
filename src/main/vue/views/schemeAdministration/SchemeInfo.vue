@@ -1,16 +1,16 @@
 <template>
   <p>Schema Info Seite</p>
   <p>{{scheme}}</p>
-  <ul>
-    <li v-for="attribute in credentialStore" :key="attribute.id">{{ attribute.name }}</li>
+<!--  <ul>-->
+<!--    <li v-for="attribute in credentialSchemeStore" :key="attribute.id">{{ attribute.name }}</li>-->
 
-  </ul>
+<!--  </ul>-->
 </template>
 
 <script>
 import credentialScheme from "@/main/vue/api/credentialScheme";
 import {useCredentialStore} from "../../stores/credentials";
-//import {useCredentialSchemeStore} from "@/main/vue/stores/credentialSchemes";
+import {useCredentialSchemeStore} from "@/main/vue/stores/credentialSchemes";
 
 export default {
   name: "SchemeInfo",
@@ -18,10 +18,11 @@ export default {
     scheme:{type: Number}
   },
   setup(props) {
-    const credentialStore = useCredentialStore()
-    credentialStore.requestCredential(props.scheme)
+    const credentialSchemeStore = useCredentialSchemeStore()
+    credentialSchemeStore.requestCredentialScheme(props.scheme)
 
-    return {credentialStore}
+    return {credentialSchemeStore}
+
   }
 }
 </script>

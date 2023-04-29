@@ -28,8 +28,21 @@ export const useCredentialSchemeStore = defineStore('credentialSchemes', () => {
         })
     }
 
+    function requestCredentialScheme(id){
+        return new Promise((resolve, reject) => {
+            api.credentialScheme.get(id).then(res => {
+                credentialSchemes.value = res.data
+                resolve()
+            }).catch(() => {
+                credentialSchemes.value = []
+                reject()
+            })
+        })
+
+    }
 
 
 
-    return {credentialSchemes, addCredentialScheme,requestCredentialSchemes}
+
+    return {credentialSchemes, addCredentialScheme,requestCredentialSchemes, requestCredentialScheme}
 })
