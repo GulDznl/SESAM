@@ -35,9 +35,9 @@ public class CredentialServiceImpl implements CredentialService {
     }
 
     @Override
-    public Credential createCredential(Long id, String name,String description)
+    public Credential createCredential(Long id, String name,String description, ArrayList<String> attributes, ArrayList<String> knownAttributes)
     {
-        final Credential newCredential = new Credential(id, name, description);
+        final Credential newCredential = new Credential(id, name, description, attributes, knownAttributes);
 
         final Credential saved = credentialRepository.save(newCredential);
         return saved;

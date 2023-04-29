@@ -3,7 +3,8 @@ import StartView from '../views/Start.vue'
 import Page2View from '../views/Floorplan.vue'
 import Page3View from '../views/Credentials.vue'
 import Page4View from '../views/Imprint.vue'
-import Page5View from '../views/Publisher.vue'
+import Page5View from '../views/schemeAdministration/CredentialSchemes.vue'
+import Page6View from '../views/Publisher.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -29,9 +30,14 @@ const router = createRouter({
       component: Page4View
     },
     {
-      path: '/publisher',
-      name: 'Herausgeber-Seite',
+      path: '/credentialSchemes',
+      name: 'SCHEMAS',
       component: Page5View
+    },
+    {
+        path: '/publisher',
+        name: 'Herausgeber-Seite',
+        component: Page6View
     }
   ]
 })

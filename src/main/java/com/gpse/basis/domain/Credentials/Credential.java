@@ -1,8 +1,7 @@
 package com.gpse.basis.domain.Credentials;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.gpse.basis.domain.Users.Users;
-import com.gpse.basis.domain.Credentials.CredentialScheme;
+import com.gpse.basis.domain.CredentialScheme.CredentialScheme;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
@@ -11,7 +10,7 @@ import java.util.List;
 @Entity
 public class Credential {
 
-    @OneToOne
+    @ManyToOne
     private CredentialScheme scheme;
 
     @Id
@@ -28,13 +27,21 @@ public class Credential {
     @Column
     private String description;
 
+    @ElementCollection
+    private List<String> attribute= new ArrayList<>();
+
+
+    @ElementCollection
+    private List<String> knownAttribute = new ArrayList<>();
+
 
     protected Credential(){
 
     }
 
-    public Credential(final Long id, final String name, final String description )
-    {
+    public Credential(final Long id, final String name, final String description, ArrayList<String> attribute,ArrayList<String> knownAttribute){
+        this.attribute = attribute;
+        this.knownAttribute = knownAttribute;
         this.id = id;
         this.name = name;
         this.description = description;
@@ -78,5 +85,21 @@ public class Credential {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public List<String> getAttribute() {
+        return attribute;
+    }
+
+    public void setAttribute(List<String> attribute) {
+        this.attribute = attribute;
+    }
+
+    public List<String> getKnownAttribute() {
+        return knownAttribute;
+    }
+
+    public void setKnownAttribute(List<String> knownAttribute) {
+        this.knownAttribute = knownAttribute;
     }
 }
