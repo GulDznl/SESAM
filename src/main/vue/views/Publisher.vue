@@ -25,6 +25,8 @@
 
 <script>
 import { useCredentialSchemeStore } from "../stores/credentialSchemes";
+import {createApp} from "vue";
+import QRCodeWindow from "@/main/vue/views/schemeAdministration/QRCodeWindow.vue";
 export default {
   name: "CredentialSchemes",
   data() {
@@ -61,79 +63,25 @@ export default {
       });
 
       if (response.ok) {
-        alert('Credential created successfully!');
+
+        const credentialString = await response.text();
+
+        this.inputData = [];
+
+        const app = createApp(QRCodeWindow, { credentialString });
+        app.mount(document.createElement('div'));
+        window.open('', '', 'width=500,height=500').document.body.appendChild(app._container);
+
       } else {
-        alert('Failed to create credential!');
+        alert('Das Erstellen des Credentials ist fehlgeschlagen!');
       }
     }
   },
 
-    /**
-    async createCredential() {
-      try {
-        const credentialRequest = {
-          credentialScheme: this.selectedCredentialScheme,
-          attributes: this.selectedCredentialScheme.credentialSchemeAttributes.map((attribute, index) => ({
-            attribute: attribute,
-            value: this.inputData[index]
-          }))
-        };
-
-        const response = await fetch('/api/createCredential', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(credentialRequest)
-        });
-
-        if (response.ok) {
-          alert('Credential created successfully!');
-        } else {
-          alert('Failed to create credential!');
-        }
-      } catch (error) {
-        console.error(error);
-      }
-    }
-  }, **/
-
   setup() {
     const credentialSchemeStore = useCredentialSchemeStore();
     credentialSchemeStore.requestCredentialSchemes();
-    /**const createCredential = async () => {
 
-      alert(this.inputData[0]);
-
-      const attributes = [];
-      for (const attribute of this.selectedCredentialScheme.credentialSchemeAttributes) {
-        attributes.push({
-          first: attribute,
-          second: attribute.value
-        });
-      }
-
-      const credentialRequest = {
-        credentialScheme: selectedCredentialScheme,
-        attributes: attributes
-      };
-
-      const response = await fetch('/api/createCredential', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(credentialRequest)
-      });
-
-      if (response.ok) {
-        alert('Credential created successfully!');
-      } else {
-        alert('Failed to create credential!');
-      }
-    };**/
-
-    //return { credentialSchemeStore, createCredential };
     return { credentialSchemeStore };
   },
 };

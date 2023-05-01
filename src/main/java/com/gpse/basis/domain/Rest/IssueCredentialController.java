@@ -75,8 +75,6 @@ public class IssueCredentialController {
 
         content = content.concat("]}}");
 
-        System.out.println(content);
-
         return content;
     }
 }

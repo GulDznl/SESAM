@@ -43,7 +43,7 @@ public class CredentialsController
     }
 
     @PostMapping("/createCredential")
-    public Credential createCredential(@RequestBody CredentialRequest request) {
+    public String createCredential(@RequestBody CredentialRequest request) {
 
         List<Pair<CredentialSchemeAttribute, Object>> attributes = new ArrayList<>();
 
@@ -60,15 +60,6 @@ public class CredentialsController
         IssueCredentialController issueCredentialController = new IssueCredentialController();
         String response = issueCredentialController.issueCredential(credential);
 
-        System.out.println("\n\n\n\n"+response+"\n\n\n\n");
-
-        return credential;
-    }
-
-    @PostMapping("/createCredential3")
-    public Credential createCredential(CredentialSchemeAttribute credentialSchemeAttribute, String[] values) {
-
-        return null;
-        //return service.createCredential(request.getCredentialScheme(), request.getAttributes());
+        return response;
     }
 }
