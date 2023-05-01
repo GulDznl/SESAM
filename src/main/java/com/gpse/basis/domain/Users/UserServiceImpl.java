@@ -1,4 +1,30 @@
 package com.gpse.basis.domain.Users;
 
+import org.springframework.beans.factory.annotation.Autowired;
+
 public class UserServiceImpl implements UsersService {
+    @Autowired
+    private UsersRepository usersRepo;
+
+    public void updateResetPasswordToken(String token, String email) throws UsersNotFoundException {
+        Users users = usersRepo.findByEmail(email);
+        if (users != null) {
+            users.setResetPasswordToken(token);
+            usersRepo.save(users);
+        } else {
+            throw new UsersNotFoundException("Could not find any customer with the email " + email);
+        }
+    }
+
+    public Users getByResetPasswordToken(String token) {
+        return usersRepo.findByResetPasswordToken(token);
+    }
+
+    public void updatePassword(Users users, String newPassword) {
+        BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+        String encodedPassword = passwordEncoder.encode(newPassword);
+        users.setPassword(encodedPassword);
+        users.setResetPasswordToken(null);
+        usersRepo.save(customer);
+    }
 }
