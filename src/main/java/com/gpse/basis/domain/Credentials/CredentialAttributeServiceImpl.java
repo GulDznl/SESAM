@@ -1,0 +1,44 @@
+package com.gpse.basis.domain.Credentials;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class CredentialAttributeServiceImpl implements CredentialAttributeService {
+
+
+    private final CredentialAttributeRepository credentialAttributeRepository;
+
+    @Autowired
+    public CredentialAttributeServiceImpl(final CredentialAttributeRepository credentialAttributeRepository)
+    {
+        this.credentialAttributeRepository = credentialAttributeRepository;
+    }
+
+    @Override
+    public List<CredentialAttribute> getList() {
+
+        final List<CredentialAttribute> credentialList = new ArrayList<>();
+
+        this.credentialAttributeRepository.findAll().forEach(credentialList::add);
+
+        return credentialList;
+    }
+
+    @Override
+    public Optional<CredentialAttribute> getById(Long id) {
+        return this.credentialAttributeRepository.findById(id);
+    }
+
+    @Override
+    public CredentialAttribute create(String name, String value, String datatype) {
+        final CredentialAttribute credentialAttribute = new CredentialAttribute(name, value, datatype);
+
+        final CredentialAttribute saved = this.credentialAttributeRepository.save(credentialAttribute);
+        return saved;
+    }
+}

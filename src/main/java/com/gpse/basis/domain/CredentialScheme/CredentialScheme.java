@@ -21,6 +21,9 @@ public class CredentialScheme {
     @Column
     private String name;
 
+    @OneToMany
+    List<CredentialSchemeAttribute> credentialSchemeAttributes = new ArrayList<>();
+
     protected CredentialScheme(){
 
     }
@@ -28,6 +31,14 @@ public class CredentialScheme {
         this.id = id;
         this.name = name;
         this.attributes = attributes;
+    }
+
+    public CredentialScheme(int id,String name, List<String> attributes,
+                            List<CredentialSchemeAttribute> credentialSchemeAttributes){
+        this.id = id;
+        this.name = name;
+        this.attributes = attributes;
+        this.credentialSchemeAttributes = credentialSchemeAttributes;
     }
 
 
@@ -60,5 +71,13 @@ public class CredentialScheme {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public List<CredentialSchemeAttribute> getCredentialSchemeAttributes() {
+        return credentialSchemeAttributes;
+    }
+
+    public void setCredentialSchemeAttributes(List<CredentialSchemeAttribute> credentialSchemeAttributes) {
+        this.credentialSchemeAttributes = credentialSchemeAttributes;
     }
 }

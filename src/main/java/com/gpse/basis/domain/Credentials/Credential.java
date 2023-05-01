@@ -1,5 +1,6 @@
 package com.gpse.basis.domain.Credentials;
 
+import com.gpse.basis.domain.CredentialScheme.CredentialSchemeAttribute;
 import com.gpse.basis.domain.Users.Users;
 import com.gpse.basis.domain.CredentialScheme.CredentialScheme;
 import jakarta.persistence.*;
@@ -34,17 +35,28 @@ public class Credential {
     @ElementCollection
     private List<String> knownAttribute = new ArrayList<>();
 
+    @OneToMany
+    List<CredentialAttribute> credentialAttributes = new ArrayList<>();
+
 
     protected Credential(){
 
     }
 
-    public Credential(final Long id, final String name, final String description, ArrayList<String> attribute,ArrayList<String> knownAttribute){
+    public Credential(final Long id, final String name, final String description, ArrayList<String> attribute,
+                      ArrayList<String> knownAttribute){
         this.attribute = attribute;
         this.knownAttribute = knownAttribute;
         this.id = id;
         this.name = name;
         this.description = description;
+    }
+
+    public Credential(CredentialScheme scheme, Long id, String name, List<CredentialAttribute> credentialAttributes) {
+        this.scheme = scheme;
+        this.id = id;
+        this.name = name;
+        this.credentialAttributes = credentialAttributes;
     }
 
     public CredentialScheme getScheme() {
@@ -101,5 +113,13 @@ public class Credential {
 
     public void setKnownAttribute(List<String> knownAttribute) {
         this.knownAttribute = knownAttribute;
+    }
+
+    public List<CredentialAttribute> getCredentialAttributes() {
+        return credentialAttributes;
+    }
+
+    public void setCredentialAttributes(List<CredentialAttribute> credentialAttributes) {
+        this.credentialAttributes = credentialAttributes;
     }
 }
