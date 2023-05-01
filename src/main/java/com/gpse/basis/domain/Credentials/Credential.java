@@ -22,6 +22,10 @@ public class Credential {
     private String name;
 
     @ManyToMany
+    @JoinTable(
+            name = "CREDENTIAL_ISSUERS",
+            joinColumns = @JoinColumn(name = "CRED_ID"),
+            inverseJoinColumns = @JoinColumn(name = "USERNAME"))
     private List<Users> issuers = new ArrayList<>();
 
     @Lob
@@ -33,11 +37,32 @@ public class Credential {
 
     }
 
-    public Credential(final Long id, final String name, final String description )
+    public Credential(final Long id, final String name, final String description)
     {
         this.id = id;
         this.name = name;
         this.description = description;
+
+    }
+
+    // add user object to issuers list //
+    public void addIssuer(Users newIssuer)
+    {
+        //this.issuers.add(newIssuer);
+    }
+
+    // remove issuer by username //
+    public boolean removeIssuer(String username)
+    {
+        for(Users u: issuers)
+        {
+            if(u.getUsername().equals(username))
+            {
+                issuers.remove(username);
+                return true;
+            }
+        }
+        return false;
     }
 
     public CredentialScheme getScheme() {

@@ -9,4 +9,6 @@ public class CredentialScheme {
     @Id
     @Column
     private int id;
+
+
 }
