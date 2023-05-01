@@ -1,5 +1,8 @@
 package com.gpse.basis.domain.Users;
 
-public interface UsersService {
+import org.springframework.beans.factory.annotation.Autowired;
 
+public interface UsersService {
+    public void updateResetPasswordToken(String token, String email) throws UsersNotFoundException;
+    public Users getByResetPasswordToken(String token);
 }
