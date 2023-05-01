@@ -14,7 +14,32 @@
         <q-scroll-area style="height: 85vh; width: 25vw">
           <q-list>
             <q-item v-for="credential in store.credentials">
-              <q-card class="full-width"  @click = "store.credentialClickedHandler(credential.id)">
+              <q-card v-if="store.selectedCredential.id == credential.id" class="full-width" style="background-color: #e5e5e5" @click = "store.credentialClickedHandler(credential.id)">
+                <q-card-section>
+                  <div style="display: flex; justify-content: space-between;">
+                    <div
+                        style="display: flex; align-items: center;">
+
+                      {{ credential.name }}
+                      {{ credential.id }}
+
+
+                    </div>
+                    <div style="text-align: right; display: flex">
+
+                      <!-- TODO hide this button for users without permission -->
+                      <q-btn round color="primary" style="margin-left: 5px" icon="person_add_alt">
+                        <q-tooltip>
+                          Dieses Credential ausstellen
+                        </q-tooltip>
+                      </q-btn>
+
+
+                    </div>
+                  </div>
+                </q-card-section>
+              </q-card>
+              <q-card v-else class="full-width" @click = "store.credentialClickedHandler(credential.id)">
                 <q-card-section>
                   <div style="display: flex; justify-content: space-between;">
                     <div
@@ -88,7 +113,9 @@ export default {
     store.requestCredentials()
 
     return {store: store}
-  }
+  },
+
+
 }
 </script>
 
