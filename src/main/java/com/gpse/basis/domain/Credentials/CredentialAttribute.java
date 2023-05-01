@@ -36,7 +36,7 @@ public class CredentialAttribute {
         this.name = name;
     }
 
-    public Object getValue() {
+    public String getValue() {
         return credentialAttributeValue;
     }
 

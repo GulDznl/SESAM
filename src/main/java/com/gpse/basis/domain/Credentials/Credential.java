@@ -122,4 +122,6 @@ public class Credential {
     public void setCredentialAttributes(List<CredentialAttribute> credentialAttributes) {
         this.credentialAttributes = credentialAttributes;
     }
+
+
 }
