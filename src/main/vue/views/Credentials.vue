@@ -47,8 +47,26 @@
       <div class="col">
 
         <div v-if="store.selectedCredential != null">
-          <!-- TODO make this look better -->
-          {{ "name="+store.selectedCredential.name+" id="+store.selectedCredential.id+" desc="+store.selectedCredential.description}}
+          <q-card class="full-width">
+            <q-card-section>
+              <div class="text-h6">{{store.selectedCredential.name}}</div>
+            </q-card-section>
+
+            <q-card-section>
+              {{store.selectedCredential.description}}
+            </q-card-section>
+            <q-card-section>
+              Herausgeber: (...) <!-- TODO -->
+            </q-card-section>
+
+            <q-separator dark />
+
+            <q-card-actions>
+              <q-btn flat>Ausstellen</q-btn>
+
+            </q-card-actions>
+          </q-card>
+
         </div>
         <div v-else>Klicken Sie auf ein Credential, um weitere Informationen anzuzeigen</div>
 
