@@ -58,6 +58,9 @@ public class Users implements UsersDetails {
     /* Gibt an, ob User Editor ist.*/
     private boolean isEditor;
 
+    @Column
+    private String reset_password_token;
+
     protected Users() {
 
     }
