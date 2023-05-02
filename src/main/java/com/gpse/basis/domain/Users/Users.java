@@ -60,7 +60,7 @@ public class Users implements UsersDetails {
 
     @Column
     // Token um Passwort über Link zurückzusetzen.
-    private String reset_password_token;
+    private String resetPasswordToken;
 
     protected Users() {
 
