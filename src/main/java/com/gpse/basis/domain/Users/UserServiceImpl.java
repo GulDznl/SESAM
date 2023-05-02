@@ -1,6 +1,7 @@
 package com.gpse.basis.domain.Users;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.bcrypt;
 
 public class UserServiceImpl implements UsersService {
     @Autowired
