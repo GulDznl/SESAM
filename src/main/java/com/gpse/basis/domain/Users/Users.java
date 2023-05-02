@@ -59,6 +59,7 @@ public class Users implements UsersDetails {
     private boolean isEditor;
 
     @Column
+    // Token um Passwort über Link zurückzusetzen.
     private String reset_password_token;
 
     protected Users() {
@@ -189,5 +190,13 @@ public class Users implements UsersDetails {
     @Override
     public boolean isEnabled() {
         return true;
+    }
+
+    @JsonIgnore
+    public void setResetPasswordToken(String token) {
+    }
+
+    @JsonIgnore
+    public void setPassword(String encodedPassword) {
     }
 }

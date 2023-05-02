@@ -1,7 +1,8 @@
 package com.gpse.basis.domain.Users;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.bcrypt;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+
 
 public class UserServiceImpl implements UsersService {
     @Autowired
@@ -26,6 +27,6 @@ public class UserServiceImpl implements UsersService {
         String encodedPassword = passwordEncoder.encode(newPassword);
         users.setPassword(encodedPassword);
         users.setResetPasswordToken(null);
-        usersRepo.save(customer);
+        usersRepo.save(users);
     }
 }
