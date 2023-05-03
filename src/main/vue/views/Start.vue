@@ -18,7 +18,7 @@
       </div>
 
       <div class="forgot-password-link">
-        <a href="/forgot">Passwort vergessen?</a>
+        <a href="/forgot_password">Passwort vergessen?</a>
       </div>
     </div>
   </div>

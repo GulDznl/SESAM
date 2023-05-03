@@ -13,7 +13,7 @@
             >
                 <q-input
                         v-model="email"
-                        label="Email-Adresse"
+                        label="Email"
                         outlined
                         bg-color="white"
                         lazy-rules
@@ -49,7 +49,7 @@ function isValidEmail (val) {
 }
 
 export default {
-    name: "Forgot",
+    name: "Passwort_Vergessen",
     methods: {
         isValidEmail
     },

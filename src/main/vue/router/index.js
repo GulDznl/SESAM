@@ -29,8 +29,8 @@ const router = createRouter({
       component: Page4View
     },
     {
-      path: '/forgot',
-      name: 'Forgot',
+      path: '/forgot_password',
+      name: 'Passwort_Vergessen',
       component: Page5View
     }
   ]
