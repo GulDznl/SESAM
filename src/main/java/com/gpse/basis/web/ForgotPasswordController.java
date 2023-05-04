@@ -8,7 +8,6 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
-import
 
 import java.io.UnsupportedEncodingException;
 
@@ -18,12 +17,12 @@ public class ForgotPasswordController {
     @Autowired
     private UserServiceImpl usersService;
 
-//    @GetMapping("/forgot_password")
-//    public String showForgotPasswordForm() {
-//    return "forgot_password";
-//    }
+    @GetMapping("/forgot_password")
+    public String showForgotPasswordForm() {
+    return null;
+    }
 
-    @PostMapping("/forgot")
+    @PostMapping("/forgot_password")
     public String processForgotPassword(HttpServletRequest request, Model model) {
         String email = request.getParameter("email");
         String token = RandomString.make(30);
@@ -59,4 +58,4 @@ public class ForgotPasswordController {
     public String processResetPassword() {
 
     }
-}
+} 
