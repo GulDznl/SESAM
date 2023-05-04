@@ -23,7 +23,6 @@
 		<!-- Compiler and Java version -->
 		<compiler.version>3.11.0</compiler.version>
 		<java.version>17</java.version>
-
 		<!-- Maven Build Helper version -->
 		<buildHelper.version>3.3.0</buildHelper.version>
 
@@ -107,8 +106,6 @@
 			<version>6.0.0</version>
 			<scope>provided</scope>
 		</dependency>
-
-
 	</dependencies>
 
 	<build>

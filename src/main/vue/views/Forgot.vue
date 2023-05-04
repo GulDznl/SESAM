@@ -13,7 +13,9 @@
             >
                 <q-input
                         v-model="email"
+                        type="email"
                         label="Email"
+                        name="email"
                         outlined
                         bg-color="white"
                         lazy-rules
@@ -36,6 +38,8 @@
 <script>
 import {useQuasar} from "quasar";
 import {ref} from "vue";
+import api from "../api"; //<1>
+
 
 /***
  * IsValidEmail
