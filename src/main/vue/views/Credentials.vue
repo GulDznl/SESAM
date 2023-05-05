@@ -85,8 +85,8 @@
             <q-separator dark />
 
             <q-card-actions>
-              <q-btn v-if="store.isIssuable(store.selectedCredential.id)" flat>Ausstellen</q-btn>
-              <div v-else style="text-align: center; color: darkred">
+              <q-btn v-if="store.isIssuable(store.selectedCredential.id) " flat>Ausstellen</q-btn>
+              <div v-else-if="store.isIssuer()" style="text-align: center; color: darkred">
                 Sie haben keine Ausstellberechtigung für dieses Credential
               </div>
 

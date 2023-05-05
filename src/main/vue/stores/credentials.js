@@ -39,8 +39,21 @@ export const useCredentialStore = defineStore('credentials', () => {
 
     // returns whether this user can issue the credential with id
     function isIssuable(id) {
+        return getIssuerPermissions().includes(id)
+    }
+
+    // returns whether the user is an issuer
+    function isIssuer()
+    {
+        return getIssuerPermissions().length >= 1
+    }
+
+    // get IDs of credentials that the user can issue
+    function getIssuerPermissions()
+    {
         // TODO dummy function, replace with backend request
-        return (id == 2 || id == 4)
+
+        return [1,4]
     }
 
     // handle click on credential card //
@@ -58,5 +71,5 @@ export const useCredentialStore = defineStore('credentials', () => {
         return null
     }
 
-    return {requestCredentials, credentialClickedHandler, isIssuable, credentials, selectedCredential}
+    return {requestCredentials, credentialClickedHandler, isIssuable, isIssuer, credentials, selectedCredential}
 })
