@@ -20,6 +20,12 @@ export const useCredentialStore = defineStore('credentials', () => {
         })
     }
 
+    // returns whether this user can issue the credential with id
+    function isIssuable(id) {
+        // TODO dummy function, replace with backend request
+        return (id == 2 || id == 4)
+    }
+
     // handle click on credential card //
     function credentialClickedHandler(id)
     { selectedCredential.value = getCredentialById(id)
@@ -35,5 +41,5 @@ export const useCredentialStore = defineStore('credentials', () => {
         return null
     }
 
-    return {credentials,requestCredentials, credentialClickedHandler, selectedCredential}
+    return {requestCredentials, credentialClickedHandler, isIssuable, credentials, selectedCredential}
 })

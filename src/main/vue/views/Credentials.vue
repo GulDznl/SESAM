@@ -27,8 +27,7 @@
                     </div>
                     <div style="text-align: right; display: flex">
 
-                      <!-- TODO hide this button for users without permission -->
-                      <q-btn round color="primary" style="margin-left: 5px" icon="person_add_alt">
+                      <q-btn v-if="store.isIssuable(credential.id)" round color="primary" style="margin-left: 5px" icon="person_add_alt">
                         <q-tooltip>
                           Dieses Credential ausstellen
                         </q-tooltip>
@@ -53,7 +52,7 @@
                     <div style="text-align: right; display: flex">
 
                       <!-- TODO hide this button for users without permission -->
-                      <q-btn round color="primary" style="margin-left: 5px" icon="person_add_alt">
+                      <q-btn v-if="store.isIssuable(credential.id)" round color="primary" style="margin-left: 5px" icon="person_add_alt">
                         <q-tooltip>
                           Dieses Credential ausstellen
                         </q-tooltip>
