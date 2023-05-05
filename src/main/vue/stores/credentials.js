@@ -3,7 +3,7 @@ import {ref} from 'vue'
 import api from '../api'
 
 export const useCredentialStore = defineStore('credentials', () => {
-    const credentials = ref([])
+    let credentials = ref([])
     let selectedCredential = ref(null)
 
 
@@ -12,12 +12,29 @@ export const useCredentialStore = defineStore('credentials', () => {
         return new Promise((resolve, reject) => {
             api.credential.list().then(res => {
                 credentials.value = res.data
+                sortCredentials()
                 resolve()
             }).catch(() => {
                 credentials.value = []
                 reject()
             })
         })
+    }
+
+    // sort credential list (issuable)
+    function sortCredentials()
+    {
+        let issuableCreds = ref([])
+        for(let credential of credentials.value)
+        {
+            if(isIssuable(credential.id))
+            {
+                issuableCreds.value.push(credential)
+                credentials.value.splice(credentials.value.indexOf(credential),1)
+            }
+        }
+
+        credentials.value = [].concat(issuableCreds.value,credentials.value)
     }
 
     // returns whether this user can issue the credential with id
