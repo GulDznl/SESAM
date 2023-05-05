@@ -85,7 +85,7 @@
             <q-separator dark />
 
             <q-card-actions>
-              <q-btn flat>Ausstellen</q-btn>
+              <q-btn v-if="store.isIssuable(store.selectedCredential.id)" flat>Ausstellen</q-btn>
 
             </q-card-actions>
           </q-card>
