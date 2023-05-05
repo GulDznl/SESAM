@@ -24,8 +24,8 @@ public class InitializeDatabase implements InitializingBean {
     public void afterPropertiesSet() {
 
         // TODO uncomment and test this after user service is done
-        Users issuer1 = new Users("us1","Example","Example",0,"","example@telekom.de",12345,true,true,true);
-        Users issuer2 = new Users("us2","Exampl2","Exampl2",0,"","example2@telekom.de",54321,true,true,true);
+        // Users issuer1 = new Users("us1","Example","Example",0,"","example@telekom.de",12345,true,true,true);
+        // Users issuer2 = new Users("us2","Exampl2","Exampl2",0,"","example2@telekom.de",54321,true,true,true);
 
 
         credentialService.createCredential(Long.valueOf(1),"U-Example", "This credential is an example");//.addIssuer(issuer1);

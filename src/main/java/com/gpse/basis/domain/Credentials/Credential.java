@@ -48,7 +48,7 @@ public class Credential {
     // add user object to issuers list //
     public void addIssuer(Users newIssuer)
     {
-        //this.issuers.add(newIssuer);
+        this.issuers.add(newIssuer);
     }
 
     // remove issuer by username //
