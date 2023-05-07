@@ -13,13 +13,36 @@
           <div> Gebäudeplan</div>
         </div>
         <div class="col-9" v-else>
-          <q-list>
-            <div> Raum 1</div>
-            <div> Raum 2</div>
-            <div> Raum 3</div>
-            <div> Raum 4</div>
-            <div> Raum 5</div>
-          </q-list>
+          <q-scroll-area style="height: 60vh; width: 25vw">
+            <q-list>
+              <q-item v-for="room in rooms">
+                <q-card class="full-width">
+                  <q-card-section>
+                    <div style="display: flex; justify-content: space-between;">
+                      <div style="display: flex; align-items: center;">
+
+                        {{ room }}
+
+                      </div>
+                      <div style="text-align: right; display: flex">
+
+                        <q-btn
+                            @click=""
+                            round color="primary"
+                            style="margin-left: 5px"
+                            icon="edit">
+                          <q-tooltip>
+                            Diesen Raum bearbeiten
+                          </q-tooltip>
+                        </q-btn>
+
+                      </div>
+                    </div>
+                  </q-card-section>
+                </q-card>
+              </q-item>
+            </q-list>
+          </q-scroll-area>
         </div>
 
         <div class="col-3">
@@ -108,6 +131,7 @@
 
         <q-input v-model="configuration" style="width: 25vw" hint="Die Raumkonfiguration wird folgendermaßen aussehen" readonly autogrow/>
 
+        <!-- @click="saveRoom" -->
         <q-btn
             @click="saveRoom"
             :disabled="connectionLast"
@@ -126,6 +150,10 @@
 import {useCredentialStore} from "../stores/credentials";
 export default {
   name: "Floorplan",
+  async mounted() {
+    const response = await fetch('/api/rooms');
+    this.rooms = await response.json();
+  },
   setup() {
     const credentialStore = useCredentialStore()
     credentialStore.requestCredentials()
@@ -134,6 +162,7 @@ export default {
   },
   data () {
     return {
+      rooms: [],
       roomview: false,
       addRoomWindow: false,
       configuration: '',
@@ -180,6 +209,11 @@ export default {
       //TODO: Funktionalität den Raum abzuspeichern
       this.resetAddRoom();
       this.toggleAddRoom();
+    },
+    async syncRooms() {
+      const response = await fetch('/api/rooms');
+      this.rooms = await response.json();
+      alert("response: " + this.rooms);
     }
   }
 }
