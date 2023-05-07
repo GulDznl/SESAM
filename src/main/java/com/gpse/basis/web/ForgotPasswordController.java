@@ -1,7 +1,9 @@
 package com.gpse.basis.web;
 
+import com.gpse.basis.domain.Credentials.CredentialService;
 import com.gpse.basis.domain.Users.UserServiceImpl;
 import com.gpse.basis.domain.Users.UsersNotFoundException;
+import com.gpse.basis.domain.Users.UsersService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -16,7 +18,13 @@ import java.io.UnsupportedEncodingException;
 public class ForgotPasswordController {
 
     @Autowired
-    private UserServiceImpl usersService;
+    private UsersService service;
+
+    @Autowired
+    public ForgotPasswordController(UsersService service)
+    {
+        this.service = service;
+    }
 
     @GetMapping("/forgot_password")
     public String showForgotPasswordForm() {
@@ -27,7 +35,7 @@ public class ForgotPasswordController {
     public void processForgotPassword(HttpServletRequest request, Model model) {
         String email = request.getParameter("email");
         //String token = RandomString.make(30);
-        System.out.println(email);
+        System.out.println("email");
        // System.out.println(token);
         /*
         try {

@@ -38,7 +38,8 @@
 <script>
 import {useQuasar} from "quasar";
 import {ref} from "vue";
-import api from "../api"; //<1>
+import api from "../api";
+import {useForgotPasswordStore} from "@/main/vue/stores/forgotPassword"; //<1>
 
 
 /***
@@ -60,26 +61,30 @@ export default {
 
     setup () {
         const $q = useQuasar()
-
         const email = ref(null)
+        const forgotPasswordStore = useForgotPasswordStore()
+
+        function onSubmit () {
+            if (isValidEmail(email.value) === true) {
+                forgotPasswordStore.send(email.value)
+                $q.notify({
+                    color: 'green-4',
+                    textColor: 'white',
+                    icon: 'mail',
+                    message: 'Die Email zum Zurücksetzen ihres Kontos wurde abgeschickt.'
+                })
+            }
+        }
+        function onReset () {
+            email.value = null
+
+        }
 
         return {
             email,
-            onSubmit () {
-                if (isValidEmail(email.value) === true) {
-                    $q.notify({
-                        color: 'green-4',
-                        textColor: 'white',
-                        icon: 'mail',
-                        message: 'Die Email zum Zurücksetzen ihres Kontos wurde abgeschickt.'
-                    })
-                }
-            },
+            onSubmit,
+            onReset
 
-            onReset () {
-                email.value = null
-
-            }
         }
     }
 };

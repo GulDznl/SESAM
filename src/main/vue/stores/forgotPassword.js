@@ -2,8 +2,9 @@ import {defineStore} from 'pinia'
 import {ref} from 'vue'
 import api from '../api'
 
-export const useCredentialStore = defineStore('forgot_password', () => {
-
-
-    return
+export const useForgotPasswordStore = defineStore('forgot_password', () => {
+    function send(email) { //<2>
+        return api.forgotPassword.send(email)
+    }
+    return {send}
 })
