@@ -1,0 +1,33 @@
+package com.gpse.basis.domain.CredentialMapping;
+
+import com.gpse.basis.domain.Credentials.Credential;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+
+@Service
+public class CredentialMappingServiceImpl implements CredentialMappingService {
+
+    private final CredentialMappingRepository mappingRepository;
+@Autowired
+    public CredentialMappingServiceImpl(CredentialMappingRepository repo){
+        mappingRepository = repo;
+    }
+    @Override
+    public Optional<List<Credential>> getMappingListById(Long id) {
+        Optional<CredentialMapping> mapping = mappingRepository.findById(id);
+        Optional<List<Credential>> list = Optional.ofNullable(mapping.get().credentials);
+        return list;
+    }
+
+    @Override
+    public List<CredentialMapping> getAllMappings() {
+        final List<CredentialMapping> mappings = new ArrayList<>();
+        mappingRepository.findAll().forEach(mappings::add);
+        return mappings;
+    }
+}

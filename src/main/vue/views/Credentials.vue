@@ -49,14 +49,17 @@
 
 <script>
 import {useCredentialStore} from "../stores/credentials";
+import {useCredentialMappingStore} from "../stores/credentialMappings";
 
 export default {
   name: "Credentials",
   setup() {
     const credentialStore = useCredentialStore()
+    const mappingStore = useCredentialMappingStore()
     credentialStore.requestCredentials()
+    mappingStore.requestCredentialMappings()
 
-    return {credentialStore}
+    return {credentialStore,mappingStore}
   }
 }
 </script>
