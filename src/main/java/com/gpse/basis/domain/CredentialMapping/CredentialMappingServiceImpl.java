@@ -30,4 +30,11 @@ public class CredentialMappingServiceImpl implements CredentialMappingService {
         mappingRepository.findAll().forEach(mappings::add);
         return mappings;
     }
+
+    @Override
+    public CredentialMapping createCredentialMap(int id, String name) {
+    CredentialMapping newMap = new CredentialMapping(id,name);
+
+        return mappingRepository.save(newMap);
+    }
 }

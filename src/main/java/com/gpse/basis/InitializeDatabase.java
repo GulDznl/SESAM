@@ -1,6 +1,7 @@
 package com.gpse.basis;
 
 import com.gpse.basis.*;
+import com.gpse.basis.domain.CredentialMapping.CredentialMappingService;
 import com.gpse.basis.domain.CredentialScheme.CredentialSchemeAttribute;
 import com.gpse.basis.domain.CredentialScheme.CredentialSchemeAttributeService;
 import com.gpse.basis.domain.CredentialScheme.CredentialSchemeService;
@@ -18,15 +19,17 @@ public class InitializeDatabase implements InitializingBean {
 
     private final CredentialService credentialService;
     private final CredentialSchemeService credentialSchemeService;
+    private final CredentialMappingService credentialMappingService;
 
     private final CredentialSchemeAttributeService credentialSchemeAttributeService;
 
     @Autowired
     public InitializeDatabase(final CredentialService credentialService,final CredentialSchemeService credentialSchemeService,
-                              final CredentialSchemeAttributeService credentialSchemeAttributeService) {
+                              final CredentialSchemeAttributeService credentialSchemeAttributeService, final CredentialMappingService credentialMappingService) {
         this.credentialService = credentialService;
         this.credentialSchemeService = credentialSchemeService;
         this.credentialSchemeAttributeService = credentialSchemeAttributeService;
+        this.credentialMappingService = credentialMappingService;
     }
 
     @Override
@@ -56,6 +59,9 @@ public class InitializeDatabase implements InitializingBean {
         credentialService.createCredential(Long.valueOf(2),"T-Example", "This credential is another example",attributes,null);
         credentialService.createCredential(Long.valueOf(3),"ExampleTraining", "This is an example training credential", attributes,knownAttributes);
         credentialService.createCredential(Long.valueOf(4),"U-Member", "This is an U-Member example",attributes,null);
+
+        credentialMappingService.createCredentialMap(1,"Brandschutz");
+        credentialMappingService.createCredentialMap(2,"Erste Hilfe");
 
     }
 }

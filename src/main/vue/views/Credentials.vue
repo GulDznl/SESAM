@@ -5,6 +5,28 @@
       <div style="display: inline">
         <q-scroll-area style="height: 85vh; width: 25vw">
           <q-list>
+            <q-item  v-for="credentialM in credentialMappingStore.credentialMappings">
+              <q-card class="full-width">
+                <q-card-section>
+                  <div style="display: flex; justify-content: space-between;">
+                    <div
+                        style="display: flex; align-items: center;">
+
+                      {{ credentialM.name }}
+
+
+                    </div>
+                  </div>
+                </q-card-section>
+              </q-card>
+            </q-item>
+          </q-list>
+        </q-scroll-area>
+      </div>
+
+      <div style="display: inline">
+        <q-scroll-area style="height: 85vh; width: 25vw">
+          <q-list>
             <q-item v-for="credential in credentialStore.credentials">
               <q-card class="full-width">
                 <q-card-section>
@@ -55,11 +77,11 @@ export default {
   name: "Credentials",
   setup() {
     const credentialStore = useCredentialStore()
-    const mappingStore = useCredentialMappingStore()
+    const credentialMappingStore = useCredentialMappingStore()
     credentialStore.requestCredentials()
-    mappingStore.requestCredentialMappings()
+    credentialMappingStore.requestCredentialMappings()
 
-    return {credentialStore,mappingStore}
+    return {credentialStore,credentialMappingStore}
   }
 }
 </script>

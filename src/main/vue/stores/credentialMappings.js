@@ -3,11 +3,11 @@ import {ref} from 'vue'
 import api from '../api'
 
 export const useCredentialMappingStore = defineStore('credentialMappings', () => {
-    const mappings = ref([])
+    const credentialMappings = ref([])
 
     function addCredentialMapping() {
-        const newId = mappings.value.length + 1
-        mappings.value.push(
+        const newId = credentialMappings.value.length + 1
+        credentialMappings.value.push(
             {
 
                 id: newId,
@@ -19,11 +19,11 @@ export const useCredentialMappingStore = defineStore('credentialMappings', () =>
 
     function requestCredentialMapping(id){
         return new Promise((resolve, reject) => {
-            api.credential.get(id).then(res => {
-                mappings.value = res.data
+            api.credentialMapping.get(id).then(res => {
+                credentialMappings.value = res.data
                 resolve()
             }).catch(() => {
-                mappings.value = []
+                credentialMappings.value = []
                 reject()
             })
         })
@@ -33,11 +33,11 @@ export const useCredentialMappingStore = defineStore('credentialMappings', () =>
 
     function requestCredentialMappings() {
         return new Promise((resolve, reject) => {
-            api.credential.list().then(res => {
-                mappings.value = res.data
+            api.credentialMapping.list().then(res => {
+                credentialMappings.value = res.data
                 resolve()
             }).catch(() => {
-                mappings.value = []
+                credentialMappings.value = []
                 reject()
             })
         })
@@ -46,5 +46,5 @@ export const useCredentialMappingStore = defineStore('credentialMappings', () =>
 
 
 
-    return {mappings, addCredentialMapping,requestCredentialMappings,requestCredentialMapping}
+    return {credentialMappings, addCredentialMapping,requestCredentialMappings,requestCredentialMapping}
 })

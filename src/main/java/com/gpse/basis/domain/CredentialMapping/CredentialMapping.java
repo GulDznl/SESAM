@@ -17,17 +17,43 @@ public class CredentialMapping {
     private int id;
 
 
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
     @Column
     private String name;
+
+
+
     @OneToMany
     List<Credential> credentials = new ArrayList<>();
 
     protected CredentialMapping(){
     }
 
-    public CredentialMapping(int id, String name, List<Credential> credentials){
+    public CredentialMapping(int id, String name){
         this.id = id;
         this.name = name;
-        this.credentials = credentials;
+    }
+
+    public List<Credential> getCredentials() {
+        return credentials;
+    }
+
+    public void addCredential(Credential credential) {
+        credentials.add(credential);
     }
 }
