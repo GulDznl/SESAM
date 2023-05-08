@@ -6,39 +6,42 @@
         <q-scroll-area style="height: 85vh; width: 25vw">
           <q-list>
             <q-item v-for="credentialScheme in credentialSchemeStore.credentialSchemes">
-              <q-card class="full-width">
-                <q-card-section>
-                  <div style="display: flex; justify-content: space-between;">
-                    <div
-                        style="display: flex; align-items: center;">
+<!--              <q-card class="full-width">-->
+<!--                <q-card-section>-->
+<!--                &lt;!&ndash;          <div v-for="credentialScheme in credentialSchemeStore.credentialSchemes">&ndash;&gt;-->
 
-                      {{ credentialScheme.name }}
-                      {{ credentialScheme.id }}
-
-
-                    </div>
-                    <div style="text-align: right; display: flex">
-
-                      <q-btn round color="primary" style="margin-left: 5px" icon="add_alt">
-                        <q-tooltip>
-                          Neues Credential erstellen
-                        </q-tooltip>
-                      </q-btn>
-
-                      <q-btn @click="schemeId=credentialScheme.id; component='SchemeInfo'" round color="primary" style="margin-left: 5px"
-                             icon="info"/>
-<!--                      component='SchemeInfo'-->
-                    </div>
-                  </div>
-                </q-card-section>
-              </q-card>
-
+               <div>
+                  <q-btn outlined rounded :stretch="true"
+                         @click="selectedCredentialScheme = credentialScheme" color="primary" class="full-width">
+                    {{ credentialScheme.name }}
+                  </q-btn>
+                </div>
+<!--                </q-card-section>-->
+<!--              </q-card>-->
             </q-item>
           </q-list>
         </q-scroll-area>
       </div>
-      <div>
-        <component :is="component" :scheme="schemeId"/>
+      <div style="text-align:center;">
+        <div v-if="selectedCredentialScheme">
+<div>Schema {{selectedCredentialScheme.name}}</div>
+          <div>Hier gibt es die Möglichkeit eine neue Crdentialdefinition zu erstellen:</div>
+          <q-input outlined rounded v-model="inputData[index]" type="text" label="Name des neuen Credentials"/>
+          <div v-for="(attribute, index) in selectedCredentialScheme.credentialSchemeAttributes">
+            <div v-if="'LocalDate' == attribute.dataType">
+              <q-input outlined rounded :id="attribute.id" v-model="inputData[index]" type="date">
+                <label>{{ attribute.clientRepresentation }}</label></q-input>
+            </div>
+            <div v-else>
+              <q-input outlined rounded :id="attribute.id" v-model="inputData[index]" type="text">
+                <div style="text-align:center;"><label>{{ attribute.clientRepresentation }}</label></div>
+              </q-input>
+            </div>
+          </div>
+          <q-btn unelevated rounded :for="attribute" @click="" color="primary">Neue Credential-Definition erstellen
+          </q-btn>
+          <!--      <button @click="">Credential ausstellen</button>-->
+        </div>
       </div>
     </div>
 
@@ -55,11 +58,12 @@ export default {
   name: "CredentialSchemes",
   components: {SchemeInfo, SchemeStartPage},
   data() {
-    return {component: "SchemeStartPage", schemeId: 0};
+    return {
+      selectedCredentialScheme: null,
+      inputData: []
+    };
   },
-  methods: {
-
-  },
+  methods: {},
   setup() {
     const credentialSchemeStore = useCredentialSchemeStore()
     credentialSchemeStore.requestCredentialSchemes()
