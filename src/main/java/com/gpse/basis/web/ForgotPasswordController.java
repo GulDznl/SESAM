@@ -9,7 +9,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
-
 import java.io.UnsupportedEncodingException;
 
 @RestController
@@ -32,17 +31,21 @@ public class ForgotPasswordController {
     }
 
     @PostMapping("/forgot_password")
-    public void processForgotPassword(HttpServletRequest request, Model model) {
+    public void processForgotPassword(@RequestBody String email) {
+        System.out.println(email);
+    }
+    /*public void processForgotPassword(HttpServletRequest request, Model model) {
         String email = request.getParameter("email");
         //String token = RandomString.make(30);
-        System.out.println("email");
+        System.out.println(email);
        // System.out.println(token);
-        /*
+
         try {
             usersService.updateResetPasswordToken(token, email);
             String resetPasswordLink = Utility.getSiteURL(request) + "/reset_password?token=" + token;
             sendEmail(email, resetPasswordLink);
-            model.addAttribute("message", "We have sent a reset password link to your email. Please check.");
+            model.addAttribute("message", "We have sent a rese
+          password link to your email. Please check.");
 
         } catch (UsersNotFoundException ex) {
             model.addAttribute("error", ex.getMessage());
@@ -50,8 +53,8 @@ public class ForgotPasswordController {
             model.addAttribute("error", "Error while sending email");
         } catch (UsersNotFoundException e) {
             throw new RuntimeException(e);
-        }*/
-    }
+        }
+    }*/
 
     public void sendEmail(){
 

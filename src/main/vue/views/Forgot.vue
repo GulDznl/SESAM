@@ -76,7 +76,7 @@ export default {
             }
         }
         function onReset () {
-            email.value = null
+    //        email.value = null
 
         }
 

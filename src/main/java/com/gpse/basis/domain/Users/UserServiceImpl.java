@@ -1,7 +1,7 @@
 package com.gpse.basis.domain.Users;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+// import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,12 +25,13 @@ public class UserServiceImpl implements UsersService {
     public Users getByResetPasswordToken(String token) {
         return usersRepo.findByResetPasswordToken(token);
     }
-    @Override
-    public void updatePassword(Users users, String newPassword) {
+    /*@Override
+        public void updatePassword(Users users, String newPassword) {
         BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
         String encodedPassword = passwordEncoder.encode(newPassword);
         users.setPassword(encodedPassword);
         users.setResetPasswordToken(null);
         usersRepo.save(users);
-    }
+    }*/
+    public void updatePassword(Users users, String newPassword) {}
 }
