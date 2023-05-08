@@ -43,7 +43,7 @@ public class ForgotPasswordController {
     /*public void processForgotPassword(@RequestBody String email) {
         System.out.println(email);
     }*/
-    public void processForgotPassword(@RequestBody String email, Model model) {
+    public void processForgotPassword(@RequestBody String email, HttpServletRequest request, Model model) {
         //String email = request.getParameter("email");
         String token = usingRandomUUID();
         System.out.println(email);
@@ -51,23 +51,17 @@ public class ForgotPasswordController {
 
         try {
             service.updateResetPasswordToken(token, email);
-            String resetPasswordLink = Utility.getSiteURL(request) + "/reset_password?token=" + token;
-            sendEmail(email, resetPasswordLink);
+            //Den gesamten Link der Anfrage kopieren für die Email die versendet wird.
+            String resetPasswordLink = String.valueOf(request.getRequestURL()) + "/reset_password?token=" + token;
+            System.out.println("§asf");
+            //sendEmail(email, resetPasswordLink);
             model.addAttribute("message", "We have sent a reset password link to your email. Please check.");
 
         } catch (UsersNotFoundException ex) {
+            System.out.println("Fehler User nicht gefunden");
             model.addAttribute("error", ex.getMessage());
-        } catch (UnsupportedEncodingException e) {
-            model.addAttribute("error", "Error while sending email");
-        } catch (UsersNotFoundException e) {
-            throw new RuntimeException(e);
         }
     }
-
-    public void sendEmail(){
-
-    }
-
 
     @GetMapping("/reset_password")
     public String showResetPasswordForm() {
