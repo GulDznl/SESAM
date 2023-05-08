@@ -1,0 +1,13 @@
+package com.gpse.basis.domain.Users;
+
+import org.apache.catalina.User;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.CrudRepository;
+
+import java.util.Optional;
+
+public interface UsersRepository extends CrudRepository<Users, String> {
+
+    @Query("SELECT u from Users u WHERE u.email = ?1")
+    Optional<Users> findByMail(String email);
+}

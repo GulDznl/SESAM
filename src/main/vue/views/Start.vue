@@ -1,32 +1,78 @@
 <template>
   <div class="login-container">
     <h2>Willkommen bei SESAM!</h2>
-    <form>
-      <label for="email">E-Mail-Adresse</label>
-      <input type="email" id="email" required>
-      <label for="password">Passwort</label>
-      <div class="password-container">
-        <input type="password" id="password" required>
-        <button type="submit" class="submit-button">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-        </button>
+      <div class="row-auto q-ma-sm">
+          <q-input v-model="username" label="Benutzername"/>
+          <q-input v-model="password" type="password" label="Passwort"/>
+          <div class="row-auto">
+              <div class="col q-mt-sm">
+                  <q-btn style="" label="Anmelden" @click="login()" color="primary"
+                         class="row-auto q-ma-xs"></q-btn>
+              </div>
+          </div>
       </div>
-    </form>
     <div class="links">
-      <div class="register-link">
-        <a href="#">Registrieren</a>
-      </div>
-
-      <div class="forgot-password-link">
-        <a href="#">Passwort vergessen?</a>
-      </div>
+        <div>
+            <q-btn style="margin-left: 5%; width: 130px; padding-inline: 0" no-caps flat
+                   label="Registrieren" color="primary"
+                   @click="$router.push('register')">
+            </q-btn>
+        </div>
+        <div class="forgot-password-link">
+            <a href="#">Passwort vergessen?</a>
+        </div>
     </div>
   </div>
 </template>
 
 <script>
+import {useQuasar} from "quasar";
+import {ref} from "vue";
+import {useUserStore} from "@/main/vue/stores/users";
+import {useRouter} from "vue-router";
+import router from "@/main/vue/router";
+
 export default {
-  name: "Start"
+    name: "Start",
+    methods: {
+        router() {
+            return router
+        }
+    },
+
+
+    setup() {
+        const $q = useQuasar()
+        const router = useRouter()
+        const username = ref('')
+        const password = ref('')
+
+        const userStore = useUserStore()
+
+
+        function login() {
+            console.log(username.value);
+            console.log(password.value);
+            userStore.requestToken({
+                username: username.value,
+                password: password.value
+            }).then(() => {
+                router.go(-1)
+            }).catch(() => {
+                $q.notify({
+                    type: 'negative',
+                    message: 'Login Fehlgeschlagen',
+                    caption: 'Falsches Passwort oder Benutzername'
+                })
+            })
+
+        }
+
+
+        return {username, password, login}
+
+
+    }
 };
 </script>
 

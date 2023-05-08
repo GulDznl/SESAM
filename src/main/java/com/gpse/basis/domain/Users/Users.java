@@ -1,13 +1,20 @@
 package com.gpse.basis.domain.Users;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.security.core.userdetails.UserDetails;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 
 /** Entität User. */
 @Entity
-public class Users implements UsersDetails {
+public class Users implements UserDetails {
+
+    private static final long serialVersionUID = 0L;
 
     @Id
     @Column
@@ -37,6 +44,10 @@ public class Users implements UsersDetails {
     das Passwort darf nicht in einem JSON-Objekt serialisiert werden.
     */
     private String password;
+
+    @JsonIgnore
+    @ElementCollection(fetch = FetchType.EAGER)
+    private List<String> roles;
 
     @Column
     /* email des Users. */
@@ -99,12 +110,23 @@ public class Users implements UsersDetails {
         this.isEditor = isEditor;
     }
 
+    @Override
     public String getUsername() {
         return username;
     }
 
     public void setUsername(String username) {
         this.username = username;
+    }
+
+    @Override
+    public boolean isAccountNonExpired() {
+        return false;
+    }
+
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        return AuthorityUtils.createAuthorityList(roles.toArray(new String[0]));
     }
 
     public String getFirstname() {
@@ -177,6 +199,11 @@ public class Users implements UsersDetails {
     }
 
     @JsonIgnore
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    @JsonIgnore
     @Override
     public boolean isAccountNonLocked() {
         return true;
@@ -184,7 +211,20 @@ public class Users implements UsersDetails {
 
     @JsonIgnore
     @Override
+    public boolean isCredentialsNonExpired() {
+        return true;
+    }
+
+    @JsonIgnore
+    @Override
     public boolean isEnabled() {
         return true;
+    }
+
+    public void addRole(String role) {
+        if (roles == null) {
+            this.roles = new ArrayList<>();
+        }
+        this.roles.add(role);
     }
 }
