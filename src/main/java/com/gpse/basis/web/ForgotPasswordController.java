@@ -10,6 +10,15 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import java.io.UnsupportedEncodingException;
+import java.util.Scanner;
+import java.util.UUID;
+
+
+
+
+
+
+
 
 @RestController
 @CrossOrigin
@@ -31,30 +40,29 @@ public class ForgotPasswordController {
     }
 
     @PostMapping("/forgot_password")
-    public void processForgotPassword(@RequestBody String email) {
+    /*public void processForgotPassword(@RequestBody String email) {
         System.out.println(email);
-    }
-    /*public void processForgotPassword(HttpServletRequest request, Model model) {
-        String email = request.getParameter("email");
-        //String token = RandomString.make(30);
+    }*/
+    public void processForgotPassword(@RequestBody String email, Model model) {
+        //String email = request.getParameter("email");
+        String token = usingRandomUUID();
         System.out.println(email);
-       // System.out.println(token);
+        System.out.println(token);
 
         try {
-            usersService.updateResetPasswordToken(token, email);
+            service.updateResetPasswordToken(token, email);
             String resetPasswordLink = Utility.getSiteURL(request) + "/reset_password?token=" + token;
             sendEmail(email, resetPasswordLink);
-            model.addAttribute("message", "We have sent a rese
-          password link to your email. Please check.");
+            model.addAttribute("message", "We have sent a reset password link to your email. Please check.");
 
         } catch (UsersNotFoundException ex) {
             model.addAttribute("error", ex.getMessage());
-        } catch (UnsupportedEncodingException | MessagingException e) {
+        } catch (UnsupportedEncodingException e) {
             model.addAttribute("error", "Error while sending email");
         } catch (UsersNotFoundException e) {
             throw new RuntimeException(e);
         }
-    }*/
+    }
 
     public void sendEmail(){
 
@@ -70,6 +78,18 @@ public class ForgotPasswordController {
     @PostMapping("/reset_password")
     public String processResetPassword() {
         return null;
+
+    }
+
+    /***
+     * usingRandomUUID erstellt einen zufaelligen String
+     * @return ein zufaelliger String mit Laenge 32
+     */
+    static String usingRandomUUID() {
+
+        UUID randomUUID = UUID.randomUUID();
+
+        return randomUUID.toString().replaceAll("-", "");
 
     }
 }
