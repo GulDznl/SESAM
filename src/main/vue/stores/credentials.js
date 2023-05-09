@@ -5,15 +5,22 @@ import api from '../api'
 export const useCredentialStore = defineStore('credentials', () => {
     const credentials = ref([])
 
-    function addCredential() {
+
+    function requestSaveCredential(credential){
+        return new Promise((resolve, reject) => {
+            api.credential.save(credential).then(res => {
+                credential = res.data
+                //credentials aktuelisieren?
+                resolve()
+            }).catch(() => {
+                reject()
+            })
+        })
+    }
+    function addCredential(credential) {
         const newId = credentials.value.length + 1
         credentials.value.push(
-            {
-
-                id: newId,
-                name: "credential"
-
-            }
+       credential
         )
     }
 
@@ -46,5 +53,5 @@ export const useCredentialStore = defineStore('credentials', () => {
 
 
 
-    return {credentials, addCredential,requestCredentials,requestCredential}
+    return {credentials, addCredential,requestCredentials,requestCredential,requestSaveCredential}
 })

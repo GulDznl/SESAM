@@ -25,22 +25,22 @@
       <div style="text-align:center;">
         <div v-if="selectedCredentialScheme">
 <div>Schema {{selectedCredentialScheme.name}}</div>
-          <div>Hier gibt es die Möglichkeit eine neue Crdentialdefinition zu erstellen:</div>
-          <q-input outlined rounded v-model="inputData[index]" type="text" label="Name des neuen Credentials"/>
+          <div>Hier gibt es die Möglichkeit eine neue Credentialdefinition zu erstellen:</div>
+          <q-input outlined rounded v-model="inputData[0]" type="text" label="Name des neuen Credentials"/>
           <div v-for="(attribute, index) in selectedCredentialScheme.credentialSchemeAttributes">
             <div v-if="'LocalDate' == attribute.dataType">
-              <q-input outlined rounded :id="attribute.id" v-model="inputData[index]" type="date">
+              <q-input outlined rounded :id="attribute.id" v-model="inputData[index+1]" type="date">
                 <label>{{ attribute.clientRepresentation }}</label></q-input>
             </div>
             <div v-else>
-              <q-input outlined rounded :id="attribute.id" v-model="inputData[index]" type="text">
+              <q-input outlined rounded :id="attribute.id" v-model="inputData[index+1]" type="text">
                 <div style="text-align:center;"><label>{{ attribute.clientRepresentation }}</label></div>
               </q-input>
             </div>
           </div>
-          <q-btn unelevated rounded :for="attribute" @click="" color="primary">Neue Credential-Definition erstellen
+          <q-btn unelevated rounded :for="attribute" @click="createCredential" color="primary">Neue Credential-Definition erstellen
           </q-btn>
-          <!--      <button @click="">Credential ausstellen</button>-->
+          <div>loooooool</div>
         </div>
       </div>
     </div>
@@ -51,24 +51,47 @@
 
 <script>
 import {useCredentialSchemeStore} from "../../stores/credentialSchemes";
-import SchemeInfo from "./SchemeInfo.vue"
-import SchemeStartPage from "./SchemeStartPage.vue"
+import {useCredentialStore} from "@/main/vue/stores/credentials";
+import {ref} from "vue";
 
 export default {
   name: "CredentialSchemes",
-  components: {SchemeInfo, SchemeStartPage},
   data() {
     return {
       selectedCredentialScheme: null,
-      inputData: []
+      inputData: [],
     };
   },
-  methods: {},
+  methods: {
+     async createCredential() {
+       const credential = ref({
+         id:"1",
+         name: this.inputData[0],
+         attributes:[]
+       })
+       const att=[];
+      // attributes.push({
+      //   attribute: attribute,
+      //   value: this.inputData[0]
+      // });
+      let i = 1;
+      for (const attribute of this.selectedCredentialScheme.credentialSchemeAttributes) {
+        const newAtt = {id: 234,name: attribute.name, dataType: attribute.dataType,credentialAttributeValue: "testhier"}
+       att.push(newAtt);
+        i = i + 1;
+      }
+      credential.attributes = att;
+       alert("angekommen3")
+      this.credentialStore.requestSaveCredential(credential)
+       alert("angekommen4")
+    }
+  },
   setup() {
     const credentialSchemeStore = useCredentialSchemeStore()
+    const credentialStore = useCredentialStore()
     credentialSchemeStore.requestCredentialSchemes()
 
-    return {credentialSchemeStore}
+    return {credentialSchemeStore, credentialStore}
   }
 }
 </script>

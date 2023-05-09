@@ -6,6 +6,7 @@ import com.gpse.basis.domain.CredentialScheme.CredentialSchemeAttribute;
 import com.gpse.basis.domain.CredentialScheme.CredentialSchemeAttributeService;
 import com.gpse.basis.domain.CredentialScheme.CredentialSchemeService;
 import com.gpse.basis.domain.Credentials.Credential;
+import com.gpse.basis.domain.Credentials.CredentialAttribute;
 import com.gpse.basis.domain.Credentials.CredentialService;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,11 +35,9 @@ public class InitializeDatabase implements InitializingBean {
 
     @Override
     public void afterPropertiesSet() {
-        ArrayList<String> attributes = new ArrayList<>();
-        attributes.add("Vorname");
-        attributes.add("Nachname");
-        ArrayList<String> knownAttributes = new ArrayList<>();
-        knownAttributes.add("Training: Brandschutz");
+        ArrayList<CredentialAttribute> attributes = new ArrayList<>();
+        CredentialAttribute newAttribute = new CredentialAttribute("Vorname",null,"String");
+        attributes.add(newAttribute);
 
         List<CredentialSchemeAttribute> credentialSchemeAttributes = new ArrayList<>();
         credentialSchemeAttributes.add(credentialSchemeAttributeService.create("id", "String", "ID"));
@@ -53,12 +52,14 @@ public class InitializeDatabase implements InitializingBean {
         credentialSchemeAttributes2.add(credentialSchemeAttributeService.create("type_of_training", "String", "Trainingstyp"));
         credentialSchemeAttributes2.add(credentialSchemeAttributeService.create("expiration_date", "LocalDate", "Ablaufdatum"));
 
-        credentialSchemeService.createCredentialScheme(1,"T-MEMBER",attributes, credentialSchemeAttributes);
-        credentialSchemeService.createCredentialScheme(34,"T-TRAINING",attributes, credentialSchemeAttributes2);
-        credentialService.createCredential(Long.valueOf(1),"U-Example", "This credential is an example", attributes, null);
-        credentialService.createCredential(Long.valueOf(2),"T-Example", "This credential is another example",attributes,null);
-        credentialService.createCredential(Long.valueOf(3),"ExampleTraining", "This is an example training credential", attributes,knownAttributes);
-        credentialService.createCredential(Long.valueOf(4),"U-Member", "This is an U-Member example",attributes,null);
+        credentialSchemeService.createCredentialScheme(1,"T-MEMBER",null, credentialSchemeAttributes);
+        credentialSchemeService.createCredentialScheme(34,"T-TRAINING",null, credentialSchemeAttributes2);
+        credentialService.createNewCredential(1L,"U-Example", "This credential is an example", null);
+        credentialService.createNewCredential(2L,"T-Example", "This credential is another example",null);
+        CredentialAttribute newAttributewithValue = new CredentialAttribute("Training","Brandschutz","String");
+        attributes.add(newAttributewithValue);
+        credentialService.createNewCredential(3L,"ExampleTraining", "This is an example training credential", null);
+        credentialService.createNewCredential(Long.valueOf(4),"U-Member", "This is an U-Member example",null);
 
         credentialMappingService.createCredentialMap(1,"Brandschutz");
         credentialMappingService.createCredentialMap(2,"Erste Hilfe");

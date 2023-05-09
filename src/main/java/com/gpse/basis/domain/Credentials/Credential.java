@@ -28,12 +28,8 @@ public class Credential {
     @Column
     private String description;
 
-    @ElementCollection
-    private List<String> attribute= new ArrayList<>();
-
-
-    @ElementCollection
-    private List<String> knownAttribute = new ArrayList<>();
+    @OneToMany
+    List<CredentialAttribute> attributes = new ArrayList<>();
 
     @OneToMany
     List<CredentialAttribute> credentialAttributes = new ArrayList<>();
@@ -43,10 +39,8 @@ public class Credential {
 
     }
 
-    public Credential(final Long id, final String name, final String description, ArrayList<String> attribute,
-                      ArrayList<String> knownAttribute){
-        this.attribute = attribute;
-        this.knownAttribute = knownAttribute;
+    public Credential(final Long id, final String name, final String description, ArrayList<CredentialAttribute> attribute){
+        this.attributes = attribute;
         this.id = id;
         this.name = name;
         this.description = description;
@@ -97,22 +91,6 @@ public class Credential {
 
     public void setDescription(String description) {
         this.description = description;
-    }
-
-    public List<String> getAttribute() {
-        return attribute;
-    }
-
-    public void setAttribute(List<String> attribute) {
-        this.attribute = attribute;
-    }
-
-    public List<String> getKnownAttribute() {
-        return knownAttribute;
-    }
-
-    public void setKnownAttribute(List<String> knownAttribute) {
-        this.knownAttribute = knownAttribute;
     }
 
     public List<CredentialAttribute> getCredentialAttributes() {

@@ -19,7 +19,8 @@ public interface CredentialService {
     Optional<Credential> getCredentialById(Long id);
 
     // Inserts a new credential definition into the database //
-    Credential createCredential(Long id, String name, String description, ArrayList<String> attributes, ArrayList<String> knownAttributes);
+    Credential createNewCredential(Long id, String name, String description, ArrayList<CredentialAttribute> attributes);
 
     Credential createCredential(CredentialScheme credentialScheme, List<Pair<CredentialSchemeAttribute, Object>> attributes);
+
 }

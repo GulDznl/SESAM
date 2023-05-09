@@ -4,6 +4,7 @@ import com.gpse.basis.domain.CredentialScheme.CredentialSchemeAttribute;
 import com.gpse.basis.domain.Credentials.Credential;
 import com.gpse.basis.domain.Credentials.CredentialService;
 import com.gpse.basis.domain.Rest.IssueCredentialController;
+import com.gpse.basis.web.cmd.CredentialCmd;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.util.Pair;
 import org.springframework.web.bind.annotation.*;
@@ -61,5 +62,10 @@ public class CredentialsController
         String response = issueCredentialController.issueCredential(credential);
 
         return response;
+    }
+
+    @PostMapping("/credentials")
+    public Credential store(@RequestBody CredentialCmd credentialeCmd) { //<5>
+        return service.createNewCredential(credentialeCmd.getId(), credentialeCmd.getName(),"",credentialeCmd.getAttributes());
     }
 }
