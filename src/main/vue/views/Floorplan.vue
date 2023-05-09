@@ -205,15 +205,41 @@ export default {
       this.resetAddRoom();
       this.toggleAddRoom();
     },
-    saveRoom() {
-      //TODO: Funktionalität den Raum abzuspeichern
+    async saveRoom() {
+      //Demo config
+      const demoConfig =
+          {
+        "description" : "please present a non-expired t-member or u-member credential for this demo room T.10x",
+        "requestedPredicates" : {
+          "expiration_date": {
+            "name": "expiration_date",
+            "predicateType": ">",
+            "predicateValue": "$TODAY-YYYYMMDD",
+            "restrictions": [
+              { "credentialDefinitionId": "$T-MEMBER"},
+              { "credentialDefinitionId": "$U-MEMBER"}
+            ]
+          }
+        }
+      };
+
+
+      const demoRoom = {
+        "roomName": this.roomIdentifier,
+        "config": JSON.stringify(demoConfig)
+      }
+
+      const response = await fetch('/api/addRoom', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(demoRoom)
+      });
       this.resetAddRoom();
       this.toggleAddRoom();
     },
     async syncRooms() {
       const response = await fetch('/api/rooms');
       this.rooms = await response.json();
-      alert("response: " + this.rooms);
     }
   }
 }

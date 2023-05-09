@@ -3,7 +3,7 @@ import org.springframework.http.MediaType;
 import org.springframework.web.reactive.function.client.WebClient;
 
 import static org.springframework.web.reactive.function.client.ExchangeFilterFunctions.basicAuthentication;
-public class GetRoomsController {
+public class RestRoomsController {
 
     WebClient client = WebClient.builder()
             .baseUrl("https://sesam.gp-se.de:3090")
@@ -24,6 +24,20 @@ public class GetRoomsController {
 
         return resultGet;
 
+    }
+
+    public String addRoom(String roomName, String config) {
+
+         String resultPost = client.post()
+                         .uri("/api/proof/config/" + roomName)
+                         .contentType(MediaType.APPLICATION_JSON)
+                         .accept(MediaType.TEXT_PLAIN)
+                         .bodyValue(config)
+                         .retrieve()
+                         .bodyToMono(String.class)
+                         .block();
+
+        return resultPost;
     }
 
 }
