@@ -53,13 +53,13 @@ public class InitializeDatabase implements InitializingBean {
         credentialSchemeAttributes2.add(credentialSchemeAttributeService.create("expiration_date", "LocalDate", "Ablaufdatum"));
 
         credentialSchemeService.createCredentialScheme(1,"T-MEMBER",null, credentialSchemeAttributes);
-        credentialSchemeService.createCredentialScheme(34,"T-TRAINING",null, credentialSchemeAttributes2);
-        credentialService.createNewCredential(1L,"U-Example", "This credential is an example", null);
-        credentialService.createNewCredential(2L,"T-Example", "This credential is another example",null);
+        credentialSchemeService.createCredentialScheme(2,"T-TRAINING",null, credentialSchemeAttributes2);
+        credentialService.createNewCredential("U-Example", "This credential is an example", null);
+        credentialService.createNewCredential("T-Example", "This credential is another example",null);
         CredentialAttribute newAttributewithValue = new CredentialAttribute("Training","Brandschutz","String");
         attributes.add(newAttributewithValue);
-        credentialService.createNewCredential(3L,"ExampleTraining", "This is an example training credential", null);
-        credentialService.createNewCredential(Long.valueOf(4),"U-Member", "This is an U-Member example",null);
+        credentialService.createNewCredential("ExampleTraining", "This is an example training credential", null);
+        credentialService.createNewCredential("U-Member", "This is an U-Member example",null);
 
         credentialMappingService.createCredentialMap(1,"Brandschutz");
         credentialMappingService.createCredentialMap(2,"Erste Hilfe");

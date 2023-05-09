@@ -15,6 +15,7 @@ public class Credential {
     private CredentialScheme scheme;
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column
     private Long id;
 
@@ -39,9 +40,8 @@ public class Credential {
 
     }
 
-    public Credential(final Long id, final String name, final String description, ArrayList<CredentialAttribute> attribute){
+    public Credential( final String name, final String description, ArrayList<CredentialAttribute> attribute){
         this.attributes = attribute;
-        this.id = id;
         this.name = name;
         this.description = description;
     }

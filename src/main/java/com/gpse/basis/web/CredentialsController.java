@@ -66,6 +66,6 @@ public class CredentialsController
 
     @PostMapping("/credentials")
     public Credential store(@RequestBody CredentialCmd credentialeCmd) { //<5>
-        return service.createNewCredential(credentialeCmd.getId(), credentialeCmd.getName(),"",credentialeCmd.getAttributes());
+        return service.createNewCredential( credentialeCmd.getName(),"",credentialeCmd.getAttributes());
     }
 }

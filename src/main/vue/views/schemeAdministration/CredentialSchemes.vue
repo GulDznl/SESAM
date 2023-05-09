@@ -65,7 +65,6 @@ export default {
   methods: {
      async createCredential() {
        const credential = ref({
-         id:"1",
          name: this.inputData[0],
          attributes:[]
        })
@@ -76,7 +75,7 @@ export default {
       // });
       let i = 1;
       for (const attribute of this.selectedCredentialScheme.credentialSchemeAttributes) {
-        const newAtt = {id: 234,name: attribute.name, dataType: attribute.dataType,credentialAttributeValue: "testhier"}
+        const newAtt = {name: attribute.name, dataType: attribute.dataType,credentialAttributeValue: "testhier"}
        att.push(newAtt);
         i = i + 1;
       }
