@@ -82,9 +82,10 @@ export default {
         const email = ref('')
         const password = ref('')
         const passwordRepeat = ref('')
-        let isAdmin = false;
-        let isIssuer = false;
-        let isEditor = false;
+        const isAdmin = ref(false)
+        const isIssuer = ref(false)
+        const isEditor = ref(false)
+        let roles = [];
 
         let group = ref([])
         let options = [
@@ -130,19 +131,6 @@ export default {
                 return;
             }
 
-            for(let i = 0; i < group.value.length; i++){
-                if(group.value[i] === 'op1'){
-                    isEditor = true;
-                }
-                if(group.value[i] === 'op2'){
-                    isIssuer = true;
-                }
-                if(group.value[i] === 'op3'){
-                    isAdmin = true;
-                }
-            }
-
-
             const newUser = {
                 username: email.value.toLowerCase(),
                 firstname: firstName.value,
@@ -151,10 +139,28 @@ export default {
                 password: password.value,
                 email: email.value.toLowerCase(),
                 phoneNumber: 0,
-                isAdmin: isAdmin.value,
-                isIssuer: isIssuer.value,
-                isEditor: isEditor.value
+                isAdmin: false,
+                isIssuer: false,
+                isEditor: false,
+                roles: []
             }
+
+            for(let i = 0; i < group.value.length; i++){
+                if(group.value[i] === 'op1'){
+                    newUser.isEditor = true;
+                    newUser.roles.push("EDITOR");
+                }
+                if(group.value[i] === 'op2'){
+                    newUser.isIssuer = true;
+                    newUser.roles.push("ISSUER");
+                }
+                if(group.value[i] === 'op3'){
+                    newUser.isAdmin = true;
+                    newUser.roles.push("ADMIN");
+                }
+            }
+
+
 
             return axios.post('/api/users', newUser).then(res => {
                 router.go(-1)

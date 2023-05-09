@@ -11,5 +11,5 @@ public interface UsersService extends UserDetailsService {
                      String password, String email,
                      int phoneNumber, boolean isAdmin,
                      boolean isIssuer, boolean isEditor,
-                     String[] roles);
+                     String... roles);
 }

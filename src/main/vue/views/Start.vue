@@ -51,13 +51,11 @@ export default {
 
 
         function login() {
-            console.log(username.value);
-            console.log(password.value);
             userStore.requestToken({
                 username: username.value,
                 password: password.value
             }).then(() => {
-                router.go(-1)
+                router.push('/credentials')
             }).catch(() => {
                 $q.notify({
                     type: 'negative',
