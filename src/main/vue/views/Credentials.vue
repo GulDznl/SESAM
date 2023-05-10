@@ -1,11 +1,10 @@
 <template>
-
   <!-- if the credential list is empty -->
-  <div v-if="store.credentials.length == 0" style = "text-align: center; background-color: #f36363">
+  <div v-if="credentialStore.credentials.length === 0" style = "text-align: center; background-color: #f36363">
     Keine Credentials gefunden
   </div>
 
-  <!-- else -->
+<!--  &lt;!&ndash; else &ndash;&gt;-->
   <div v-else>
     <div class="row">
       <div style="display: inline">
@@ -38,28 +37,14 @@
         </div>
         </q-scroll-area>
 
-
-<!--        <q-scroll-area style="height: 85vh; width: 25vw">-->
-<!--          <q-list>-->
-<!--            <q-item :clickable="true" @click="selectedCredentialMapping = null" colo>-->
-<!--              Alle Credentials-->
-<!--            </q-item>-->
-<!--            <q-item  v-for="credentialM in credentialMappingStore.credentialMappings" :clickable="true" @click="selectedCredentialMapping = credentialM">-->
-<!--                      {{ credentialM.name }}-->
-<!--            </q-item>-->
-<!--            <q-page-sticky>-->
-<!--              <q-btn fab icon="add" color="primary" @click="addMappingPrompt" />-->
-<!--            </q-page-sticky>-->
-<!--          </q-list>-->
-<!--        </q-scroll-area>-->
       </div>
 
       <div v-if="selectedCredentialMapping == null">
       <div style="display: inline">
         <q-scroll-area style="height: 85vh; width: 25vw">
           <q-list>
-            <q-item v-for="credential in store.credentials">
-              <q-card v-if="store.selectedCredential != null && store.selectedCredential.id == credential.id" class="full-width" style="background-color: #e5e5e5; height: 70px" @click = "store.credentialClickedHandler(credential.id)">
+            <q-item v-for="credential in credentialStore.credentials">
+              <q-card v-if="credentialStore.selectedCredential != null && credentialStore.selectedCredential.id == credential.id" class="full-width" style="background-color: #e5e5e5; height: 70px" @click = "credentialStore.credentialClickedHandler(credential.id)">
                 <q-card-section>
                   <div style="display: flex; justify-content: space-between;">
                     <div
@@ -72,7 +57,7 @@
                     </div>
                     <div style="text-align: right; display: flex">
 
-                      <q-btn v-if="store.isIssuable(credential.id)" round color="primary" style="margin-left: 5px" icon="person_add_alt">
+                      <q-btn v-if="credentialStore.isIssuable(credential.id)" round color="primary" style="margin-left: 5px" icon="person_add_alt">
                         <q-tooltip>
                           Dieses Credential ausstellen
                         </q-tooltip>
@@ -83,7 +68,7 @@
                   </div>
                 </q-card-section>
               </q-card>
-              <q-card v-else class="full-width" style="height: 70px" @click = "store.credentialClickedHandler(credential.id)">
+              <q-card v-else class="full-width" style="height: 70px" @click = "credentialStore.credentialClickedHandler(credential.id)">
                 <q-card-section>
                   <div style="display: flex; justify-content: space-between;">
                     <div
@@ -96,7 +81,7 @@
                     </div>
                     <div style="text-align: right; display: flex">
 
-                      <q-btn v-if="store.isIssuable(credential.id)" round color="primary" style="margin-left: 5px" icon="person_add_alt">
+                      <q-btn v-if="credentialStore.isIssuable(credential.id)" round color="primary" style="margin-left: 5px" icon="person_add_alt">
                         <q-tooltip>
                           Dieses Credential ausstellen
                         </q-tooltip>
@@ -154,14 +139,14 @@
       </div>
       <div class="col">
 
-        <div v-if="store.selectedCredential != null">
+        <div v-if="credentialStore.selectedCredential != null">
           <q-card class="full-width">
             <q-card-section>
-              <div class="text-h6">{{store.selectedCredential.name}}</div>
+              <div class="text-h6">{{credentialStore.selectedCredential.name}}</div>
             </q-card-section>
 
             <q-card-section>
-              {{store.selectedCredential.description}}
+              {{credentialStore.selectedCredential.description}}
             </q-card-section>
             <q-card-section>
               Herausgeber: (...) <!-- TODO -->
@@ -170,8 +155,8 @@
             <q-separator dark />
 
             <q-card-actions>
-              <q-btn v-if="store.isIssuable(store.selectedCredential.id) " flat>Ausstellen</q-btn>
-              <div v-else-if="store.isIssuer()" style="text-align: center; color: darkred">
+              <q-btn v-if="credentialStore.isIssuable(credentialStore.selectedCredential.id) " flat>Ausstellen</q-btn>
+              <div v-else-if="credentialStore.isIssuer()" style="text-align: center; color: darkred">
                 Sie haben keine Ausstellberechtigung für dieses Credential
               </div>
 
@@ -200,6 +185,7 @@ export default {
   data() {
     return {
       selectedCredentialMapping: null,
+      link: ref('all')
     }
   },
   setup() {
@@ -208,10 +194,10 @@ export default {
     console.log($q);
     const credentialStore = useCredentialStore();
     const credentialMappingStore = useCredentialMappingStore()
-    credentialStore.requestCredentials()
+    credentialStore.requestCredentials();
     credentialMappingStore.requestCredentialMappings()
 
-    return {credentialStore,credentialMappingStore, prompt,$q,link: ref('inbox')}
+    return {credentialStore,credentialMappingStore,$q}
   },
   methods: {
     addMappingPrompt() {

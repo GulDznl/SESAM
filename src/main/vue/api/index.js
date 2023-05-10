@@ -6,6 +6,6 @@ import auth from "./auth";
 export default {
     credential,
     credentialScheme,
-    credentialMapping
+    credentialMapping,
     auth
 }
