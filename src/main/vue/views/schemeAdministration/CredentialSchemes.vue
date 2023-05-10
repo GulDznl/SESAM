@@ -3,42 +3,45 @@
   <div>
     <div class="row">
       <div style="display: inline">
+
         <q-scroll-area style="height: 85vh; width: 25vw">
           <q-list>
             <q-item v-for="credentialScheme in credentialSchemeStore.credentialSchemes">
-              <q-card class="full-width">
-                <q-card-section>
-                  <div style="display: flex; justify-content: space-between;">
-                    <div
-                        style="display: flex; align-items: center;">
+<!--              <q-card class="full-width">-->
+<!--                <q-card-section>-->
+<!--                &lt;!&ndash;          <div v-for="credentialScheme in credentialSchemeStore.credentialSchemes">&ndash;&gt;-->
 
-                      {{ credentialScheme.name }}
-                      {{ credentialScheme.id }}
-
-
-                    </div>
-                    <div style="text-align: right; display: flex">
-
-                      <q-btn round color="primary" style="margin-left: 5px" icon="add_alt">
-                        <q-tooltip>
-                          Neues Credential erstellen
-                        </q-tooltip>
-                      </q-btn>
-
-                      <q-btn @click="schemeId=credentialScheme.id; component='SchemeInfo'" round color="primary" style="margin-left: 5px"
-                             icon="info"/>
-<!--                      component='SchemeInfo'-->
-                    </div>
-                  </div>
-                </q-card-section>
-              </q-card>
-
+               <div>
+                  <q-btn outlined rounded :stretch="true"
+                         @click="selectedCredentialScheme = credentialScheme" color="primary" class="full-width">
+                    {{ credentialScheme.name }}
+                  </q-btn>
+                </div>
+<!--                </q-card-section>-->
+<!--              </q-card>-->
             </q-item>
           </q-list>
         </q-scroll-area>
       </div>
-      <div>
-        <component :is="component" :scheme="schemeId"/>
+      <div style="text-align:center;">
+        <div v-if="selectedCredentialScheme">
+<div>Schema {{selectedCredentialScheme.name}}</div>
+          <div>Hier gibt es die Möglichkeit eine neue Credentialdefinition zu erstellen:</div>
+          <q-input outlined rounded v-model="inputData[0]" type="text" label="Name des neuen Credentials"/>
+          <div v-for="(attribute, index) in selectedCredentialScheme.credentialSchemeAttributes">
+            <div v-if="'LocalDate' == attribute.dataType">
+              <q-input outlined rounded :id="attribute.id" v-model="inputData[index+1]" type="date">
+                <label>{{ attribute.clientRepresentation }}</label></q-input>
+            </div>
+            <div v-else>
+              <q-input outlined rounded :id="attribute.id" v-model="inputData[index+1]" type="text">
+                <div style="text-align:center;"><label>{{ attribute.clientRepresentation }}</label></div>
+              </q-input>
+            </div>
+          </div>
+          <q-btn unelevated rounded :for="attribute" @click="createCredential" color="primary">Neue Credential-Definition erstellen
+          </q-btn>
+        </div>
       </div>
     </div>
 
@@ -48,23 +51,36 @@
 
 <script>
 import {useCredentialSchemeStore} from "../../stores/credentialSchemes";
-import SchemeInfo from "./SchemeInfo.vue"
-import SchemeStartPage from "./SchemeStartPage.vue"
+import {useCredentialStore} from "@/main/vue/stores/credentials";
+import {ref} from "vue";
 
 export default {
   name: "CredentialSchemes",
-  components: {SchemeInfo, SchemeStartPage},
   data() {
-    return {component: "SchemeStartPage", schemeId: 0};
+    return {
+      selectedCredentialScheme: null,
+      inputData: [],
+    };
   },
   methods: {
-
+     async createCredential() {
+       const name = this.inputData[0]
+       const att=[];
+      let i = 1;
+      for (const attribute of this.selectedCredentialScheme.credentialSchemeAttributes) {
+        const newAtt = {name: attribute.name, clientRepresentation: attribute.clientRepresentation,dataType: attribute.dataType,credentialAttributeValue: this.inputData[i]}
+       att.push(newAtt);
+        i = i + 1;
+      }
+      this.credentialStore.requestSaveCredential(name, att).then(r =>{} )
+    }
   },
   setup() {
     const credentialSchemeStore = useCredentialSchemeStore()
+    const credentialStore = useCredentialStore()
     credentialSchemeStore.requestCredentialSchemes()
 
-    return {credentialSchemeStore}
+    return {credentialSchemeStore, credentialStore}
   }
 }
 </script>

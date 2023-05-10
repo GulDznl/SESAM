@@ -22,7 +22,6 @@
     </div>
   </div>
 </template>
-
 <script>
 import { useCredentialSchemeStore } from "../stores/credentialSchemes";
 import {createApp} from "vue";

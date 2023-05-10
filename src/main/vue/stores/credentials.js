@@ -5,35 +5,42 @@ import {ref} from 'vue'
 import api from '../api'
 
 export const useCredentialStore = defineStore('credentials', () => {
+    const credentials = ref([])
+    let selectedCredentials = ref([])
 
-    let credentials = ref([])
 
-    let selectedCredential = ref(null)
+    function requestSaveCredential(credential,attribute){
+        return new Promise((resolve, reject) => {
+            api.credential.save(credential,attribute).then(res => {
+                credential = res.data
+                resolve()
+            }).catch(() => {
+                reject()
+            })
+        })
+    }
+    function addCredential(credential) {
+        const newId = credentials.value.length + 1
+        credentials.value.push(
+       credential
+        )
+    }
 
     // loads credential list from api //
 
     function requestCredentials() {
-
         return new Promise((resolve, reject) => {
-
             api.credential.list().then(res => {
-
                 credentials.value = res.data
 
                 sortCredentials()
 
                 resolve()
-
             }).catch(() => {
-
                 credentials.value = []
-
                 reject()
-
             })
-
         })
-
     }
 
     // sort credential list (issuable)
@@ -64,6 +71,7 @@ export const useCredentialStore = defineStore('credentials', () => {
 
     }
 
+    return {credentials, addCredential,requestCredentials,requestCredential,requestSaveCredential, selectedCredentials, selectCredentials}
     // returns whether this user can issue the credential with id
 
     function isIssuable(id) {

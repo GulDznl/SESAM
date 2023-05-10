@@ -6,6 +6,16 @@ import jakarta.persistence.*;
 @Table(name = "attributes_credential")
 public class CredentialAttribute {
 
+    public Credential getCredential() {
+        return credential;
+    }
+
+    public void setCredential(Credential credential) {
+        this.credential = credential;
+    }
+
+    @ManyToOne
+    private Credential credential;
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -17,11 +27,15 @@ public class CredentialAttribute {
     private String credentialAttributeValue;
 
     @Column
+    private String clientRepresentation;
+
+    @Column
     private String dataType;
-    public  CredentialAttribute (String name, String credentialAttributeValue, String dataType) {
+    public  CredentialAttribute (String name, String credentialAttributeValue, String dataType, String clientRepresentation) {
         this.name = name;
         this.credentialAttributeValue = credentialAttributeValue;
         this.dataType = dataType;
+        this.clientRepresentation = clientRepresentation;
     }
 
     public CredentialAttribute () {
