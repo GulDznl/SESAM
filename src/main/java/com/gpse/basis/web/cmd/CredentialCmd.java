@@ -7,8 +7,9 @@ import java.util.ArrayList;
 
 public class CredentialCmd {
 
-    private ArrayList<CredentialAttribute> attributes;
+    private ArrayList<CredentialAttributeCmd> attributes;
     private String name;
+
 
     public String getName() {
         return name;
@@ -18,11 +19,11 @@ public class CredentialCmd {
         this.name = name;
     }
 
-    public ArrayList<CredentialAttribute> getAttributes() {
+    public ArrayList<CredentialAttributeCmd> getAttributes() {
         return attributes;
     }
 
-    public void setAttributes(ArrayList<CredentialAttribute> attributes) {
+    public void setAttributes(ArrayList<CredentialAttributeCmd> attributes) {
         this.attributes = attributes;
     }
 

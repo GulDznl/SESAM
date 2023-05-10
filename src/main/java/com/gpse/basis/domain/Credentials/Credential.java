@@ -29,7 +29,8 @@ public class Credential {
     @Column
     private String description;
 
-    @OneToMany
+    @OneToMany(cascade = CascadeType.ALL)
+    @JoinColumn(name = "parent_id", referencedColumnName = "id")
     List<CredentialAttribute> attributes = new ArrayList<>();
 
     @OneToMany
@@ -41,7 +42,11 @@ public class Credential {
     }
 
     public Credential( final String name, final String description, ArrayList<CredentialAttribute> attribute){
+        for(CredentialAttribute att:attributes){
+            att.setCredential(this);
+        }
         this.attributes = attribute;
+
         this.name = name;
         this.description = description;
     }

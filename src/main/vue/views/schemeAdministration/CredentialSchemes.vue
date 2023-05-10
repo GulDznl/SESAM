@@ -64,24 +64,15 @@ export default {
   },
   methods: {
      async createCredential() {
-       const credential = ref({
-         name: this.inputData[0],
-         attributes:[]
-       })
+       const name = this.inputData[0]
        const att=[];
-      // attributes.push({
-      //   attribute: attribute,
-      //   value: this.inputData[0]
-      // });
       let i = 1;
       for (const attribute of this.selectedCredentialScheme.credentialSchemeAttributes) {
-        const newAtt = {name: attribute.name, dataType: attribute.dataType,credentialAttributeValue: "testhier"}
+        const newAtt = {name: attribute.name, clientRepresentation: attribute.clientRepresentation,dataType: attribute.dataType,credentialAttributeValue: this.inputData[i]}
        att.push(newAtt);
         i = i + 1;
       }
-      credential.attributes = att;
-       alert("angekommen3")
-      this.credentialStore.requestSaveCredential(credential)
+      this.credentialStore.requestSaveCredential(name, att).then(r =>{} )
        alert("angekommen4")
     }
   },

@@ -35,9 +35,9 @@ public class InitializeDatabase implements InitializingBean {
 
     @Override
     public void afterPropertiesSet() {
-        ArrayList<CredentialAttribute> attributes = new ArrayList<>();
-        CredentialAttribute newAttribute = new CredentialAttribute("Vorname",null,"String");
-        attributes.add(newAttribute);
+//        ArrayList<CredentialAttribute> attributes = new ArrayList<>();
+//        CredentialAttribute newAttribute = new CredentialAttribute("Vorname",null,"String");
+//        attributes.add(newAttribute);
 
         List<CredentialSchemeAttribute> credentialSchemeAttributes = new ArrayList<>();
         credentialSchemeAttributes.add(credentialSchemeAttributeService.create("id", "String", "ID"));
@@ -56,8 +56,6 @@ public class InitializeDatabase implements InitializingBean {
         credentialSchemeService.createCredentialScheme(2,"T-TRAINING",null, credentialSchemeAttributes2);
         credentialService.createNewCredential("U-Example", "This credential is an example", null);
         credentialService.createNewCredential("T-Example", "This credential is another example",null);
-        CredentialAttribute newAttributewithValue = new CredentialAttribute("Training","Brandschutz","String");
-        attributes.add(newAttributewithValue);
         credentialService.createNewCredential("ExampleTraining", "This is an example training credential", null);
         credentialService.createNewCredential("U-Member", "This is an U-Member example",null);
 

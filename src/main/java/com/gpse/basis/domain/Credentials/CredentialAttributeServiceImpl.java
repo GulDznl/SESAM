@@ -34,9 +34,10 @@ public class CredentialAttributeServiceImpl implements CredentialAttributeServic
         return this.credentialAttributeRepository.findById(id);
     }
 
+
     @Override
-    public CredentialAttribute create(String name, String value, String datatype) {
-        final CredentialAttribute credentialAttribute = new CredentialAttribute(name, value, datatype);
+    public CredentialAttribute create(String name, String value, String datatype, String clientRep) {
+        final CredentialAttribute credentialAttribute = new CredentialAttribute(name, value, datatype, clientRep);
 
         final CredentialAttribute saved = this.credentialAttributeRepository.save(credentialAttribute);
         return saved;

@@ -51,6 +51,12 @@ public class CredentialServiceImpl implements CredentialService {
 
     }
 
+//    @Override
+//    public CredentialAttribute createNewCredentialAttribute(String name, String dataType, String value, Str) {
+//        final CredentialAttribute attribute = new CredentialAttribute(name,value,dataType);
+//        return attribute;
+//    }
+
     @Override
     public Credential createCredential(CredentialScheme credentialScheme, List<Pair<CredentialSchemeAttribute, Object>> attributes) {
 
@@ -74,7 +80,7 @@ public class CredentialServiceImpl implements CredentialService {
                 value = stringValue.replace("-", (""));
             }
 
-            credentialAttribute = new CredentialAttribute(name, value, dataType);
+            credentialAttribute = new CredentialAttribute(name, value, dataType,null);
             this.credentialAttributeRepository.save(credentialAttribute);
             credentialAttributes.add(credentialAttribute);
 

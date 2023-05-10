@@ -7,8 +7,11 @@ export default {
     get(id) {
         return axios.get('/api/credentials/' + id);
     },
-    save(credential){
-        let credentialCmd = {name: credential.name, attributes: credential.attributes}
+    save(credential, attributes){
+
+
+        let credentialCmd = {name: credential, attributes: attributes}
+        console.log(credentialCmd);
         return axios.post('/api/credentials', credentialCmd);
     }
 }

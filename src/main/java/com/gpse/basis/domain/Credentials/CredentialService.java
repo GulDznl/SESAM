@@ -20,6 +20,7 @@ public interface CredentialService {
 
     // Inserts a new credential definition into the database //
     Credential createNewCredential( String name, String description, ArrayList<CredentialAttribute> attributes);
+    //CredentialAttribute createNewCredentialAttribute(String name, String dataType, String value);
 
     Credential createCredential(CredentialScheme credentialScheme, List<Pair<CredentialSchemeAttribute, Object>> attributes);
 

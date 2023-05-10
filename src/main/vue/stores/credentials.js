@@ -6,9 +6,9 @@ export const useCredentialStore = defineStore('credentials', () => {
     const credentials = ref([])
 
 
-    function requestSaveCredential(credential){
+    function requestSaveCredential(credential,attribute){
         return new Promise((resolve, reject) => {
-            api.credential.save(credential).then(res => {
+            api.credential.save(credential,attribute).then(res => {
                 credential = res.data
                 //credentials aktuelisieren?
                 resolve()
