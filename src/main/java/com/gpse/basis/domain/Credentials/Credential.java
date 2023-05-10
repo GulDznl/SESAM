@@ -42,9 +42,6 @@ public class Credential {
     }
 
     public Credential( final String name, final String description, ArrayList<CredentialAttribute> attribute){
-        for(CredentialAttribute att:attributes){
-            att.setCredential(this);
-        }
         this.attributes = attribute;
 
         this.name = name;

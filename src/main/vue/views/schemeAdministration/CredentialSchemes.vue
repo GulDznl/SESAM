@@ -41,7 +41,6 @@
           </div>
           <q-btn unelevated rounded :for="attribute" @click="createCredential" color="primary">Neue Credential-Definition erstellen
           </q-btn>
-          <div>loooooool</div>
         </div>
       </div>
     </div>
