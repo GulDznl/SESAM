@@ -27,7 +27,6 @@ public class JwtAuthenticationFilter extends UsernamePasswordAuthenticationFilte
     public JwtAuthenticationFilter(AuthenticationManager authenticationManager, final SecurityConstants securityConstants) { //<2>
         this.authenticationManager = authenticationManager;
         this.securityConstants = securityConstants;
-
         setFilterProcessesUrl(this.securityConstants.getAuthLoginUrl());
     }
 
@@ -36,7 +35,6 @@ public class JwtAuthenticationFilter extends UsernamePasswordAuthenticationFilte
         String username = request.getParameter("username");
         String password = request.getParameter("password");
         UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(username, password);
-
         return authenticationManager.authenticate(authenticationToken);
     }
 

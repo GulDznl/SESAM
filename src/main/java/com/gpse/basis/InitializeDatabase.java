@@ -26,6 +26,7 @@ public class InitializeDatabase implements InitializingBean {
 
     private final UsersService usersService;
 
+
     @Autowired
     public InitializeDatabase(final CredentialService credentialService, final CredentialSchemeService credentialSchemeService,
                               final CredentialSchemeAttributeService credentialSchemeAttributeService, final UsersService usersService) {
@@ -63,14 +64,12 @@ public class InitializeDatabase implements InitializingBean {
         credentialService.createCredential(Long.valueOf(3),"ExampleTraining", "This is an example training credential", attributes,knownAttributes);
         credentialService.createCredential(Long.valueOf(4),"U-Member", "This is an U-Member example",attributes,null);
 
-        try{
-            usersService.loadUserByUsername("user");
-        } catch (UsernameNotFoundException ex){
+
             final Users user = usersService.createUser("user",
                     "Max",
                     "Mustermann",
                     123456789,
-                    "password",
+                    "$2a$10$WoG5Z4YN9Z37EWyNCkltyeFr6PtrSXSLMeFWOeDUwcanht5CIJgPa",
                     "example@gmail.com",
                     12345,
                     true,
@@ -78,9 +77,6 @@ public class InitializeDatabase implements InitializingBean {
                     true,
                     "Admin"
                     );
-
             usersService.createUser(user);
-        }
-
     }
 }
