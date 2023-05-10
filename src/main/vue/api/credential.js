@@ -11,7 +11,6 @@ export default {
 
 
         let credentialCmd = {name: credential, attributes: attributes}
-        console.log(credentialCmd);
-        return axios.post('/api/credentials', credentialCmd);
+        return axios.post('/api/newCredential', credentialCmd);
     }
 }

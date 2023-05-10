@@ -63,7 +63,7 @@ public class CredentialsController {
         return response;
     }
 
-    @PostMapping("/credentials")
+    @PostMapping("/newCredential")
     public Credential store(@RequestBody CredentialCmd credentialCmd) { //<5>
         ArrayList<CredentialAttributeCmd> attList = credentialCmd.getAttributes();
         ArrayList<CredentialAttribute> attListNew = new ArrayList<>();

@@ -3,9 +3,14 @@ package com.gpse.basis.web;
 import com.gpse.basis.domain.CredentialMapping.CredentialMapping;
 import com.gpse.basis.domain.Credentials.Credential;
 import com.gpse.basis.domain.CredentialMapping.CredentialMappingService;
+import com.gpse.basis.domain.Credentials.CredentialAttribute;
+import com.gpse.basis.web.cmd.CredentialAttributeCmd;
+import com.gpse.basis.web.cmd.CredentialCmd;
+import com.gpse.basis.web.cmd.CredentialMappingCmd;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @RestController
@@ -30,5 +35,11 @@ public class CredentialMappingController {
         } else {
             throw new BadRequestException();
         }
+    }
+
+    @PostMapping("/newMapping")
+    public CredentialMapping store(@RequestBody CredentialMappingCmd credentialMappingCmd) { //<5>
+        return mappingService.createCredentialMap(credentialMappingCmd.getTitle());
+
     }
 }

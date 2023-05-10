@@ -3,6 +3,7 @@
   <div>
     <div class="row">
       <div style="display: inline">
+
         <q-scroll-area style="height: 85vh; width: 25vw">
           <q-list>
             <q-item v-for="credentialScheme in credentialSchemeStore.credentialSchemes">
@@ -73,7 +74,6 @@ export default {
         i = i + 1;
       }
       this.credentialStore.requestSaveCredential(name, att).then(r =>{} )
-       alert("angekommen4")
     }
   },
   setup() {

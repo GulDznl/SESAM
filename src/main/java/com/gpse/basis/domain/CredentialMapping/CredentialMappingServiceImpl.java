@@ -32,9 +32,13 @@ public class CredentialMappingServiceImpl implements CredentialMappingService {
     }
 
     @Override
-    public CredentialMapping createCredentialMap(int id, String name) {
-    CredentialMapping newMap = new CredentialMapping(id,name);
+    public CredentialMapping createCredentialMap(String name) {
+    CredentialMapping newMap = new CredentialMapping(name);
 
         return mappingRepository.save(newMap);
+    }
+
+    @Override
+    public void addCredentialToMapping(Long id, Credential c) {
     }
 }

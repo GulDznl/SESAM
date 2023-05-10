@@ -5,16 +5,16 @@ import api from '../api'
 export const useCredentialMappingStore = defineStore('credentialMappings', () => {
     const credentialMappings = ref([])
 
-    function addCredentialMapping() {
-        const newId = credentialMappings.value.length + 1
-        credentialMappings.value.push(
-            {
+    function addCredentialMapping(mapping) {
+        return new Promise((resolve, reject) => {
+            api.credentialMapping.save(mapping).then(res => {
+                //mapping.value = res.data
+                resolve()
+            }).catch(() => {
+                reject()
+            })
+        })
 
-                id: newId,
-                name: "credential"
-
-            }
-        )
     }
 
     function requestCredentialMapping(id){

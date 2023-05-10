@@ -1,10 +1,7 @@
 package com.gpse.basis.domain.CredentialMapping;
 
 import com.gpse.basis.domain.Credentials.Credential;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.OneToMany;
+import jakarta.persistence.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -13,6 +10,7 @@ import java.util.List;
 public class CredentialMapping {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column
     private int id;
 
@@ -44,8 +42,7 @@ public class CredentialMapping {
     protected CredentialMapping(){
     }
 
-    public CredentialMapping(int id, String name){
-        this.id = id;
+    public CredentialMapping(String name){
         this.name = name;
     }
 

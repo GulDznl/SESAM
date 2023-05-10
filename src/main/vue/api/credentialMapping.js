@@ -6,5 +6,10 @@ export default {
     },
     get(id) {
         return axios.get('/api/mappings/' + id);
+    },
+    save(mapping){
+        let credentialMappingCmd = {title: mapping}
+        console.log(credentialMappingCmd);
+        return axios.post('/api/newMapping', credentialMappingCmd);
     }
 }

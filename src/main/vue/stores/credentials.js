@@ -4,13 +4,27 @@ import api from '../api'
 
 export const useCredentialStore = defineStore('credentials', () => {
     const credentials = ref([])
+    let selectedCredentials = ref([])
 
 
+    function selectCredentials(sel){
+      //  let listLength = credentials.length;
+        let cred1;
+        let cred2;
+        let selected = ref([]);
+        for(cred1 in credentials){
+            for(cred2 in sel){
+if(cred1 == cred2){
+    selected.value.push(cred1)
+}
+            }
+        }
+        selectedCredentials = selected;
+    }
     function requestSaveCredential(credential,attribute){
         return new Promise((resolve, reject) => {
             api.credential.save(credential,attribute).then(res => {
                 credential = res.data
-                //credentials aktuelisieren?
                 resolve()
             }).catch(() => {
                 reject()
@@ -53,5 +67,5 @@ export const useCredentialStore = defineStore('credentials', () => {
 
 
 
-    return {credentials, addCredential,requestCredentials,requestCredential,requestSaveCredential}
+    return {credentials, addCredential,requestCredentials,requestCredential,requestSaveCredential, selectedCredentials, selectCredentials}
 })

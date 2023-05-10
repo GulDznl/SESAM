@@ -59,8 +59,8 @@ public class InitializeDatabase implements InitializingBean {
         credentialService.createNewCredential("ExampleTraining", "This is an example training credential", null);
         credentialService.createNewCredential("U-Member", "This is an U-Member example",null);
 
-        credentialMappingService.createCredentialMap(1,"Brandschutz");
-        credentialMappingService.createCredentialMap(2,"Erste Hilfe");
+        credentialMappingService.createCredentialMap("Brandschutz");
+        credentialMappingService.createCredentialMap("Erste Hilfe");
 
     }
 }
