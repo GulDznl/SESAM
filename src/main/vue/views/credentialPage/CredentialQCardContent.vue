@@ -11,11 +11,9 @@
       </div>
       <div style="text-align: right; display: flex">
 
-        <q-btn v-if="showIssuerButton" round color="primary" style="margin-left: 5px" icon="person_add_alt">
-          <q-tooltip>
-            Dieses Credential ausstellen
-          </q-tooltip>
-        </q-btn>
+        <IssueCredentialButton look="icon" v-if="showIssuerButton" />
+
+
 
 
       </div>
@@ -26,9 +24,11 @@
 <script>
 
 import {useCredentialStore} from "../../stores/credentials";
+import IssueCredentialButton from "./IssueCredentialButton.vue";
 
 export default {
   name: "CredentialQCardContent",
+  components: {IssueCredentialButton},
   props: {
     store: {
       type: Object,

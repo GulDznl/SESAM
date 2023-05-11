@@ -46,7 +46,7 @@
             <q-separator dark />
 
             <q-card-actions>
-              <q-btn v-if="store.isIssuable(store.selectedCredential.id) " flat>Ausstellen</q-btn>
+              <IssueCredentialButton look="text" v-if="store.isIssuable(store.selectedCredential.id) ">Ausstellen</IssueCredentialButton>
               <div v-else-if="store.isIssuer()" style="text-align: center; color: darkred">
                 Sie haben keine Ausstellberechtigung für dieses Credential
               </div>
@@ -66,10 +66,12 @@
 <script>
 import {useCredentialStore} from "../../stores/credentials";
 import CredentialQCardContent from "./CredentialQCardContent.vue";
+import IssueCredentialButton from "./IssueCredentialButton.vue";
 export default {
   name: "Credentials",
   components: {
-    CredentialQCardContent
+    CredentialQCardContent,
+    IssueCredentialButton
   },
   setup() {
     const store = useCredentialStore()
