@@ -3,7 +3,7 @@
   <div>
     <div class="row">
       <div style="display: inline">
-
+        <h3>Schemas:</h3>
         <q-scroll-area style="height: 85vh; width: 25vw">
           <q-list>
             <q-item v-for="credentialScheme in credentialSchemeStore.credentialSchemes">
@@ -12,7 +12,7 @@
 <!--                &lt;!&ndash;          <div v-for="credentialScheme in credentialSchemeStore.credentialSchemes">&ndash;&gt;-->
 
                <div>
-                  <q-btn outlined rounded :stretch="true"
+                  <q-btn outlined rounded size="xl"
                          @click="selectedCredentialScheme = credentialScheme" color="primary" class="full-width">
                     {{ credentialScheme.name }}
                   </q-btn>
@@ -25,9 +25,12 @@
       </div>
       <div style="text-align:center;">
         <div v-if="selectedCredentialScheme">
-<div>Schema {{selectedCredentialScheme.name}}</div>
-          <div>Hier gibt es die Möglichkeit eine neue Credentialdefinition zu erstellen:</div>
-          <q-input outlined rounded v-model="inputData[0]" type="text" label="Name des neuen Credentials"/>
+<h4>Schema {{selectedCredentialScheme.name}}</h4>
+          <h5>Hier gibt es die Möglichkeit eine neue Credentialdefinition zu erstellen:</h5>
+          <q-input outlined rounded v-model="inputData[0]" type="text" >
+            <label>Name des Credentials</label>
+          </q-input>
+          <div>Es können Angaben zu Attributen des neuen Credentials festgelegt werden:</div>
           <div v-for="(attribute, index) in selectedCredentialScheme.credentialSchemeAttributes">
             <div v-if="'LocalDate' == attribute.dataType">
               <q-input outlined rounded :id="attribute.id" v-model="inputData[index+1]" type="date">
