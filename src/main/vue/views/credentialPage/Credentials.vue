@@ -57,8 +57,6 @@
         </div>
         <div v-else>Klicken Sie auf ein Credential, um weitere Informationen anzuzeigen</div>
 
-        <!-- TODO -->
-        <div style="background-color: #2b9a19">ausstellen</div>
 
       </div>
     </div>
