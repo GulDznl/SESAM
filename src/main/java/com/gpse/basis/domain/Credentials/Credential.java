@@ -55,6 +55,7 @@ public class Credential {
         this.scheme = scheme;
         this.id = id;
         this.name = name;
+        this.credentialAttributes = credentialAttributes;
         this.description = description;
     }
 
