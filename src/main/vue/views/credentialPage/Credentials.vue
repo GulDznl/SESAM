@@ -15,52 +15,13 @@
           <q-list>
             <q-item v-for="credential in store.credentials">
               <q-card v-if="store.selectedCredential != null && store.selectedCredential.id == credential.id" class="full-width" style="background-color: #e5e5e5; height: 70px" @click = "store.credentialClickedHandler(credential.id)">
-                <q-card-section>
-                  <div style="display: flex; justify-content: space-between;">
-                    <div
-                        style="display: flex; align-items: center;">
 
-                      {{ credential.name }}
-                      {{ credential.id }}
+                <CredentialQCardContent :credential="credential" :store="store" :show-issuer-button="store.isIssuable(credential.id)"/>
 
-
-                    </div>
-                    <div style="text-align: right; display: flex">
-
-                      <q-btn v-if="store.isIssuable(credential.id)" round color="primary" style="margin-left: 5px" icon="person_add_alt">
-                        <q-tooltip>
-                          Dieses Credential ausstellen
-                        </q-tooltip>
-                      </q-btn>
-
-
-                    </div>
-                  </div>
-                </q-card-section>
               </q-card>
               <q-card v-else class="full-width" style="height: 70px" @click = "store.credentialClickedHandler(credential.id)">
-                <q-card-section>
-                  <div style="display: flex; justify-content: space-between;">
-                    <div
-                        style="display: flex; align-items: center;">
+                <CredentialQCardContent :credential="credential" :store="store" :show-issuer-button="store.isIssuable(credential.id)"/>
 
-                      {{ credential.name }}
-                      {{ credential.id }}
-
-
-                    </div>
-                    <div style="text-align: right; display: flex">
-
-                      <q-btn v-if="store.isIssuable(credential.id)" round color="primary" style="margin-left: 5px" icon="person_add_alt">
-                        <q-tooltip>
-                          Dieses Credential ausstellen
-                        </q-tooltip>
-                      </q-btn>
-
-
-                    </div>
-                  </div>
-                </q-card-section>
               </q-card>
             </q-item>
           </q-list>
@@ -105,10 +66,13 @@
 </template>
 
 <script>
-import {useCredentialStore} from "../stores/credentials";
-
+import {useCredentialStore} from "../../stores/credentials";
+import CredentialQCardContent from "./CredentialQCardContent.vue";
 export default {
   name: "Credentials",
+  components: {
+    CredentialQCardContent
+  },
   setup() {
     const store = useCredentialStore()
     store.requestCredentials()
@@ -121,4 +85,3 @@ export default {
 
 <style scoped>
 </style>
-
