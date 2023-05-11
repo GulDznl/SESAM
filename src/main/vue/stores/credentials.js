@@ -20,7 +20,20 @@ export const useCredentialStore = defineStore('credentials', () => {
 
                 credentials.value = res.data
 
-                sortCredentials()
+                credentials.value.sort((a,b) => {
+                    if(isIssuable(a.id) && !isIssuable(b.id))
+                    {
+                        return -1;
+                    }
+                    else if(!isIssuable(a.id) && isIssuable(b.id))
+                    {
+                        return 1;
+                    }
+                    else
+                    {
+                        return 0;
+                    }
+                })
 
                 resolve()
 
@@ -36,33 +49,10 @@ export const useCredentialStore = defineStore('credentials', () => {
 
     }
 
-    // sort credential list (issuable)
 
-    function sortCredentials()
 
-    {
 
-        let issuableCreds = ref([])
 
-        for(let credential of credentials.value)
-
-        {
-
-            if(isIssuable(credential.id))
-
-            {
-
-                issuableCreds.value.push(credential)
-
-                credentials.value.splice(credentials.value.indexOf(credential),1)
-
-            }
-
-        }
-
-        credentials.value = [].concat(issuableCreds.value,credentials.value)
-
-    }
 
     // returns whether this user can issue the credential with id
 
@@ -90,7 +80,7 @@ export const useCredentialStore = defineStore('credentials', () => {
 
         // TODO dummy function, replace with backend request
 
-        return [1,4]
+        return [2,3]
 
     }
 
