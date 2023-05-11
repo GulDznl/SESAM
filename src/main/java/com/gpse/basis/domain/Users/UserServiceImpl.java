@@ -1,29 +1,64 @@
 package com.gpse.basis.domain.Users;
 
 import org.springframework.beans.factory.annotation.Autowired;
-// import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
-@Transactional
 public class UserServiceImpl implements UsersService {
+
+    private final UsersRepository usersRepository;
+
     @Autowired
-    private UsersRepository usersRepo;
+    public UserServiceImpl (final UsersRepository usersRepository){
+        this.usersRepository = usersRepository;
+    }
+
+
+    @Override
+    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+        return usersRepository.findById(username)
+                .orElseThrow(() -> new UsernameNotFoundException("ExampleUser name " + username + " not found."));
+    }
+
+
+    @Override
+    public Users createUser(final Users user) {
+        return usersRepository.save(user);
+    }
+
+
+    @Override
+    public Users createUser(final String username, final String firstname,
+                            final String lastname, final int birthday,
+                            final String password, final String email,
+                            final int phoneNumber, final boolean isAdmin,
+                            final boolean isIssuer, final boolean isEditor,
+                            final String... roles){
+        final Users user = new Users(username, firstname, lastname, birthday,
+                password, email, phoneNumber, isAdmin, isIssuer, isEditor);
+        for (final String role: roles){
+            user.addRole(role);
+        }
+        final Users saved = usersRepository.save(user);
+        return saved;
+
+    }
 
     @Override
     public void updateResetPasswordToken(String token, String email) throws UsersNotFoundException {
-        Users users = usersRepo.findByEmail(email);
+        Users users = usersRepository.findByEmail(email);
         if (users != null) {
             users.setResetPasswordToken(token);
-            usersRepo.save(users);
+            usersRepository.save(users);
         } else {
             throw new UsersNotFoundException("Could not find any customer with the email " + email);
         }
     }
     @Override
     public Users getByResetPasswordToken(String token) {
-        return usersRepo.findByResetPasswordToken(token);
+        return usersRepository.findByResetPasswordToken(token);
     }
     /*@Override
         public void updatePassword(Users users, String newPassword) {
@@ -34,4 +69,5 @@ public class UserServiceImpl implements UsersService {
         usersRepo.save(users);
     }*/
     public void updatePassword(Users users, String newPassword) {}
+
 }
