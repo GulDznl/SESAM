@@ -25,20 +25,40 @@
 
 <script>
 import { useCredentialSchemeStore } from "../stores/credentialSchemes";
-import {createApp} from "vue";
+import {createApp, onMounted, ref} from "vue";
 import QRCodeWindow from "@/main/vue/views/schemeAdministration/QRCodeWindow.vue";
 import credentialScheme from "../api/credentialScheme";
 export default {
   name: "CredentialSchemes",
+
   data() {
+
     return {
-      inputData: []
+      inputData: [],
+      selectedCredentialScheme: null
     };
   },
 
+  mounted() {
+    this.credentialSchemeStore.requestCredentialSchemes().then(
+        () => {this.selectedCredentialScheme = ref(
+            this.credentialSchemeStore.getCredentialSchemeByID(this.selectedCredentialSchemeID)
+        )}
+    )
+  },
 
+  setup() {
+
+    const credentialSchemeStore = useCredentialSchemeStore();
+    credentialSchemeStore.requestCredentialSchemes();
+
+    return { credentialSchemeStore };
+
+  },
 
   props: ['selectedCredentialSchemeID'],
+
+
 
   methods: {
 
@@ -82,11 +102,7 @@ export default {
     }
   },
 
-  setup() {
-    const credentialSchemeStore = useCredentialSchemeStore();
-    credentialSchemeStore.requestCredentialSchemes();
-    return { credentialSchemeStore };
-  },
+
 };
 </script>
 
