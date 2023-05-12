@@ -13,8 +13,7 @@
 
         <IssueCredentialButton
             look="icon"
-            link="/publisher"
-            credential-i-d={{credential.id}}
+            :credential-i-d="credential.id"
             v-if="showIssuerButton" />
 
 

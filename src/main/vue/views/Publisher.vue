@@ -50,7 +50,6 @@ export default {
   setup() {
 
     const credentialSchemeStore = useCredentialSchemeStore();
-    credentialSchemeStore.requestCredentialSchemes();
 
     return { credentialSchemeStore };
 

@@ -37,7 +37,7 @@ const router = createRouter({
     },
     {
       path: '/publisher/:selectedCredentialSchemeID',
-      name: 'Herausgeber-Seite mit Credential',
+      name: 'issue-credential-id',
       component: Page6View,
       props: true
     },

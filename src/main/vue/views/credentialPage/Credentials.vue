@@ -48,8 +48,7 @@
             <q-card-actions>
               <IssueCredentialButton
                   look="text"
-                  link="/publisher"
-                  credential-i-d={{store.selectedCredential.id}}
+                  :credential-i-d= "store.selectedCredential.id"
                   v-if="store.isIssuable(store.selectedCredential.id) "/>
 
               <div v-else-if="store.isIssuer()" style="text-align: center; color: darkred">
