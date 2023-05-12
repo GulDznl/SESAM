@@ -15,6 +15,16 @@ export const useCredentialSchemeStore = defineStore('credentialSchemes', () => {
         )
     }
 
+    function getCredentialSchemeByID(id) {
+        let schemeWithId = credentialSchemes.value.find((scheme) => scheme.id == 2)
+        if(schemeWithId == undefined) {
+            return null
+        }
+        else {
+            return schemeWithId
+        }
+    }
+
 
     function requestCredentialSchemes() {
         return new Promise((resolve, reject) => {
@@ -44,5 +54,6 @@ export const useCredentialSchemeStore = defineStore('credentialSchemes', () => {
 
 
 
-    return {credentialSchemes, addCredentialScheme,requestCredentialSchemes, requestCredentialScheme}
+
+    return {credentialSchemes, addCredentialScheme, getCredentialSchemeByID, requestCredentialSchemes, requestCredentialScheme}
 })

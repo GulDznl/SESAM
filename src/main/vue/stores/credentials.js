@@ -16,7 +16,7 @@ export const useCredentialStore = defineStore('credentials', () => {
 
         return new Promise((resolve, reject) => {
 
-            api.credential.list().then(res => {
+            api.credentialScheme.list().then(res => {
 
                 credentials.value = res.data
 
@@ -80,7 +80,7 @@ export const useCredentialStore = defineStore('credentials', () => {
 
         // TODO dummy function, replace with backend request
 
-        return [2,3]
+        return [1,3]
 
     }
 

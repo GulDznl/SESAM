@@ -1,14 +1,17 @@
 <template>
 
-  <!-- text look -->
-  <q-btn v-if="look == 'text'" flat >Ausstellen</q-btn>
+  <router-link :to=" { path: link, params: { selectedCredentialSchemeID: 1} }">
 
-  <!-- icon  -->
-  <q-btn v-else-if="look == 'icon'" round color="primary" style="margin-left: 5px" icon="person_add_alt">
-    <q-tooltip>
+    <!-- text look -->
+    <q-btn v-if="look == 'text'" flat color="black">Ausstellen</q-btn>
+
+    <!-- icon  -->
+    <q-btn v-else-if="look == 'icon'" round color="primary" style="margin-left: 5px" icon="person_add_alt">
+      <q-tooltip>
       Dieses Credential ausstellen
-    </q-tooltip>
-  </q-btn>
+      </q-tooltip>
+    </q-btn>
+  </router-link>
 
 
 </template>
@@ -20,7 +23,19 @@ export default {
     look: {
       type: String,
       required: true
+    },
+
+    link: {
+      type: String,
+      required: true
+    },
+
+    credentialID: {
+      type: String,
+      required: true
     }
+
+
   }
 }
 </script>

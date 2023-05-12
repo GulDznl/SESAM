@@ -11,7 +11,11 @@
       </div>
       <div style="text-align: right; display: flex">
 
-        <IssueCredentialButton look="icon" v-if="showIssuerButton" />
+        <IssueCredentialButton
+            look="icon"
+            link="/publisher"
+            credential-i-d={{credential.id}}
+            v-if="showIssuerButton" />
 
 
 
