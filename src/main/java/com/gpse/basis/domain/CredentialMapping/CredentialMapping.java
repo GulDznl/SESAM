@@ -50,7 +50,6 @@ public class CredentialMapping {
         return credentials;
     }
 
-    public void addCredential(Credential credential) {
-        credentials.add(credential);
+    public void setCredentials(List<Credential> credentials) {this.credentials=credentials;
     }
 }

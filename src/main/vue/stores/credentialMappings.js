@@ -17,6 +17,10 @@ export const useCredentialMappingStore = defineStore('credentialMappings', () =>
 
     }
 
+    function updateCredentials(mapping,credIDs){
+
+    }
+
     function requestCredentialMapping(id){
         return new Promise((resolve, reject) => {
             api.credentialMapping.get(id).then(res => {
@@ -46,5 +50,5 @@ export const useCredentialMappingStore = defineStore('credentialMappings', () =>
 
 
 
-    return {credentialMappings, addCredentialMapping,requestCredentialMappings,requestCredentialMapping}
+    return {credentialMappings, updateCredentials, addCredentialMapping,requestCredentialMappings,requestCredentialMapping}
 })

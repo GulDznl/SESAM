@@ -133,7 +133,7 @@
 
               </q-item>
               <q-page-sticky>
-                <q-btn fab icon="add" color="primary" @click="basic = true" />
+                <q-btn fab icon="add" color="primary" @click="prepareAddCredToMapList" />
               </q-page-sticky>
             </q-list>
           </q-scroll-area>
@@ -141,26 +141,52 @@
 
       </div>
 
-      <q-dialog-select v-model="selectedCredforM"
-                       type="checkbox"
-                       :options="credentialStore.credentials"
-                       ok-label="Bestätigen"
-                       cancel-label="Abbrechen"
-                       title="Credentials auswählen">
-        <q-card>
-          <q-card-section>
-            <div class="text-h6">Terms of Agreement</div>
-          </q-card-section>
+      <q-dialog v-model="showCredAddMapping">
+<!--        <q-card>-->
+<!--          <q-card-section>-->
+<!--            <div class="text-h6">Terms of Agreement</div>-->
+<!--          </q-card-section>-->
 
-          <q-card-section class="q-pt-none">
-            <p v-for="n in 15" :key="n">Lorem ipsum dolor sit amet consectetur adipisicing elit. Rerum repellendus sit voluptate voluptas eveniet porro. Rerum blanditiis perferendis totam, ea at omnis vel numquam exercitationem aut, natus minima, porro labore.</p>
-          </q-card-section>
-          <q-card-actions align="right">
-            <q-btn flat label="Decline" color="primary" v-close-popup />
-            <q-btn flat label="Accept" color="primary" v-close-popup />
-          </q-card-actions>
-        </q-card>
-      </q-dialog-select>
+<!--          <q-card-section class="q-pt-none">-->
+<!--            <p v-for="n in 15" :key="n">Lorem ipsum dolor sit amet consectetur adipisicing elit. Rerum repellendus sit voluptate voluptas eveniet porro. Rerum blanditiis perferendis totam, ea at omnis vel numquam exercitationem aut, natus minima, porro labore.</p>-->
+<!--          </q-card-section>-->
+<!--          <q-card-actions align="right">-->
+<!--            <q-btn flat label="Decline" color="primary" v-close-popup />-->
+<!--            <q-btn flat label="Accept" color="primary" v-close-popup />-->
+<!--          </q-card-actions>-->
+<!--        </q-card>-->
+<!--        <q-scroll-area style="height: 85vh; width: 40vw">-->
+        <div class="col-sm">
+        <div>
+          <q-list>
+            <q-item v-for="(credential,index) in credentialStore.credentials">
+              <q-card class="full-width">
+                <q-card-section>
+                  <div style="display: flex; justify-content: space-between;">
+                    <div>
+                      <q-checkbox v-model="credentialsForMapping[index].bool" color="primary" />
+                      {{ credential.name }}
+
+
+                    </div>
+
+                  </div>
+                </q-card-section>
+              </q-card>
+
+            </q-item>
+
+          </q-list>
+        </div>
+        </div>
+        <div>
+<!--        </q-scroll-area>-->
+        <q-card-actions align="right">
+          <q-btn flat label="Abbrechen" color="primary" v-close-popup />
+          <q-btn flat label="Bestätigen" color="primary" @click="addCredentialToMapping" v-close-popup />
+        </q-card-actions>
+        </div>
+      </q-dialog>
 
 
       <div class="col">
@@ -190,7 +216,7 @@
           </q-card>
 
         </div>
-        <h3div v-else>Klicken Sie auf ein Credential, um weitere Informationen anzuzeigen</h3div>
+        <div v-else>Klicken Sie auf ein Credential, um weitere Informationen anzuzeigen</div>
 
         <!-- TODO -->
 <!--        <div style="background-color: #2b9a19">ausstellen</div>-->
@@ -211,7 +237,8 @@ export default {
   data() {
     return {
       selectedCredentialMapping: null,
-      link: String
+      credentialsForMapping: []
+
     }
   },
   setup() {
@@ -223,7 +250,7 @@ export default {
     credentialStore.requestCredentials();
     credentialMappingStore.requestCredentialMappings()
 
-    return {credentialStore,credentialMappingStore,$q, basic:ref(false)}
+    return {credentialStore,credentialMappingStore,$q, showCredAddMapping:ref(false),link:ref('all')}
   },
   methods: {
     addMappingPrompt() {
@@ -241,15 +268,27 @@ export default {
       })
     },
     addCredentialToMapping() {
-      this.$q.dialog.sel({
-        title: 'Welche Credentials sollen hinzugefügt werden',
-        prompt:{
-          model: '',
-          type: 'select',
-          op
+      let indexArray = []
+      let length = this.credentialsForMapping.length
+      for(let i = 0; i<length;i++){
+        if(this.credentialsForMapping[i].bool == true){
+          console.log(this.credentialsForMapping[i].bool);
+          indexArray.push(this.credentialsForMapping[i].ID)
         }
-      })
-}
+      }
+console.log(indexArray);
+      this.credentialMappingStore.updateCredentials(this.selectedCredentialMapping,indexArray)
+},
+    prepareAddCredToMapList(){
+      this.credentialsForMapping = this.credentialStore.credentials.map(function(x){return {ID: x.id,bool: false}})
+      for(const credential in this.selectedCredentialMapping.credentials){
+        const x = this.credentialsForMapping.indexOf({ID: credential.id,bool: false})
+        this.credentialsForMapping[x][1] =  true;
+        console.log(credential)
+      }
+      console.log(this.credentialsForMapping[4])
+      this.showCredAddMapping = true
+    }
   }
 }
 </script>

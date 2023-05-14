@@ -13,5 +13,5 @@ public interface CredentialMappingService {
 
     CredentialMapping createCredentialMap(String name);
 
-    void addCredentialToMapping(Long id, Credential c);
+    CredentialMapping changeCredentials(Long id, List<Credential> c);
 }

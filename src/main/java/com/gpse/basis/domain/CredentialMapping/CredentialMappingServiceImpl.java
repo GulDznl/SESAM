@@ -1,6 +1,7 @@
 package com.gpse.basis.domain.CredentialMapping;
 
 import com.gpse.basis.domain.Credentials.Credential;
+import com.gpse.basis.web.BadRequestException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -39,6 +40,10 @@ public class CredentialMappingServiceImpl implements CredentialMappingService {
     }
 
     @Override
-    public void addCredentialToMapping(Long id, Credential c) {
+    public CredentialMapping changeCredentials(Long id, List<Credential> credentials) {
+        CredentialMapping mapping = mappingRepository.findById(id).orElseThrow(BadRequestException::new);
+        mapping.setCredentials(credentials);
+        return mappingRepository.save(mapping);
     }
+
 }

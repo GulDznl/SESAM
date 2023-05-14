@@ -4,6 +4,7 @@ import com.gpse.basis.domain.CredentialMapping.CredentialMapping;
 import com.gpse.basis.domain.Credentials.Credential;
 import com.gpse.basis.domain.CredentialMapping.CredentialMappingService;
 import com.gpse.basis.domain.Credentials.CredentialAttribute;
+import com.gpse.basis.domain.Credentials.CredentialService;
 import com.gpse.basis.web.cmd.CredentialAttributeCmd;
 import com.gpse.basis.web.cmd.CredentialCmd;
 import com.gpse.basis.web.cmd.CredentialMappingCmd;
@@ -18,9 +19,10 @@ import java.util.List;
 @RequestMapping("/api")
 public class CredentialMappingController {
     private CredentialMappingService mappingService;
+    private CredentialService credentialService;
 
     @Autowired
-    public CredentialMappingController(CredentialMappingService service){mappingService=service;}
+    public CredentialMappingController(CredentialMappingService service, CredentialService credentialService){mappingService=service; this.credentialService = credentialService;}
 
     @GetMapping("/mappings")
     public List<CredentialMapping> showCredentialList()
@@ -41,5 +43,15 @@ public class CredentialMappingController {
     public CredentialMapping store(@RequestBody CredentialMappingCmd credentialMappingCmd) { //<5>
         return mappingService.createCredentialMap(credentialMappingCmd.getTitle());
 
+    }
+
+    @PutMapping("/mappings/{id:\\d+}")
+    public CredentialMapping update(@PathVariable("id") String id, @RequestBody CredentialMappingCmd mappingCmd){
+//        List<Credential> credList = new ArrayList<>();
+////        for(CredentialCmd cred :mappingCmd.getCredentials()){
+////            credList.add(credentialService.getCredentialById(cred.))
+////        }
+//    return mappingService.changeCredentials(Long.getLong(id),mappingCmd.getCredentials());
+        return null;
     }
 }
