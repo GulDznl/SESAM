@@ -1,15 +1,15 @@
 package com.gpse.basis.web.cmd;
 
-public class RoomCmd {
-    private String roomName;
+public class DoorCmd {
+    private String doorName;
     private String config;
 
-    public String getRoomName() {
-        return roomName;
+    public String getDoorName() {
+        return doorName;
     }
 
-    public void setRoomName(String roomName) {
-        this.roomName = roomName;
+    public void setDoorName(String doorName) {
+        this.doorName = doorName;
     }
 
     public String getConfig() {

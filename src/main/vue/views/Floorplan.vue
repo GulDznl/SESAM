@@ -1,7 +1,7 @@
 <template>
   <div id="q-app">
     <div class="q-pa-sm">
-      <div class="row" v-if="!addRoomWindow">
+      <div class="row" v-if="!addDoorWindow">
         <div class="col-9" v-if="!roomview">
           <div> Gebäudeplan hier:</div>
           <div> An</div>
@@ -13,15 +13,16 @@
           <div> Gebäudeplan</div>
         </div>
         <div class="col-9" v-else>
+          Türen:
           <q-scroll-area style="height: 60vh; width: 25vw">
             <q-list>
-              <q-item v-for="room in rooms">
+              <q-item v-for="door in doors">
                 <q-card class="full-width">
                   <q-card-section>
                     <div style="display: flex; justify-content: space-between;">
                       <div style="display: flex; align-items: center;">
 
-                        {{ room }}
+                        {{ door }}
 
                       </div>
                       <div style="text-align: right; display: flex">
@@ -32,7 +33,7 @@
                             style="margin-left: 5px"
                             icon="edit">
                           <q-tooltip>
-                            Diesen Raum bearbeiten
+                            Diese Tür bearbeiten
                           </q-tooltip>
                         </q-btn>
 
@@ -64,18 +65,18 @@
             <!-- TODO: Buttons nur für eingeloggte Bearbeiter sichtbar machen -->
             <q-btn
                 v-if="roomview"
-                label="Raum hinzufügen"
-                @click="toggleAddRoom"
+                label="Tür hinzufügen"
+                @click="toggleAddDoor"
             />
-            <q-btn v-else label="Raum hinzufügen" />
+            <q-btn v-else label="Tür hinzufügen" />
           </div>
         </div>
 
       </div>
 
-      <!-- Ansicht zum hinzufügen eines Raumes in der Listenansicht -->
+      <!-- Ansicht zum hinzufügen einer Tür in der Listenansicht -->
       <div class="col" v-else>
-        <q-input v-model="roomIdentifier" style="width: 25vw" label="Raumbezeichner" />
+        <q-input v-model="doorIdentifier" style="width: 25vw" label="Türbezeichner" />
 
         Erforderliche Credentials wählen:
         <q-scroll-area style="height: 60vh; width: 25vw">
@@ -100,7 +101,7 @@
                           style="margin-left: 5px"
                           icon="add_circle">
                         <q-tooltip>
-                          Dem Raum dieses Credential hinzufügen
+                          Der Tür dieses Credential hinzufügen
                         </q-tooltip>
                       </q-btn>
 
@@ -129,16 +130,15 @@
           />
         </div>
 
-        <q-input v-model="configuration" style="width: 25vw" hint="Die Raumkonfiguration wird folgendermaßen aussehen" readonly autogrow/>
+        <q-input v-model="configuration" style="width: 25vw" hint="Die Türkonfiguration wird folgendermaßen aussehen" readonly autogrow/>
 
-        <!-- @click="saveRoom" -->
         <q-btn
-            @click="saveRoom"
+            @click="saveDoor"
             :disabled="connectionLast"
-            label="Raum speichern"
+            label="Tür speichern"
         />
         <q-btn
-            @click="cancelAddRoom"
+            @click="cancelAddDoor"
             label="Abbrechen"
         />
       </div>
@@ -151,8 +151,8 @@ import {useCredentialStore} from "../stores/credentials";
 export default {
   name: "Floorplan",
   async mounted() {
-    const response = await fetch('/api/rooms');
-    this.rooms = await response.json();
+    const response = await fetch('/api/doors');
+    this.doors = await response.json();
   },
   setup() {
     const credentialStore = useCredentialStore()
@@ -162,19 +162,19 @@ export default {
   },
   data () {
     return {
-      rooms: [],
+      doors: [],
       roomview: false,
-      addRoomWindow: false,
+      addDoorWindow: false,
       configuration: '',
       connectionLast: true,
       credentialLast: false,
-      roomIdentifier: ''
+      doorIdentifier: ''
     }
   },
 
   methods: {
-    toggleAddRoom() {
-      this.addRoomWindow = !this.addRoomWindow;
+    toggleAddDoor() {
+      this.addDoorWindow = !this.addDoorWindow;
     },
     addCredential(cred) {
       this.configuration = this.configuration + ' ' + cred;
@@ -195,17 +195,17 @@ export default {
       this.connectionLast = !this.connectionLast;
       this.credentialLast = !this.credentialLast;
     },
-    resetAddRoom() {
+    resetAddDoor() {
       this.configuration='';
       this.connectionLast=true;
       this.credentialLast=false;
-      this.roomIdentifier='';
+      this.doorIdentifier='';
     },
-    cancelAddRoom() {
-      this.resetAddRoom();
-      this.toggleAddRoom();
+    cancelAddDoor() {
+      this.resetAddDoor();
+      this.toggleAddDoor();
     },
-    async saveRoom() {
+    async saveDoor() {
       //Demo config
       const demoConfig =
           {
@@ -224,22 +224,22 @@ export default {
       };
 
 
-      const demoRoom = {
-        "roomName": this.roomIdentifier,
+      const demoDoor = {
+        "doorName": this.doorIdentifier,
         "config": JSON.stringify(demoConfig)
       }
 
-      const response = await fetch('/api/addRoom', {
+      const response = await fetch('/api/addDoor', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify(demoRoom)
+        body: JSON.stringify(demoDoor)
       });
-      this.resetAddRoom();
-      this.toggleAddRoom();
+      this.resetAddDoor();
+      this.toggleAddDoor();
     },
-    async syncRooms() {
-      const response = await fetch('/api/rooms');
-      this.rooms = await response.json();
+    async syncDoors() {
+      const response = await fetch('/api/doors');
+      this.doors = await response.json();
     }
   }
 }
