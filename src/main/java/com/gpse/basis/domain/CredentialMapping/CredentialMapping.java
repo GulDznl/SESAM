@@ -36,7 +36,7 @@ public class CredentialMapping {
 
 
 
-    @OneToMany
+    @ManyToMany
     List<Credential> credentials = new ArrayList<>();
 
     protected CredentialMapping(){

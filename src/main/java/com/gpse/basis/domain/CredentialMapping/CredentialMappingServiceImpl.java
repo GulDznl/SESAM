@@ -40,8 +40,11 @@ public class CredentialMappingServiceImpl implements CredentialMappingService {
     }
 
     @Override
-    public CredentialMapping changeCredentials(Long id, List<Credential> credentials) {
-        CredentialMapping mapping = mappingRepository.findById(id).orElseThrow(BadRequestException::new);
+    public CredentialMapping changeCredentials(String id, List<Credential> credentials) {
+    System.out.println("Service ang"+id);
+        System.out.println("Service ang in long"+Long.valueOf(id));
+        System.out.println("Service cred length"+ credentials.size());
+        CredentialMapping mapping = mappingRepository.findById(Long.valueOf(id)).orElseThrow(BadRequestException::new);
         mapping.setCredentials(credentials);
         return mappingRepository.save(mapping);
     }

@@ -5,15 +5,15 @@ import java.util.ArrayList;
 public class CredentialMappingCmd {
     String title;
 
-    public ArrayList<CredentialCmd> getCredentials() {
-        return credentials;
+    public ArrayList<Long> getCredentials() {
+        return credentialIDs;
     }
 
-    public void setCredentials(ArrayList<CredentialCmd> credentials) {
-        this.credentials = credentials;
+    public void setCredentials(ArrayList<Long> credentials) {
+        this.credentialIDs = credentials;
     }
 
-    ArrayList<CredentialCmd> credentials = new ArrayList<>();
+    ArrayList<Long> credentialIDs = new ArrayList<>();
 
     public String getTitle() {
         return title;

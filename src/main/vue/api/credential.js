@@ -8,8 +8,6 @@ export default {
         return axios.get('/api/credentials/' + id);
     },
     save(credential, attributes){
-
-
         let credentialCmd = {name: credential, attributes: attributes}
         return axios.post('/api/newCredential', credentialCmd);
     }
