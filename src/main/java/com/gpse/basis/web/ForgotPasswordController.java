@@ -61,17 +61,12 @@ public class ForgotPasswordController {
     }
 
     @GetMapping("/reset_password")
-    public String showResetPasswordForm(@Param(value = "token") String token, Model model) {
+    public Boolean showResetPasswordForm(@Param(value = "token") String token) {
         Users user = service.getByResetPasswordToken(token);
-        model.addAttribute("token", token);
         if (user == null) {
-            System.out.println("Valid");
-
-            model.addAttribute("message", "Invalid Token");
-            return "message";
+            return false;
         }
-        System.out.println("Invalid");
-        return "reset_password_form";
+        return true;
     }
 
     @PostMapping("/reset_password")

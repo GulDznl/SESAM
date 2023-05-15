@@ -1,5 +1,5 @@
 <template>
-    <div  class="fixed-center" style="border-radius: 10px; width: 300px; height: 300px; background-color: #f0f0f0; padding: 10px;">
+    <div v-show="validToken"  class="fixed-center" style="border-radius: 10px; width: 300px; height: 300px; background-color: #f0f0f0; padding: 10px;">
         <div  style="height:40px; width: 280px; border-bottom-color: black;border-bottom-width: 1px; border-bottom-style: solid; padding: 1px">
             <p class="text-weight-bold text-left" style="font-size: 18px">Zurücksetzung des Passwortes</p>
         </div>
@@ -40,9 +40,11 @@
 
 <script>
 import {useQuasar} from "quasar";
+import api from '../api'
+import {useForgotPasswordStore} from "@/main/vue/stores/forgotPassword";
+import {useResetPasswordStore} from "@/main/vue/stores/resetPassword";
 import {ref} from "vue";
-import api from "../api";
-import {useForgotPasswordStore} from "@/main/vue/stores/forgotPassword"; //<1>
+
 
 
 /***
@@ -64,6 +66,14 @@ export default {
 
     setup () {
         const $q = useQuasar()
+        const resetPasswordStore = useResetPasswordStore()
+        // speichert den token im Link
+        const token = window.location.search
+        const validToken = ref(null)
+        const d = resetPasswordStore.valid
+        resetPasswordStore.isValidToken(token).then(() => { //<2>
+            validToken.value = resetPasswordStore.valid //<3>
+        })
         function onSubmit () {
                 //forgotPasswordStore.send(email.value)
                 $q.notify({
@@ -73,15 +83,9 @@ export default {
                     message: 'Die Email zum Zurücksetzen ihres Kontos wurde abgeschickt.'
                 })
         }
-        function onReset () {
-    //        email.value = null
-
-        }
-
         return {
+            validToken,
             onSubmit,
-            onReset
-
         }
     }
 };

@@ -75,16 +75,9 @@ export default {
                 })
             }
         }
-        function onReset () {
-    //        email.value = null
-
-        }
-
         return {
             email,
             onSubmit,
-            onReset
-
         }
     }
 };

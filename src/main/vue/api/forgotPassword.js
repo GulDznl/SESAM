@@ -5,5 +5,9 @@ export default {
 
     send(email) {
         return axios.post('/api/forgot_password', email, config); //<2>
+    },
+
+    isValidToken(token) {
+        return axios.get('/api/reset_password' + token, config)
     }
 }
