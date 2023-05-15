@@ -24,6 +24,9 @@ public class ForgotPasswordController {
         this.service = service;
     }
 
+    @Autowired
+    private EmailSenderService senderService;
+
     @GetMapping("/forgot_password")
     public String showForgotPasswordForm() {
     return null;
@@ -51,8 +54,8 @@ public class ForgotPasswordController {
             //Den gesamten Link der Anfrage kopieren für die Email die versendet wird.
             String resetPasswordLink = String.valueOf(request.getRequestURL()) + "/reset_password?token=" + token;
             System.out.println("§asf");
+            sendMail();
             //sendEmail(email, resetPasswordLink);
-
         } catch (UsersNotFoundException ex) {
             System.out.println("Fehler User nicht gefunden");
         }
@@ -80,5 +83,9 @@ public class ForgotPasswordController {
 
         return randomUUID.toString().replaceAll("-", "");
 
+    }
+
+    public void sendMail() {
+        senderService.sendEmail();
     }
 }
