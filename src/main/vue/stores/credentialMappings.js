@@ -17,8 +17,21 @@ export const useCredentialMappingStore = defineStore('credentialMappings', () =>
 
     }
 
-    function updateCredentials(mapping,credIDs){
+    function requestUpdateCredentials(mappingID,credIDs){
+        return new Promise((resolve, reject) => {
+            api.credentialMapping.update(mappingID,credIDs).then(res => {
+                updateMappingInStore(mappingID, res.data())
+                resolve()
+            }).catch(() => {
+                reject()
+            })
+        })
+    }
 
+    function updateMappingInStore(id, refreshedMapping) {
+        let index = credentialMappings.value.indexOf(credentialMappings.value.find(mapping => mapping.id === parseInt(id)))
+        console.log("update at"+index)
+        credentialMappings.value[index] = refreshedMapping
     }
 
     function requestCredentialMapping(id){
@@ -50,5 +63,5 @@ export const useCredentialMappingStore = defineStore('credentialMappings', () =>
 
 
 
-    return {credentialMappings, updateCredentials, addCredentialMapping,requestCredentialMappings,requestCredentialMapping}
+    return {credentialMappings, requestUpdateCredentials, addCredentialMapping,requestCredentialMappings,requestCredentialMapping}
 })

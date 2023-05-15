@@ -276,17 +276,17 @@ export default {
           indexArray.push(this.credentialsForMapping[i].ID)
         }
       }
-console.log(indexArray);
-      this.credentialMappingStore.updateCredentials(this.selectedCredentialMapping,indexArray)
+console.log("in Vue"+indexArray);
+      this.credentialMappingStore.requestUpdateCredentials(this.selectedCredentialMapping.id,indexArray)
 },
     prepareAddCredToMapList(){
       this.credentialsForMapping = this.credentialStore.credentials.map(function(x){return {ID: x.id,bool: false}})
       for(const credential in this.selectedCredentialMapping.credentials){
-        const x = this.credentialsForMapping.indexOf({ID: credential.id,bool: false})
+        const x = this.credentialsForMapping.indexOf(mapping => mapping.id == credential)
+        console.log("JUHUU"+x)
         this.credentialsForMapping[x][1] =  true;
         console.log(credential)
       }
-      console.log(this.credentialsForMapping[4])
       this.showCredAddMapping = true
     }
   }
