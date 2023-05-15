@@ -18,14 +18,15 @@ public class Floor {
 
     @Id
     @Column(name = "FLOOR_NUMBER")
-    private int number;
+    private Long number;
 
     @OneToMany(mappedBy="floor",fetch=FetchType.LAZY,cascade = CascadeType.PERSIST)
     private List<Room> roomList = new ArrayList<>();
 
     protected Floor(){}
 
-    public Floor( int floorNumber){
+    public Floor( Long floorNumber, Building building){
         this.number = floorNumber;
+        this.building = building;
     }
 }

@@ -287,8 +287,14 @@ export default {
       const response = await fetch('/api/doors');
       this.doors = await response.json();
     },
-    onSubmitRoom() {
+    async onSubmitRoom() {
       this.enableStandardView();
+      const room = {
+        "roomNumber": this.roomNumber,
+        "floor": this.floorNumber
+      }
+      //const response = await fetch('/api/addRoom');
+
       alert("Raum gespeichert mit Raumnummer " + this.roomNumber + " und Etage " + this.floorNumber);
       this.roomNumber = '';
       this.floorNumber = '';
