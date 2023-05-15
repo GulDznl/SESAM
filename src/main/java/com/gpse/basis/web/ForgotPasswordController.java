@@ -1,8 +1,11 @@
 package com.gpse.basis.web;
+import com.gpse.basis.domain.Users.Users;
 import com.gpse.basis.domain.Users.UsersNotFoundException;
 import com.gpse.basis.domain.Users.UsersService;
+import jakarta.mail.MessagingException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.repository.query.Param;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import java.util.UUID;
@@ -46,25 +49,27 @@ public class ForgotPasswordController {
         String token = usingRandomUUID();
         // Entfernen der Anführungszeichen
         email = email.substring(1, email.length() - 1);
-        System.out.println(email);
-        System.out.println(token);
-
         try {
             service.updateResetPasswordToken(token, email);
             //Den gesamten Link der Anfrage kopieren für die Email die versendet wird.
             String resetPasswordLink = String.valueOf(request.getRequestURL()) + "/reset_password?token=" + token;
-            System.out.println("§asf");
-            sendMail();
-            //sendEmail(email, resetPasswordLink);
-        } catch (UsersNotFoundException ex) {
+            sendMail(email, resetPasswordLink);
+        } catch (UsersNotFoundException | MessagingException ex) {
             System.out.println("Fehler User nicht gefunden");
         }
     }
 
     @GetMapping("/reset_password")
-    public String showResetPasswordForm() {
-        return null;
+    public String showResetPasswordForm(@Param(value = "token") String token, Model model) {
+        Users user = service.getByResetPasswordToken(token);
+        model.addAttribute("token", token);
 
+        if (user == null) {
+            model.addAttribute("message", "Invalid Token");
+            return "message";
+        }
+
+        return "reset_password_form";
     }
 
     @PostMapping("/reset_password")
@@ -85,7 +90,26 @@ public class ForgotPasswordController {
 
     }
 
-    public void sendMail() {
-        senderService.sendEmail();
+    /**
+     * Die Funktion versendet eine Email an einen SMTP Serve. Die Email beihaltet den Link zum Zurücksetzen des
+     * Passwortes
+     * @param email die Email-Adresse die zurückgesetzt wird.
+     * @param link der Zurücksetztungslink
+     */
+    public void sendMail(String email, String link) throws MessagingException {
+        senderService.sendEmail("sesam@support.de", email, "Sesam Passwort zurücksetzen",
+                "<div>"
+                        + "<p>Über den folgenden Link gelangen Sie zum Passwort ändern Formular:<br><br><br>"
+                        + "<a href='" + link + "'>" + link + "</a><br><br><br>"
+                        + "Diese E-Mail wurde automatisch generiert.<br>"
+                        + "Sollten Sie das Zurücksetzen Ihrer Zugangsdaten nicht"
+                        + "angefordert haben, betrachten Sie diese E-Mail<br>"
+                        + "bitte als gegenstandslos.<br><br><br>"
+                        + "Mit freundlichen Grüßen,<br><br>"
+                        + "Ihr Sesam Team</p></div>");
     }
 }
+
+
+
+
