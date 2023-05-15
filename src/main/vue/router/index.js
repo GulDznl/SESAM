@@ -7,6 +7,8 @@ import Page5View from '../views/schemeAdministration/CredentialSchemes.vue'
 import Page6View from '../views/Publisher.vue'
 import Register from '../views/Register.vue'
 import Page7View from "../views/Forgot.vue"
+import Page8View from "../views/ResetPassword.vue"
+
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -50,6 +52,11 @@ const router = createRouter({
       path: '/forgot_password',
       name: 'Passwort_Vergessen',
       component: Page7View
+    },
+    {
+      path: '/reset_password',
+      name: 'Passwort_Zuruecksetzen',
+      component: Page8View
     }
   ]
 })

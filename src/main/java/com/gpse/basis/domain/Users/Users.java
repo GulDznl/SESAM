@@ -231,6 +231,7 @@ public class Users implements UserDetails {
 
     @JsonIgnore
     public void setResetPasswordToken(String token) {
+        this.resetPasswordToken = token;
     }
 
     public void addRole(String role) {

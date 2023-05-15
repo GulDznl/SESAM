@@ -52,7 +52,8 @@ public class ForgotPasswordController {
         try {
             service.updateResetPasswordToken(token, email);
             //Den gesamten Link der Anfrage kopieren für die Email die versendet wird.
-            String resetPasswordLink = String.valueOf(request.getRequestURL()) + "/reset_password?token=" + token;
+            String resetPasswordLink = String.valueOf(request.getRequestURL()).replace(request.getServletPath(),
+                    "") + "/reset_password?token=" + token;
             sendMail(email, resetPasswordLink);
         } catch (UsersNotFoundException | MessagingException ex) {
             System.out.println("Fehler User nicht gefunden");
@@ -63,12 +64,13 @@ public class ForgotPasswordController {
     public String showResetPasswordForm(@Param(value = "token") String token, Model model) {
         Users user = service.getByResetPasswordToken(token);
         model.addAttribute("token", token);
-
         if (user == null) {
+            System.out.println("Valid");
+
             model.addAttribute("message", "Invalid Token");
             return "message";
         }
-
+        System.out.println("Invalid");
         return "reset_password_form";
     }
 
