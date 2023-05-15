@@ -2,6 +2,8 @@ package com.gpse.basis.domain.Users;
 
 import org.springframework.security.core.userdetails.UserDetailsService;
 
+import java.util.List;
+
 public interface UsersService extends UserDetailsService {
 
     Users createUser(Users user);
@@ -12,4 +14,7 @@ public interface UsersService extends UserDetailsService {
                      int phoneNumber, boolean isAdmin,
                      boolean isIssuer, boolean isEditor,
                      String... roles);
+
+    List<Users> getUserList();
+
 }

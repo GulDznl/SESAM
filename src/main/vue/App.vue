@@ -19,6 +19,7 @@ import {RouterView} from 'vue-router'
         <q-route-tab to="/floorplan" label="RAUMPLAN"/>
         <q-route-tab to="/credentials" label="CREDENTIALS"/>
         <q-route-tab to="/credentialSchemes" label="SCHEMAS"/>
+        <q-route-tab to="/admin" label="Admin-Seite"/>
         <q-route-tab to="/publisher" label="Herausgeber-Seite"/>
         <q-route-tab to="/imprint" label="Impressum"/>
       </q-tabs>

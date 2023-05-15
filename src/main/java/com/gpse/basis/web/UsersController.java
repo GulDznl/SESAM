@@ -5,12 +5,16 @@ import com.gpse.basis.domain.Users.UsersService;
 import com.gpse.basis.web.cmd.UsersCmd;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
+import java.util.ArrayList;
+import java.util.List;
 
+/**
+ * Controller-Klasse fuer User.
+ */
 @RestController
 @CrossOrigin
 @RequestMapping("/api")
@@ -18,13 +22,16 @@ public class UsersController {
 
     private final UsersService usersService;
 
-
     @Autowired
     public UsersController(final UsersService usersService) {
         this.usersService = usersService;
     }
 
-
+    /**
+     * Methode zum Erstellen des neuen Users.
+     * @param usersCmd : UserDetails vom Frontend.
+     * @return : neuer User.
+     */
     @PostMapping("/users")
     public ResponseEntity<Users> createUser(@RequestBody final UsersCmd usersCmd) {
 
@@ -39,13 +46,13 @@ public class UsersController {
                 usersCmd.isIssuer(),
                 usersCmd.isEditor());
 
-        if(usersCmd.isAdmin()){
+        if (usersCmd.isAdmin()) {
             user.addRole("ADMIN");
         }
-        if(usersCmd.isIssuer()){
+        if (usersCmd.isIssuer()) {
             user.addRole("ISSUER");
         }
-        if(usersCmd.isEditor()){
+        if (usersCmd.isEditor()) {
             user.addRole("EDITOR");
         }
 
@@ -58,4 +65,72 @@ public class UsersController {
         return ResponseEntity.created(uri).body(newUser);
     }
 
+    /**
+     * Method zum Aufrufen aller Users.
+     * @return : alle Users.
+     */
+    @GetMapping("/users")
+    //@Secured("Admin")
+    public List<Users> showUsersList() {
+        List<Users> users = usersService.getUserList();
+        return users;
+    }
+
+    /**
+     * Method zum Aufrufen aller Admins.
+     * @return : alle Admins.
+     */
+    @GetMapping("/admins")
+    //@Secured("Admin")
+    public List<Users> showAdminList() {
+        List<Users> admins = new ArrayList<>();
+
+        for (int i = 0; i < usersService.getUserList().size(); i++) {
+            if (usersService.getUserList().get(i).isAdmin()) {
+                admins.add(usersService.getUserList().get(i));
+            }
+        }
+        return admins;
+    }
+
+    /**
+     * Method zum Aufrufen aller Issuers.
+     * @return : alle Issuers.
+     */
+    @GetMapping("/issuers")
+    //@Secured("Admin")
+    public List<Users> showIssuerList() {
+        List<Users> issuers = new ArrayList<>();
+
+        for (int i = 0; i < usersService.getUserList().size(); i++) {
+            if (usersService.getUserList().get(i).isIssuer()) {
+                issuers.add(usersService.getUserList().get(i));
+            }
+        }
+        return issuers;
+    }
+
+    /**
+     * Method zum Aufrufen aller Editors.
+     * @return : alle Editors.
+     */
+    @GetMapping("/editors")
+    //@Secured("Admin")
+    public List<Users> showEditorList() {
+        List<Users> editors = new ArrayList<>();
+
+        for (int i = 0; i < usersService.getUserList().size(); i++) {
+            if (usersService.getUserList().get(i).isEditor()) {
+                editors.add(usersService.getUserList().get(i));
+            }
+        }
+        return editors;
+    }
+
+
+
+    @GetMapping("/users/{username}")
+    public Users showUser(@PathVariable("username") final String username) {
+        return null;
+    }
 }

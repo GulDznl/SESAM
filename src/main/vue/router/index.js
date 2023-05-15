@@ -5,6 +5,7 @@ import Page3View from '../views/Credentials.vue'
 import Page4View from '../views/Imprint.vue'
 import Page5View from '../views/schemeAdministration/CredentialSchemes.vue'
 import Page6View from '../views/Publisher.vue'
+import Page7View from '../views/Admin.vue'
 import Register from '../views/Register.vue'
 
 const router = createRouter({
@@ -34,6 +35,11 @@ const router = createRouter({
       path: '/credentialSchemes',
       name: 'SCHEMAS',
       component: Page5View
+    },
+    {
+      path: '/admin',
+      name: 'Admin-Seite',
+      component: Page7View
     },
     {
         path: '/publisher',

@@ -10,7 +10,9 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-/** Entität User. */
+/**
+ * Entitaet des Users.
+ */
 @Entity
 public class Users implements UserDetails {
 
@@ -69,6 +71,15 @@ public class Users implements UserDetails {
     /* Gibt an, ob User Editor ist.*/
     private boolean isEditor;
 
+    @Column
+    private String roleAdmin;
+
+    @Column
+    private String roleIssuer;
+
+    @Column
+    private String roleEditor;
+
     protected Users() {
 
     }
@@ -108,6 +119,9 @@ public class Users implements UserDetails {
         this.isAdmin = isAdmin;
         this.isIssuer = isIssuer;
         this.isEditor = isEditor;
+        this.roleAdmin = String.valueOf(isAdmin);
+        this.roleEditor = String.valueOf(isEditor);
+        this.roleIssuer = String.valueOf(isIssuer);
     }
 
     @Override
@@ -127,7 +141,7 @@ public class Users implements UserDetails {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        if(isAdmin()){
+        if (isAdmin()) {
             return AuthorityUtils.createAuthorityList("Admin");
         }
         return AuthorityUtils.createAuthorityList();
@@ -197,6 +211,30 @@ public class Users implements UserDetails {
         isEditor = editor;
     }
 
+    public String getRoleAdmin() {
+        return roleAdmin;
+    }
+
+    public void setRoleAdmin(String roleAdmin) {
+        this.roleAdmin = roleAdmin;
+    }
+
+    public String getRoleIssuer() {
+        return roleIssuer;
+    }
+
+    public void setRoleIssuer(String roleIssuer) {
+        this.roleIssuer = roleIssuer;
+    }
+
+    public String getRoleEditor() {
+        return roleEditor;
+    }
+
+    public void setRoleEditor(String roleEditor) {
+        this.roleEditor = roleEditor;
+    }
+
     @Override
     public String getPassword() {
         return password;
@@ -225,10 +263,18 @@ public class Users implements UserDetails {
         return true;
     }
 
+    /**
+     * Method, um dem User eine Rolle zu geben.
+     * @param role : Roles-Liste
+     */
     public void addRole(String role) {
         if (roles == null) {
             this.roles = new ArrayList<>();
         }
         this.roles.add(role);
+    }
+
+    public List<String> getRoles() {
+        return roles;
     }
 }

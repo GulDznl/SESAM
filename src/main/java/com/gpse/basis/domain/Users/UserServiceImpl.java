@@ -5,13 +5,18 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
+/**
+ * Service-Klasse fuer User..
+ */
 @Service
 public class UserServiceImpl implements UsersService {
 
     private final UsersRepository usersRepository;
 
     @Autowired
-    public UserServiceImpl (final UsersRepository usersRepository){
+    public UserServiceImpl(final UsersRepository usersRepository) {
         this.usersRepository = usersRepository;
     }
 
@@ -35,15 +40,24 @@ public class UserServiceImpl implements UsersService {
                             final String password, final String email,
                             final int phoneNumber, final boolean isAdmin,
                             final boolean isIssuer, final boolean isEditor,
-                            final String... roles){
+                            final String... roles) {
+
         final Users user = new Users(username, firstname, lastname, birthday,
                 password, email, phoneNumber, isAdmin, isIssuer, isEditor);
-        for (final String role: roles){
+                for (final String role: roles) {
             user.addRole(role);
         }
         final Users saved = usersRepository.save(user);
         return saved;
+    }
 
+    /**
+     * Method für die Liste aller Users.
+     * @return : Liste aller Users
+     */
+    @Override
+    public List<Users> getUserList() {
+        return usersRepository.findAll();
     }
 
 }

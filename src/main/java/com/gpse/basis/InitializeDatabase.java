@@ -81,8 +81,8 @@ public class InitializeDatabase implements InitializingBean {
         credentialMappingService.createCredentialMap("Erste Hilfe");
 
 
-            final Users user = usersService.createUser("user",
-                    "Max",
+            final Users user01 = usersService.createUser("user01",
+                    "Max01",
                     "Mustermann",
                     123456789,
                     "$2a$10$WoG5Z4YN9Z37EWyNCkltyeFr6PtrSXSLMeFWOeDUwcanht5CIJgPa",
@@ -93,6 +93,62 @@ public class InitializeDatabase implements InitializingBean {
                     true,
                     "Admin"
                     );
-            usersService.createUser(user);
+            usersService.createUser(user01);
+
+        final Users user02 = usersService.createUser("user02",
+                "Max02",
+                "Mustermann",
+                123456789,
+                "$2a$10$WoG5Z4YN9Z37EWyNCkltyeFr6PtrSXSLMeFWOeDUwcanht5CIJgPa",
+                "example@gmail.com",
+                12345,
+                true,
+                false,
+                false,
+                "Admin"
+        );
+        usersService.createUser(user02);
+
+        final Users user03 = usersService.createUser("user03",
+                "Max03",
+                "Mustermann",
+                123456789,
+                "$2a$10$WoG5Z4YN9Z37EWyNCkltyeFr6PtrSXSLMeFWOeDUwcanht5CIJgPa",
+                "example@gmail.com",
+                12345,
+                true,
+                false,
+                true,
+                "Admin"
+        );
+        usersService.createUser(user03);
+
+        final Users user04 = usersService.createUser("user04",
+                "Max04",
+                "Mustermann",
+                123456789,
+                "$2a$10$WoG5Z4YN9Z37EWyNCkltyeFr6PtrSXSLMeFWOeDUwcanht5CIJgPa",
+                "example@gmail.com",
+                12345,
+                true,
+                true,
+                false,
+                "Admin"
+        );
+        usersService.createUser(user04);
+
+        final Users user05 = usersService.createUser("user05",
+                "Max05",
+                "Mustermann",
+                123456789,
+                "$2a$10$WoG5Z4YN9Z37EWyNCkltyeFr6PtrSXSLMeFWOeDUwcanht5CIJgPa",
+                "example@gmail.com",
+                12345,
+                true,
+                true,
+                true,
+                "Admin"
+        );
+        usersService.createUser(user05);
     }
 }
