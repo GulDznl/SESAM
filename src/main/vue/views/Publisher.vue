@@ -2,19 +2,31 @@
   <div class="publisher-container">
     <h2>Herausgeber-Seite</h2>
     <div class="publisher-content">
-      <select v-model="selectedCredentialScheme" class="credential-select">
+      <select v-model="selectedCredential" class="credential-select">
         <option value="">Wähle eine Credential Definition ID</option>
-        <option v-for="credentialScheme in credentialSchemeStore.credentialSchemes" :value="credentialScheme">{{credentialScheme.name}}</option>
+        <option v-for="credential in credentialStore.credentials" :value="credential">{{credential.name}}</option>
       </select>
-      <div v-if="selectedCredentialScheme">
-        <div v-for="(attribute, index) in selectedCredentialScheme.credentialSchemeAttributes">
-          <div v-if="'LocalDate' == attribute.dataType">
-            <label :for="attribute">{{attribute.clientRepresentation}}</label>
-            <input :id="attribute.id" v-model="inputData[index]" type="date"/>
+      <div v-if="selectedCredential">
+        <div v-for="(attribute, index) in selectedCredential.credentialAttributes">
+          <div v-if="attribute.credentialAttributeValue">
+            <div v-if="attribute.dataType === 'LocalDate'">
+              <label :for="attribute">{{attribute.clientRepresentation}}</label>
+              <input :id="attribute.id" v-model="attribute.credentialAttributeValue" type="date" disabled />
+            </div>
+            <div v-else>
+              <label :for="attribute">{{attribute.clientRepresentation}}</label>
+              <input :id="attribute.id" v-model="attribute.credentialAttributeValue" type="text" disabled />
+            </div>
           </div>
           <div v-else>
-            <label :for="attribute">{{attribute.clientRepresentation}}</label>
-            <input :id="attribute.id" v-model="inputData[index]" type="text" />
+            <div v-if="attribute.dataType === 'LocalDate'">
+              <label :for="attribute">{{attribute.clientRepresentation}}</label>
+              <input :id="attribute.id" v-model="inputData[index]" type="date"/>
+            </div>
+            <div v-else>
+              <label :for="attribute">{{attribute.clientRepresentation}}</label>
+              <input :id="attribute.id" v-model="inputData[index]" type="text" />
+            </div>
           </div>
         </div>
         <button @click="createCredential">Credential ausstellen</button>
@@ -23,14 +35,14 @@
   </div>
 </template>
 <script>
-import { useCredentialSchemeStore } from "../stores/credentialSchemes";
+import { useCredentialStore } from "../stores/credentials";
 import {createApp} from "vue";
 import QRCodeWindow from "@/main/vue/views/schemeAdministration/QRCodeWindow.vue";
 export default {
   name: "CredentialSchemes",
   data() {
     return {
-      selectedCredentialScheme: null,
+      selectedCredential: null,
       inputData: []
     };
   },
@@ -40,7 +52,7 @@ export default {
     async createCredential() {
       const attributes = [];
       let i = 0;
-      for (const attribute of this.selectedCredentialScheme.credentialSchemeAttributes) {
+      for (const attribute of this.selectedCredential.credentialAttributes) {
         attributes.push({
           attribute: attribute,
           value: this.inputData[i]
@@ -49,7 +61,7 @@ export default {
       }
 
       const credentialRequest = {
-        credentialScheme: this.selectedCredentialScheme,
+        credential: this.selectedCredential,
         attributes: attributes
       };
 
@@ -78,10 +90,10 @@ export default {
   },
 
   setup() {
-    const credentialSchemeStore = useCredentialSchemeStore();
-    credentialSchemeStore.requestCredentialSchemes();
+    const credentialStore = useCredentialStore();
+    credentialStore.requestCredentials();
 
-    return { credentialSchemeStore };
+    return { credentialStore };
   },
 };
 </script>

@@ -1,6 +1,5 @@
 package com.gpse.basis.web;
 
-import com.gpse.basis.domain.CredentialScheme.CredentialSchemeAttribute;
 import com.gpse.basis.domain.Credentials.Credential;
 import com.gpse.basis.domain.Credentials.CredentialAttribute;
 import com.gpse.basis.domain.Credentials.CredentialService;
@@ -8,10 +7,7 @@ import com.gpse.basis.domain.Rest.IssueCredentialController;
 import com.gpse.basis.web.cmd.CredentialAttributeCmd;
 import com.gpse.basis.web.cmd.CredentialCmd;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.util.Pair;
 import org.springframework.web.bind.annotation.*;
-
-import java.security.KeyPair;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -45,20 +41,8 @@ public class CredentialsController {
     @PostMapping("/createCredential")
     public String createCredential(@RequestBody CredentialRequest request) {
 
-        List<Pair<CredentialSchemeAttribute, Object>> attributes = new ArrayList<>();
-
-        List<CredentialAttributeRequest> credentialAttributeRequests = request.getAttributes();
-
-        for (CredentialAttributeRequest credentialAttributeRequest : credentialAttributeRequests) {
-            Pair<CredentialSchemeAttribute, Object> pair = Pair.of(credentialAttributeRequest.getAttribute(),
-                    credentialAttributeRequest.getValue());
-            attributes.add(pair);
-        }
-
-        Credential credential = service.createCredential(request.getCredentialScheme(), attributes);
-
         IssueCredentialController issueCredentialController = new IssueCredentialController();
-        String response = issueCredentialController.issueCredential(credential);
+        String response = issueCredentialController.issueCredential(request);
 
         return response;
     }

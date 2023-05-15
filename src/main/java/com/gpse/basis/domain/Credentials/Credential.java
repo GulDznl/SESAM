@@ -1,6 +1,5 @@
 package com.gpse.basis.domain.Credentials;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.gpse.basis.domain.Users.Users;
 import jakarta.persistence.*;
 import com.gpse.basis.domain.CredentialScheme.*;
@@ -18,7 +17,7 @@ public class Credential {
     @Column
     private Long id;
 
-    @Column
+    @Column()
     private String name;
 
     @ManyToMany
@@ -32,10 +31,6 @@ public class Credential {
     @Column
     private String description;
 
-    @OneToMany(cascade = CascadeType.ALL)
-    @JoinColumn(name = "parent_id", referencedColumnName = "id")
-    List<CredentialAttribute> attributes = new ArrayList<>();
-
     @OneToMany
     List<CredentialAttribute> credentialAttributes = new ArrayList<>();
 
@@ -44,19 +39,11 @@ public class Credential {
     }
 
     public Credential( final String name, final String description, ArrayList<CredentialAttribute> attribute){
-        this.attributes = attribute;
+        this.credentialAttributes = attribute;
 
         this.name = name;
         this.description = description;
 
-    }
-
-    public Credential(CredentialScheme scheme, Long id, String name, List<CredentialAttribute> credentialAttributes) {
-        this.scheme = scheme;
-        this.id = id;
-        this.name = name;
-        this.credentialAttributes = credentialAttributes;
-        this.description = description;
     }
 
     // add user object to issuers list //
@@ -120,7 +107,7 @@ public class Credential {
     }
 
     public List<CredentialAttribute> getCredentialAttributes() {
-        return credentialAttributes;
+        return this.credentialAttributes;
 
     }
 

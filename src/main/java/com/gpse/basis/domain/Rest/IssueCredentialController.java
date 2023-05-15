@@ -1,30 +1,19 @@
 package com.gpse.basis.domain.Rest;
 
-import com.gpse.basis.domain.CredentialScheme.CredentialScheme;
-import com.gpse.basis.domain.Credentials.Credential;
 import com.gpse.basis.domain.Credentials.CredentialAttribute;
-import io.netty.handler.codec.base64.Base64;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
+import com.gpse.basis.web.CredentialAttributeRequest;
+import com.gpse.basis.web.CredentialRequest;
+import org.springframework.data.util.Pair;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
-import org.springframework.http.client.support.BasicAuthenticationInterceptor;
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
-import org.springframework.web.client.RestTemplate;
-import org.springframework.web.reactive.function.client.ClientRequest;
 import org.springframework.web.reactive.function.client.WebClient;
-
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
-
 import java.util.List;
 
 import static org.springframework.web.reactive.function.client.ExchangeFilterFunctions.basicAuthentication;
 
 public class IssueCredentialController {
 
-    public String issueCredential(Credential credential) {
+    public String issueCredential(CredentialRequest request) {
 
 
         WebClient client = WebClient.builder()
@@ -37,7 +26,7 @@ public class IssueCredentialController {
                 .uri("/api/credential/issue")
                 .contentType(MediaType.TEXT_PLAIN)
                 .accept(MediaType.TEXT_PLAIN)
-                .bodyValue(this.buildContent(credential))
+                .bodyValue(this.buildContent(request))
                 .retrieve()
                 .bodyToMono(String.class)
                 .block();
@@ -45,32 +34,66 @@ public class IssueCredentialController {
         return resultPost;
     }
 
-    private String buildContent(Credential credential) {
+    private String buildContent(CredentialRequest request) {
+
+        List<Pair<CredentialAttribute, Object>> attributes = new ArrayList<>();
+
+        List<CredentialAttributeRequest> credentialAttributeRequests = request.getAttributes();
+
+        for (CredentialAttributeRequest credentialAttributeRequest : credentialAttributeRequests) {
+
+            Object value = credentialAttributeRequest.getValue();
+
+            CredentialAttribute credentialAttribute = credentialAttributeRequest.getAttribute();
+            String fixedValue = credentialAttribute.getCredentialAttributeValue();
+
+            if (fixedValue != null && !fixedValue.isEmpty()) {
+                value = fixedValue;
+            }
+
+            Pair<CredentialAttribute, Object> pair = Pair.of(credentialAttribute, value);
+            attributes.add(pair);
+        }
 
         String content = "";
-
         // {"agent":"tlabs","credential":{"credentialDefinitionId":"$T-MEMBER","attributes":[{"name":"id","value":"1"},{"name":"first_name","value":"Alice"},{"name":"last_name","value":"Ananas"},{"name":"birth_date","value":"19880101"},{"name":"expiration_date","value":"20241010"}]}}'
 
         content = content.concat("{\"agent\":\"tlabs\",\"credential\":{\"credentialDefinitionId\":\"$");
-        content = content.concat(credential.getScheme().getName());
+        content = content.concat(request.getCredential().getName());
         content = content.concat("\",\"attributes\":[");
 
         int counter = 1;
 
 
-        for(CredentialAttribute credentialAttribute : credential.getCredentialAttributes()) {
+        for (Pair<CredentialAttribute, Object> pair : attributes) {
+
+            CredentialAttribute credentialAttribute = pair.getFirst();
+            Object objectValue = pair.getSecond();
+
+            String dataType = credentialAttribute.getDataType();
+            String name = credentialAttribute.getName();
+            String value = "";
+
+
+            if(dataType.equals("String")) {
+                value = (String) objectValue;
+            } else if (dataType.equals("LocalDate")) {
+                String stringValue = (String) objectValue;
+                value = stringValue.replace("-", (""));
+            }
 
             if(counter==1) {
                 content = content.concat("{\"name\":\"");
             } else {
                 content = content.concat(",{\"name\":\"");
             }
-            content = content.concat(credentialAttribute.getName());
+            content = content.concat(name);
             content = content.concat("\",\"value\":\"");
-            content = content.concat(credentialAttribute.getValue());
+            content = content.concat(value);
             content = content.concat("\"}");
 
             counter++;
+
         }
 
         content = content.concat("]}}");
