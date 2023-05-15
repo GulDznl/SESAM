@@ -8,7 +8,7 @@ import jakarta.persistence.*;
 public class Room {
     @Id
     @Column(name = "ROOM_NUMBER")
-    private int number;
+    private Long number;
     @ManyToOne(fetch = FetchType.LAZY, targetEntity =
             Floor.class)
     @JoinColumn(name="FLOOR_NUMBER", referencedColumnName = "FLOOR_NUMBER", nullable = false)
@@ -16,7 +16,7 @@ public class Room {
 
     protected Room(){}
 
-    public Room(int roomNumber,Floor floor){
+    public Room(Long roomNumber,Floor floor){
         this.number = roomNumber;
         this.floor = floor;
     }
