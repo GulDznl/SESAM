@@ -68,6 +68,7 @@ public class UserServiceImpl implements UsersService {
         users.setResetPasswordToken(null);
         usersRepo.save(users);
     }*/
+    @Override
     public void updatePassword(Users users, String newPassword) {}
 
 }

@@ -1,25 +1,16 @@
 package com.gpse.basis.web;
-
-import com.gpse.basis.domain.Credentials.CredentialService;
-import com.gpse.basis.domain.Users.UserServiceImpl;
 import com.gpse.basis.domain.Users.UsersNotFoundException;
 import com.gpse.basis.domain.Users.UsersService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
-import java.io.UnsupportedEncodingException;
-import java.util.Scanner;
 import java.util.UUID;
 
 
-
-
-
-
-
-
+/**
+ * Diese Klasse kümmert sich um alle Backend Funktionen die für das Passwort zuruecksetzen benoetigt werden.
+ */
 @RestController
 @CrossOrigin
 @RequestMapping("/api")
@@ -29,8 +20,7 @@ public class ForgotPasswordController {
     private UsersService service;
 
     @Autowired
-    public ForgotPasswordController(UsersService service)
-    {
+    public ForgotPasswordController(UsersService service) {
         this.service = service;
     }
 
@@ -39,13 +29,20 @@ public class ForgotPasswordController {
     return null;
     }
 
+    /**
+     * Diese Methode kuemmert sich um das erstellen eines Sicherheitstokens und dem zugehoerigen Link der an den Nutzer
+     * versendet wird.
+     * @param email ist die Email Adresse des Nutzers.
+     * @param request sind die HTTP request daten.
+     */
     @PostMapping("/forgot_password")
     /*public void processForgotPassword(@RequestBody String email) {
         System.out.println(email);
     }*/
-    public void processForgotPassword(@RequestBody String email, HttpServletRequest request, Model model) {
-        //String email = request.getParameter("email");
+    public void processForgotPassword(@RequestBody String email, HttpServletRequest request) {
         String token = usingRandomUUID();
+        // Entfernen der Anführungszeichen
+        email = email.substring(1, email.length() - 1);
         System.out.println(email);
         System.out.println(token);
 
@@ -55,11 +52,9 @@ public class ForgotPasswordController {
             String resetPasswordLink = String.valueOf(request.getRequestURL()) + "/reset_password?token=" + token;
             System.out.println("§asf");
             //sendEmail(email, resetPasswordLink);
-            model.addAttribute("message", "We have sent a reset password link to your email. Please check.");
 
         } catch (UsersNotFoundException ex) {
             System.out.println("Fehler User nicht gefunden");
-            model.addAttribute("error", ex.getMessage());
         }
     }
 
@@ -75,8 +70,8 @@ public class ForgotPasswordController {
 
     }
 
-    /***
-     * usingRandomUUID erstellt einen zufaelligen String
+    /**
+     * usingRandomUUID erstellt einen zufaelligen String.
      * @return ein zufaelliger String mit Laenge 32
      */
     static String usingRandomUUID() {

@@ -8,8 +8,8 @@ import java.util.Optional;
 
 public interface UsersRepository extends CrudRepository<Users, String> {
 
+
     @Query("SELECT u from Users u WHERE u.email = ?1")
-    Optional<Users> findByMail(String email);
     public Users findByEmail(String email);
     public Users findByResetPasswordToken(String token);
 }
