@@ -1,7 +1,7 @@
 <template>
   <div id="q-app">
     <div class="q-pa-sm">
-      <div class="row" v-if="!addDoorWindow">
+      <div class="row" v-if="view === 'standard'">
         <div class="col-9" v-if="!roomview">
           <div> Gebäudeplan hier:</div>
           <div> An</div>
@@ -66,16 +66,23 @@
             <q-btn
                 v-if="roomview"
                 label="Tür hinzufügen"
-                @click="toggleAddDoor"
+                @click="enableDoorView"
             />
             <q-btn v-else label="Tür hinzufügen" />
+            <!-- TODO: Buttons nur für eingeloggte Bearbeiter sichtbar machen -->
+            <q-btn
+                v-if="roomview"
+                label="Raum hinzufügen"
+                @click="enableRoomView"
+            />
+            <q-btn v-else label="Raum hinzufügen" />
           </div>
         </div>
 
       </div>
 
       <!-- Ansicht zum hinzufügen einer Tür in der Listenansicht -->
-      <div class="col" v-else>
+      <div class="col" v-else-if="view === 'door'">
         <q-input v-model="doorIdentifier" style="width: 25vw" label="Türbezeichner" />
 
         Erforderliche Credentials wählen:
@@ -142,12 +149,42 @@
             label="Abbrechen"
         />
       </div>
+
+      <!-- Ansicht zum hinzufügen eines neuen Raumes -->
+      <div class="col" v-else-if="view === 'room'">
+        Bitte Rauminformationen eingeben:
+        <q-form
+            @submit="onSubmitRoom"
+            class="q-gutter-md"
+        >
+          <q-input
+              filled
+              v-model="roomNumber"
+              label="Raumnummer"
+              lazy-rules
+              :rules="[ val => val && val.length > 0 || 'Die Raumnummer darf nicht leer sein']"
+          />
+          <q-input
+              filled
+              v-model="floorNumber"
+              label="Etage"
+              lazy-rules
+              :rules="[ val => val && val.length > 0 || 'Die Etage darf nicht leer sein']"
+          />
+          <div>
+            <q-btn label="Raum speichern" type="submit" color="primary"/>
+            <q-btn label="Raum verwerfen" @click="onDiscardRoom"/>
+          </div>
+        </q-form>
+      </div>
     </div>
   </div>
 </template>
 
 <script>
 import {useCredentialStore} from "../stores/credentials";
+import { useQuasar } from 'quasar'
+
 export default {
   name: "Floorplan",
   async mounted() {
@@ -155,26 +192,35 @@ export default {
     this.doors = await response.json();
   },
   setup() {
+    const $q = useQuasar();
     const credentialStore = useCredentialStore()
     credentialStore.requestCredentials()
 
-    return {credentialStore}
+    return {$q, credentialStore}
   },
   data () {
     return {
       doors: [],
       roomview: false,
-      addDoorWindow: false,
+      view: 'standard',
       configuration: '',
       connectionLast: true,
       credentialLast: false,
-      doorIdentifier: ''
+      doorIdentifier: '',
+      roomNumber: '',
+      floorNumber: '',
     }
   },
 
   methods: {
-    toggleAddDoor() {
-      this.addDoorWindow = !this.addDoorWindow;
+    enableStandardView() {
+      this.view = 'standard';
+    },
+    enableDoorView() {
+      this.view = 'door';
+    },
+    enableRoomView() {
+      this.view = 'room';
     },
     addCredential(cred) {
       this.configuration = this.configuration + ' ' + cred;
@@ -203,7 +249,7 @@ export default {
     },
     cancelAddDoor() {
       this.resetAddDoor();
-      this.toggleAddDoor();
+      this.enableStandardView();
     },
     async saveDoor() {
       //Demo config
@@ -235,11 +281,23 @@ export default {
         body: JSON.stringify(demoDoor)
       });
       this.resetAddDoor();
-      this.toggleAddDoor();
+      this.enableStandardView();
     },
     async syncDoors() {
       const response = await fetch('/api/doors');
       this.doors = await response.json();
+    },
+    onSubmitRoom() {
+      this.enableStandardView();
+      alert("Raum gespeichert mit Raumnummer " + this.roomNumber + " und Etage " + this.floorNumber);
+      this.roomNumber = '';
+      this.floorNumber = '';
+    },
+    onDiscardRoom() {
+      this.enableStandardView();
+      alert("Raum verworfen!");
+      this.roomNumber = '';
+      this.floorNumber = '';
     }
   }
 }
