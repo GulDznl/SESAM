@@ -1,7 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import StartView from '../views/Start.vue'
 import Page2View from '../views/Floorplan.vue'
-import Page3View from '../views/Credentials.vue'
+import Page3View from '../views/credentialPage/Credentials.vue'
 import Page4View from '../views/Imprint.vue'
 import Page5View from '../views/schemeAdministration/CredentialSchemes.vue'
 import Page6View from '../views/Publisher.vue'
@@ -34,6 +34,12 @@ const router = createRouter({
       path: '/credentialSchemes',
       name: 'SCHEMAS',
       component: Page5View
+    },
+    {
+      path: '/publisher/:selectedCredentialSchemeID',
+      name: 'issue-credential-id',
+      component: Page6View,
+      props: true
     },
     {
         path: '/publisher',
