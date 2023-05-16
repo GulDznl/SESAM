@@ -16,7 +16,7 @@ export const useCredentialStore = defineStore('credentials', () => {
 
         return new Promise((resolve, reject) => {
 
-            api.credentialScheme.list().then(res => {
+            api.credential.list().then(res => {
 
                 credentials.value = res.data
 
