@@ -1,5 +1,5 @@
 <template>
-    <div v-show="validToken"  class="fixed-center" style="border-radius: 10px; width: 300px; height: 300px; background-color: #f0f0f0; padding: 10px;">
+    <div v-show="validToken"  class="fixed-center" style="border-radius: 10px; width: 300px; height: 350px; background-color: #f0f0f0; padding: 10px;">
         <div  style="height:40px; width: 280px; border-bottom-color: black;border-bottom-width: 1px; border-bottom-style: solid; padding: 1px">
             <p class="text-weight-bold text-left" style="font-size: 18px">Zurücksetzung des Passwortes</p>
         </div>
@@ -12,20 +12,24 @@
 
             >
                 <q-input
+                        v-model="password"
                         type="password"
                         label="neues Passwort"
                         name="password"
                         outlined
                         bg-color="white"
                         lazy-rules
+                        :rules="[ val => val.length >= 8 || 'Bitte geben Sie mindestens 8 Zeichen ein.']"
                 />
                 <q-input
+                    v-model="passwordConfirm"
                     type="password"
                     label="neues Passwort wiederholen"
                     name="password2"
                     outlined
                     bg-color="white"
-                    lazy-rules
+                    lazy-rules=true
+                    :rules="[ val => this.password === val || 'Die Passwörter sind nicht identisch']"
                 />
                 <div>
                     <q-btn class="fixed-bottom-right" style="margin-bottom: 20px; margin-right: 10px;" label="Bestätigen" type="submit" color="primary"/>
@@ -67,6 +71,8 @@ export default {
     setup () {
         const $q = useQuasar()
         const resetPasswordStore = useResetPasswordStore()
+        const password = ref(null)
+        const passwordConfirm = ref(null)
         // speichert den token im Link
         const token = window.location.search
         const validToken = ref(null)
@@ -74,6 +80,7 @@ export default {
         resetPasswordStore.isValidToken(token).then(() => { //<2>
             validToken.value = resetPasswordStore.valid //<3>
         })
+        validToken.value = true
         function onSubmit () {
                 //forgotPasswordStore.send(email.value)
                 $q.notify({
@@ -85,6 +92,8 @@ export default {
         }
         return {
             validToken,
+            password,
+            passwordConfirm,
             onSubmit,
         }
     }

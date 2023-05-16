@@ -21,8 +21,6 @@
                         lazy-rules
                         :rules="[val => !!val || 'Email-Adresse fehlt', isValidEmail]"
                         hint="Geben Sie eine gültige Email-Adresse ein."
-
-
                 />
                 <div>
                     <q-btn class="fixed-bottom-right" style="margin-bottom: 20px; margin-right: 10px;" label="Bestätigen" type="submit" color="primary"/>

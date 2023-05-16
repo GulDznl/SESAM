@@ -72,7 +72,6 @@ public class ForgotPasswordController {
     @PostMapping("/reset_password")
     public String processResetPassword() {
         return null;
-
     }
 
     /**
