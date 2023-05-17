@@ -63,15 +63,17 @@ public class ForgotPasswordController {
     @GetMapping("/reset_password")
     public Boolean showResetPasswordForm(@Param(value = "token") String token) {
         Users user = service.getByResetPasswordToken(token);
-        if (user == null) {
-            return false;
-        }
-        return true;
+        return user != null && user.getResetPasswordToken() != null;
     }
 
     @PostMapping("/reset_password")
-    public String processResetPassword() {
-        return null;
+    public void processResetPassword(@RequestBody String token) throws UsersNotFoundException {
+        token = token.substring(1, token.length() - 1);
+        Users user = service.getByResetPasswordToken(token);
+        if (user == null) {
+            return;
+        }
+        service.updateResetPasswordToken(null, user.getEmail());
     }
 
     /**

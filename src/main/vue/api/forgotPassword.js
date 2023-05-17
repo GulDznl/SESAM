@@ -9,5 +9,9 @@ export default {
 
     isValidToken(token) {
         return axios.get('/api/reset_password' + token, config)
+    },
+
+    useToken(token) {
+        return axios.post('/api/reset_password', token, config)
     }
 }

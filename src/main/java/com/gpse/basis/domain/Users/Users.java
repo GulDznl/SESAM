@@ -234,6 +234,11 @@ public class Users implements UserDetails {
         this.resetPasswordToken = token;
     }
 
+    @JsonIgnore
+    public String getResetPasswordToken() {
+        return this.resetPasswordToken;
+    }
+
     public void addRole(String role) {
         if (roles == null) {
             this.roles = new ArrayList<>();

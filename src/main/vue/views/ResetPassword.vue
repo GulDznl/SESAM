@@ -1,5 +1,15 @@
 <template>
     <div>
+        <div  v-show="!(validToken && confirmed)" class="fixed-center" style="border-radius: 10px; width: 300px; height: 150px; background-color: #f0f0f0;">
+            <div  style="height:40px; width: 300px; border-bottom-color: black;border-bottom-width: 1px; border-bottom-style: solid; padding: 8px">
+                <p class="text-weight-bold text-center" style="font-size: 18px">Zurücksetzung des Passwortes</p>
+            </div>
+            <div style="flex-direction: column; display:flex; align-items: center; height: 100%; width: 100%;">
+                <p class="text-center"  style="margin-top: 10px; margin-bottom: 20px; font-size: 18px;">Dieser Link ist ungültig.</p>
+                <q-btn  label="Zurück"  @click="$router.go(1)" color="primary"/>
+            </div>
+        </div>
+
         <div v-show="validToken" class="fixed-center" style="border-radius: 10px; width: 300px; height: 350px; background-color: #f0f0f0; padding: 10px;">
             <div  style="height:40px; width: 280px; border-bottom-color: black;border-bottom-width: 1px; border-bottom-style: solid; padding: 1px">
                 <p class="text-weight-bold text-left" style="font-size: 18px">Zurücksetzung des Passwortes</p>
@@ -51,6 +61,8 @@
         </div>
 
 
+
+
     </div>
 
 </template>
@@ -87,6 +99,7 @@ export default {
         // speichert den token im Link
         const token = window.location.search
         const validToken = ref(null)
+        const invalid = ref(false)
         const confirmed = ref(null)
         resetPasswordStore.isValidToken(token).then(() => { //<2>
             validToken.value = resetPasswordStore.valid //<3>
@@ -98,7 +111,8 @@ export default {
         function onSubmit () {
             if (password.value === passwordConfirm.value && password.value.length >= 8) {
                 confirmed.value = true
-                validToken.value= false
+                validToken.value = false
+                resetPasswordStore.useToken(token.substring(token.indexOf("=")+1))
                 $q.notify({
                     color: 'green-4',
                     textColor: 'white',
@@ -106,6 +120,8 @@ export default {
                     message: 'Die Email zum Zurücksetzen ihres Kontos wurde abgeschickt.'
                 })
             }
+            console.log(validToken.value)
+            console.log(confirmed.value)
         }
         return {
             validToken,
