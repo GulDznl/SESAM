@@ -26,7 +26,6 @@
 
 <script>
 
-import {useCredentialStore} from "../../stores/credentials";
 import IssueCredentialButton from "./IssueCredentialButton.vue";
 
 export default {
