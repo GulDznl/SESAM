@@ -15,14 +15,16 @@ export const useResetPasswordStore = defineStore('reset_password', () => {
             })
         })
     }
-    function useToken(token) { //<2>
+
+    function updatePassword(token, password) { //<2>
         return new Promise((resolve, reject) => {
-            api.forgotPassword.useToken(token).then(res => {
+            api.forgotPassword.updatePassword(token, password).then(res => {
                 resolve()
             }).catch(() => {
                 reject()
             })
         })
     }
-    return {valid, isValidToken,useToken}
+
+    return {valid, isValidToken, updatePassword}
 })

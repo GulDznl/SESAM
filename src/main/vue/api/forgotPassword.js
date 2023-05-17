@@ -11,7 +11,8 @@ export default {
         return axios.get('/api/reset_password' + token, config)
     },
 
-    useToken(token) {
-        return axios.post('/api/reset_password', token, config)
+    updatePassword(token, password) {
+        let forgotPwCmd = {token: token, password: password};
+        return axios.post('/api/reset_password', forgotPwCmd, config)
     }
 }

@@ -3,6 +3,7 @@ package com.gpse.basis.domain.Users;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -60,15 +61,12 @@ public class UserServiceImpl implements UsersService {
     public Users getByResetPasswordToken(String token) {
         return usersRepository.findByResetPasswordToken(token);
     }
-    /*@Override
+    @Override
         public void updatePassword(Users users, String newPassword) {
         BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
         String encodedPassword = passwordEncoder.encode(newPassword);
         users.setPassword(encodedPassword);
         users.setResetPasswordToken(null);
-        usersRepo.save(users);
-    }*/
-    @Override
-    public void updatePassword(Users users, String newPassword) {}
-
+        usersRepository.save(users);
+    }
 }

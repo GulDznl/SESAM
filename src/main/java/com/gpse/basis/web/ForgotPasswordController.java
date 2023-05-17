@@ -6,7 +6,6 @@ import jakarta.mail.MessagingException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.repository.query.Param;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import java.util.UUID;
 
@@ -42,9 +41,6 @@ public class ForgotPasswordController {
      * @param request sind die HTTP request daten.
      */
     @PostMapping("/forgot_password")
-    /*public void processForgotPassword(@RequestBody String email) {
-        System.out.println(email);
-    }*/
     public void processForgotPassword(@RequestBody String email, HttpServletRequest request) {
         String token = usingRandomUUID();
         // Entfernen der Anführungszeichen
@@ -67,13 +63,14 @@ public class ForgotPasswordController {
     }
 
     @PostMapping("/reset_password")
-    public void processResetPassword(@RequestBody String token) throws UsersNotFoundException {
-        token = token.substring(1, token.length() - 1);
+    public void processResetPassword(@RequestBody ForgotPwCmd credentials) throws UsersNotFoundException {
+        String token = credentials.getToken();
+        String password = credentials.getPassword();
         Users user = service.getByResetPasswordToken(token);
         if (user == null) {
             return;
         }
-        service.updateResetPasswordToken(null, user.getEmail());
+        service.updatePassword(user, password);
     }
 
     /**

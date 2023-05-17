@@ -73,23 +73,8 @@ import {useResetPasswordStore} from "@/main/vue/stores/resetPassword";
 import {ref} from "vue";
 
 
-
-/***
- * IsValidEmail
- * Prüft ob ein String eine gültige Email-Adresse ist.
- * * @param val
- * @returns {boolean|string}
- */
-function isValidEmail (val) {
-    const emailPattern = /^(?=[a-zA-Z0-9@._%+-]{6,254}$)[a-zA-Z0-9._%+-]{1,64}@(?:[a-zA-Z0-9-]{1,63}\.){1,8}[a-zA-Z]{2,63}$/;
-    return emailPattern.test(val) || 'Ungültige Email-Adresse';
-}
-
 export default {
     name: "Passwort_Zuruecksetzem",
-    methods: {
-        isValidEmail
-    },
 
     setup () {
         const $q = useQuasar()
@@ -99,29 +84,25 @@ export default {
         // speichert den token im Link
         const token = window.location.search
         const validToken = ref(null)
-        const invalid = ref(false)
         const confirmed = ref(null)
         resetPasswordStore.isValidToken(token).then(() => { //<2>
             validToken.value = resetPasswordStore.valid //<3>
         })
-        //validToken.value = false
-        //confirmed.value = true
-        console.log(password)
-        console.log(passwordConfirm)
         function onSubmit () {
-            if (password.value === passwordConfirm.value && password.value.length >= 8) {
-                confirmed.value = true
-                validToken.value = false
-                resetPasswordStore.useToken(token.substring(token.indexOf("=")+1))
-                $q.notify({
-                    color: 'green-4',
-                    textColor: 'white',
-                    icon: 'mail',
-                    message: 'Die Email zum Zurücksetzen ihres Kontos wurde abgeschickt.'
-                })
+            if (password.value != null) {
+                if (password.value === passwordConfirm.value && password.value.length >= 8) {
+                    confirmed.value = true
+                    validToken.value = false
+                    resetPasswordStore.updatePassword(token.substring(token.indexOf("=") + 1), password.value)
+
+                    $q.notify({
+                        color: 'green-4',
+                        textColor: 'white',
+                        icon: 'mail',
+                        message: 'Die Email zum Zurücksetzen ihres Kontos wurde abgeschickt.'
+                    })
+                }
             }
-            console.log(validToken.value)
-            console.log(confirmed.value)
         }
         return {
             validToken,
