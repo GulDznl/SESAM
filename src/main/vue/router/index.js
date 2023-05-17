@@ -36,7 +36,7 @@ const router = createRouter({
       component: Page5View
     },
     {
-      path: '/publisher/:selectedCredentialSchemeID',
+      path: '/publisher/:selectedCredentialID',
       name: 'issue-credential-id',
       component: Page6View,
       props: true

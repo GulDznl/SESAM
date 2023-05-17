@@ -99,20 +99,22 @@ export const useCredentialStore = defineStore('credentials', () => {
 
 // returns the credential with given id, returns null if not found
 
-function getCredentialById(id)
-{
+    function getCredentialById(id) {
 
-    for(let c of credentials.value)
 
-    {
+        let credentialWithId = credentials.value.find((cred) => cred.id == id)
+        if(credentialWithId == undefined) {
 
-        if(c.id == id) return c
+            return null
+        }
+        else {
 
+            return credentialWithId
+
+        }
     }
 
-    return null
 
-}
 
     return {
         credentials,

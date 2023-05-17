@@ -1,6 +1,6 @@
 <template>
 
-  <router-link :to=" { name: 'issue-credential-id', params: { selectedCredentialSchemeID: credentialID} }">
+  <router-link :to=" { name: 'issue-credential-id', params: { selectedCredentialID: credentialID} }">
 
     <!-- text look -->
     <q-btn v-if="look == 'text'" flat color="black">Ausstellen</q-btn>
