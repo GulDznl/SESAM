@@ -99,7 +99,7 @@ export default {
     this.credentialStore.requestCredentials().then(
 
         () => {this.selectedCredential = ref(
-            this.credentialStore.getCredentialById(this.selectedCredentialSchemeID)
+            this.credentialStore.getCredentialById(this.selectedCredentialID)
         )
         }
 
