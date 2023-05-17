@@ -13,10 +13,13 @@
       </div>
     <div class="links">
         <div class="forgot-password-link">
-            <a href="/forgot_password">Passwort vergessen?</a>
+            <q-btn style="width: 140px; padding-inline: 0" no-caps flat
+                   label="Passwort vergessen?" color="primary"
+                   @click="$router.push('forgot_password')">
+            </q-btn>
         </div>
         <div>
-            <q-btn style="margin-left: 5%; width: 130px; padding-inline: 0" no-caps flat
+            <q-btn style="width: 130px; padding-inline: 0" no-caps flat
                    label="Registrieren" color="primary"
                    @click="$router.push('register')">
             </q-btn>

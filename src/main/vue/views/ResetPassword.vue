@@ -6,11 +6,11 @@
             </div>
             <div style="flex-direction: column; display:flex; align-items: center; height: 100%; width: 100%;">
                 <p class="text-center"  style="margin-top: 10px; margin-bottom: 20px; font-size: 18px;">Dieser Link ist ungültig.</p>
-                <q-btn  label="Zurück"  @click="$router.go(1)" color="primary"/>
+                <q-btn  label="Zurück"  @click="$router.push('/')" color="primary"/>
             </div>
         </div>
 
-        <div v-show="validToken" class="fixed-center" style="border-radius: 10px; width: 300px; height: 350px; background-color: #f0f0f0; padding: 10px;">
+        <div v-show="validToken" class="fixed-center" style="border-radius: 10px; width: 300px; height: 330px; background-color: #f0f0f0; padding: 10px;">
             <div  style="height:40px; width: 280px; border-bottom-color: black;border-bottom-width: 1px; border-bottom-style: solid; padding: 1px">
                 <p class="text-weight-bold text-left" style="font-size: 18px">Zurücksetzung des Passwortes</p>
             </div>
@@ -40,11 +40,12 @@
                         outlined
                         bg-color="white"
                         lazy-rules=true
+                        style="margin-top: -5px"
                         :rules="[ val => this.password === val || 'Die Passwörter sind nicht identisch']"
                     />
-                    <div>
-                        <q-btn class="fixed-bottom-right" style="margin-bottom: 20px; margin-right: 10px;" label="Bestätigen" type="submit" color="primary"/>
-                        <q-btn class="fixed-bottom-left" style="margin-bottom: 20px; margin-left: 40px;" label="Zurück"  @click="$router.go(0)" color="primary"/>
+                    <div style="flex-direction: column; display:flex; align-items: center; height: 100%; width: 100%;">
+                        <q-btn class="fixed-bottom-right" style="margin-bottom: 20px; margin-right: 40px" label="Bestätigen" type="submit" color="primary"/>
+                        <q-btn class="fixed-bottom-left" style="margin-bottom: 20px; margin-left: 40px;" label="Zurück"  @click="$router.push('/')" color="primary"/>
                     </div>
                 </q-form>
             </div>
@@ -56,7 +57,7 @@
             </div>
             <div style="flex-direction: column; display:flex; align-items: center; height: 100%; width: 100%;">
                 <p class="text-center"  style="margin-top: 10px; margin-bottom: 20px; font-size: 20px;">Ihr Passwort wurde erfolgreich geändert.</p>
-                <q-btn  label="Zurück"  @click="$router.go(1)" color="primary"/>
+                <q-btn  label="Zurück"  @click="$router.push('/')" color="primary"/>
             </div>
         </div>
 

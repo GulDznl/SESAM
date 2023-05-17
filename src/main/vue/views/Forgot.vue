@@ -23,8 +23,8 @@
                         hint="Geben Sie eine gültige Email-Adresse ein."
                 />
                 <div>
-                    <q-btn class="fixed-bottom-right" style="margin-bottom: 20px; margin-right: 10px;" label="Bestätigen" type="submit" color="primary"/>
-                    <q-btn class="fixed-bottom-left" style="margin-bottom: 20px; margin-left: 40px;" label="Abbrechen"  @click="$router.go(-1)" color="primary"/>
+                    <q-btn class="fixed-bottom-right" style="margin-bottom: 20px; margin-right: 40px;" label="Bestätigen" type="submit" color="primary"/>
+                    <q-btn class="fixed-bottom-left" style="margin-bottom: 20px; margin-left: 40px;" label="Zurück"  @click="$router.go(-1)" color="primary"/>
                 </div>
             </q-form>
         </div>
