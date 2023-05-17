@@ -5,6 +5,8 @@ import api from '../api'
 export const useCredentialSchemeStore = defineStore('credentialSchemes', () => {
     const credentialSchemes = ref([])
 
+
+
     function addCredentialScheme() {
         const newId = credentialSchemes.value.length + 1
         credentialSchemes.value.push(
@@ -13,6 +15,21 @@ export const useCredentialSchemeStore = defineStore('credentialSchemes', () => {
                 name: "credentialScheme "+newId
             }
         )
+    }
+
+    function getCredentialSchemeByID(id) {
+
+
+        let schemeWithId = credentialSchemes.value.find((scheme) => scheme.id == id)
+        if(schemeWithId == undefined) {
+
+            return null
+        }
+        else {
+
+            return schemeWithId
+
+        }
     }
 
 
@@ -44,5 +61,6 @@ export const useCredentialSchemeStore = defineStore('credentialSchemes', () => {
 
 
 
-    return {credentialSchemes, addCredentialScheme,requestCredentialSchemes, requestCredentialScheme}
+
+    return {credentialSchemes, addCredentialScheme, getCredentialSchemeByID, requestCredentialSchemes, requestCredentialScheme}
 })

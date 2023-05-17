@@ -12,7 +12,7 @@ public interface CredentialAttributeService {
     Optional<CredentialAttribute> getById(Long id);
 
     // Inserts a new credential attribute into the database //
-    CredentialAttribute create(String name, String value, String datatype);
+    CredentialAttribute create(String name, String value, String datatype, String clientRep);
 
 
 }

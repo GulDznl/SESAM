@@ -1,22 +1,15 @@
 package com.gpse.basis.web.cmd;
 
+import com.gpse.basis.domain.CredentialScheme.CredentialSchemeAttribute;
+import com.gpse.basis.domain.Credentials.CredentialAttribute;
+
 import java.util.ArrayList;
 
 public class CredentialCmd {
 
-    private ArrayList<String> knownAttributes;
-    private ArrayList<String> attributes;
+    private ArrayList<CredentialAttributeCmd> attributes;
     private String name;
 
-    private String description;
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
 
     public String getName() {
         return name;
@@ -26,19 +19,12 @@ public class CredentialCmd {
         this.name = name;
     }
 
-    public ArrayList<String> getAttributes() {
+    public ArrayList<CredentialAttributeCmd> getAttributes() {
         return attributes;
     }
 
-    public void setAttributes(ArrayList<String> attributes) {
+    public void setAttributes(ArrayList<CredentialAttributeCmd> attributes) {
         this.attributes = attributes;
     }
 
-    public ArrayList<String> getKnownAttributes() {
-        return knownAttributes;
-    }
-
-    public void setKnownAttributes(ArrayList<String> knownAttributes) {
-        this.knownAttributes = knownAttributes;
-    }
 }

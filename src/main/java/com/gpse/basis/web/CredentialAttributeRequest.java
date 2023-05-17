@@ -1,17 +1,17 @@
 package com.gpse.basis.web;
 
-import com.gpse.basis.domain.CredentialScheme.CredentialSchemeAttribute;
+import com.gpse.basis.domain.Credentials.CredentialAttribute;
 
 public class CredentialAttributeRequest {
 
-    private CredentialSchemeAttribute attribute;
+    private CredentialAttribute attribute;
     private Object value;
 
-    public CredentialSchemeAttribute getAttribute() {
+    public CredentialAttribute getAttribute() {
         return attribute;
     }
 
-    public void setAttribute(CredentialSchemeAttribute attribute) {
+    public void setAttribute(CredentialAttribute attribute) {
         this.attribute = attribute;
     }
 

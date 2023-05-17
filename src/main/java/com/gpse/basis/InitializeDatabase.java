@@ -1,9 +1,14 @@
 package com.gpse.basis;
 
+import com.gpse.basis.*;
+import com.gpse.basis.domain.CredentialMapping.CredentialMappingService;
 
 import com.gpse.basis.domain.CredentialScheme.CredentialSchemeAttribute;
 import com.gpse.basis.domain.CredentialScheme.CredentialSchemeAttributeService;
 import com.gpse.basis.domain.CredentialScheme.CredentialSchemeService;
+import com.gpse.basis.domain.Credentials.Credential;
+import com.gpse.basis.domain.Credentials.CredentialAttribute;
+import com.gpse.basis.domain.Credentials.CredentialAttributeService;
 import com.gpse.basis.domain.Credentials.CredentialService;
 import com.gpse.basis.domain.Users.Users;
 import com.gpse.basis.domain.Users.UsersService;
@@ -21,6 +26,9 @@ public class InitializeDatabase implements InitializingBean {
     private final CredentialService credentialService;
 
     private final CredentialSchemeService credentialSchemeService;
+    private final CredentialMappingService credentialMappingService;
+
+    private final CredentialAttributeService credentialAttributeService;
 
     private final CredentialSchemeAttributeService credentialSchemeAttributeService;
 
@@ -28,8 +36,9 @@ public class InitializeDatabase implements InitializingBean {
 
 
     @Autowired
-    public InitializeDatabase(final CredentialService credentialService, final CredentialSchemeService credentialSchemeService,
-                              final CredentialSchemeAttributeService credentialSchemeAttributeService, final UsersService usersService) {
+    public InitializeDatabase(final CredentialService credentialService,final CredentialSchemeService credentialSchemeService,
+                              final CredentialSchemeAttributeService credentialSchemeAttributeService, final CredentialMappingService credentialMappingService,
+                              final UsersService usersService, final CredentialAttributeService credentialAttributeService) {
 
         this.credentialService = credentialService;
 
@@ -38,21 +47,13 @@ public class InitializeDatabase implements InitializingBean {
         this.credentialSchemeAttributeService = credentialSchemeAttributeService;
 
         this.usersService = usersService;
+        this.credentialMappingService = credentialMappingService;
+
+        this.credentialAttributeService = credentialAttributeService;
     }
 
     @Override
     public void afterPropertiesSet() {
-
-        ArrayList<String> attributes = new ArrayList<>();
-
-        attributes.add("Vorname");
-
-        attributes.add("Nachname");
-
-        ArrayList<String> knownAttributes = new ArrayList<>();
-
-        knownAttributes.add("Training: Brandschutz");
-
         List<CredentialSchemeAttribute> credentialSchemeAttributes = new ArrayList<>();
 
         credentialSchemeAttributes.add(credentialSchemeAttributeService.create("id", "String", "ID"));
@@ -75,17 +76,36 @@ public class InitializeDatabase implements InitializingBean {
 
         credentialSchemeAttributes2.add(credentialSchemeAttributeService.create("expiration_date", "LocalDate", "Ablaufdatum"));
 
-        credentialSchemeService.createCredentialScheme(1,"T-MEMBER",attributes, credentialSchemeAttributes);
+        credentialSchemeService.createCredentialScheme(1,"T-MEMBER",null, credentialSchemeAttributes);
+        credentialSchemeService.createCredentialScheme(2,"T-TRAINING",null, credentialSchemeAttributes2);
 
-        credentialSchemeService.createCredentialScheme(34,"T-TRAINING",attributes, credentialSchemeAttributes2);
+        ArrayList<CredentialAttribute> credentialAttributes = new ArrayList<>();
 
-        credentialService.createCredential(Long.valueOf(1),"U-Example", "This credential is an example", attributes, null);
+        credentialAttributes.add(this.credentialAttributeService.create("id", null,"String", "ID"));
 
-        credentialService.createCredential(Long.valueOf(2),"T-Example", "This credential is another example",attributes,null);
+        credentialAttributes.add(this.credentialAttributeService.create("first_name", null,"String", "Vorname"));
 
-        credentialService.createCredential(Long.valueOf(3),"ExampleTraining", "This is an example training credential", attributes,knownAttributes);
+        credentialAttributes.add(this.credentialAttributeService.create("last_name", null, "String", "Nachname"));
 
-        credentialService.createCredential(Long.valueOf(4),"U-Member", "This is an U-Member example",attributes,null);
+        credentialAttributes.add(this.credentialAttributeService.create("birth_date", null,"LocalDate", "Geburtsdatum"));
+
+        credentialAttributes.add(this.credentialAttributeService.create("expiration_date", null, "LocalDate", "Ablaufdatum"));
+
+        ArrayList<CredentialAttribute> credentialAttributes2 = new ArrayList<>();
+
+        credentialAttributes2.add(this.credentialAttributeService.create("first_name", null, "String", "Vorname"));
+
+        credentialAttributes2.add(this.credentialAttributeService.create("last_name", null, "String", "Nachname"));
+
+        credentialAttributes2.add(this.credentialAttributeService.create("type_of_training", "Erste Hilfe", "String", "Trainingstyp"));
+
+        credentialAttributes2.add(this.credentialAttributeService.create("expiration_date", null, "LocalDate", "Ablaufdatum"));
+
+        credentialService.createNewCredential("T-TRAINING", "This credential is an example", credentialAttributes2);
+        credentialService.createNewCredential("T-MEMBER", "This is an U-Member example",credentialAttributes);
+
+        credentialMappingService.createCredentialMap("Brandschutz");
+        credentialMappingService.createCredentialMap("Erste Hilfe");
 
 
             final Users user = usersService.createUser("user",
