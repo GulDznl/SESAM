@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Optional;
 
 @Service
 public class InitializeDatabase implements InitializingBean {
@@ -36,14 +37,12 @@ public class InitializeDatabase implements InitializingBean {
     @Override
     public void afterPropertiesSet() {
 
-        credentialService.createCredential(Long.valueOf(1),"U-Example", "This credential is an example");
-        credentialService.createCredential(Long.valueOf(2),"T-Example", "This credential is another example");
-        credentialService.createCredential(Long.valueOf(3),"ExampleTraining", "This is an example training credential");
-        credentialService.createCredential(Long.valueOf(4),"U-Member", "This is an U-Member example");
+        credentialService.createCredential(1L,"U-Example", "This credential is an example");
+        credentialService.createCredential(2L,"T-Example", "This credential is another example");
+        credentialService.createCredential(3L,"ExampleTraining", "This is an example training credential");
+        credentialService.createCredential(4L,"U-Member", "This is an U-Member example");
         buildingService.createNewBuilding("Citec", "Musterstraße", "Mustermann");
-        ///floorService.createNewFloor(2, "Citec")
-        //Building building = new Building(("Citec"),"musterstraße", "Mustermann");
-        //Floor floor = new Floor(Long.valueOf(1), building);
-        //roomService.createNewRoom(Long.valueOf(1), floor);
+        floorService.createNewFloor(2L, buildingService.getBuildingByName("Citec").get());
+        roomService.createNewRoom(1L, floorService.getFloorByNumber(2L).get());
     }
 }

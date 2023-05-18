@@ -21,8 +21,13 @@ public class BuildingServiceImpl implements BuildingService {
     }
 
     @Override
-    public Optional<Floor> getBuildingById(Long id) {
-        return Optional.empty();
+    public Optional<Building> getBuildingById(Long id) {
+        return buildingRepository.findById(id);
+    }
+
+    @Override
+    public Optional<Building> getBuildingByName(String name) {
+        return buildingRepository.findByName(name);
     }
 
     @Override

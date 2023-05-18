@@ -10,7 +10,9 @@ public interface BuildingService {
     List<Floor> getFloors();
 
     //Gibt die Etage mit der angegebenen id zurück
-    Optional<Floor> getBuildingById(Long id);
+    Optional<Building> getBuildingById(Long id);
+
+    public Optional<Building> getBuildingByName(String name);
 
     //Fügt eine neue Etage in der Datenbank hinzu
     Building createNewBuilding(String name, String address, String owner);

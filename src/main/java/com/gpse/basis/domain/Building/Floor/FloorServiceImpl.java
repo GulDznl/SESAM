@@ -33,6 +33,11 @@ public class FloorServiceImpl implements FloorService{
     }
 
     @Override
+    public Optional<Floor> getFloorByNumber(Long number) {
+        return floorRepository.findByNumber(number);
+    }
+
+    @Override
     public Floor createNewFloor(Long number, Building building) {
         final Floor floor = new Floor(number, building);
 
