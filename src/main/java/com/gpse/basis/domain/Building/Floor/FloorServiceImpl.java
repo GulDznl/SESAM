@@ -32,10 +32,6 @@ public class FloorServiceImpl implements FloorService{
         return floorRepository.findById(id);
     }
 
-    @Override
-    public Optional<Floor> getFloorByNumber(Long number) {
-        return floorRepository.findByNumber(number);
-    }
 
     @Override
     public Floor createNewFloor(Long number, Building building) {

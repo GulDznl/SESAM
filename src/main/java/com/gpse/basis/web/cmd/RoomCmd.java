@@ -3,22 +3,22 @@ package com.gpse.basis.web.cmd;
 import com.gpse.basis.domain.Building.Floor.Floor;
 
 public class RoomCmd {
-    private Long roomNumber;
-    private Floor floor;
+    private String roomNumber;
+    private String floor;
 
-    public Long getRoomNumber() {
+    public String getRoomNumber() {
         return roomNumber;
     }
 
-    public void setRoomNumber(Long roomNumber) {
+    public void setRoomNumber(String roomNumber) {
         this.roomNumber = roomNumber;
     }
 
-    public Floor getFloor() {
+    public String getFloor() {
         return floor;
     }
 
-    public void setFloor(Floor floor) {
+    public void setFloor(String floor) {
         this.floor = floor;
     }
 }

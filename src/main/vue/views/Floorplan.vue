@@ -14,7 +14,7 @@
         </div>
         <div class="col-9" v-else>
           Türen:
-          <q-scroll-area style="height: 60vh; width: 25vw">
+          <q-scroll-area style="height: 60vh; width: 50vw">
             <q-list>
               <q-item v-for="door in doors">
                 <q-card class="full-width">
@@ -22,7 +22,7 @@
                     <div style="display: flex; justify-content: space-between;">
                       <div style="display: flex; align-items: center;">
 
-                        {{ door }}
+                        {{ rooms }}
 
                       </div>
                       <div style="text-align: right; display: flex">
@@ -184,6 +184,7 @@
 <script>
 import {useCredentialStore} from "../stores/credentials";
 import { useQuasar } from 'quasar'
+import api from "@/main/vue/api";
 
 export default {
   name: "Floorplan",
@@ -201,6 +202,7 @@ export default {
   data () {
     return {
       doors: [],
+      rooms: [],
       roomview: false,
       view: 'standard',
       configuration: '',
@@ -293,7 +295,8 @@ export default {
         "roomNumber": this.roomNumber,
         "floor": this.floorNumber
       }
-      //const response = await fetch('/api/addRoom');
+      console.log("HIER")
+      api.floorplan.addRoom(room);
 
       alert("Raum gespeichert mit Raumnummer " + this.roomNumber + " und Etage " + this.floorNumber);
       this.roomNumber = '';

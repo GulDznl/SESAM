@@ -1,5 +1,7 @@
 package com.gpse.basis.domain.Room;
 
+import com.gpse.basis.domain.Building.Floor.FloorService;
+import com.gpse.basis.domain.Credentials.CredentialService;
 import com.gpse.basis.domain.Room.Room;
 import com.gpse.basis.domain.Room.RoomService;
 import com.gpse.basis.domain.Building.Floor.Floor;
@@ -12,11 +14,20 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api")
 public class RoomController {
     private RoomService roomService;
+    private FloorService floorService;
+
+    @Autowired
+    public RoomController(RoomService roomService, FloorService floorService) {
+        this.roomService = roomService;
+        this.floorService = floorService;
+    }
 
     @PostMapping("/addRoom")
     public Room addRoom(@RequestBody RoomCmd roomCmd) {
-        Long name = roomCmd.getRoomNumber();
-        Floor floor = roomCmd.getFloor();
+        Long name = Long.valueOf(roomCmd.getRoomNumber());
+        Floor floor = floorService.getFloorById(Long.valueOf(roomCmd.getFloor())).get();
+        System.out.println(name);
+        System.out.println(floor);
         return roomService.createNewRoom(name, floor);
     }
 
