@@ -16,4 +16,6 @@ public interface BuildingService {
 
     //Fügt eine neue Etage in der Datenbank hinzu
     Building createNewBuilding(String name, String address, String owner);
+
+    List<Building> getBuildingList();
 }

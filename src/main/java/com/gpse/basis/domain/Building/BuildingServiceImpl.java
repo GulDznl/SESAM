@@ -4,6 +4,7 @@ import com.gpse.basis.domain.Building.Floor.Floor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -34,5 +35,12 @@ public class BuildingServiceImpl implements BuildingService {
     public Building createNewBuilding(String name, String address, String owner) {
         final Building building = new Building(name, address, owner);
         return buildingRepository.save(building);
+    }
+
+    @Override
+    public List<Building> getBuildingList() {
+        final List<Building> buildings = new ArrayList<>();
+        buildingRepository.findAll().forEach(buildings::add);
+        return buildings;
     }
 }

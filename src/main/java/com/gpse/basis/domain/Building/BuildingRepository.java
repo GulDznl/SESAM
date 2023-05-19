@@ -9,5 +9,4 @@ import java.util.Optional;
 public interface BuildingRepository extends CrudRepository<Building, Long> {
     @Query("SELECT b FROM Building b WHERE b.name = ?1")
     public Optional<Building> findByName (String name);
-
 }

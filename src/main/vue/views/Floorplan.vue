@@ -48,7 +48,7 @@
 
         <div class="col-3">
           <div class="row-1">
-            <q-select :options="['Gebäude 1','Gebäude 2']" label="Gebäude" style="width: 300px"/>
+            <q-select :options=buildings  @click="syncBuildings" label="Gebäude" style="width: 300px"/>
           </div>
           <div class="row-1">
             <div class="row" v-if="roomview">
@@ -203,6 +203,7 @@ export default {
     return {
       doors: [],
       rooms: [],
+      buildings: [],
       roomview: false,
       view: 'standard',
       configuration: '',
@@ -289,6 +290,11 @@ export default {
       const response = await fetch('/api/doors');
       this.doors = await response.json();
     },
+      async syncBuildings() {
+          const building =  api.floorplan.getBuildings()
+          console.log(building)
+          this.buildings = building
+      },
     async onSubmitRoom() {
       this.enableStandardView();
       const room = {
