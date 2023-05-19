@@ -21,7 +21,6 @@ public class BuildingController {
     @GetMapping("/buildings")
     public List<Building> showBuildingList() {
         List<Building> buildings = service.getBuildingList();
-        System.out.println(buildings.get(0).getName());
         return buildings;
     }
 }

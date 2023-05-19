@@ -48,15 +48,15 @@
 
         <div class="col-3">
           <div class="row-1">
-            <q-select :options=buildings  @click="syncBuildings" label="Gebäude" style="width: 300px"/>
+            <q-select v-model="selectedBuilding" :options=buildingsNameList  @click="syncBuildings" label="Gebäude" style="width: 300px"/>
           </div>
           <div class="row-1">
             <div class="row" v-if="roomview">
               Ansicht: Raumansicht
             </div>
-            <dif class="row" v-else>
+            <div class="row" v-else>
               Ansicht: Gebäudeansicht
-            </dif>
+            </div>
             <q-toggle
                 v-model="roomview"
             />
@@ -186,14 +186,16 @@ import {useCredentialStore} from "../stores/credentials";
 import { useQuasar } from 'quasar'
 import api from "@/main/vue/api";
 
-
 async function syncBuildings() {
-    const buildingResponse = await api.floorplan.getBuildings()
-    const buildingLength = buildingResponse.data.length;
+    const buildingsNameList = []
     const buildings = []
+    const buildingResponse = await api.floorplan.getBuildings()
+    const buildingLength = await buildingResponse.data.length;
     for (let i = 0; i < buildingLength; i++) {
-        buildings.push(buildingResponse.data[i].name)
+        buildingsNameList.push(buildingResponse.data[i].name)
+        buildings.push(buildingResponse.data[i])
     }
+    this.buildingsNameList = buildingsNameList
     this.buildings = buildings
 }
 
@@ -202,18 +204,20 @@ export default {
   async mounted() {
     const response = await fetch('/api/doors');
     this.doors = await response.json();
-    await syncBuildings()
+    await this.syncBuildings();
   },
   setup() {
     const $q = useQuasar();
     const credentialStore = useCredentialStore()
     credentialStore.requestCredentials()
-    return {$q, credentialStore}
+    return {credentialStore}
   },
   data () {
     return {
       doors: [],
       rooms: [],
+      buildingsNameList: [],
+      selectedBuilding: "",
       buildings: [],
       roomview: false,
       view: 'standard',
@@ -225,7 +229,6 @@ export default {
       floorNumber: '',
     }
   },
-
   methods: {
     enableStandardView() {
       this.view = 'standard';
@@ -301,14 +304,13 @@ export default {
       const response = await fetch('/api/doors');
       this.doors = await response.json();
     },
-      syncBuildings,
+    syncBuildings,
     async onSubmitRoom() {
       this.enableStandardView();
       const room = {
         "roomNumber": this.roomNumber,
         "floor": this.floorNumber
       }
-      console.log("HIER")
       api.floorplan.addRoom(room);
 
       alert("Raum gespeichert mit Raumnummer " + this.roomNumber + " und Etage " + this.floorNumber);
@@ -321,7 +323,7 @@ export default {
       this.roomNumber = '';
       this.floorNumber = '';
     }
-  }
+  },
 }
 
 </script>

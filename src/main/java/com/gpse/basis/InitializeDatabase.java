@@ -41,12 +41,9 @@ public class InitializeDatabase implements InitializingBean {
         credentialService.createCredential(2L,"T-Example", "This credential is another example");
         credentialService.createCredential(3L,"ExampleTraining", "This is an example training credential");
         credentialService.createCredential(4L,"U-Member", "This is an U-Member example");
-        try {
-            buildingService.createNewBuilding("Citec", "Musterstraße", "Mustermann");
-            floorService.createNewFloor(2L, buildingService.getBuildingByName("Citec").get());
-            roomService.createNewRoom(1L, floorService.getFloorById(2L).get());
-        } finally {
-
-        }
+        buildingService.createNewBuilding("Citec", "Musterstraße", "Mustermann");
+        buildingService.createNewBuilding("Hauptgebäude", "Musterstraße", "Mustermann");
+        floorService.createNewFloor(2L, buildingService.getBuildingByName("Citec").get());
+        roomService.createNewRoom(1L, floorService.getFloorById(2L).get());
     }
 }
