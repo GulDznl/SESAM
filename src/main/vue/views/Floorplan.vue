@@ -13,16 +13,15 @@
           <div> Gebäudeplan</div>
         </div>
         <div class="col-9" v-else>
-          Türen:
           <q-scroll-area style="height: 60vh; width: 50vw">
-            <q-list>
-              <q-item v-for="door in doors">
+            <q-list v-if="selectedBuilding && selectedFloor">
+              <q-item v-for="room in selectedFloor.map(x => x.number)">
                 <q-card class="full-width">
                   <q-card-section>
                     <div style="display: flex; justify-content: space-between;">
                       <div style="display: flex; align-items: center;">
 
-                        {{ rooms }}
+                        {{"Raum: " + room }}
 
                       </div>
                       <div style="text-align: right; display: flex">
@@ -50,7 +49,6 @@
           <div class="row-1">
             <q-select v-model="selectedBuilding" :options=buildings @update:model-value="selectedFloor = ''"  @click="syncBuildings" label="Gebäude"  option-label="name" option-value="floorList"  style="width: 300px" emit-value map-options/>
             <q-select v-model="selectedFloor" :options=selectedBuilding  @click="syncBuildings" label="Etage"  option-label="number" option-value="roomList" style="width: 80px" map-options emit-value/>
-              <pre>{{selectedFloor}}</pre>
           </div>
           <div class="row-1">
             <div class="row" v-if="roomview">
@@ -194,12 +192,7 @@ async function syncBuildings() {
     const buildingLength = await buildingResponse.data.length;
     for (let i = 0; i < buildingLength; i++) {
         buildings.push(buildingResponse.data[i])
-        //buildings[i]["label"] = buildings[i]["name"]
-        //delete buildings['name'];
     }
-    //console.log(buildings)
-    //console.log(buildings[0]["floorList"][0])
-    console.log(this.selectedBuilding)
     this.buildings = buildings
 }
 
@@ -222,7 +215,7 @@ export default {
       rooms: [],
       buildings: [],
       floors: [],
-      selectedBuilding: "",
+      selectedBuilding: [],
       selectedFloor: "",
       roomview: false,
       view: 'standard',

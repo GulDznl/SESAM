@@ -47,6 +47,25 @@ public class InitializeDatabase implements InitializingBean {
         floorService.createNewFloor(2L, buildingService.getBuildingByName("Citec").get());
         floorService.createNewFloor(3L, buildingService.getBuildingByName("Hauptgebäude").get());
         floorService.createNewFloor(4L, buildingService.getBuildingByName("Hauptgebäude").get());
-        roomService.createNewRoom(1L, floorService.getFloorById(2L).get());
+
+        roomService.createNewRoom(1L, floorService.getFloorById(1L).get());
+        roomService.createNewRoom(2L, floorService.getFloorById(1L).get());
+        roomService.createNewRoom(3L, floorService.getFloorById(2L).get());
+        roomService.createNewRoom(4L, floorService.getFloorById(2L).get());
+
+        roomService.createNewRoom(5L, floorService.getFloorById(3L).get());
+        roomService.createNewRoom(6L, floorService.getFloorById(3L).get());
+        roomService.createNewRoom(7L, floorService.getFloorById(4L).get());
+        roomService.createNewRoom(8L, floorService.getFloorById(4L).get());
+
+        roomService.createNewRoom(9L, floorService.getFloorById(1L).get());
+        roomService.createNewRoom(10L, floorService.getFloorById(1L).get());
+        roomService.createNewRoom(11L, floorService.getFloorById(2L).get());
+        roomService.createNewRoom(12L, floorService.getFloorById(2L).get());
+
+        roomService.createNewRoom(13L, floorService.getFloorById(3L).get());
+        roomService.createNewRoom(14L, floorService.getFloorById(3L).get());
+        roomService.createNewRoom(15L, floorService.getFloorById(4L).get());
+        roomService.createNewRoom(16L, floorService.getFloorById(4L).get());
     }
 }
