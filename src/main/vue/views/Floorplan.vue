@@ -48,8 +48,9 @@
 
         <div class="col-3">
           <div class="row-1">
-            <q-select v-model="selectedBuilding" :options=buildings  @click="syncBuildings" label="Gebäude" style="width: 300px"/>
-              <pre>{{selectedBuilding}}</pre>
+            <q-select v-model="selectedBuilding" :options=buildings @update:model-value="selectedFloor = ''"  @click="syncBuildings" label="Gebäude"  option-label="name" option-value="floorList"  style="width: 300px" emit-value map-options/>
+            <q-select v-model="selectedFloor" :options=selectedBuilding  @click="syncBuildings" label="Etage"  option-label="number" option-value="roomList" style="width: 80px" map-options emit-value/>
+              <pre>{{selectedFloor}}</pre>
           </div>
           <div class="row-1">
             <div class="row" v-if="roomview">
@@ -190,14 +191,15 @@ import api from "@/main/vue/api";
 async function syncBuildings() {
     const buildings = []
     const buildingResponse = await api.floorplan.getBuildings()
-    console.log(buildingResponse)
     const buildingLength = await buildingResponse.data.length;
     for (let i = 0; i < buildingLength; i++) {
         buildings.push(buildingResponse.data[i])
-        buildings[i]["label"] = buildings[i]["name"]
-        delete buildings['name'];
+        //buildings[i]["label"] = buildings[i]["name"]
+        //delete buildings['name'];
     }
-    console.log(buildings[0]["floorList"][0])
+    //console.log(buildings)
+    //console.log(buildings[0]["floorList"][0])
+    console.log(this.selectedBuilding)
     this.buildings = buildings
 }
 
@@ -218,9 +220,10 @@ export default {
     return {
       doors: [],
       rooms: [],
-      buildingsNameList: [],
-      selectedBuilding: "",
       buildings: [],
+      floors: [],
+      selectedBuilding: "",
+      selectedFloor: "",
       roomview: false,
       view: 'standard',
       configuration: '',
