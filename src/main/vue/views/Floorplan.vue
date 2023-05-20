@@ -48,7 +48,8 @@
 
         <div class="col-3">
           <div class="row-1">
-            <q-select v-model="selectedBuilding" :options=buildingsNameList  @click="syncBuildings" label="Gebäude" style="width: 300px"/>
+            <q-select v-model="selectedBuilding" :options=buildings  @click="syncBuildings" label="Gebäude" style="width: 300px"/>
+              <pre>{{selectedBuilding}}</pre>
           </div>
           <div class="row-1">
             <div class="row" v-if="roomview">
@@ -187,15 +188,16 @@ import { useQuasar } from 'quasar'
 import api from "@/main/vue/api";
 
 async function syncBuildings() {
-    const buildingsNameList = []
     const buildings = []
     const buildingResponse = await api.floorplan.getBuildings()
+    console.log(buildingResponse)
     const buildingLength = await buildingResponse.data.length;
     for (let i = 0; i < buildingLength; i++) {
-        buildingsNameList.push(buildingResponse.data[i].name)
         buildings.push(buildingResponse.data[i])
+        buildings[i]["label"] = buildings[i]["name"]
+        delete buildings['name'];
     }
-    this.buildingsNameList = buildingsNameList
+    console.log(buildings[0]["floorList"][0])
     this.buildings = buildings
 }
 

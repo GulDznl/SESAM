@@ -1,5 +1,6 @@
 package com.gpse.basis.domain.Building.Floor;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.gpse.basis.domain.Building.Building;
 import com.gpse.basis.domain.Room.Room;
 import jakarta.persistence.*;
@@ -11,6 +12,7 @@ import java.util.List;
 @Table
 public class Floor {
 
+    @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY, targetEntity =
             Building.class)
     @JoinColumn(name="BUILDING_ID", referencedColumnName = "BUILDING_ID", nullable = false)
@@ -25,7 +27,31 @@ public class Floor {
 
     protected Floor(){}
 
-    public Floor( Long floorNumber, Building building){
+    public List<Room> getRoomList() {
+        return roomList;
+    }
+
+    public Building getBuilding() {
+        return building;
+    }
+
+    public void setBuilding(Building building) {
+        this.building = building;
+    }
+
+    public void setRoomList(List<Room> roomList) {
+        this.roomList = roomList;
+    }
+
+    public Long getNumber() {
+        return number;
+    }
+
+    public void setNumber(Long number) {
+        this.number = number;
+    }
+
+    public Floor(Long floorNumber, Building building){
         this.number = floorNumber;
         this.building = building;
     }
