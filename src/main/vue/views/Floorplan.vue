@@ -197,10 +197,12 @@ async function syncBuildings() {
 
 export default {
   name: "Floorplan",
+  async beforeMount(){
+      await this.syncBuildings();
+  },
   async mounted() {
     const response = await fetch('/api/doors');
     this.doors = await response.json();
-    await this.syncBuildings();
   },
   setup() {
     const $q = useQuasar();
@@ -213,7 +215,6 @@ export default {
       doors: [],
       rooms: [],
       buildings: [],
-      floors: [],
       selectedBuilding: [],
       selectedFloor: "",
       roomview: false,
@@ -309,12 +310,11 @@ export default {
         "floor": this.floorNumber
       }
       await api.floorplan.addRoom(room);
-      room["number"] = room["roomNumber"]
+      room["number"] = parseInt(room["roomNumber"])
       delete room["floor"]
       delete room["roomNumber"]
       await this.syncBuildings();
-      this.selectedFloor.push(room);
-      console.log(this.selectedFloor)
+      this.selectedBuilding[0]["roomList"].push(room);
 
         alert("Raum gespeichert mit Raumnummer " + this.roomNumber + " und Etage " + this.floorNumber);
       this.roomNumber = '';
