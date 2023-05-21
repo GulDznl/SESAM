@@ -163,12 +163,15 @@
               lazy-rules
               :rules="[ val => val && val.length > 0 || 'Die Raumnummer darf nicht leer sein']"
           />
-          <q-input
-              filled
-              v-model="floorNumber"
-              label="Etage"
-              lazy-rules
-              :rules="[ val => val && val.length > 0 || 'Die Etage darf nicht leer sein']"
+          <q-select v-model="newRoomFloor"
+                    :options=selectedBuilding
+                    label="Etage"
+                    option-label="number"
+                    option-value="roomList"
+                    style="width: 80px"
+                    map-options
+                    emit-value
+                    :rules="[ val => val && val.length > 0 || 'Die Etage darf nicht leer sein']"
           />
           <div>
             <q-btn label="Raum speichern" type="submit" color="primary"/>
@@ -217,6 +220,7 @@ export default {
       buildings: [],
       selectedBuilding: [],
       selectedFloor: "",
+      newRoomFloor: "",
       roomview: false,
       view: 'standard',
       configuration: '',
