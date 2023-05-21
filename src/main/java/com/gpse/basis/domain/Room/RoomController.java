@@ -26,8 +26,6 @@ public class RoomController {
     public Room addRoom(@RequestBody RoomCmd roomCmd) {
         Long name = Long.valueOf(roomCmd.getRoomNumber());
         Floor floor = floorService.getFloorById(Long.valueOf(roomCmd.getFloor())).get();
-        System.out.println(name);
-        System.out.println(floor);
         return roomService.createNewRoom(name, floor);
     }
 

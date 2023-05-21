@@ -44,10 +44,9 @@
             </q-list>
           </q-scroll-area>
         </div>
-
         <div class="col-3">
           <div class="row-1">
-            <q-select v-model="selectedBuilding" :options=buildings @update:model-value="selectedFloor = ''"  @click="syncBuildings" label="Gebäude"  option-label="name" option-value="floorList"  style="width: 300px" emit-value map-options/>
+            <q-select ref="buildingSelection"  v-model="selectedBuilding" :options=buildings @update:model-value="selectedFloor = ''"  @click="syncBuildings" label="Gebäude"  option-label="name" option-value="floorList"  style="width: 300px" emit-value map-options/>
             <q-select v-model="selectedFloor" :options=selectedBuilding  @click="syncBuildings" label="Etage"  option-label="number" option-value="roomList" style="width: 80px" map-options emit-value/>
           </div>
           <div class="row-1">
@@ -309,9 +308,15 @@ export default {
         "roomNumber": this.roomNumber,
         "floor": this.floorNumber
       }
-      api.floorplan.addRoom(room);
+      await api.floorplan.addRoom(room);
+      room["number"] = room["roomNumber"]
+      delete room["floor"]
+      delete room["roomNumber"]
+      await this.syncBuildings();
+      this.selectedFloor.push(room);
+      console.log(this.selectedFloor)
 
-      alert("Raum gespeichert mit Raumnummer " + this.roomNumber + " und Etage " + this.floorNumber);
+        alert("Raum gespeichert mit Raumnummer " + this.roomNumber + " und Etage " + this.floorNumber);
       this.roomNumber = '';
       this.floorNumber = '';
     },
@@ -320,7 +325,7 @@ export default {
       alert("Raum verworfen!");
       this.roomNumber = '';
       this.floorNumber = '';
-    }
+    },
   },
 }
 
