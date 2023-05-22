@@ -139,23 +139,23 @@ export default {
                 password: password.value,
                 email: email.value.toLowerCase(),
                 phoneNumber: 0,
-                isAdmin: false,
-                isIssuer: false,
-                isEditor: false,
+                isAdmin: "false",
+                isIssuer: "false",
+                isEditor: "false",
                 roles: []
             }
 
             for(let i = 0; i < group.value.length; i++){
                 if(group.value[i] === 'op1'){
-                    newUser.isEditor = true;
+                    newUser.isEditor = "true";
                     newUser.roles.push("EDITOR");
                 }
                 if(group.value[i] === 'op2'){
-                    newUser.isIssuer = true;
+                    newUser.isIssuer = "true";
                     newUser.roles.push("ISSUER");
                 }
                 if(group.value[i] === 'op3'){
-                    newUser.isAdmin = true;
+                    newUser.isAdmin = "true";
                     newUser.roles.push("ADMIN");
                 }
             }

@@ -26,6 +26,9 @@ public class UserServiceImpl implements UsersService {
 
     @Override
     public Users createUser(final Users user) {
+        BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+        final String encodedPassword = passwordEncoder.encode(user.getPassword());
+        user.setPassword(encodedPassword);
         return usersRepository.save(user);
     }
 
@@ -68,5 +71,10 @@ public class UserServiceImpl implements UsersService {
         users.setPassword(encodedPassword);
         users.setResetPasswordToken(null);
         usersRepository.save(users);
+    }
+
+    @Override
+    public boolean isDuplicate(final String username) {
+        return usersRepository.findByMail(username).isPresent();
     }
 }

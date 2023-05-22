@@ -1,14 +1,18 @@
 package com.gpse.basis.web;
 
+import com.gpse.basis.domain.Users.UserAlreadyExistsException;
 import com.gpse.basis.domain.Users.Users;
 import com.gpse.basis.domain.Users.UsersService;
 import com.gpse.basis.web.cmd.UsersCmd;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
+import java.security.Principal;
+import java.util.Objects;
 
 @RestController
 @CrossOrigin
@@ -26,6 +30,20 @@ public class UsersController {
 
     @PostMapping("/users")
     public ResponseEntity<Users> createUser(@RequestBody final UsersCmd usersCmd) {
+        final String mail = usersCmd.getEmail();
+        boolean isAdmin = false;
+        boolean isIssuer = false;
+        boolean isEditor = false;
+
+        if (Objects.equals(usersCmd.getIsAdmin(), "true")) {
+            isAdmin = true;
+        }
+        if (Objects.equals(usersCmd.getIsIssuer(), "true")) {
+            isIssuer = true;
+        }
+        if (Objects.equals(usersCmd.getIsEditor(), "true")) {
+            isEditor = true;
+        }
 
         final Users user = new Users(usersCmd.getUsername(),
                 usersCmd.getFirstname(),
@@ -34,27 +52,41 @@ public class UsersController {
                 usersCmd.getPassword(),
                 usersCmd.getEmail(),
                 usersCmd.getPhoneNumber(),
-                usersCmd.isAdmin(),
-                usersCmd.isIssuer(),
-                usersCmd.isEditor());
+                isAdmin,
+                isIssuer,
+                isEditor);
 
-        if(usersCmd.isAdmin()){
+        if(isAdmin){
             user.addRole("ADMIN");
         }
-        if(usersCmd.isIssuer()){
+        if(isIssuer){
             user.addRole("ISSUER");
         }
-        if(usersCmd.isEditor()){
+        if(isEditor){
             user.addRole("EDITOR");
         }
 
-        final Users newUser = usersService.createUser(user);
-        final URI uri = URI.create(
-                ServletUriComponentsBuilder
-                        .fromCurrentContextPath()
-                        .path("/users/" + newUser.getUsername())
-                        .toUriString());
-        return ResponseEntity.created(uri).body(newUser);
+        if(usersService.isDuplicate(mail)){
+            throw new UserAlreadyExistsException(mail);
+        } else {
+
+            final Users newUser = usersService.createUser(user);
+            final URI uri = URI.create(
+                    ServletUriComponentsBuilder
+                            .fromCurrentContextPath()
+                            .path("/users/" + newUser.getUsername())
+                            .toUriString());
+            return ResponseEntity.created(uri).body(newUser);
+        }
     }
 
+    @GetMapping("/getUsername")
+    public String getUsername(Principal principal){
+        Users user = (Users) ((UsernamePasswordAuthenticationToken) principal).getPrincipal();
+        return user.getUsername();
+    }
+    @GetMapping("/users/{username}")
+    public ResponseEntity<Users> showUser(@PathVariable("username") final String username){
+        return ResponseEntity.ok((Users) usersService.loadUserByUsername(username));
+    }
 }

@@ -15,4 +15,6 @@ public interface UsersService extends UserDetailsService {
     public void updateResetPasswordToken(String token, String email) throws UsersNotFoundException;
     public Users getByResetPasswordToken(String token);
     public void updatePassword(Users user, String newPassword);
+
+    boolean isDuplicate(String username);
 }

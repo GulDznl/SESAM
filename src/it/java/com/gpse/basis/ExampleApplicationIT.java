@@ -10,9 +10,7 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 @ExtendWith(SpringExtension.class)
 @SpringBootTest(classes = TemplateApplication.class)
-@SpringBootApplication
-@EnableJpaRepositories
-@EnableTransactionManagement
+
 public class ExampleApplicationIT {
 
     @Test

@@ -112,7 +112,7 @@ public class InitializeDatabase implements InitializingBean {
                     "Max",
                     "Mustermann",
                     123456789,
-                    "$2a$10$WoG5Z4YN9Z37EWyNCkltyeFr6PtrSXSLMeFWOeDUwcanht5CIJgPa",
+                    "password",
                     "example@gmail.com",
                     12345,
                     true,

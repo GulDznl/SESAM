@@ -19,7 +19,7 @@
             </q-btn>
         </div>
         <div>
-            <q-btn style="width: 130px; padding-inline: 0" no-caps flat
+            <q-btn v-if="!userStore.authenticated" style="width: 130px; padding-inline: 0" no-caps flat
                    label="Registrieren" color="primary"
                    @click="$router.push('register')">
             </q-btn>
@@ -71,7 +71,7 @@ export default {
         }
 
 
-        return {username, password, login}
+        return {username, password, login, userStore}
 
 
     }

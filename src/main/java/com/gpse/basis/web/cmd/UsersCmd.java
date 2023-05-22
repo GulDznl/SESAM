@@ -11,11 +11,43 @@ public class UsersCmd {
     private String password;
     private String email;
     private int phoneNumber;
+    /**
     private boolean isAdmin;
     private boolean isIssuer;
     private boolean isEditor;
+     */
+
+    private String isAdmin;
+    private String isIssuer;
+    private String isEditor;
+
+    public String getIsEditor() {
+        return isEditor;
+    }
+
+    public void setIsEditor(String isEditor) {
+        this.isEditor = isEditor;
+    }
+
+    public String getIsIssuer() {
+        return isIssuer;
+    }
+
+    public void setIsIssuer(String isIssuer) {
+        this.isIssuer = isIssuer;
+    }
+
+    public String getIsAdmin() {
+        return isAdmin;
+    }
+
+    public void setIsAdmin(String isAdmin) {
+        this.isAdmin = isAdmin;
+    }
 
     private List<String> roles;
+
+    /**
 
     public boolean isEditor() {
         return isEditor;
@@ -40,6 +72,8 @@ public class UsersCmd {
     public void setAdmin(boolean admin) {
         isAdmin = admin;
     }
+
+     */
 
     public List<String> getRoles() {
         return roles;
