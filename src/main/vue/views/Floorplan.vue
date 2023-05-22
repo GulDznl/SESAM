@@ -1,4 +1,7 @@
 <template>
+    <q-dialog v-model="true" style="width: 70%; height:70%" class="absolute-center">
+
+    </q-dialog>
   <div id="q-app">
     <div class="q-pa-sm">
       <div class="row" v-if="view === 'standard'">
@@ -15,13 +18,13 @@
         <div class="col-9" v-else>
           <q-scroll-area style="height: 60vh; width: 50vw">
             <q-list v-if="selectedBuilding && selectedFloor">
-              <q-item v-for="room in selectedFloor.map(x => x.number)">
+              <q-item :key="room.number" @click="openRoomDetails(room)" clickable v-for="room in selectedFloor['roomList']">
                 <q-card class="full-width">
                   <q-card-section>
                     <div style="display: flex; justify-content: space-between;">
                       <div style="display: flex; align-items: center;">
 
-                        {{"Raum: " + room }}
+                        {{"Raum: " + room.number }}
 
                       </div>
                       <div style="text-align: right; display: flex">
@@ -47,7 +50,7 @@
         <div class="col-3">
           <div class="row-1">
             <q-select ref="buildingSelection"  v-model="selectedBuilding" :options=buildings @update:model-value="selectedFloor = ''"  @click="syncBuildings" label="Gebäude"  option-label="name" option-value="floorList"  style="width: 300px" emit-value map-options/>
-            <q-select v-model="selectedFloor" :options=selectedBuilding  @click="syncBuildings" label="Etage"  option-label="number" option-value="roomList" style="width: 80px" map-options emit-value/>
+            <q-select v-model="selectedFloor" :options="selectedBuilding"  @click="syncBuildings" label="Etage"  option-label="number" style="width: 80px" map-options />
           </div>
           <div class="row-1">
             <div class="row" v-if="roomview">
@@ -196,6 +199,8 @@ async function syncBuildings() {
         buildings.push(buildingResponse.data[i])
     }
     this.buildings = buildings
+    console.log(this.selectedFloor)
+
 }
 
 export default {
@@ -229,6 +234,8 @@ export default {
       doorIdentifier: '',
       roomNumber: '',
       floorNumber: '',
+      detailPopup: false,
+      label: "change Me",
     }
   },
   methods: {
@@ -330,6 +337,11 @@ export default {
       this.roomNumber = '';
       this.floorNumber = '';
     },
+    openRoomDetails(details) {
+        this.detailPopup = true
+        console.log(details)
+        console.log(this.selectedFloor["number"])
+    }
   },
 }
 

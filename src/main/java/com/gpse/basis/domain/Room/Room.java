@@ -4,6 +4,9 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.gpse.basis.domain.Building.Floor.Floor;
 import jakarta.persistence.*;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Entity
 @Table
 public class Room {
@@ -13,8 +16,11 @@ public class Room {
     @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY, targetEntity =
             Floor.class)
-    @JoinColumn(name="FLOOR_NUMBER", referencedColumnName = "FLOOR_NUMBER", nullable = false)
+    @JoinColumn(name = "FLOOR_NUMBER", referencedColumnName = "FLOOR_NUMBER", nullable = false)
     private Floor floor;
+
+    @OneToMany(mappedBy = "room", fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
+    private List<Floor> doorList = new ArrayList<>();
 
     protected Room(){}
 
