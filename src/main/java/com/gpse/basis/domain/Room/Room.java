@@ -25,8 +25,13 @@ public class Room {
    // @OneToMany(mappedBy = "room", fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
    // private List<Floor> doorList = new ArrayList<>();
 
-    protected Room(){}
+    protected Room() {
+    }
 
+    public Room(Long roomNumber, Floor floor) {
+        this.number = roomNumber;
+        this.floor = floor;
+    }
     public Floor getFloor() {
         return floor;
     }
@@ -43,8 +48,5 @@ public class Room {
         this.number = number;
     }
 
-    public Room(Long roomNumber, Floor floor){
-        this.number = roomNumber;
-        this.floor = floor;
-    }
+
 }

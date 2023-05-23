@@ -1,8 +1,50 @@
 <template>
-    <q-dialog v-model="detailPopup" style="width: 70%; height:70%" class="absolute-center">
+    <q-dialog persistent square v-model="detailPopup" >
       <q-card>
+          <q-toolbar class="bg-primary text-white">
+
+              <q-toolbar-title style="text-align: center">
+                  Raum: {{selectedRoom.number}}
+              </q-toolbar-title>
+          <q-btn flat round icon="close" v-close-popup></q-btn>
+          </q-toolbar>
           <q-card-section>
-              12321234223333434343434343434343
+              <q-card-section>
+                  Etage: {{selectedFloor["number"]}}
+                  <q-item-label>Türen:</q-item-label>
+              </q-card-section>
+              <q-scroll-area style="height: 30vh; width: 30vw">
+                  <q-list v-if="selectedBuilding && selectedFloor">
+                      <q-item :key="room.number" @click="openRoomDetails(room)" clickable v-for="room in selectedFloor['roomList']">
+                          <q-card class="full-width">
+                              <q-card-section>
+                                  <div style="display: flex; justify-content: space-between;">
+                                      <div style="display: flex; align-items: center;">
+
+                                          {{"Raum: " + room.number }}
+
+                                      </div>
+                                      <div style="text-align: right; display: flex">
+
+                                          <q-btn
+                                                  @click=""
+                                                  round color="primary"
+                                                  style="margin-left: 5px"
+                                                  icon="edit">
+                                              <q-tooltip>
+                                                  Diese Tür bearbeiten
+                                              </q-tooltip>
+                                          </q-btn>
+
+                                      </div>
+                                  </div>
+                              </q-card-section>
+                          </q-card>
+                      </q-item>
+                  </q-list>
+              </q-scroll-area>
+
+
           </q-card-section>
       </q-card>
     </q-dialog>
@@ -53,7 +95,7 @@
         </div>
         <div class="col-3">
           <div class="row-1">
-            <q-select ref="buildingSelection"  v-model="selectedBuilding" :options=buildings @update:model-value="selectedFloor = ''"  @click="syncBuildings" label="Gebäude"  option-label="name" option-value="floorList"  style="width: 300px" emit-value map-options/>
+            <q-select v-model="selectedBuilding" :options=buildings @update:model-value="selectedFloor = ''"  @click="syncBuildings" label="Gebäude"  option-label="name" option-value="floorList"  style="width: 300px" emit-value map-options/>
             <q-select v-model="selectedFloor" :options="selectedBuilding"  @click="syncBuildings" label="Etage"  option-label="number" style="width: 80px" map-options />
           </div>
           <div class="row-1">
@@ -166,6 +208,7 @@
           <q-input
               filled
               v-model="roomNumber"
+              type="number"
               label="Raumnummer"
               lazy-rules
               :rules="[ val => val && val.length > 0 || 'Die Raumnummer darf nicht leer sein']"
@@ -174,11 +217,9 @@
                     :options=selectedBuilding
                     label="Etage"
                     option-label="number"
-                    option-value="roomList"
                     style="width: 80px"
                     map-options
-                    emit-value
-                    :rules="[ val => val && val.length > 0 || 'Die Etage darf nicht leer sein']"
+                    :rules="[ val => val['number'] && val['number'] != null || 'Die Etage darf nicht leer sein']"
           />
           <div>
             <q-btn label="Raum speichern" type="submit" color="primary"/>
@@ -203,8 +244,6 @@ async function syncBuildings() {
         buildings.push(buildingResponse.data[i])
     }
     this.buildings = buildings
-    console.log(this.selectedFloor)
-
 }
 
 export default {
@@ -229,6 +268,7 @@ export default {
       buildings: [],
       selectedBuilding: [],
       selectedFloor: "",
+      selectedRoom: "",
       newRoomFloor: "",
       roomview: false,
       view: 'standard',
@@ -238,7 +278,7 @@ export default {
       doorIdentifier: '',
       roomNumber: '',
       floorNumber: '',
-      detailPopup: true,
+      detailPopup: false,
       label: "change Me",
     }
   },
@@ -250,7 +290,12 @@ export default {
       this.view = 'door';
     },
     enableRoomView() {
-      this.view = 'room';
+        if(this.selectedBuilding.length !== 0) {
+            this.view = 'room';
+        }
+        else {
+            alert("Wählen Sie erst ein Gebäude aus")
+        }
     },
     addCredential(cred) {
       this.configuration = this.configuration + ' ' + cred;
@@ -322,7 +367,7 @@ export default {
       this.enableStandardView();
       const room = {
         "roomNumber": this.roomNumber,
-        "floor": this.floorNumber
+        "floor": this.newRoomFloor["number"]
       }
       await api.floorplan.addRoom(room);
       room["number"] = parseInt(room["roomNumber"])
@@ -343,9 +388,8 @@ export default {
     },
     openRoomDetails(details) {
         this.detailPopup = true
-        console.log(details)
-        console.log(this.selectedFloor["number"])
-    }
+        this.selectedRoom = details
+    },
   },
 }
 
