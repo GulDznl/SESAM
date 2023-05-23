@@ -19,8 +19,11 @@ public class Room {
     @JoinColumn(name = "FLOOR_NUMBER", referencedColumnName = "FLOOR_NUMBER", nullable = false)
     private Floor floor;
 
-    @OneToMany(mappedBy = "room", fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
-    private List<Floor> doorList = new ArrayList<>();
+    @ElementCollection
+    private List<String> doorList = new ArrayList<>();
+
+   // @OneToMany(mappedBy = "room", fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
+   // private List<Floor> doorList = new ArrayList<>();
 
     protected Room(){}
 

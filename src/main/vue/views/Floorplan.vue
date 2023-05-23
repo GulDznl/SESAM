@@ -1,6 +1,10 @@
 <template>
-    <q-dialog v-model="true" style="width: 70%; height:70%" class="absolute-center">
-
+    <q-dialog v-model="detailPopup" style="width: 70%; height:70%" class="absolute-center">
+      <q-card>
+          <q-card-section>
+              12321234223333434343434343434343
+          </q-card-section>
+      </q-card>
     </q-dialog>
   <div id="q-app">
     <div class="q-pa-sm">
@@ -234,7 +238,7 @@ export default {
       doorIdentifier: '',
       roomNumber: '',
       floorNumber: '',
-      detailPopup: false,
+      detailPopup: true,
       label: "change Me",
     }
   },
