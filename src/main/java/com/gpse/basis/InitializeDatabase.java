@@ -8,6 +8,7 @@ import com.gpse.basis.domain.Building.Floor.FloorService;
 import com.gpse.basis.domain.Credentials.Credential;
 import com.gpse.basis.domain.Credentials.CredentialService;
 import com.gpse.basis.domain.Room.RoomService;
+import com.gpse.basis.web.RoomExistException;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -35,7 +36,7 @@ public class InitializeDatabase implements InitializingBean {
     }
 
     @Override
-    public void afterPropertiesSet() {
+    public void afterPropertiesSet() throws RoomExistException {
 
         credentialService.createCredential(1L,"U-Example", "This credential is an example");
         credentialService.createCredential(2L,"T-Example", "This credential is another example");

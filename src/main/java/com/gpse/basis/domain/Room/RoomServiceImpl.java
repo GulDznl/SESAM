@@ -1,6 +1,7 @@
 package com.gpse.basis.domain.Room;
 
 import com.gpse.basis.domain.Building.Floor.Floor;
+import com.gpse.basis.web.RoomExistException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -33,9 +34,11 @@ public class RoomServiceImpl implements RoomService{
     }
 
     @Override
-    public Room createNewRoom(Long number, Floor floor) {
+    public Room createNewRoom(Long number, Floor floor) throws RoomExistException {
         final Room room = new Room(number, floor);
-
+        if (roomRepository.findById(number).isPresent()) {
+            throw new RoomExistException();
+        }
         return roomRepository.save(room);
     }
 }

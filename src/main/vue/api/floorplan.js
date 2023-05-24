@@ -1,7 +1,7 @@
 import axios from "axios";
 
 export default {
-    addRoom(room) {
+    addRoom(room)  {
         return axios.post('/api/addRoom', room);
     },
     getBuildings() {

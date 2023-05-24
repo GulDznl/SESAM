@@ -96,7 +96,7 @@
         <div class="col-3">
           <div class="row-1">
             <q-select v-model="selectedBuilding" :options=buildings @update:model-value="selectedFloor = ''"  @click="syncBuildings" label="Gebäude"  option-label="name" option-value="floorList"  style="width: 300px" emit-value map-options/>
-            <q-select v-model="selectedFloor" :options="selectedBuilding"  @click="syncBuildings" label="Etage"  option-label="number" style="width: 80px" map-options />
+            <q-select v-model="selectedFloor" :options="selectedBuilding" label="Etage"  option-label="number" style="width: 80px" map-options />
           </div>
           <div class="row-1">
             <div class="row" v-if="roomview">
@@ -369,17 +369,21 @@ export default {
         "roomNumber": this.roomNumber,
         "floor": this.newRoomFloor["number"]
       }
+      try {
       await api.floorplan.addRoom(room);
+      console.log("12312")
       room["number"] = parseInt(room["roomNumber"])
       delete room["floor"]
       delete room["roomNumber"]
       await this.syncBuildings();
-      console.log(this.selectedFloor)
       this.selectedFloor["roomList"].push(room);
 
         alert("Raum gespeichert mit Raumnummer " + this.roomNumber + " und Etage " + this.floorNumber);
       this.roomNumber = '';
       this.floorNumber = '';
+      } catch {
+          alert("Raum " + this.roomNumber + " existiert bereits.");
+      }
     },
     onDiscardRoom() {
       this.enableStandardView();
