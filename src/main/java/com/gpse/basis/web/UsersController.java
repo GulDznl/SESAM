@@ -12,6 +12,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
 import java.security.Principal;
+import java.util.List;
 import java.util.Objects;
 
 @RestController
@@ -89,4 +90,5 @@ public class UsersController {
     public ResponseEntity<Users> showUser(@PathVariable("username") final String username){
         return ResponseEntity.ok((Users) usersService.loadUserByUsername(username));
     }
+
 }

@@ -15,7 +15,10 @@
             @click="loadUsername()"
         >
           <div class="column">
-            <div class="text-h7 q-mb-md">{{ fullName }}</div>
+            <div class="text-h7 q-mb-md" style="font-weight: bolder">{{ fullName }}</div>
+            <div v-if="userAdmin" class="text-h7 q-mb-md" style="font-weight: bold; color: #AA4A44">Admin</div>
+            <div v-if="userIssuer" class="text-h7 q-mb-md" style="font-weight: bold; color: #0096FF">Herausgeber</div>
+            <div v-if="userEditor" class="text-h7 q-mb-md" style="font-weight: bold; color: #E1C16E">Bearbeiter</div>
             <q-btn color="red" text-color="white" @click="logout()" label="Abmelden"></q-btn>
           </div>
         </q-btn-dropdown>
@@ -61,7 +64,10 @@ import router from "@/main/vue/router";
 export default {
   data() {
     return {
-      fullName: ""
+      fullName: "",
+      userAdmin: false,
+      userIssuer: false,
+      userEditor: false,
     }
   },
   methods: {
@@ -81,6 +87,9 @@ export default {
       const $q = useQuasar()
       axios.get('api/users/' + username).then(res => {
         this.fullName = res.data.firstname + " " + res.data.lastname;
+        this.userAdmin = res.data.admin;
+        this.userIssuer = res.data.issuer;
+        this.userEditor = res.data.editor;
       }).catch(() => {
         $q.notify({
           type: 'negative',
@@ -97,6 +106,7 @@ export default {
       userStore.logout()
       router.push('/')
     }
+
     return {userStore, logout}
   }
 }
