@@ -95,8 +95,8 @@
         </div>
         <div class="col-3">
           <div class="row-1">
-            <q-select v-model="selectedBuilding" :options=buildings @update:model-value="selectedFloor = ''"  @click="syncBuildings" label="Gebäude"  option-label="name" option-value="floorList"  style="width: 300px" emit-value map-options/>
-            <q-select v-model="selectedFloor" :options="selectedBuilding" label="Etage"  option-label="number" style="width: 80px" map-options />
+            <q-select v-model="selectedBuilding" :options=buildings @update:model-value="selectedFloor = ''"  @click="syncBuildings" label="Gebäude"  option-label="name" option-value="floorList"  style="width: 300px" map-options/>
+            <q-select v-model="selectedFloor" :options="selectedBuilding['floorList']" label="Etage"  option-label="number" style="width: 80px" map-options />
           </div>
           <div class="row-1">
             <div class="row" v-if="roomview">
@@ -214,7 +214,7 @@
               :rules="[ val => val && val.length > 0 || 'Die Raumnummer darf nicht leer sein']"
           />
           <q-select v-model="newRoomFloor"
-                    :options=selectedBuilding
+                    :options="selectedBuilding['floorList']"
                     label="Etage"
                     option-label="number"
                     style="width: 80px"
@@ -241,9 +241,11 @@ async function syncBuildings() {
     const buildingResponse = await api.floorplan.getBuildings()
     const buildingLength = await buildingResponse.data.length;
     for (let i = 0; i < buildingLength; i++) {
+        //lädt das array vom HTTP response mit den Gebäuden und ihren Feldern in ein array
         buildings.push(buildingResponse.data[i])
     }
     this.buildings = buildings
+    console.log(this.selectedBuilding)
 }
 
 export default {
