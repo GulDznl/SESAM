@@ -16,7 +16,7 @@ public class Room {
     @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY, targetEntity =
             Floor.class)
-    @JoinColumn(name = "FLOOR_NUMBER", referencedColumnName = "FLOOR_NUMBER", nullable = false)
+    @JoinColumn(name = "FLOOR_ID", referencedColumnName = "FLOOR_ID", nullable = false)
     private Floor floor;
 
     @ElementCollection

@@ -377,8 +377,8 @@ export default {
       delete room["roomNumber"]
       await this.syncBuildings();
       this.selectedFloor["roomList"].push(room);
-
-        alert("Raum gespeichert mit Raumnummer " + this.roomNumber + " und Etage " + this.floorNumber);
+      alert("Raum gespeichert mit Raumnummer " + this.roomNumber + " und Etage " + this.newRoomFloor["number"]);
+      console.log(this.floorNumber)
       this.roomNumber = '';
       this.floorNumber = '';
       } catch {

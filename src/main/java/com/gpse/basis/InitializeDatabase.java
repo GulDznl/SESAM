@@ -46,8 +46,8 @@ public class InitializeDatabase implements InitializingBean {
         buildingService.createNewBuilding("Hauptgebäude", "Musterstraße", "Mustermann");
         floorService.createNewFloor(1L, buildingService.getBuildingByName("Citec").get());
         floorService.createNewFloor(2L, buildingService.getBuildingByName("Citec").get());
-        floorService.createNewFloor(3L, buildingService.getBuildingByName("Hauptgebäude").get());
-        floorService.createNewFloor(4L, buildingService.getBuildingByName("Hauptgebäude").get());
+        floorService.createNewFloor(1L, buildingService.getBuildingByName("Hauptgebäude").get());
+        floorService.createNewFloor(2L, buildingService.getBuildingByName("Hauptgebäude").get());
 
         roomService.createNewRoom(1L, floorService.getFloorById(1L).get());
         roomService.createNewRoom(2L, floorService.getFloorById(1L).get());

@@ -19,14 +19,23 @@ public class Floor {
     private Building building;
 
     @Id
-    @Column(name = "FLOOR_NUMBER")
-    private Long number;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "FLOOR_ID")
+    private Long id;
 
     @OneToMany(mappedBy="floor",fetch=FetchType.LAZY,cascade = CascadeType.PERSIST)
     private List<Room> roomList = new ArrayList<>();
 
-    protected Floor(){}
+    @Column
+    private Long number;
 
+    protected Floor() {
+    }
+
+    public Floor(Long floorNumber, Building building) {
+        this.number = floorNumber;
+        this.building = building;
+    }
     public List<Room> getRoomList() {
         return roomList;
     }
@@ -51,8 +60,6 @@ public class Floor {
         this.number = number;
     }
 
-    public Floor(Long floorNumber, Building building){
-        this.number = floorNumber;
-        this.building = building;
-    }
+
+
 }
