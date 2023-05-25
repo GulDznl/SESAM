@@ -245,7 +245,6 @@ async function syncBuildings() {
         buildings.push(buildingResponse.data[i])
     }
     this.buildings = buildings
-    console.log(this.selectedBuilding)
 }
 
 export default {
@@ -373,14 +372,12 @@ export default {
       }
       try {
       await api.floorplan.addRoom(room);
-      console.log("12312")
       room["number"] = parseInt(room["roomNumber"])
       delete room["floor"]
       delete room["roomNumber"]
       await this.syncBuildings();
       this.selectedFloor["roomList"].push(room);
       alert("Raum gespeichert mit Raumnummer " + this.roomNumber + " und Etage " + this.newRoomFloor["number"]);
-      console.log(this.floorNumber)
       this.roomNumber = '';
       this.floorNumber = '';
       } catch {

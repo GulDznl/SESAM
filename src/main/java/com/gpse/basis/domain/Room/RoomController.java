@@ -6,9 +6,12 @@ import com.gpse.basis.domain.Room.Room;
 import com.gpse.basis.domain.Room.RoomService;
 import com.gpse.basis.domain.Building.Floor.Floor;
 import com.gpse.basis.web.RoomExistException;
+import com.gpse.basis.web.cmd.DoorCmd;
 import com.gpse.basis.web.cmd.RoomCmd;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Optional;
 
 @RestController
 @CrossOrigin
@@ -28,6 +31,12 @@ public class RoomController {
         Long name = Long.valueOf(roomCmd.getRoomNumber());
         Floor floor = floorService.getFloorById(Long.valueOf(roomCmd.getFloor())).get();
         return roomService.createNewRoom(name, floor);
+    }
+    @PostMapping("/addDoorToRoom")
+    public void addDoor(@RequestBody DoorCmd doorCmd) {
+        Optional<Room> room = roomService.getRoomById(doorCmd.getRoomNumber());
+        room.get().addDoor(doorCmd.getDoorName());
+
     }
 
 }

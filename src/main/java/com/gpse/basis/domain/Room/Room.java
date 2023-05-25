@@ -25,6 +25,18 @@ public class Room {
    // @OneToMany(mappedBy = "room", fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
    // private List<Floor> doorList = new ArrayList<>();
 
+    public List<String> getDoorList() {
+        return doorList;
+    }
+
+    public void setDoorList(List<String> doorList) {
+        this.doorList = doorList;
+    }
+
+    public void addDoor(String door) {
+        this.doorList.add(door);
+    }
+
     protected Room() {
     }
 
