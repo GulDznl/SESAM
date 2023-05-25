@@ -4,6 +4,9 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 
 import java.util.List;
 
+/**
+ * Interface-Klasse für UsersService.
+ */
 public interface UsersService extends UserDetailsService {
 
     Users createUser(Users user);
@@ -16,5 +19,7 @@ public interface UsersService extends UserDetailsService {
                      String... roles);
 
     List<Users> getUserList();
+
+    void deleteUserByUsername(String username);
 
 }

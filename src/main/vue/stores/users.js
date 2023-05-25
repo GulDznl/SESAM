@@ -6,6 +6,8 @@ import api from "../api";
 export const useUserStore = defineStore('users', () => {
     const authenticated = ref(null)
     const users = ref([])
+    const user = ref(null)
+
 
     function authenticate(token) { //<1>
         if (token !== null) {
@@ -33,6 +35,10 @@ export const useUserStore = defineStore('users', () => {
         authenticated.value = false;
     }
 
+    /**
+     * Method zum Auflisten der Users.
+     * @returns {Promise<unknown>}: Liste aller Users.
+     */
     function requestUsers() {
         return new Promise((resolve, reject) => {
             api.auth.list().then(res => {
@@ -45,6 +51,10 @@ export const useUserStore = defineStore('users', () => {
         })
     }
 
+    /**
+     * Method zum Auflisten der Admins.
+     * @returns {Promise<unknown>}: Liste aller Admins.
+     */
     function requestAdmins() {
         return new Promise((resolve, reject) => {
             api.auth.adminList().then(res => {
@@ -57,6 +67,10 @@ export const useUserStore = defineStore('users', () => {
         })
     }
 
+    /**
+     * Method zum Auflisten der Issuers.
+     * @returns {Promise<unknown>}: Liste aller Issuers.
+     */
     function requestIssuers() {
         return new Promise((resolve, reject) => {
             api.auth.issuerList().then(res => {
@@ -69,6 +83,10 @@ export const useUserStore = defineStore('users', () => {
         })
     }
 
+    /**
+     * Method zum Auflisten der Editors.
+     * @returns {Promise<unknown>}: Liste aller Editors.
+     */
     function requestEditors() {
         return new Promise((resolve, reject) => {
             api.auth.editorList().then(res => {
@@ -81,6 +99,30 @@ export const useUserStore = defineStore('users', () => {
         })
     }
 
+    /**
+     * Method zum Löschen des gewünschten Users.
+     * @param username : Username des Users, der gelöscht werden will.
+     * @returns {Promise<unknown>} : resolve oder reject des Promises.
+     */
+    function deleteUser(username) {
+        return new Promise((resolve, reject) => {
+            api.auth.deleteUser(username)
+                .then(() => {
+                    // Promise wird resolved, wenn das Löschen erfolgreich ist
+                    resolve();
+                })
+                .catch((error) => {
+                    // Promise wird rejected, wenn einen Fehler auftritt.
+                    reject(error);
+                });
+        });
+    }
+
+    /**
+     * Spalten des Users in der User-Tabelle.
+     * @type {ComputedRef<{birthday: *, editor: *, firstname: *,
+     * phoneNumber: *, admin: *, email: *, issuer: *, username: *, lastname: *}[]>}
+     */
     const adminsOverview = ref(computed(() => users.value.map(({username,
                                                                        firstname,
                                                                        lastname,
@@ -104,7 +146,7 @@ export const useUserStore = defineStore('users', () => {
     })))
 
     return {authenticated, authenticate, requestToken, logout,
-        users, requestUsers, requestAdmins, requestIssuers, requestEditors, adminsOverview}
+        users, requestUsers, requestAdmins, requestIssuers, requestEditors, adminsOverview, deleteUser}
 })
 
 axios.defaults.headers['Authorization'] = localStorage.getItem('token') //<3>

@@ -127,10 +127,27 @@ public class UsersController {
         return editors;
     }
 
-
-
+    /**
+     * Method zum Aufrufen des gewuenschten Users.
+     * @param username : Username des Users.
+     * @return : der gewuenschte User.
+     */
     @GetMapping("/users/{username}")
     public Users showUser(@PathVariable("username") final String username) {
+        for (int i = 0; i < usersService.getUserList().size(); i++) {
+            if (usersService.getUserList().get(i).getUsername().equals(username)) {
+                return usersService.getUserList().get(i);
+            }
+        }
         return null;
+    }
+
+    /**
+     * Method zum Löschen des gewuenschten Users.
+     * @param username : Username des Users.
+     */
+    @DeleteMapping("/users/{username}")
+    public void deleteUser(@PathVariable String username) {
+        usersService.deleteUserByUsername(username);
     }
 }

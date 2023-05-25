@@ -60,4 +60,12 @@ public class UserServiceImpl implements UsersService {
         return usersRepository.findAll();
     }
 
+    /**
+     * Method zum Löschen des Users.
+     * @param username : User ID.
+     */
+    public void deleteUserByUsername(String username) {
+        usersRepository.deleteById(username);
+    }
+
 }

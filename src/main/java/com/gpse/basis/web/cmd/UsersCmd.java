@@ -1,8 +1,12 @@
 package com.gpse.basis.web.cmd;
 
+import com.gpse.basis.domain.Users.Users;
+
 import java.util.List;
 
 public class UsersCmd {
+
+    private Users user;
 
     private String username;
     private String firstname;
@@ -103,5 +107,13 @@ public class UsersCmd {
 
     public void setUsername(String username) {
         this.username = username;
+    }
+
+    public Users getUser() {
+        return user;
+    }
+
+    public void setUser(Users user) {
+        this.user = user;
     }
 }
