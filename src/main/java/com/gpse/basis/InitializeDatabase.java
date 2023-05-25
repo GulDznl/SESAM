@@ -137,10 +137,10 @@ public class InitializeDatabase implements InitializingBean {
         );
         usersService.createUser(user);
 
-        credentialService.createCredential(1L,"U-Example", "This credential is an example");
-        credentialService.createCredential(2L,"T-Example", "This credential is another example");
-        credentialService.createCredential(3L,"ExampleTraining", "This is an example training credential");
-        credentialService.createCredential(4L,"U-Member", "This is an U-Member example");
+        //credentialService.createCredential(1L,"U-Example", "This credential is an example");
+        //credentialService.createCredential(2L,"T-Example", "This credential is another example");
+        //credentialService.createCredential(3L,"ExampleTraining", "This is an example training credential");
+        //credentialService.createCredential(4L,"U-Member", "This is an U-Member example");
         buildingService.createNewBuilding("Citec", "Musterstraße", "Mustermann");
         buildingService.createNewBuilding("Hauptgebäude", "Musterstraße", "Mustermann");
 

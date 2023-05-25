@@ -1,6 +1,6 @@
 package com.gpse.basis.domain.Building;
 
-import com.gpse.basis.domain.Floor.Floor;
+import com.gpse.basis.domain.Building.Floor.Floor;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
