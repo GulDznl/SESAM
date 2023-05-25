@@ -1,4 +1,4 @@
-package com.gpse.basis.domain.Building.Floor;
+package com.gpse.basis.domain.Floor;
 
 import com.gpse.basis.domain.Building.Building;
 import org.springframework.beans.factory.annotation.Autowired;

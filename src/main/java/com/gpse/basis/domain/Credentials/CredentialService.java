@@ -1,7 +1,6 @@
 package com.gpse.basis.domain.Credentials;
 
-import com.gpse.basis.domain.Users.Users;
-
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -14,5 +13,6 @@ public interface CredentialService {
     Optional<Credential> getCredentialById(Long id);
 
     // Inserts a new credential definition into the database //
-    Credential createCredential(Long id, String name, String description);
+    Credential createNewCredential( String name, String description, ArrayList<CredentialAttribute> attributes);
+
 }
