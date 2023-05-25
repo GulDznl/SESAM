@@ -179,9 +179,14 @@
               label="ODER"
           />
           <q-btn
-              @click="putInParenthesis"
-              :disabled="connectionLast"
-              label="Ausdruck einklammern"
+              @click="openParenthesis"
+              :disabled="parenthesisOpen || closingParenthesisLast"
+              label="("
+          />
+          <q-btn
+              @click="closeParenthesis"
+              :disabled="connectionLast || !parenthesisOpen"
+              label=")"
           />
         </div>
 
@@ -189,7 +194,7 @@
 
         <q-btn
             @click="saveDoor"
-            :disabled="connectionLast"
+            :disabled="connectionLast || parenthesisOpen"
             label="Tür speichern"
         />
         <q-btn
@@ -275,6 +280,8 @@ export default {
       configuration: '',
       connectionLast: true,
       credentialLast: false,
+      parenthesisOpen: false,
+      closingParenthesisLast: false,
       doorIdentifier: '',
       roomNumber: '',
       floorNumber: '',
@@ -309,12 +316,19 @@ export default {
       this.configuration = this.configuration + ' ODER';
       this.toggleLastStatus();
     },
-    putInParenthesis() {
-      this.configuration = '(' + this.configuration + ')';
+    openParenthesis() {
+      this.configuration = this.configuration + ' (';
+      this.parenthesisOpen = true;
+    },
+    closeParenthesis() {
+      this.configuration = this.configuration + ' )';
+      this.parenthesisOpen = false;
+      this.closingParenthesisLast = true;
     },
     toggleLastStatus() {
       this.connectionLast = !this.connectionLast;
       this.credentialLast = !this.credentialLast;
+      this.closingParenthesisLast = false;
     },
     resetAddDoor() {
       this.configuration='';
