@@ -64,8 +64,8 @@
         <div class="col-9" v-else>
           <q-scroll-area style="height: 60vh; width: 50vw">
             <q-list v-if="selectedBuilding && selectedFloor">
-              <q-item :key="room.number" @click="openRoomDetails(room)" clickable v-for="room in selectedFloor['roomList']">
-                <q-card class="full-width">
+              <q-item :key="room.number" @click="openRoomDetails(room)"  clickable v-for="room in selectedFloor['roomList']">
+                <q-card class="full-width" >
                   <q-card-section>
                     <div style="display: flex; justify-content: space-between;">
                       <div style="display: flex; align-items: center;">
@@ -76,7 +76,8 @@
                       <div style="text-align: right; display: flex">
 
                         <q-btn
-                            @click=""
+                                v-on:click.stop
+                            @click="test"
                             round color="primary"
                             style="margin-left: 5px"
                             icon="edit">
@@ -394,6 +395,9 @@ export default {
         this.detailPopup = true
         this.selectedRoom = details
     },
+    test() {
+        console.log("bearbeiten")
+    }
   },
 }
 

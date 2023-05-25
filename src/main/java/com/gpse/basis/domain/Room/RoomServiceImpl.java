@@ -41,4 +41,8 @@ public class RoomServiceImpl implements RoomService{
         }
         return roomRepository.save(room);
     }
+
+    public void updateRoom(Optional<Room> room) {
+        roomRepository.save(room.get());
+    }
 }

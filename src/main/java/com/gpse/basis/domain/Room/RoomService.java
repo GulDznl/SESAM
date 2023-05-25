@@ -3,7 +3,6 @@ package com.gpse.basis.domain.Room;
 import com.gpse.basis.domain.Building.Floor.Floor;
 import com.gpse.basis.web.RoomExistException;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -17,4 +16,6 @@ public interface RoomService {
 
     //Fügt einen neuen Raum in der Datenbank hinzu
     Room createNewRoom(Long number, Floor floor) throws RoomExistException;
+
+    void updateRoom(Optional<Room> room);
 }

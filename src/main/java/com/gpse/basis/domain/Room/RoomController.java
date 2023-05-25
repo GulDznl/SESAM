@@ -36,7 +36,6 @@ public class RoomController {
     public void addDoor(@RequestBody DoorCmd doorCmd) {
         Optional<Room> room = roomService.getRoomById(doorCmd.getRoomNumber());
         room.get().addDoor(doorCmd.getDoorName());
-
+        roomService.updateRoom(room);
     }
-
 }
