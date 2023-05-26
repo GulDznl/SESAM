@@ -29,45 +29,11 @@
   </div>
 
 
-
-  <div class="login-container" v-if="userStore.authenticated">
-    <h4>
-      <q-icon name="task_alt" color="green" size="40px"></q-icon>
-      ToDo's
-    </h4>
-
-    <div class="q-pa-md">
-      <q-input
-          outlined
-          v-model="newToDo"
-          @keyup.enter="addToDo"
-          label="ToDo hinzufügen"
-      ></q-input>
-      <q-scroll-area style="height: 300px; max-width: 400px;">
-        <q-list bordered>
-          <q-item
-              v-for="(toDo, index) in todos"
-              :key="index"
-          >
-            <q-item-section>
-              <q-item-label>
-                {{ toDo }}
-              </q-item-label>
-            </q-item-section>
-            <q-item-section side>
-              <q-btn
-                  dense
-                  flat
-                  color="positive"
-                  icon="check"
-                  @click.stop="removeToDo(index)"
-              ></q-btn>
-            </q-item-section>
-          </q-item>
-        </q-list>
-      </q-scroll-area>
+<!-- Admin to-do list -->
+  <div v-if="userStore.authenticated">
+    <admin-start-page/>
     </div>
-  </div>
+
 </template>
 
 <script>
@@ -76,29 +42,23 @@ import {ref} from "vue";
 import {useUserStore} from "@/main/vue/stores/users";
 import {useRouter} from "vue-router";
 import router from "@/main/vue/router";
-
+import adminStartPage from "./AdminStartPage.vue";
 export default {
   name: "Start",
+  components: {
+    adminStartPage,
+  },
   methods: {
     router() {
       return router
     },
-    addToDo() {
-      if (this.newToDo.trim() !== "") {
-        this.todos.push(this.newToDo);
-        this.newToDo = "";
-      }
-    },
-    removeToDo(index) {
-      this.todos.splice(index, 1);
-    },
+
 
   },
 
   data() {
     return {
-      newToDo: "",
-      todos: []
+
     }
   },
 
@@ -128,10 +88,8 @@ export default {
 
     }
 
-    const toDo = ref('')
 
-
-    return {username, password, login, userStore, toDo}
+    return {username, password, login, userStore}
 
 
   }
