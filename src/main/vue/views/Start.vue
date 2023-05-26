@@ -1,7 +1,7 @@
 <template>
-  <div class="login-container">
+  <div class="login-container" v-if="!userStore.authenticated">
     <h2>Willkommen bei SESAM!</h2>
-    <div class="row-auto q-ma-sm" v-if="!userStore.authenticated">
+    <div class="row-auto q-ma-sm">
       <q-input v-model="username" label="Benutzername"/>
       <q-input v-model="password" type="password" label="Passwort"/>
       <div class="row-auto">
@@ -13,18 +13,59 @@
     </div>
     <div class="links">
       <div class="forgot-password-link">
-        <q-btn v-if="!userStore.authenticated" style="width: 140px; padding-inline: 0" no-caps flat
+        <q-btn style="width: 140px; padding-inline: 0" no-caps flat
                label="Passwort vergessen?" color="primary"
                @click="$router.push('forgot_password')">
         </q-btn>
       </div>
       <div>
-        <q-btn v-if="!userStore.authenticated" style="width: 130px; padding-inline: 0" no-caps flat
+        <q-btn style="width: 130px; padding-inline: 0" no-caps flat
                label="Registrieren" color="primary"
                @click="$router.push('register')">
         </q-btn>
       </div>
 
+    </div>
+  </div>
+
+
+
+  <div class="login-container" v-if="userStore.authenticated">
+    <h4>
+      <q-icon name="task_alt" color="green" size="40px"></q-icon>
+      ToDo's
+    </h4>
+
+    <div class="q-pa-md">
+      <q-input
+          outlined
+          v-model="newToDo"
+          @keyup.enter="addToDo"
+          label="ToDo hinzufügen"
+      ></q-input>
+      <q-scroll-area style="height: 300px; max-width: 400px;">
+        <q-list bordered>
+          <q-item
+              v-for="(toDo, index) in todos"
+              :key="index"
+          >
+            <q-item-section>
+              <q-item-label>
+                {{ toDo }}
+              </q-item-label>
+            </q-item-section>
+            <q-item-section side>
+              <q-btn
+                  dense
+                  flat
+                  color="positive"
+                  icon="check"
+                  @click.stop="removeToDo(index)"
+              ></q-btn>
+            </q-item-section>
+          </q-item>
+        </q-list>
+      </q-scroll-area>
     </div>
   </div>
 </template>
@@ -41,11 +82,23 @@ export default {
   methods: {
     router() {
       return router
-    }
+    },
+    addToDo() {
+      if (this.newToDo.trim() !== "") {
+        this.todos.push(this.newToDo);
+        this.newToDo = "";
+      }
+    },
+    removeToDo(index) {
+      this.todos.splice(index, 1);
+    },
+
   },
 
   data() {
-    return{
+    return {
+      newToDo: "",
+      todos: []
     }
   },
 
@@ -75,8 +128,10 @@ export default {
 
     }
 
+    const toDo = ref('')
 
-    return {username, password, login, userStore}
+
+    return {username, password, login, userStore, toDo}
 
 
   }
