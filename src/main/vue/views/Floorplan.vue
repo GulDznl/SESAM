@@ -9,19 +9,45 @@
           <q-btn flat round icon="close" v-close-popup></q-btn>
           </q-toolbar>
           <q-card-section>
-              <q-card-section>
-                  Etage: {{selectedFloor["number"]}}
-                  <q-item-label>Türen:</q-item-label>
+                  <p style="font-size: 22px">Etage: {{selectedFloor["number"]}}</p>
+                  <p style="font-size: 22px">Türen:</p>
+                <q-card-section>
+                  <q-card-section>
+                      <div class="row">
+                          <div>
+                              <q-select
+                                  v-model="selectedDoor"
+                                  :options="doors"
+                                  label="Tür"
+                                  style="width: 80px"
+                                  map-options
+                              />
+                          </div>
+                          <div style="margin-top: 16px; margin-left: 10px">
+                              <q-btn
+                                      @click="addDoorToRoom(selectedRoom,selectedDoor)"
+                                      round color="primary"
+                                      style="margin-left: 5px"
+                                      icon="add">
+                                  <q-tooltip>
+                                      Tür hinzufügen
+                                  </q-tooltip>
+                              </q-btn>
+                          </div>
+                      </div>
+
+
+                </q-card-section>
               </q-card-section>
               <q-scroll-area style="height: 30vh; width: 30vw">
                   <q-list v-if="selectedBuilding && selectedFloor">
-                      <q-item :key="room.number" @click="openRoomDetails(room)" clickable v-for="room in selectedFloor['roomList']">
+                      <q-item :key="door" @click="" clickable v-for="door in selectedRoom['doorList']">
                           <q-card class="full-width">
                               <q-card-section>
                                   <div style="display: flex; justify-content: space-between;">
                                       <div style="display: flex; align-items: center;">
 
-                                          {{"Raum: " + room.number }}
+                                          {{"Tür: " + door }}
 
                                       </div>
                                       <div style="text-align: right; display: flex">
@@ -74,18 +100,6 @@
 
                       </div>
                       <div style="text-align: right; display: flex">
-
-                        <q-btn
-                                v-on:click.stop
-                            @click="test"
-                            round color="primary"
-                            style="margin-left: 5px"
-                            icon="edit">
-                          <q-tooltip>
-                            Diese Tür bearbeiten
-                          </q-tooltip>
-                        </q-btn>
-
                       </div>
                     </div>
                   </q-card-section>
@@ -271,6 +285,7 @@ export default {
       selectedBuilding: [],
       selectedFloor: "",
       selectedRoom: "",
+      selectedDoor: "",
       newRoomFloor: "",
       roomview: false,
       view: 'standard',
@@ -281,6 +296,7 @@ export default {
       roomNumber: '',
       floorNumber: '',
       detailPopup: false,
+      addDoorPopup: false,
       label: "change Me",
     }
   },
@@ -395,8 +411,10 @@ export default {
         this.detailPopup = true
         this.selectedRoom = details
     },
-    test() {
-        console.log("bearbeiten")
+    addDoorToRoom(room, door) {
+        console.log(room)
+        console.log(door)
+        api.floorplan.
     }
   },
 }
