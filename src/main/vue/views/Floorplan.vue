@@ -13,30 +13,31 @@
                   <p style="font-size: 22px">Türen:</p>
                 <q-card-section>
                   <q-card-section>
-                      <div class="row">
-                          <div>
-                              <q-select
-                                  v-model="selectedDoor"
-                                  :options="doors"
-                                  label="Tür"
-                                  style="width: 80px"
-                                  map-options
-                              />
+                      <q-form @submit="addDoorToRoom(selectedRoom,selectedDoor)">
+                          <div class="row">
+                              <div>
+                                  <q-select
+                                          v-model="selectedDoor"
+                                          :options="doors"
+                                          label="Tür"
+                                          style="width: 80px"
+                                          map-options
+                                          :rules="[ val => val !== '' || 'Die Tür darf nicht leer sein']"
+                                  />
+                              </div>
+                              <div style="margin-top: 16px; margin-left: 10px">
+                                  <q-btn
+                                          round color="primary"
+                                          style="margin-left: 5px"
+                                          type="submit"
+                                          icon="add">
+                                      <q-tooltip>
+                                          Tür hinzufügen
+                                      </q-tooltip>
+                                  </q-btn>
+                              </div>
                           </div>
-                          <div style="margin-top: 16px; margin-left: 10px">
-                              <q-btn
-                                      @click="addDoorToRoom(selectedRoom,selectedDoor)"
-                                      round color="primary"
-                                      style="margin-left: 5px"
-                                      icon="add">
-                                  <q-tooltip>
-                                      Tür hinzufügen
-                                  </q-tooltip>
-                              </q-btn>
-                          </div>
-                      </div>
-
-
+                      </q-form>
                 </q-card-section>
               </q-card-section>
               <q-scroll-area style="height: 30vh; width: 30vw">
@@ -420,6 +421,7 @@ export default {
         delete room["floor"]
         delete room["number"]
         api.floorplan.addDoorToRoom(room)
+        this.selectedBuilding = this.selectedBuilding
     }
   },
 }
