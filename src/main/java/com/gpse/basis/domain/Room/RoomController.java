@@ -33,9 +33,12 @@ public class RoomController {
         return roomService.createNewRoom(name, floor);
     }
     @PostMapping("/addDoorToRoom")
-    public void addDoor(@RequestBody DoorCmd doorCmd) {
-        Optional<Room> room = roomService.getRoomById(doorCmd.getRoomNumber());
-        room.get().addDoor(doorCmd.getDoorName());
+    public void addDoor(@RequestBody RoomCmd roomCmd) {
+        System.out.println(roomCmd);
+        Long number = Long.valueOf(roomCmd.getRoomNumber());
+        System.out.println(roomCmd.getRoomNumber());
+        Optional<Room> room = roomService.getRoomById(number);
+        room.get().setDoorList(roomCmd.getDoorList());
         roomService.updateRoom(room);
     }
 }

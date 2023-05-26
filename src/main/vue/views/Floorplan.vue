@@ -389,6 +389,7 @@ export default {
       }
       try {
       await api.floorplan.addRoom(room);
+      console.log(room)
       room["number"] = parseInt(room["roomNumber"])
       delete room["floor"]
       delete room["roomNumber"]
@@ -412,9 +413,13 @@ export default {
         this.selectedRoom = details
     },
     addDoorToRoom(room, door) {
+        //console.log(door)
+        room["doorList"].push(door)
         console.log(room)
-        console.log(door)
-        api.floorplan.
+        room["roomNumber"] = parseInt(room["number"])
+        delete room["floor"]
+        delete room["number"]
+        api.floorplan.addDoorToRoom(room)
     }
   },
 }
