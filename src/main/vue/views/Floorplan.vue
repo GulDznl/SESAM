@@ -509,6 +509,7 @@ export default {
       });
       this.resetAddDoor();
       this.enableStandardView();
+      await this.syncDoors()
     },
     async syncDoors() {
       const response = await fetch('/api/doors');
