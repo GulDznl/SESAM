@@ -25,7 +25,7 @@
                                           :rules="[ val => val !== '' || 'Die Tür darf nicht leer sein']"
                                   />
                               </div>
-                              <div style="margin-top: 16px; margin-left: 10px">
+                              <div style="margin-top: 16px; margin-left: 10px" >
                                   <q-btn
                                           round color="primary"
                                           style="margin-left: 5px"
@@ -40,7 +40,7 @@
                       </q-form>
                 </q-card-section>
               </q-card-section>
-              <q-scroll-area style="height: 30vh; width: 40vw">
+              <q-scroll-area style="height: 30vh; width: 30vh">
                   <q-list v-if="selectedBuilding && selectedFloor">
                       <q-item :key="door" @click="openDoorDetails(door)" clickable v-for="door in selectedRoom['doorList']">
                           <q-card class="full-width">
@@ -51,7 +51,7 @@
                                           {{"Tür: " + door }}
 
                                       </div>
-                                      <div style="text-align: right; display: flex">
+                                      <div style="text-align: right; display: flex" v-on:click.stop>
                                           <q-btn
                                                   @click=""
                                                   round color="primary"
@@ -81,21 +81,14 @@
                 <q-btn flat round icon="close" v-close-popup @click="detailPopup = true" ></q-btn>
             </q-toolbar>
             <q-card-section>
-                <q-item style="font-size: 22px;">Etage: {{selectedFloor["number"]}}</q-item>
-                <q-card-section>
-                    <q-card-section>
-                        <q-form @submit="addDoorToRoom(selectedRoom,selectedDoors)">
-                        </q-form>
-                    </q-card-section>
-                </q-card-section>
-                <q-scroll-area style="height: 30vh; width: 40vw">
+                <q-scroll-area style="height: 30vh; width: 30vh">
                     <q-item style="font-size: 16px">{{this.selectedDoorConfig["data"]["description"]}}</q-item>
                     <q-list v-if="selectedBuilding && selectedFloor">
-                          <q-item :key="door" @click="openDoorDetails(door)" clickable v-for="door in selectedRoom['doorList']">
+                          <q-item :key="door" @click="" clickable v-for="door in selectedDoorConfig['data']['requestedPredicates']['expiration_date']['restrictions']">
                             <q-card class="full-width">
                               <q-expansion-item
                                       icon="key"
-                                      :label=door
+                                      :label="door['credentialDefinitionId'].substring(1)"
                                       :key="door" @click="" clickable
                               >
                                       <div class="q-pa-md">
@@ -613,13 +606,13 @@ export default {
         console.log(building)
     },
     async openDoorDetails(door) {
-        this.detailPopup = false;
-        this.showDoorDetails = true;
+
         this.selectedDoor = door
-        const response = await api.floorplan.getDoorConfig("T.101")
-        console.log(response)
+        const response = await api.floorplan.getDoorConfig(this.selectedDoor)
         this.selectedDoorConfig = response
         console.log(this.selectedDoorConfig)
+        this.detailPopup = false;
+        this.showDoorDetails = true;
     }
   },
 }

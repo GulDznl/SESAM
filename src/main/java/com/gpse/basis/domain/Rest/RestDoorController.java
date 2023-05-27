@@ -48,9 +48,6 @@ public class RestDoorController {
                 .retrieve()
                 .bodyToMono(String.class)
                 .block();
-
-        System.out.println(resultGet);
-
         return resultGet;
     }
 }

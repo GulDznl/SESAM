@@ -29,11 +29,8 @@ public class DoorController {
     public String getDoorConfig(@RequestBody String doorName) {
         // Entfernen der Anführungszeichen
         doorName = doorName.substring(1, doorName.length() - 1);
-        System.out.println(doorName);
         RestDoorController restDoorController = new RestDoorController();
         String config = restDoorController.getDoorConfig(doorName);
-        System.out.println("config");
-
         return config;
     }
 
