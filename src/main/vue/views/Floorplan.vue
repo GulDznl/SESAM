@@ -6,22 +6,22 @@
               <q-toolbar-title style="text-align: center">
                   Raum: {{selectedRoom.number}}
               </q-toolbar-title>
-          <q-btn flat round icon="close" v-close-popup @click="selectedDoor = null" ></q-btn>
+          <q-btn flat round icon="close" v-close-popup @click="selectedDoors = null" ></q-btn>
           </q-toolbar>
           <q-card-section>
-                  <p style="font-size: 22px">Etage: {{selectedFloor["number"]}}</p>
-                  <p style="font-size: 22px">Türen:</p>
+                  <p style="font-size: 22px; margin-left: 31px">Etage: {{selectedFloor["number"]}}</p>
                 <q-card-section>
                   <q-card-section>
-                      <q-form @submit="addDoorToRoom(selectedRoom,selectedDoor)">
+                      <q-form @submit="addDoorToRoom(selectedRoom,selectedDoors)">
                           <div class="row">
                               <div>
                                   <q-select
-                                          v-model="selectedDoor"
+                                          v-model="selectedDoors"
                                           :options="doors"
                                           label="Tür"
-                                          style="width: 80px"
-                                          map-options
+                                          style="width: 200px"
+                                          use-chips
+                                          multiple
                                           :rules="[ val => val !== '' || 'Die Tür darf nicht leer sein']"
                                   />
                               </div>
@@ -52,7 +52,6 @@
 
                                       </div>
                                       <div style="text-align: right; display: flex">
-
                                           <q-btn
                                                   @click=""
                                                   round color="primary"
@@ -62,7 +61,6 @@
                                                   Diese Tür bearbeiten
                                               </q-tooltip>
                                           </q-btn>
-
                                       </div>
                                   </div>
                               </q-card-section>
@@ -70,8 +68,6 @@
                       </q-item>
                   </q-list>
               </q-scroll-area>
-
-
           </q-card-section>
       </q-card>
     </q-dialog>
@@ -255,14 +251,12 @@ import api from "@/main/vue/api";
 async function syncBuildings() {
     const buildings = []
     const buildingResponse = await api.floorplan.getBuildings()
-    console.log(buildingResponse)
     const buildingLength = await buildingResponse.data.length;
     for (let i = 0; i < buildingLength; i++) {
         //lädt das array vom HTTP response mit den Gebäuden und ihren Feldern in ein array
         buildings.push(buildingResponse.data[i])
     }
     this.buildings = buildings
-    console.log(this.buildings)
 }
 
 export default {
@@ -288,7 +282,7 @@ export default {
       selectedBuilding: [],
       selectedFloor: "",
       selectedRoom: "",
-      selectedDoor: "",
+      selectedDoors: [],
       newRoomFloor: "",
       roomview: false,
       view: 'standard',
@@ -415,17 +409,18 @@ export default {
         this.detailPopup = true
         this.selectedRoom = details
     },
-    addDoorToRoom(room, door) {
-        //console.log(door)
+    addDoorToRoom(room, doors) {
+        console.log(doors)
         // Das Feld für die Raumnummer muss geändert werden damit Http request geht
-        room["doorList"].push(door)
+        const arrayLength = doors.length;
+        for (let i = 0; i < arrayLength; i++) {
+            room["doorList"].push(doors[i])
+        }
         room["roomNumber"] = parseInt(room["number"])
         delete room["number"]
         api.floorplan.addDoorToRoom(room)
-        console.log(room.roomNumber)
         room["number"] = parseInt(room["roomNumber"])
         delete room["roomNumber"]
-        console.log(this.selectedRoom)
     }
   },
 }
