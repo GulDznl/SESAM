@@ -1,9 +1,3 @@
-<script setup>
-import {RouterView} from 'vue-router'
-
-
-
-</script>
 <template>
   <q-layout view="hHh lpR fFf">
 
@@ -12,12 +6,28 @@ import {RouterView} from 'vue-router'
         <q-toolbar-title>
           SESAM
         </q-toolbar-title>
+
+        <q-btn-dropdown
+            v-if="userStore.authenticated"
+            color="grey"
+            text-color="white"
+            icon="account_circle"
+            @click="loadUsername()"
+        >
+          <div class="column">
+            <div class="text-h7 q-mb-md">{{ fullName }}</div>
+            <q-btn color="red" text-color="white" @click="logout()" label="Abmelden"></q-btn>
+          </div>
+        </q-btn-dropdown>
+
       </q-toolbar>
 
       <q-tabs align="left">
         <q-route-tab to="/" label="START"/>
         <q-route-tab to="/floorplan" label="RAUMPLAN"/>
         <q-route-tab to="/credentials" label="CREDENTIALS"/>
+        <q-route-tab to="/credentialSchemes" label="SCHEMAS"/>
+        <q-route-tab to="/publisher" label="Herausgeber-Seite"/>
         <q-route-tab to="/imprint" label="Impressum"/>
       </q-tabs>
     </q-header>
@@ -38,6 +48,61 @@ import {RouterView} from 'vue-router'
 
 
 </template>
+
+<script>
+import {RouterView} from 'vue-router'
+
+import {useQuasar} from "quasar";
+import {ref} from "vue";
+import {useUserStore} from "@/main/vue/stores/users";
+import {useRouter} from "vue-router";
+import axios from "axios";
+import router from "@/main/vue/router";
+export default {
+  data() {
+    return {
+      fullName: ""
+    }
+  },
+  methods: {
+    loadUsername() {
+      const $q = useQuasar()
+        axios.get('/api/getUsername').then(res => {
+          this.loadFullName(res.data);
+        }).catch(() => {
+          $q.notify({
+            type: 'negative',
+            message: 'Laden fehlgeschlagen',
+            caption: 'Benutzername konnten nicht geladen werden'
+          })
+        })
+    },
+    loadFullName(username) {
+      const $q = useQuasar()
+      axios.get('api/users/' + username).then(res => {
+        this.fullName = res.data.firstname + " " + res.data.lastname;
+      }).catch(() => {
+        $q.notify({
+          type: 'negative',
+          message: 'Laden fehlgeschlagen',
+          caption: 'Name des Benutzers konnte nicht geladen werden'
+        })
+      })
+    }
+  },
+  setup() {
+    const router = useRouter()
+    const userStore = useUserStore()
+    function logout(){
+      userStore.logout()
+      router.push('/')
+    }
+    return {userStore, logout}
+  }
+}
+
+
+</script>
 
 <style scoped>
 </style>

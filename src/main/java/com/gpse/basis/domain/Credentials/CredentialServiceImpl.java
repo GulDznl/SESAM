@@ -1,9 +1,7 @@
 package com.gpse.basis.domain.Credentials;
 
-import com.gpse.basis.domain.Users.Users;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -12,10 +10,13 @@ import java.util.Optional;
 public class CredentialServiceImpl implements CredentialService {
 
     private final CredentialRepository credentialRepository;
+    private final CredentialAttributeRepository credentialAttributeRepository;
+
     @Autowired
-    public CredentialServiceImpl(final CredentialRepository credentialRepository)
+    public CredentialServiceImpl(final CredentialRepository credentialRepository, final CredentialAttributeRepository credentialAttributeRepository)
     {
         this.credentialRepository = credentialRepository;
+        this.credentialAttributeRepository = credentialAttributeRepository;
     }
 
     @Override
@@ -35,9 +36,9 @@ public class CredentialServiceImpl implements CredentialService {
     }
 
     @Override
-    public Credential createCredential(Long id, String name,String description)
+    public Credential createNewCredential( String name,String description, ArrayList<CredentialAttribute> attributes)
     {
-        final Credential newCredential = new Credential(id, name, description);
+        final Credential newCredential = new Credential( name, description, attributes);
 
         final Credential saved = credentialRepository.save(newCredential);
         return saved;

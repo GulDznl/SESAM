@@ -1,13 +1,20 @@
 package com.gpse.basis.domain.Users;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.security.core.userdetails.UserDetails;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 
 /** Entität User. */
 @Entity
-public class Users implements UsersDetails {
+public class Users implements UserDetails {
+
+    private static final long serialVersionUID = 0L;
 
     @Id
     @Column
@@ -38,6 +45,10 @@ public class Users implements UsersDetails {
     */
     private String password;
 
+    @JsonIgnore
+    @ElementCollection(fetch = FetchType.EAGER)
+    private List<String> roles;
+
     @Column
     /* email des Users. */
     private String email;
@@ -57,6 +68,10 @@ public class Users implements UsersDetails {
     @Column
     /* Gibt an, ob User Editor ist.*/
     private boolean isEditor;
+
+    @Column
+    // Token um Passwort über Link zurückzusetzen.
+    private String resetPasswordToken;
 
     protected Users() {
 
@@ -99,12 +114,27 @@ public class Users implements UsersDetails {
         this.isEditor = isEditor;
     }
 
+    @Override
     public String getUsername() {
         return username;
     }
 
     public void setUsername(String username) {
         this.username = username;
+    }
+
+    @JsonIgnore
+    @Override
+    public boolean isAccountNonExpired() {
+        return true;
+    }
+
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        if(isAdmin()){
+            return AuthorityUtils.createAuthorityList("Admin");
+        }
+        return AuthorityUtils.createAuthorityList();
     }
 
     public String getFirstname() {
@@ -177,6 +207,11 @@ public class Users implements UsersDetails {
     }
 
     @JsonIgnore
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    @JsonIgnore
     @Override
     public boolean isAccountNonLocked() {
         return true;
@@ -184,7 +219,30 @@ public class Users implements UsersDetails {
 
     @JsonIgnore
     @Override
+    public boolean isCredentialsNonExpired() {
+        return true;
+    }
+
+    @JsonIgnore
+    @Override
     public boolean isEnabled() {
         return true;
+    }
+
+    @JsonIgnore
+    public void setResetPasswordToken(String token) {
+        this.resetPasswordToken = token;
+    }
+
+    @JsonIgnore
+    public String getResetPasswordToken() {
+        return this.resetPasswordToken;
+    }
+
+    public void addRole(String role) {
+        if (roles == null) {
+            this.roles = new ArrayList<>();
+        }
+        this.roles.add(role);
     }
 }

@@ -1,43 +1,69 @@
 package com.gpse.basis.domain.Credentials;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.gpse.basis.domain.Users.Users;
-import com.gpse.basis.domain.Credentials.CredentialScheme;
 import jakarta.persistence.*;
-
+import com.gpse.basis.domain.CredentialScheme.*;
 import java.util.ArrayList;
 import java.util.List;
 
 @Entity
 public class Credential {
 
-    @OneToOne
+    @ManyToOne
     private CredentialScheme scheme;
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column
     private Long id;
 
-    @Column
+    @Column()
     private String name;
 
     @ManyToMany
+    @JoinTable(
+            name = "CREDENTIAL_ISSUERS",
+            joinColumns = @JoinColumn(name = "CRED_ID"),
+            inverseJoinColumns = @JoinColumn(name = "USERNAME"))
     private List<Users> issuers = new ArrayList<>();
 
     @Lob
     @Column
     private String description;
 
+    @OneToMany
+    List<CredentialAttribute> credentialAttributes = new ArrayList<>();
 
     protected Credential(){
 
     }
 
-    public Credential(final Long id, final String name, final String description )
-    {
-        this.id = id;
+    public Credential( final String name, final String description, ArrayList<CredentialAttribute> attribute){
+        this.credentialAttributes = attribute;
+
         this.name = name;
         this.description = description;
+
+    }
+
+    // add user object to issuers list //
+    public void addIssuer(Users newIssuer)
+    {
+        this.issuers.add(newIssuer);
+    }
+
+    // remove issuer by username //
+    public boolean removeIssuer(String username)
+    {
+        for(Users u: issuers)
+        {
+            if(u.getUsername().equals(username))
+            {
+                issuers.remove(username);
+                return true;
+            }
+        }
+        return false;
     }
 
     public CredentialScheme getScheme() {
@@ -79,4 +105,14 @@ public class Credential {
     public void setDescription(String description) {
         this.description = description;
     }
+
+    public List<CredentialAttribute> getCredentialAttributes() {
+        return this.credentialAttributes;
+
+    }
+
+    public void setCredentialAttributes(List<CredentialAttribute> credentialAttributes) {
+        this.credentialAttributes = credentialAttributes;
+    }
+
 }

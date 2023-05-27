@@ -162,7 +162,7 @@
                     <div style="text-align: right; display: flex">
 
                       <q-btn
-                          @click="addCredential(credential.name)"
+                          @click="addCredential(credential)"
                           :disabled="credentialLast"
                           round color="primary"
                           style="margin-left: 5px"
@@ -191,9 +191,14 @@
               label="ODER"
           />
           <q-btn
-              @click="putInParenthesis"
-              :disabled="connectionLast"
-              label="Ausdruck einklammern"
+              @click="openParenthesis"
+              :disabled="parenthesisOpen || closingParenthesisLast"
+              label="("
+          />
+          <q-btn
+              @click="closeParenthesis"
+              :disabled="connectionLast || !parenthesisOpen"
+              label=")"
           />
         </div>
 
@@ -201,13 +206,37 @@
 
         <q-btn
             @click="saveDoor"
-            :disabled="connectionLast"
+            :disabled="connectionLast || parenthesisOpen"
             label="Tür speichern"
         />
         <q-btn
             @click="cancelAddDoor"
             label="Abbrechen"
         />
+      </div>
+      <div class="col" v-else-if="view === 'doorCredential'">
+        <!-- <q-select v-model="selectedCredentialAttribute" :options="this.selectedCredential.credentailAttributes.clientRepresentation"  @click="credentailAttributeSelected" label="Zu prüfendes Attribut" style="width: 800px" map-options /> -->
+        <label>Bitte zu prüfendes Attribut auswählen</label>
+        <div v-for="(attribute, index) in this.selectedCredential.credentialAttributes">
+          <div v-if="attribute.dataType === 'LocalDate'">
+            Festlegen, dass
+            <label :for="attribute">{{attribute.clientRepresentation}}</label>
+            <q-select v-model="selectedPredicate" :options="predicates" style="width: 80px" />
+            <q-select v-model="dateType" :options=dateTypes @update:model-value="updateDateType(index)"/>
+            <input v-if="dateType === 'Bestimmtes Datum'" v-model="inputData[index]" type="date" :disabled="isInputDisabled(index)"/>
+            <input v-if="dateType === 'Aktueller Tag'" v-model="inputData[index]" type="text" readonly/>
+          </div>
+          <div v-else>
+            Festlegen, dass
+            <label :for="attribute">{{attribute.clientRepresentation}}</label>
+            =
+            <input :id="attribute.id" v-model="inputData[index]" type="text" :disabled="isInputDisabled(index)"/>
+          </div>
+        </div>
+          <label>Bei keiner Auswahl wird nur geprüft, ob das Credential vorhanden ist</label>
+        <div>
+          <q-btn @click="addCredentialAttribute" label="Hinzufügen" />
+        </div>
       </div>
 
       <!-- Ansicht zum hinzufügen eines neuen Raumes -->
@@ -247,6 +276,7 @@
 import {useCredentialStore} from "../stores/credentials";
 import { useQuasar } from 'quasar'
 import api from "@/main/vue/api";
+import {ref} from "vue";
 
 async function syncBuildings() {
     const buildings = []
@@ -267,11 +297,13 @@ export default {
   async mounted() {
     const response = await fetch('/api/doors');
     this.doors = await response.json();
+
   },
   setup() {
     const $q = useQuasar();
     const credentialStore = useCredentialStore()
     credentialStore.requestCredentials()
+
     return {credentialStore}
   },
   data () {
@@ -283,18 +315,39 @@ export default {
       selectedFloor: "",
       selectedRoom: "",
       selectedDoors: [],
+      selectedCredential: "",
+      selectedCredentialAttribute: "",
+      selectedPredicate: ">=",
+      inputData: [],
+      dateType: "Bestimmtes Datum",
+      dateTypes: ["Bestimmtes Datum", "Aktueller Tag"],
+      predicates: ['>', '>=', '<', '<='],
       newRoomFloor: "",
       roomview: false,
       view: 'standard',
       configuration: '',
       connectionLast: true,
       credentialLast: false,
+      parenthesisOpen: false,
+      closingParenthesisLast: false,
       doorIdentifier: '',
       roomNumber: '',
       floorNumber: '',
       detailPopup: false,
       addDoorPopup: false,
       label: "change Me",
+    }
+  },
+  computed: {
+    isInputDisabled() {
+      return (index) => {
+        for (let i = 0; i < this.inputData.length; i++) {
+          if (i !== index && this.inputData[i]) {
+            return true;
+          }
+        }
+        return false;
+      };
     }
   },
   methods: {
@@ -313,8 +366,45 @@ export default {
         }
     },
     addCredential(cred) {
-      this.configuration = this.configuration + ' ' + cred;
+      this.selectedCredential = cred;
+      this.view = "doorCredential";
+    },
+    addCredentialAttribute() {
+      let withAttribute = false;
+      let index;
+      let added;
+      for (let i = 0; i < this.inputData.length; i++) {
+        if (this.inputData[i]) {
+          withAttribute = true;
+          index = i;
+        }
+      }
+      if (withAttribute) {
+        if (this.selectedCredential.credentialAttributes[index].dataType === 'LocalDate') {
+          added = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].clientRepresentation + this.selectedPredicate + this.inputData[index];
+        } else {
+          added = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].clientRepresentation + "=" + this.inputData[index];
+        }
+      } else {
+        added = this.selectedCredential.name
+      }
+      alert("Hinzufügen von " + added);
+      this.configuration = this.configuration + ' ' + added;
+      this.selectedCredential = "";
+      this.inputData = [];
       this.toggleLastStatus();
+      this.view = "door";
+    },
+    updateDateType(index) {
+      if (this.dateType === 'Aktueller Tag') {
+        this.inputData = [];
+        this.inputData[index] = 'Aktueller Tag';
+      } else if (this.dateType === 'Bestimmtes Datum') {
+        this.inputData = [];
+      }
+    },
+    credentialAttributeSelected() {
+
     },
     addAnd() {
       this.configuration = this.configuration + ' UND';
@@ -324,12 +414,19 @@ export default {
       this.configuration = this.configuration + ' ODER';
       this.toggleLastStatus();
     },
-    putInParenthesis() {
-      this.configuration = '(' + this.configuration + ')';
+    openParenthesis() {
+      this.configuration = this.configuration + ' (';
+      this.parenthesisOpen = true;
+    },
+    closeParenthesis() {
+      this.configuration = this.configuration + ' )';
+      this.parenthesisOpen = false;
+      this.closingParenthesisLast = true;
     },
     toggleLastStatus() {
       this.connectionLast = !this.connectionLast;
       this.credentialLast = !this.credentialLast;
+      this.closingParenthesisLast = false;
     },
     resetAddDoor() {
       this.configuration='';
@@ -359,10 +456,50 @@ export default {
         }
       };
 
+      //Demo config2
+      const demoConfig2 =
+          {
+            "description" : "please present a non-expired t-training credential for this demo room T.10x",
+            "requestedPredicates" : {
+              "expiration_date": {
+                "name": "expiration_date",
+                "predicateType": ">",
+                "predicateValue": "$TODAY-YYYYMMDD",
+                "restrictions": [
+                  { "credentialDefinitionId": "$T-TRAINING"}
+                ]
+              }
+            }
+          };
+
+      //Demo config3
+      const demoConfig3 =
+          {
+            "description" : "please present a non-expired t-training credential and a t-member credential for this demo room T.10x",
+            "requestedAttributes" : {
+              "t-member": {
+                "name": "t-member",
+                "restrictions": [
+                  {"credentialDefinitionId": "$T-MEMBER"}
+                ]
+              }
+            },
+            "requestedPredicates" : {
+              "expiration_date": {
+                "name": "expiration_date",
+                "predicateType": ">",
+                "predicateValue": "$TODAY-YYYYMMDD",
+                "restrictions": [
+                  { "credentialDefinitionId": "$T-TRAINING"}
+                ]
+              }
+            }
+          };
+
 
       const demoDoor = {
         "doorName": this.doorIdentifier,
-        "config": JSON.stringify(demoConfig)
+        "config": JSON.stringify(demoConfig3)
       }
 
       const response = await fetch('/api/addDoor', {
@@ -391,6 +528,7 @@ export default {
       delete room["floor"]
       delete room["roomNumber"]
       await this.syncBuildings();
+      console.log(this.selectedFloor)
       this.selectedFloor["roomList"].push(room);
       alert("Raum gespeichert mit Raumnummer " + this.roomNumber + " und Etage " + this.newRoomFloor["number"]);
       this.roomNumber = '';
