@@ -9,6 +9,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 
 /** Entität User. */
 @Entity
@@ -73,6 +74,9 @@ public class Users implements UserDetails {
     // Token um Passwort über Link zurückzusetzen.
     private String resetPasswordToken;
 
+    @ElementCollection(fetch = FetchType.EAGER)
+    private List<String> toDos;
+
     protected Users() {
 
     }
@@ -112,6 +116,8 @@ public class Users implements UserDetails {
         this.isAdmin = isAdmin;
         this.isIssuer = isIssuer;
         this.isEditor = isEditor;
+
+        this.toDos = new ArrayList<>();
     }
 
     @Override
@@ -142,13 +148,6 @@ public class Users implements UserDetails {
             list.add("Editor");
         }
         return AuthorityUtils.createAuthorityList(list.toArray(new String[0]));
-
-        /**
-        if(isAdmin()){
-            return AuthorityUtils.createAuthorityList("Admin");
-        }
-        return AuthorityUtils.createAuthorityList();
-         */
     }
 
     public String getFirstname() {
@@ -259,4 +258,22 @@ public class Users implements UserDetails {
         }
         this.roles.add(role);
     }
+
+    public List<String> getToDos() {
+        return this.toDos;
+    }
+
+    public void addToDo(String toDo){
+        this.toDos.add(toDo);
+    }
+
+    public void removeToDo(String toDo){
+        for(String task: toDos){
+            if(Objects.equals(task, toDo)){
+                toDos.remove(task);
+                return;
+            }
+        }
+    }
+
 }

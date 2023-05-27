@@ -118,7 +118,9 @@ public class InitializeDatabase implements InitializingBean {
                     true,
                     true,
                     true,
-                    "Admin"
+                    "ADMIN",
+                    "ISSUER",
+                    "EDITOR"
                     );
             usersService.createUser(user);
     }

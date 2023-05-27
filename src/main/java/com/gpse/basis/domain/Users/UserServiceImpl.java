@@ -77,4 +77,17 @@ public class UserServiceImpl implements UsersService {
     public boolean isDuplicate(final String username) {
         return usersRepository.findByMail(username).isPresent();
     }
+
+
+    @Override
+    public Users addToDo(final Users user, final String toDo){
+        user.addToDo(toDo);
+        return usersRepository.save(user);
+    }
+
+    @Override
+    public Users removeToDo(final Users user, final String toDo){
+        user.removeToDo(toDo);
+        return usersRepository.save(user);
+    }
 }

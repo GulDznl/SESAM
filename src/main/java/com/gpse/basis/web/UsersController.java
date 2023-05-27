@@ -91,4 +91,17 @@ public class UsersController {
         return ResponseEntity.ok((Users) usersService.loadUserByUsername(username));
     }
 
+    @PutMapping("/users/{username}/addToDo")
+    public void addToDo(@PathVariable("username") final String username,
+                        @RequestParam(name = "toDo") String toDo){
+        final Users user = (Users) usersService.loadUserByUsername(username);
+        usersService.addToDo(user, toDo);
+    }
+
+    @DeleteMapping("/users/{username}/removeToDo")
+    public void removeToDo(@PathVariable("username") final String username,
+                           @RequestParam(name = "toDo") String toDo){
+        final Users user = (Users) usersService.loadUserByUsername(username);
+        usersService.removeToDo(user, toDo);
+    }
 }
