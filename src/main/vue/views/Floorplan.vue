@@ -6,7 +6,7 @@
               <q-toolbar-title style="text-align: center">
                   Raum: {{selectedRoom.number}}
               </q-toolbar-title>
-          <q-btn flat round icon="close" v-close-popup></q-btn>
+          <q-btn flat round icon="close" v-close-popup @click="selectedDoor = null" ></q-btn>
           </q-toolbar>
           <q-card-section>
                   <p style="font-size: 22px">Etage: {{selectedFloor["number"]}}</p>
@@ -255,12 +255,14 @@ import api from "@/main/vue/api";
 async function syncBuildings() {
     const buildings = []
     const buildingResponse = await api.floorplan.getBuildings()
+    console.log(buildingResponse)
     const buildingLength = await buildingResponse.data.length;
     for (let i = 0; i < buildingLength; i++) {
         //lädt das array vom HTTP response mit den Gebäuden und ihren Feldern in ein array
         buildings.push(buildingResponse.data[i])
     }
     this.buildings = buildings
+    console.log(this.buildings)
 }
 
 export default {
@@ -415,13 +417,15 @@ export default {
     },
     addDoorToRoom(room, door) {
         //console.log(door)
+        // Das Feld für die Raumnummer muss geändert werden damit Http request geht
         room["doorList"].push(door)
-        console.log(room)
         room["roomNumber"] = parseInt(room["number"])
-        delete room["floor"]
         delete room["number"]
         api.floorplan.addDoorToRoom(room)
-        this.selectedBuilding = this.selectedBuilding
+        console.log(room.roomNumber)
+        room["number"] = parseInt(room["roomNumber"])
+        delete room["roomNumber"]
+        console.log(this.selectedRoom)
     }
   },
 }

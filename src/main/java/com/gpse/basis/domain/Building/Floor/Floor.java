@@ -26,6 +26,14 @@ public class Floor {
     @OneToMany(mappedBy="floor",fetch=FetchType.LAZY,cascade = CascadeType.PERSIST)
     private List<Room> roomList = new ArrayList<>();
 
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
     @Column
     private Long number;
 

@@ -5,17 +5,17 @@ import com.gpse.basis.domain.Building.Floor.Floor;
 import java.util.List;
 
 public class RoomCmd {
-    private String number;
+    private String roomNumber;
     private String floor;
 
     private List<String> doorList;
 
     public String getRoomNumber() {
-        return number;
+        return roomNumber;
     }
 
     public void setRoomNumber(String roomNumber) {
-        this.number = roomNumber;
+        this.roomNumber = roomNumber;
     }
 
     public String getFloor() {

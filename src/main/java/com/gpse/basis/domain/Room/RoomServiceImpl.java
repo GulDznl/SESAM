@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
-public class RoomServiceImpl implements RoomService{
+public class RoomServiceImpl implements RoomService {
 
     private final RoomRepository roomRepository;
 
@@ -34,9 +34,9 @@ public class RoomServiceImpl implements RoomService{
     }
 
     @Override
-    public Room createNewRoom(Long number, Floor floor) throws RoomExistException {
-        final Room room = new Room(number, floor);
-        if (roomRepository.findById(number).isPresent()) {
+    public Room createNewRoom(Long roomNumber, Floor floor) throws RoomExistException {
+        final Room room = new Room(roomNumber, floor);
+        if (roomRepository.findById(roomNumber).isPresent()) {
             throw new RoomExistException();
         }
         return roomRepository.save(room);

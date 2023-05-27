@@ -15,7 +15,7 @@ public interface RoomService {
     Optional<Room> getRoomById(Long id);
 
     //Fügt einen neuen Raum in der Datenbank hinzu
-    Room createNewRoom(Long number, Floor floor) throws RoomExistException;
+    Room createNewRoom(Long roomNumber, Floor floor) throws RoomExistException;
 
     void updateRoom(Optional<Room> room);
 }
