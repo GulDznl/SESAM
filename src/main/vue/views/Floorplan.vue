@@ -421,6 +421,10 @@ export default {
         api.floorplan.addDoorToRoom(room)
         room["number"] = parseInt(room["roomNumber"])
         delete room["roomNumber"]
+        this.selectedDoors = null
+    },
+    allAvailableDoors(building) {
+        console.log(building)
     }
   },
 }
