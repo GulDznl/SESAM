@@ -9,11 +9,11 @@
           <q-btn flat round icon="close" v-close-popup @click="selectedDoors = null" ></q-btn>
           </q-toolbar>
           <q-card-section>
-                  <p style="font-size: 22px; margin-left: 31px">Etage: {{selectedFloor["number"]}}</p>
+                  <q-item style="font-size: 22px;">Etage: {{selectedFloor["number"]}}</q-item>
                 <q-card-section>
                   <q-card-section>
                       <q-form @submit="addDoorToRoom(selectedRoom,selectedDoors)">
-                          <div class="row">
+                          <div class="row" style="margin-left: -16px">
                               <div>
                                   <q-select
                                           v-model="selectedDoors"
@@ -40,9 +40,9 @@
                       </q-form>
                 </q-card-section>
               </q-card-section>
-              <q-scroll-area style="height: 30vh; width: 30vw">
+              <q-scroll-area style="height: 30vh; width: 40vw">
                   <q-list v-if="selectedBuilding && selectedFloor">
-                      <q-item :key="door" @click="" clickable v-for="door in selectedRoom['doorList']">
+                      <q-item :key="door" @click="openDoorDetails(door)" clickable v-for="door in selectedRoom['doorList']">
                           <q-card class="full-width">
                               <q-card-section>
                                   <div style="display: flex; justify-content: space-between;">
@@ -70,6 +70,47 @@
               </q-scroll-area>
           </q-card-section>
       </q-card>
+    </q-dialog>
+
+    <q-dialog persistent square v-model="showDoorDetails" >
+        <q-card>
+            <q-toolbar class="bg-primary text-white">
+                <q-toolbar-title style="text-align: center">
+                    Tür: {{selectedDoor}}
+                </q-toolbar-title>
+                <q-btn flat round icon="close" v-close-popup @click="detailPopup = true" ></q-btn>
+            </q-toolbar>
+            <q-card-section>
+                <q-item style="font-size: 22px;">Etage: {{selectedFloor["number"]}}</q-item>
+                <q-card-section>
+                    <q-card-section>
+                        <q-form @submit="addDoorToRoom(selectedRoom,selectedDoors)">
+                        </q-form>
+                    </q-card-section>
+                </q-card-section>
+                <q-scroll-area style="height: 30vh; width: 40vw">
+                    <q-item style="font-size: 16px">{{this.selectedDoorConfig["data"]["description"]}}</q-item>
+                    <q-list v-if="selectedBuilding && selectedFloor">
+                          <q-item :key="door" @click="openDoorDetails(door)" clickable v-for="door in selectedRoom['doorList']">
+                            <q-card class="full-width">
+                              <q-expansion-item
+                                      icon="key"
+                                      :label=door
+                                      :key="door" @click="" clickable
+                              >
+                                      <div class="q-pa-md">
+                                          <q-table
+                                                  :columns="columns"
+                                                  row-key="name"
+                                          />
+                                      </div>
+                              </q-expansion-item>
+                          </q-card>
+                        </q-item>
+                    </q-list>
+                </q-scroll-area>
+            </q-card-section>
+        </q-card>
     </q-dialog>
   <div id="q-app">
     <div class="q-pa-sm">
@@ -335,7 +376,16 @@ export default {
       floorNumber: '',
       detailPopup: false,
       addDoorPopup: false,
+      showDoorDetails: false,
+      selectedDoor: "",
+      selectedDoorConfig:  [],
       label: "change Me",
+        columns: [ // array of Objects
+                   // column Object definition
+            { name: 'issuer', label: 'Herausgeber', field: 'issuer', sortable: true },
+            { name: 'floor', label: 'Etage', field: 'floor', sortable: true },
+            { name: 'room', label: 'Raum', field: 'room' },
+        ]
     }
   },
   computed: {
@@ -524,12 +574,10 @@ export default {
       }
       try {
       await api.floorplan.addRoom(room);
-      console.log(room)
       room["number"] = parseInt(room["roomNumber"])
       delete room["floor"]
       delete room["roomNumber"]
       await this.syncBuildings();
-      console.log(this.selectedFloor)
       this.selectedFloor["roomList"].push(room);
       alert("Raum gespeichert mit Raumnummer " + this.roomNumber + " und Etage " + this.newRoomFloor["number"]);
       this.roomNumber = '';
@@ -548,8 +596,7 @@ export default {
         this.detailPopup = true
         this.selectedRoom = details
     },
-    addDoorToRoom(room, doors) {
-        console.log(doors)
+    async addDoorToRoom(room, doors) {
         // Das Feld für die Raumnummer muss geändert werden damit Http request geht
         const arrayLength = doors.length;
         for (let i = 0; i < arrayLength; i++) {
@@ -564,6 +611,15 @@ export default {
     },
     allAvailableDoors(building) {
         console.log(building)
+    },
+    async openDoorDetails(door) {
+        this.detailPopup = false;
+        this.showDoorDetails = true;
+        this.selectedDoor = door
+        const response = await api.floorplan.getDoorConfig("T.101")
+        console.log(response)
+        this.selectedDoorConfig = response
+        console.log(this.selectedDoorConfig)
     }
   },
 }

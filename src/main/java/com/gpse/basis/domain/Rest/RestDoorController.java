@@ -40,4 +40,17 @@ public class RestDoorController {
         return resultPost;
     }
 
+    public String getDoorConfig(String doorName) {
+
+        String resultGet = client.get()
+                .uri("/api/proof/config/" + doorName)
+                .accept(MediaType.APPLICATION_JSON)
+                .retrieve()
+                .bodyToMono(String.class)
+                .block();
+
+        System.out.println(resultGet);
+
+        return resultGet;
+    }
 }
