@@ -412,9 +412,7 @@ export default {
     },
     switchToPredicates() {
       this.addPredicates = true;
-      if (!this.emptyAttributes) {
-        this.configuration = 'Attribute: (' + this.configuration + ')' + " UND Prädikate:";
-      }
+      this.configuration = "Attribute: (" + this.configuration + ") UND Prädikate:";
       this.connectionLast = true;
       this.credentialLast = false;
       this.parenthesisOpen = false;
