@@ -177,9 +177,13 @@
 
       <!-- Ansicht zum hinzufügen einer Tür in der Listenansicht -->
       <div class="col" v-else-if="view === 'door'">
-        <q-input v-model="doorIdentifier" style="width: 25vw" label="Türbezeichner" />
-
-        Erforderliche Credentials wählen:
+        <q-input v-if="!addPredicates" v-model="doorIdentifier" style="width: 25vw" label="Türbezeichner" />
+        <div v-if="addPredicates">
+          Erforderliche Credential Prädikate wählen:
+        </div>
+        <div v-else>
+          Erforderliche Credential Attribute wählen:
+        </div>
         <q-scroll-area style="height: 60vh; width: 25vw">
           <q-list>
             <q-item v-for="credential in credentialStore.credentials">
@@ -238,10 +242,15 @@
 
         <q-input v-model="configuration" style="width: 25vw" hint="Die Türkonfiguration wird folgendermaßen aussehen" readonly autogrow/>
 
-        <q-btn
+        <q-btn v-if="addPredicates"
             @click="saveDoor"
-            :disabled="connectionLast || parenthesisOpen"
+            :disabled="(connectionLast && !emptyPredicates) || parenthesisOpen || (emptyAttributes && emptyPredicates)"
             label="Tür speichern"
+        />
+        <q-btn v-else
+               @click="switchToPredicates"
+               :disabled="(connectionLast && !emptyAttributes) || parenthesisOpen"
+               label="Weiter"
         />
         <q-btn
             @click="cancelAddDoor"
@@ -250,9 +259,10 @@
       </div>
       <div class="col" v-else-if="view === 'doorCredential'">
         <!-- <q-select v-model="selectedCredentialAttribute" :options="this.selectedCredential.credentailAttributes.clientRepresentation"  @click="credentailAttributeSelected" label="Zu prüfendes Attribut" style="width: 800px" map-options /> -->
-        <label>Bitte zu prüfendes Attribut auswählen</label>
+        <label v-if="!addPredicates">Bitte zu prüfendes Attribut auswählen</label>
+        <label v-else>Bitte zu prüfendes Prädikat auswählen</label>
         <div v-for="(attribute, index) in this.selectedCredential.credentialAttributes">
-          <div v-if="attribute.dataType === 'LocalDate'">
+          <div v-if="attribute.dataType === 'LocalDate' && this.addPredicates">
             Festlegen, dass
             <label :for="attribute">{{attribute.clientRepresentation}}</label>
             <q-select v-model="selectedPredicate" :options="predicates" style="width: 80px" />
@@ -260,7 +270,7 @@
             <input v-if="dateType === 'Bestimmtes Datum'" v-model="inputData[index]" type="date" :disabled="isInputDisabled(index)"/>
             <input v-if="dateType === 'Aktueller_Tag'" v-model="inputData[index]" type="text" readonly/>
           </div>
-          <div v-else>
+          <div v-else-if="attribute.dataType != 'LocalDate' && !this.addPredicates">
             Festlegen, dass
             <label :for="attribute">{{attribute.clientRepresentation}}</label>
             =
@@ -359,11 +369,14 @@ export default {
       newRoomFloor: "",
       roomview: false,
       view: 'standard',
+      addPredicates: false,
       configuration: '',
       connectionLast: true,
       credentialLast: false,
       parenthesisOpen: false,
       closingParenthesisLast: false,
+      emptyAttributes: true,
+      emptyPredicates: true,
       doorIdentifier: '',
       roomNumber: '',
       floorNumber: '',
@@ -397,6 +410,16 @@ export default {
     enableStandardView() {
       this.view = 'standard';
     },
+    switchToPredicates() {
+      this.addPredicates = true;
+      if (!this.emptyAttributes) {
+        this.configuration = 'Attribute: (' + this.configuration + ')' + " UND Prädikate:";
+      }
+      this.connectionLast = true;
+      this.credentialLast = false;
+      this.parenthesisOpen = false;
+      this.closingParenthesisLast = false;
+    },
     enableDoorView() {
       this.view = 'door';
     },
@@ -413,6 +436,11 @@ export default {
       this.view = "doorCredential";
     },
     addCredentialAttribute() {
+      if (this.addPredicates) {
+        this.emptyPredicates = false;
+      } else {
+        this.emptyAttributes = false;
+      }
       let withAttribute = false;
       let index;
       let added;
@@ -476,6 +504,9 @@ export default {
       this.connectionLast=true;
       this.credentialLast=false;
       this.doorIdentifier='';
+      this.addPredicates=false;
+      this.emptyPredicates=true;
+      this.emptyAttributes=true;
     },
     cancelAddDoor() {
       this.resetAddDoor();
