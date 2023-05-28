@@ -24,8 +24,10 @@ public class DoorController {
         String doorName = description.getDoorName();
         String config = description.getConfig();
         //String[] configs = trimConfig(config);
-        //tokenize(configs[0]);
-        //tokenize(configs[1]);
+        //ArrayList<String> attributes = tokenize(configs[0]);
+        //ArrayList<String> predicates = tokenize(configs[1]);
+        //rearrangeTokens(attributes);
+        //rearrangeTokens(predicates);
         RestDoorController restDoorController = new RestDoorController();
         restDoorController.addDoor(doorName, config);
     }
@@ -86,6 +88,79 @@ public class DoorController {
             System.out.println(tokens.get(k));
         }
         return tokens;
+    }
+
+    private ArrayList<String> rearrangeTokens(ArrayList<String> tokens) {
+
+        for (int m = 0; m < tokens.size(); m++) {
+            int l = 0;
+            while (l < tokens.size()) {
+                if (tokens.get(l).equals("UND")) {
+                    String expressionOne = tokens.get(l-1);
+                    String expressionTwo = tokens.get(l+1);
+                    String newToken;
+                    tokens.remove(l+1);
+                    tokens.remove(l);
+                    tokens.remove(l-1);
+                    if ((expressionOne.contains(" UND ") || expressionOne.contains(" ODER "))
+                    && (expressionTwo.contains(" UND ") || expressionTwo.contains(" ODER "))) {
+                        newToken = mergeTokens(expressionOne, expressionTwo, true);
+                    } else if (expressionOne.contains(" UND ") || expressionOne.contains(" ODER ")) {
+                        newToken = mergeTokens(expressionOne, expressionTwo, false);
+                    } else if (expressionTwo.contains(" UND ") || expressionTwo.contains(" ODER ")) {
+                        newToken = mergeTokens(expressionTwo, expressionOne, false);
+                    } else {
+                        newToken = expressionOne + " UND " + expressionTwo;
+                    }
+                    tokens.add(l-1, newToken);
+                }
+                l++;
+            }
+        }
+
+        System.out.println("Tokens nach zweitem Schritt:");
+        for (int k = 0; k < tokens.size(); k++) {
+            System.out.println(tokens.get(k));
+        }
+
+        return tokens;
+    }
+
+    /**
+     * Fügt zwei verundete Tokens zu einem zusammen, mindestens das erste Token ist eine Verknüpfung mehrerer Tokens.
+     * @param expressionOne das Token mit der aufzulösenden Klammer.
+     * @param expressionTwo potentiell ein Token mit Klammer, aber nicht zwangsläufig.
+     * @param bothParenthesis gibt an, ob beide Token geklammert sind
+     * @return das neu zusammengesetzte Token.
+     */
+    private String mergeTokens(String expressionOne, String expressionTwo, boolean bothParenthesis) {
+        String newToken;
+        if (bothParenthesis) {
+            if (expressionOne.contains("UND") && expressionTwo.contains("UND")) {
+                newToken = expressionOne + " UND " + expressionTwo;
+            } else if (expressionOne.contains("ODER") && expressionTwo.contains("UND")) {
+                String[] partsOne = expressionOne.split(" ODER ");
+                newToken = partsOne[0] + " UND " + expressionTwo + " ODER " + partsOne[1] + " UND " + expressionTwo;
+            } else if (expressionOne.contains("UND") && expressionTwo.contains("ODER")) {
+                String[] partsTwo = expressionTwo.split(" ODER ");
+                newToken = partsTwo[0] + " UND " + expressionOne + " ODER " + partsTwo[1] + " UND " + expressionOne;
+            } else {
+                String[] partsOne = expressionOne.split(" ODER ");
+                String[] partsTwo = expressionTwo.split(" ODER ");
+                System.out.println("Debug: " + partsOne[0] + " " + partsOne[1] + " " + partsTwo[0] + " " + partsTwo[1]);
+                newToken = partsOne[0] + " UND " + partsTwo[0] + " ODER " + partsOne[1] + " UND " + partsTwo[0] + " ODER "
+                        + partsOne[0] + " UND " + partsTwo[1] + " ODER " + partsOne[1] + " UND " + partsTwo[1];
+            }
+        } else {
+            if (expressionOne.contains("UND")) {
+                newToken = expressionOne + " UND " + expressionTwo;
+            } else {
+                String[] partsOne = expressionOne.split(" ODER ");
+                newToken = partsOne[0] + " UND " + expressionTwo + " ODER " + partsOne[1] + " UND " + expressionTwo;
+            }
+        }
+
+        return newToken;
     }
 
 }
