@@ -258,7 +258,7 @@
             <q-select v-model="selectedPredicate" :options="predicates" style="width: 80px" />
             <q-select v-model="dateType" :options=dateTypes @update:model-value="updateDateType(index)"/>
             <input v-if="dateType === 'Bestimmtes Datum'" v-model="inputData[index]" type="date" :disabled="isInputDisabled(index)"/>
-            <input v-if="dateType === 'Aktueller Tag'" v-model="inputData[index]" type="text" readonly/>
+            <input v-if="dateType === 'Aktueller_Tag'" v-model="inputData[index]" type="text" readonly/>
           </div>
           <div v-else>
             Festlegen, dass
@@ -354,7 +354,7 @@ export default {
       selectedPredicate: ">=",
       inputData: [],
       dateType: "Bestimmtes Datum",
-      dateTypes: ["Bestimmtes Datum", "Aktueller Tag"],
+      dateTypes: ["Bestimmtes Datum", "Aktueller_Tag"],
       predicates: ['>', '>=', '<', '<='],
       newRoomFloor: "",
       roomview: false,
@@ -439,9 +439,9 @@ export default {
       this.view = "door";
     },
     updateDateType(index) {
-      if (this.dateType === 'Aktueller Tag') {
+      if (this.dateType === 'Aktueller_Tag') {
         this.inputData = [];
-        this.inputData[index] = 'Aktueller Tag';
+        this.inputData[index] = 'Aktueller_Tag';
       } else if (this.dateType === 'Bestimmtes Datum') {
         this.inputData = [];
       }
@@ -543,6 +543,11 @@ export default {
       const demoDoor = {
         "doorName": this.doorIdentifier,
         "config": JSON.stringify(demoConfig3)
+      }
+
+      const demoDoor2 = {
+        "doorName": this.doorIdentifier,
+        "config": this.configuration
       }
 
       const response = await fetch('/api/addDoor', {
