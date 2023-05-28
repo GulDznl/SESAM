@@ -4,6 +4,7 @@ import api from '../api'
 
 export const useCredentialMappingStore = defineStore('credentialMappings', () => {
     const credentialMappings = ref([])
+    const selectedMapping = ref(null)
 
     function addCredentialMapping(mapping) {
         return new Promise((resolve, reject) => {
@@ -17,10 +18,18 @@ export const useCredentialMappingStore = defineStore('credentialMappings', () =>
 
     }
 
-    function requestUpdateCredentials(mappingID,credIDs){
+    function setSelectedMapping(mapping) {
+        selectedMapping.value = mapping
+        //  console.log("ausgewählt: "+selectedMapping.value.name+" id: "+selectedMapping.value.id)
+    }
+
+    function requestUpdateCredentials(credIDs) {
         return new Promise((resolve, reject) => {
-            api.credentialMapping.update(mappingID,credIDs).then(res => {
-                updateMappingInStore(mappingID, res.data())
+            api.credentialMapping.update(selectedMapping.value.id, credIDs).then(res => {
+                let index = credentialMappings.value.indexOf(credentialMappings.value.find(mapping => mapping.id === selectedMapping.value.id))
+                credentialMappings.value[index] = res.data;
+                selectedMapping.value = res.data;
+                //  updateMappingInStore(mappingID, res.data())
                 resolve()
             }).catch(() => {
                 reject()
@@ -28,13 +37,7 @@ export const useCredentialMappingStore = defineStore('credentialMappings', () =>
         })
     }
 
-    function updateMappingInStore(id, refreshedMapping) {
-        let index = credentialMappings.value.indexOf(credentialMappings.value.find(mapping => mapping.id === parseInt(id)))
-        console.log("update at"+index)
-        credentialMappings.value[index] = refreshedMapping
-    }
-
-    function requestCredentialMapping(id){
+    function requestCredentialMapping(id) {
         return new Promise((resolve, reject) => {
             api.credentialMapping.get(id).then(res => {
                 credentialMappings.value = res.data
@@ -61,7 +64,13 @@ export const useCredentialMappingStore = defineStore('credentialMappings', () =>
     }
 
 
-
-
-    return {credentialMappings, requestUpdateCredentials, addCredentialMapping,requestCredentialMappings,requestCredentialMapping}
+    return {
+        selectedMapping,
+        setSelectedMapping,
+        credentialMappings,
+        requestUpdateCredentials,
+        addCredentialMapping,
+        requestCredentialMappings,
+        requestCredentialMapping
+    }
 })

@@ -14,15 +14,16 @@ import java.util.Optional;
 public class CredentialMappingServiceImpl implements CredentialMappingService {
 
     private final CredentialMappingRepository mappingRepository;
-@Autowired
-    public CredentialMappingServiceImpl(CredentialMappingRepository repo){
+
+    @Autowired
+    public CredentialMappingServiceImpl(CredentialMappingRepository repo) {
         mappingRepository = repo;
     }
+
     @Override
     public Optional<List<Credential>> getMappingListById(Long id) {
         Optional<CredentialMapping> mapping = mappingRepository.findById(id);
-        Optional<List<Credential>> list = Optional.ofNullable(mapping.get().credentials);
-        return list;
+        return Optional.ofNullable(mapping.get().credentials);
     }
 
     @Override
@@ -34,16 +35,13 @@ public class CredentialMappingServiceImpl implements CredentialMappingService {
 
     @Override
     public CredentialMapping createCredentialMap(String name) {
-    CredentialMapping newMap = new CredentialMapping(name);
+        CredentialMapping newMap = new CredentialMapping(name);
 
         return mappingRepository.save(newMap);
     }
 
     @Override
     public CredentialMapping changeCredentials(String id, List<Credential> credentials) {
-    System.out.println("Service ang"+id);
-        System.out.println("Service ang in long"+Long.valueOf(id));
-        System.out.println("Service cred length"+ credentials.size());
         CredentialMapping mapping = mappingRepository.findById(Long.valueOf(id)).orElseThrow(BadRequestException::new);
         mapping.setCredentials(credentials);
         return mappingRepository.save(mapping);
