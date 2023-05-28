@@ -10,21 +10,22 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @CrossOrigin
 @RequestMapping("/api")
 public class CredentialMappingController {
-    private CredentialMappingService mappingService;
-    private CredentialService credentialService;
+    private final CredentialMappingService mappingService;
+    private final CredentialService credentialService;
 
     @Autowired
-    public CredentialMappingController(CredentialMappingService service, CredentialService credentialService){mappingService=service; this.credentialService = credentialService;}
+    public CredentialMappingController(CredentialMappingService service, CredentialService credentialService) {
+        mappingService = service;
+        this.credentialService = credentialService;
+    }
 
     @GetMapping("/mappings")
-    public List<CredentialMapping> showCredentialList()
-    {
+    public List<CredentialMapping> showCredentialList() {
         return mappingService.getAllMappings();
     }
 
@@ -44,14 +45,14 @@ public class CredentialMappingController {
     }
 
     @PutMapping("/mappings/{id:\\d+}")
-    public CredentialMapping update(@PathVariable("id") String id, @RequestBody ArrayList<Long> newCredIDs){
+    public CredentialMapping update(@PathVariable("id") String id, @RequestBody ArrayList<Long> newCredIDs) {
 
         int length = newCredIDs.size();
         List<Credential> credList = new ArrayList<>();
-        for(int i = 0; i<length;i++){
+        for (int i = 0; i < length; i++) {
             credList.add(credentialService.getCredentialById(newCredIDs.get(i)).orElseThrow(BadRequestException::new));
         }
 
-    return mappingService.changeCredentials(id,credList);
+        return mappingService.changeCredentials(id, credList);
     }
 }
