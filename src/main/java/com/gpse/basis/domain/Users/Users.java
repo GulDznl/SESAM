@@ -75,19 +75,19 @@ public class Users implements UserDetails {
     private String issuerBuilding;
 
     public String getIssuerFloor() {
-        return IssuerFloor;
+        return issuerFloor;
     }
 
     public void setIssuerFloor(String issuerFloor) {
-        IssuerFloor = issuerFloor;
+        this.issuerFloor = issuerFloor;
     }
 
     public String getIssuerRoomNumber() {
-        return IssuerRoomNumber;
+        return issuerRoomNumber;
     }
 
     public void setIssuerRoomNumber(String issuerRoomNumber) {
-        IssuerRoomNumber = issuerRoomNumber;
+        this.issuerRoomNumber = issuerRoomNumber;
     }
 
     public List<String> getRoles() {

@@ -81,7 +81,7 @@
                 <q-btn flat round icon="close" v-close-popup @click="detailPopup = true" ></q-btn>
             </q-toolbar>
             <q-card-section>
-                <q-scroll-area style="height: 30vh; width: 30vh">
+                <q-scroll-area style="height: 30vh; width: 34vh">
                     <q-item style="font-size: 16px">{{this.selectedDoorConfig["data"]["description"]}}</q-item>
                     <q-list v-if="selectedBuilding && selectedFloor">
                           <q-item :key="door" @click="" clickable v-for="door in selectedDoorConfig['data']['requestedPredicates']['expiration_date']['restrictions']">
@@ -376,8 +376,9 @@ export default {
         columns: [ // array of Objects
                    // column Object definition
             { name: 'issuer', label: 'Herausgeber', field: 'issuer', sortable: true },
+            { name: 'building', label: 'Gebäude', field: 'building', sortable: true },
             { name: 'floor', label: 'Etage', field: 'floor', sortable: true },
-            { name: 'room', label: 'Raum', field: 'room' },
+            { name: 'room', label: 'Raum', field: 'room', sortable: true },
         ]
     }
   },
