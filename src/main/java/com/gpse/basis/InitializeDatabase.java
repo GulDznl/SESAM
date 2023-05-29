@@ -118,7 +118,7 @@ public class InitializeDatabase implements InitializingBean {
         credentialAttributes2.add(this.credentialAttributeService.create("expiration_date", null, "LocalDate", "Ablaufdatum"));
 
         credentialService.createNewCredential("T-TRAINING", "Sie müssen ein bestimmtes Training absolviert haben", credentialAttributes2);
-        credentialService.createNewCredential("T-MEMBER", "Sie müssen ein Mitarbeiter der Telekom sein",credentialAttributes);
+        credentialService.createNewCredential("T-MEMBER", "Sie müssen ein Mitarbeiter der Telekom sein", credentialAttributes);
 
         credentialMappingService.createCredentialMap("Brandschutz");
         credentialMappingService.createCredentialMap("Erste Hilfe");
