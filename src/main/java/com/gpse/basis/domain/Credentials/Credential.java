@@ -34,11 +34,11 @@ public class Credential {
     @OneToMany
     List<CredentialAttribute> credentialAttributes = new ArrayList<>();
 
-    protected Credential(){
+    protected Credential() {
 
     }
 
-    public Credential( final String name, final String description, ArrayList<CredentialAttribute> attribute){
+    public Credential( final String name, final String description, ArrayList<CredentialAttribute> attribute) {
         this.credentialAttributes = attribute;
 
         this.name = name;

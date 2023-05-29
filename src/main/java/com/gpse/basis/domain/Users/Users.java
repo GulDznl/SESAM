@@ -67,6 +67,36 @@ public class Users implements UserDetails {
     private boolean isIssuer;
 
     @Column
+    private String IssuerRoomNumber;
+
+    @Column
+    private String IssuerFloor;
+
+    public String getIssuerFloor() {
+        return IssuerFloor;
+    }
+
+    public void setIssuerFloor(String issuerFloor) {
+        IssuerFloor = issuerFloor;
+    }
+
+    public String getIssuerRoomNumber() {
+        return IssuerRoomNumber;
+    }
+
+    public void setIssuerRoomNumber(String issuerRoomNumber) {
+        IssuerRoomNumber = issuerRoomNumber;
+    }
+
+    public List<String> getRoles() {
+        return roles;
+    }
+
+    public void setRoles(List<String> roles) {
+        this.roles = roles;
+    }
+
+    @Column
     /* Gibt an, ob User Editor ist.*/
     private boolean isEditor;
 
@@ -133,7 +163,7 @@ public class Users implements UserDetails {
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         List<String> list = new ArrayList<>();
-        if(isAdmin()){
+        if(isAdmin()) {
             list.add("Admin");
         }
         if(isIssuer()){
