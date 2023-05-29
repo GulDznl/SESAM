@@ -1,0 +1,49 @@
+package com.gpse.basis.domain.TodoItem;
+
+import com.gpse.basis.domain.Credentials.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class TodoItemServiceImpl implements CredentialService {
+
+    private final CredentialRepository credentialRepository;
+    private final CredentialAttributeRepository credentialAttributeRepository;
+
+    @Autowired
+    public TodoItemServiceImpl(final CredentialRepository credentialRepository, final CredentialAttributeRepository credentialAttributeRepository)
+    {
+        this.credentialRepository = credentialRepository;
+        this.credentialAttributeRepository = credentialAttributeRepository;
+    }
+
+    @Override
+    public List<Credential> getCredentialList()
+    {
+        final List<Credential> credentialList = new ArrayList<>();
+
+        credentialRepository.findAll().forEach(credentialList::add);
+
+        return credentialList;
+    }
+
+    @Override
+    public Optional<Credential> getCredentialById(Long id)
+    {
+        return credentialRepository.findById(id);
+    }
+
+    @Override
+    public Credential createNewCredential( String name,String description, ArrayList<CredentialAttribute> attributes)
+    {
+        final Credential newCredential = new Credential( name, description, attributes);
+
+        final Credential saved = credentialRepository.save(newCredential);
+        return saved;
+
+    }
+}
