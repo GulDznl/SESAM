@@ -155,8 +155,8 @@
                 v-model="roomview"
             />
           </div>
-          <div class="row-10" v-if="userStore.editor">
-            <!-- TODO: Buttons nur für eingeloggte Bearbeiter sichtbar machen -->
+          <div class="row-10"
+            v-if="userStore.editor">
             <q-btn
                 v-if="roomview"
                 label="Tür hinzufügen"
@@ -337,10 +337,12 @@ export default {
   setup() {
     const $q = useQuasar();
     const credentialStore = useCredentialStore()
-    const userStore = useUserStore()
     credentialStore.requestCredentials()
 
-    return {credentialStore, userStore}
+    const userStore = useUserStore()
+
+    return {credentialStore,
+      userStore}
   },
   data () {
     return {
