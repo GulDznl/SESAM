@@ -28,7 +28,7 @@ public class TodoItemsController {
     }
 
     @GetMapping("/todos/{id:\\d+}")
-    public TodoItem showCredential(@PathVariable("id") final Long id) {
+    public TodoItem showTodo(@PathVariable("id") final Long id) {
         if (service.getTodoById(id).isPresent()) {
             return service.getTodoById(id).get();
         } else {

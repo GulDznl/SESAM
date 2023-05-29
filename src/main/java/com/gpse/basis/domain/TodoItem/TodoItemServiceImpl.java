@@ -35,13 +35,14 @@ public class TodoItemServiceImpl implements TodoItemService {
         return todoItemRepository.findById(id);
     }
 
+
+
     @Override
-    public TodoItem createNewTodo( Long id)
+    public UnlockUserTodoItem createNewUnlockUserTodo( Long id, String username )
     {
-        final TodoItem newTodo = new TodoItem( id );
+        final UnlockUserTodoItem newTodo = new UnlockUserTodoItem( id,username );
 
-        final TodoItem saved = todoItemRepository.save(newTodo);
+        final UnlockUserTodoItem saved = todoItemRepository.save(newTodo);
         return saved;
-
     }
 }

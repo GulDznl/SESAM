@@ -16,15 +16,23 @@ public class TodoItem {
     @Column
     private Long id;
 
+    @Column
+    private String type;
+
     public TodoItem() {
 
     }
 
-    public TodoItem(Long id) {
+    public TodoItem(Long id,String type) {
         this.id = id;
+        this.type = type;
     }
 
     public Long getId() {
         return id;
+    }
+
+    public String getType() {
+        return type;
     }
 }

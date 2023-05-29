@@ -9,13 +9,13 @@ import java.util.Optional;
 
 public interface TodoItemService {
 
-    // Returns a list of all credentials in the database //
+    // Returns a list of all todos in the database //
     List<TodoItem> getTodoList();
 
-    // Returns a single credential by its id //
+    // Returns a single to do by its id //
     Optional<TodoItem> getTodoById(Long id);
 
-    // Inserts a new credential definition into the database //
-    TodoItem createNewTodo( Long id);
+    // Inserts a new to do  into the database //
+    UnlockUserTodoItem createNewUnlockUserTodo( Long id, String username);
 
 }

@@ -113,7 +113,9 @@ public class InitializeDatabase implements InitializingBean {
         credentialMappingService.createCredentialMap("Erste Hilfe");
 
         long todoId = 1;
-        todoService.createNewTodo(todoId);
+        todoService.createNewUnlockUserTodo(todoId,"user111");
+        todoId ++;
+        todoService.createNewUnlockUserTodo(todoId ,"user222");
 
 
             final Users user = usersService.createUser("user",

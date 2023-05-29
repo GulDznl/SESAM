@@ -12,7 +12,9 @@ public class UnlockUserTodoItem extends TodoItem {
 
     }
 
-    public UnlockUserTodoItem(String username) {
+    public UnlockUserTodoItem(Long id, String username) {
+
+        super(id,"UnlockUser");
         this.username = username;
     }
 
