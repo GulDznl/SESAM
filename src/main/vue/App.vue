@@ -30,7 +30,7 @@
         <q-route-tab to="/floorplan" label="RAUMPLAN"/>
         <q-route-tab to="/credentials" label="CREDENTIALS"/>
         <q-route-tab to="/credentialSchemes" label="SCHEMAS"/>
-        <q-route-tab v-if="userStore.authenticated && userIssuer" to="/publisher" label="Herausgeber-Seite"/>
+        <q-route-tab v-if="userStore.authenticated && userStore.issuer" to="/publisher" label="Herausgeber-Seite"/>
         <q-route-tab to="/imprint" label="Impressum"/>
       </q-tabs>
     </q-header>
@@ -108,6 +108,12 @@ export default {
     }
 
     return {userStore, logout}
+  },
+
+  created() {
+    if(this.userStore.authenticated){
+      this.loadUsername();
+    }
   }
 }
 

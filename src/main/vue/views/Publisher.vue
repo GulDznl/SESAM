@@ -81,6 +81,7 @@ import {useQuasar} from "quasar";
 import axios from "axios";
 import router from "@/main/vue/router";
 import {useRouter} from "vue-router";
+import {useUserStore} from "@/main/vue/stores/users";
 
 export default {
 
@@ -176,32 +177,6 @@ export default {
 
       }
 
-    },
-    loadUsername() {
-      const $q = useQuasar()
-      axios.get('/api/getUsername').then(res => {
-        this.loadUserRoles(res.data);
-      }).catch(() => {
-        $q.notify({
-          type: 'negative',
-          message: 'Laden fehlgeschlagen',
-          caption: 'Benutzername konnten nicht geladen werden'
-        })
-      })
-    },
-    loadUserRoles(username) {
-      const $q = useQuasar()
-      axios.get('api/users/' + username).then(res => {
-        if(!res.data.issuer){
-          router.push("/no_access");
-        }
-      }).catch(() => {
-        $q.notify({
-          type: 'negative',
-          message: 'Laden fehlgeschlagen',
-          caption: 'Name des Benutzers konnte nicht geladen werden'
-        })
-      })
     }
 
   },
@@ -209,16 +184,20 @@ export default {
   setup() {
     const router = useRouter()
 
+    const userStore = useUserStore()
+
     const credentialStore = useCredentialStore();
 
     credentialStore.requestCredentials();
 
-    return { credentialStore };
+    return { credentialStore, userStore};
 
   },
 
   created() {
-    this.loadUsername();
+    if(!this.userStore.issuer){
+      router.push("/no_access");
+    }
   }
 
 };
