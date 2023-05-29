@@ -10,6 +10,7 @@ import com.gpse.basis.domain.Credentials.Credential;
 import com.gpse.basis.domain.Credentials.CredentialAttribute;
 import com.gpse.basis.domain.Credentials.CredentialAttributeService;
 import com.gpse.basis.domain.Credentials.CredentialService;
+import com.gpse.basis.domain.TodoItem.TodoItemService;
 import com.gpse.basis.domain.Users.Users;
 import com.gpse.basis.domain.Users.UsersService;
 import org.springframework.beans.factory.InitializingBean;
@@ -34,11 +35,13 @@ public class InitializeDatabase implements InitializingBean {
 
     private final UsersService usersService;
 
+    private final TodoItemService todoService;
+
 
     @Autowired
     public InitializeDatabase(final CredentialService credentialService,final CredentialSchemeService credentialSchemeService,
                               final CredentialSchemeAttributeService credentialSchemeAttributeService, final CredentialMappingService credentialMappingService,
-                              final UsersService usersService, final CredentialAttributeService credentialAttributeService) {
+                              final UsersService usersService, final CredentialAttributeService credentialAttributeService, final TodoItemService todoService) {
 
         this.credentialService = credentialService;
 
@@ -50,6 +53,8 @@ public class InitializeDatabase implements InitializingBean {
         this.credentialMappingService = credentialMappingService;
 
         this.credentialAttributeService = credentialAttributeService;
+
+        this.todoService = todoService;
     }
 
     @Override
@@ -106,6 +111,9 @@ public class InitializeDatabase implements InitializingBean {
 
         credentialMappingService.createCredentialMap("Brandschutz");
         credentialMappingService.createCredentialMap("Erste Hilfe");
+
+        long todoId = 1;
+        todoService.createNewTodo(todoId);
 
 
             final Users user = usersService.createUser("user",

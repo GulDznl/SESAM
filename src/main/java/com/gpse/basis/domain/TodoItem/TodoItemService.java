@@ -10,12 +10,12 @@ import java.util.Optional;
 public interface TodoItemService {
 
     // Returns a list of all credentials in the database //
-    List<Credential> getTodoList();
+    List<TodoItem> getTodoList();
 
     // Returns a single credential by its id //
-    Optional<Credential> getTodoById(Long id);
+    Optional<TodoItem> getTodoById(Long id);
 
     // Inserts a new credential definition into the database //
-    Credential createNewTodo( Long id);
+    TodoItem createNewTodo( Long id);
 
 }

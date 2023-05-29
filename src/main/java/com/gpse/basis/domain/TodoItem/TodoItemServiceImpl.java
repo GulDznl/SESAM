@@ -9,40 +9,38 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
-public class TodoItemServiceImpl implements CredentialService {
+public class TodoItemServiceImpl implements TodoItemService {
 
-    private final CredentialRepository credentialRepository;
-    private final CredentialAttributeRepository credentialAttributeRepository;
+    private final TodoItemRepository todoItemRepository;
 
     @Autowired
-    public TodoItemServiceImpl(final CredentialRepository credentialRepository, final CredentialAttributeRepository credentialAttributeRepository)
+    public TodoItemServiceImpl(final TodoItemRepository todoItemRepository)
     {
-        this.credentialRepository = credentialRepository;
-        this.credentialAttributeRepository = credentialAttributeRepository;
+        this.todoItemRepository = todoItemRepository;
     }
 
     @Override
-    public List<Credential> getCredentialList()
+    public List<TodoItem> getTodoList()
     {
-        final List<Credential> credentialList = new ArrayList<>();
+        final List<TodoItem> todoList = new ArrayList<>();
 
-        credentialRepository.findAll().forEach(credentialList::add);
+        todoItemRepository.findAll().forEach(todoList::add);
 
-        return credentialList;
+        return todoList;
     }
 
     @Override
-    public Optional<Credential> getCredentialById(Long id)
+    public Optional<TodoItem> getTodoById(Long id)
     {
-        return credentialRepository.findById(id);
+        return todoItemRepository.findById(id);
     }
 
     @Override
-    public Credential createNewCredential( String name,String description, ArrayList<CredentialAttribute> attributes)
+    public TodoItem createNewTodo( Long id)
     {
-        final Credential newCredential = new Credential( name, description, attributes);
+        final TodoItem newTodo = new TodoItem( id );
 
-        final Credential saved = credentialRepository.save(newCredential);
+        final TodoItem saved = todoItemRepository.save(newTodo);
         return saved;
 
     }
