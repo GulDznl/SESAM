@@ -371,6 +371,7 @@ export default {
       view: 'standard',
       addPredicates: false,
       configuration: '',
+      hiddenConfiguration: '',
       connectionLast: true,
       credentialLast: false,
       parenthesisOpen: false,
@@ -413,6 +414,7 @@ export default {
     switchToPredicates() {
       this.addPredicates = true;
       this.configuration = "Attribute: (" + this.configuration + ") UND Prädikate:";
+      this.hiddenConfiguration = "Attribute: (" + this.hiddenConfiguration + ") UND Prädikate:";
       this.connectionLast = true;
       this.credentialLast = false;
       this.parenthesisOpen = false;
@@ -442,6 +444,7 @@ export default {
       let withAttribute = false;
       let index;
       let added;
+      let hiddenAdded;
       for (let i = 0; i < this.inputData.length; i++) {
         if (this.inputData[i]) {
           withAttribute = true;
@@ -451,14 +454,17 @@ export default {
       if (withAttribute) {
         if (this.selectedCredential.credentialAttributes[index].dataType === 'LocalDate') {
           added = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].clientRepresentation + this.selectedPredicate + this.inputData[index];
+          hiddenAdded = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].name + this.selectedPredicate + this.inputData[index];
         } else {
           added = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].clientRepresentation + "=" + this.inputData[index];
+          hiddenAdded = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].name + "=" + this.inputData[index];
         }
       } else {
-        added = this.selectedCredential.name
+        added = this.selectedCredential.name;
+        hiddenAdded = this.selectedCredential.name;
       }
-      alert("Hinzufügen von " + added);
       this.configuration = this.configuration + ' ' + added;
+      this.hiddenConfiguration = this.hiddenConfiguration + ' ' + hiddenAdded;
       this.selectedCredential = "";
       this.inputData = [];
       this.toggleLastStatus();
@@ -477,18 +483,22 @@ export default {
     },
     addAnd() {
       this.configuration = this.configuration + ' UND';
+      this.hiddenConfiguration = this.hiddenConfiguration + ' UND';
       this.toggleLastStatus();
     },
     addOr() {
       this.configuration = this.configuration + ' ODER';
+      this.hiddenConfiguration = this.hiddenConfiguration + ' ODER';
       this.toggleLastStatus();
     },
     openParenthesis() {
       this.configuration = this.configuration + ' (';
+      this.hiddenConfiguration = this.hiddenConfiguration + ' (';
       this.parenthesisOpen = true;
     },
     closeParenthesis() {
       this.configuration = this.configuration + ' )';
+      this.hiddenConfiguration = this.hiddenConfiguration + ' )';
       this.parenthesisOpen = false;
       this.closingParenthesisLast = true;
     },
@@ -499,6 +509,7 @@ export default {
     },
     resetAddDoor() {
       this.configuration='';
+      this.hiddenConfiguration='';
       this.connectionLast=true;
       this.credentialLast=false;
       this.doorIdentifier='';
@@ -576,13 +587,13 @@ export default {
 
       const demoDoor2 = {
         "doorName": this.doorIdentifier,
-        "config": this.configuration
+        "config": this.configuration + '|' + this.hiddenConfiguration
       }
 
       const response = await fetch('/api/addDoor', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify(demoDoor)
+        body: JSON.stringify(demoDoor2)
       });
       this.resetAddDoor();
       this.enableStandardView();

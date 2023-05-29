@@ -22,14 +22,23 @@ public class DoorController {
     @PostMapping("/addDoor")
     public void addDoor(@RequestBody DoorCmd description) {
         String doorName = description.getDoorName();
-        String config = description.getConfig();
-        //String[] configs = trimConfig(config);
-        //ArrayList<String> attributes = tokenize(configs[0]);
-        //ArrayList<String> predicates = tokenize(configs[1]);
-        //rearrangeTokens(attributes);
-        //rearrangeTokens(predicates);
+        String bothConfigs = description.getConfig();
+        System.out.println("------------Übergebener String: " + bothConfigs);
+        String[] configsArray = bothConfigs.split("\\|");
+        System.out.println("------------Gesplitteter String 1: " + configsArray[0]);
+        System.out.println("------------Gesplitteter String 2: " + configsArray[1]);
+        String readableConfig = configsArray[0];
+        String config = configsArray[1];
+        String[] readableConfigs = trimConfig(readableConfig);
+        String[] configs = trimConfig(config);
+        ArrayList<String> attributes = tokenize(configs[0]);
+        ArrayList<String> predicates = tokenize(configs[1]);
+        ArrayList<String> rearrangedAttributes = rearrangeTokens(attributes);
+        ArrayList<String> rearrangedPredicates = rearrangeTokens(predicates);
+        String processedConfig = buildConfig(readableConfigs, rearrangedAttributes, rearrangedPredicates);
+        System.out.println("Fertige config: " + processedConfig);
         RestDoorController restDoorController = new RestDoorController();
-        restDoorController.addDoor(doorName, config);
+        restDoorController.addDoor(doorName, processedConfig);
     }
 
     @PostMapping("/doorConfig")
@@ -92,7 +101,7 @@ public class DoorController {
 
     private ArrayList<String> rearrangeTokens(ArrayList<String> tokens) {
 
-        for (int m = 0; m < tokens.size(); m++) {
+        while (tokens.contains("UND")) {
             int l = 0;
             while (l < tokens.size()) {
                 if (tokens.get(l).equals("UND")) {
@@ -112,13 +121,52 @@ public class DoorController {
                     } else {
                         newToken = expressionOne + " UND " + expressionTwo;
                     }
-                    tokens.add(l-1, newToken);
+                    if (newToken.contains("ODER")) {    //Um die Priorität von UND gegenüber ODER zu gewährleisten, wird das Token an den ODERs aufgeteilt
+                        ArrayList<String> newTokens = new ArrayList<String>();
+                        String[] blocks = newToken.split(" ODER ");
+                        newTokens.add(blocks[0]);
+                        for (int i = 1; i < blocks.length; i++) {
+                            newTokens.add("ODER");
+                            newTokens.add(blocks[i]);
+                        }
+                        tokens.addAll(l-1, newTokens);
+                    } else {
+                        tokens.add(l-1, newToken);
+                    }
                 }
                 l++;
             }
         }
 
         System.out.println("Tokens nach zweitem Schritt:");
+        for (int k = 0; k < tokens.size(); k++) {
+            System.out.println(tokens.get(k));
+        }
+
+        /**
+         * while (tokens.contains("ODER")) {
+         *             int l = 0;
+         *             while (l < tokens.size()) {
+         *                 if (tokens.get(l).equals("ODER")) {
+         *                     System.out.println("Ausgabe der Liste in Schleife zum reduzieren der ODER:");
+         *                     for (int f = 0; f < tokens.size(); f++) {
+         *                         System.out.println(tokens.get(f));
+         *                     }
+         *                     String expressionOne = tokens.get(l-1);
+         *                     String expressionTwo = tokens.get(l+1);
+         *                     String newToken;
+         *                     tokens.remove(l+1);
+         *                     tokens.remove(l);
+         *                     tokens.remove(l-1);
+         *                     newToken = expressionOne + " ODER " + expressionTwo;
+         *                     tokens.add(l-1, newToken);
+         *                 }
+         *                 l++;
+         *             }
+         *         }
+         */
+
+        System.out.println("Tokens nach drittem Schritt, mit Tokenanzahl " + tokens.size() + " : ");
         for (int k = 0; k < tokens.size(); k++) {
             System.out.println(tokens.get(k));
         }
@@ -161,6 +209,114 @@ public class DoorController {
         }
 
         return newToken;
+    }
+
+    private String buildConfig(String[] descriptions, ArrayList<String> attributes, ArrayList<String> predicates) {
+        System.out.println("In Build config");
+        String config = "";
+        config = config.concat("{\"description\": \"please provide the following credentials: ");
+        if (descriptions[0].equals("")) {
+            System.out.println("Description attributes leer");
+            config = config.concat(descriptions[1]);
+        } else if (descriptions[1].equals("")) {
+            System.out.println("Description predicates leer");
+            config = config.concat(descriptions[0]);
+        } else {
+            System.out.println("Keine description leer");
+            config = config.concat(descriptions[0]);
+            config = config.concat(" UND (");
+            config = config.concat(descriptions[1]);
+            config = config.concat(" )");
+        }
+        config = config.concat("\",");
+        if (!attributes.isEmpty()) {
+            System.out.println("Attribute nicht leer");
+            String processedAttributes = buildAllAttributes(attributes);
+            config = config.concat(processedAttributes);
+            if (!predicates.isEmpty()) {
+                System.out.println("Attribute nicht leer, prädikate auch nicht");
+                config = config.concat(",");
+            }
+        }
+        if (!predicates.isEmpty()) {
+            System.out.println("Prädikate nicht leer");
+            String processedPredicates = buildAllPredicates(predicates);
+            config = config.concat(processedPredicates);
+        }
+        config = config.concat("}");
+        return config;
+    }
+
+    private String buildAllAttributes(ArrayList<String> attributes) {
+        System.out.println("In build attributes");
+        String processedAttributes = "";
+        processedAttributes = processedAttributes.concat("\"requestedAttributes\": {\"attribute\": {\"name\": \"attribute\",");
+        processedAttributes = processedAttributes.concat("\"restrictions\": [");
+        if (attributes.contains("ODER")) {
+            attributes.removeIf(str -> str.equals("ODER"));
+            ArrayList<String> attributeFilters = attributes;
+            for (int i = 0; i < attributeFilters.size(); i++) {
+                String filter = buildAttributeFilter(attributeFilters.get(i));
+                processedAttributes = processedAttributes.concat(filter);
+                if (i+1 != attributeFilters.size()) {
+                    processedAttributes = processedAttributes.concat(",");
+                }
+            }
+        } else {
+            String filter = buildAttributeFilter(attributes.get(0));
+            processedAttributes = processedAttributes.concat(filter);
+        }
+        processedAttributes = processedAttributes.concat("]}}");
+        return processedAttributes;
+    }
+
+    private String buildAttributeFilter(String attributeFilter) {
+        String processedAttributeFilter = "";
+        String[] atomicAttributes;
+        if (attributeFilter.contains("UND")) {
+            atomicAttributes = attributeFilter.split(" UND ");
+        } else {
+            atomicAttributes = new String[1];
+            atomicAttributes[0] = attributeFilter;
+        }
+        processedAttributeFilter = processedAttributeFilter.concat("{");
+        for (int i = 0; i < atomicAttributes.length; i++) {
+            if (atomicAttributes[i].contains("=")) {
+                int k = atomicAttributes[i].indexOf(".");
+                int l = atomicAttributes[i].indexOf("=");
+                String attributeName = atomicAttributes[i].substring(k+1,l);
+                String attributeValue = atomicAttributes[i].substring(l+1);
+                processedAttributeFilter = processedAttributeFilter.concat("\"attributeValue: {\"name\": \"");
+                processedAttributeFilter = processedAttributeFilter.concat(attributeName);
+                processedAttributeFilter = processedAttributeFilter.concat("\";\"value\": \"");
+                processedAttributeFilter = processedAttributeFilter.concat(attributeValue);
+                processedAttributeFilter = processedAttributeFilter.concat("\";}");
+                if (i+1 != atomicAttributes.length) {
+                    processedAttributeFilter = processedAttributeFilter.concat(",");
+                }
+            } else {
+                processedAttributeFilter = processedAttributeFilter.concat("\"credentialDefinitionId\": \"$");
+                processedAttributeFilter = processedAttributeFilter.concat(atomicAttributes[i]);
+                processedAttributeFilter = processedAttributeFilter.concat("\"");
+                if (i+1 != atomicAttributes.length) {
+                    processedAttributeFilter = processedAttributeFilter.concat(",");
+                }
+            }
+        }
+        processedAttributeFilter = processedAttributeFilter.concat("}");
+        return processedAttributeFilter;
+    }
+
+    private String buildAllPredicates(ArrayList<String> predicates) {
+        System.out.println("In build predicates");
+        String processedPredicates = "";
+
+        return processedPredicates;
+    }
+
+    private String buildPredicateFilter(ArrayList<String> predicates) {
+        String processedPredicateFilter = "";
+        return processedPredicateFilter;
     }
 
 }
