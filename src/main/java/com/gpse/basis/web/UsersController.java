@@ -58,13 +58,13 @@ public class UsersController {
                 isEditor);
 
         if(isAdmin){
-            user.addRole("ADMIN");
+            user.addRole("Admin");
         }
         if(isIssuer){
-            user.addRole("ISSUER");
+            user.addRole("Issuer");
         }
         if(isEditor){
-            user.addRole("EDITOR");
+            user.addRole("Editor");
         }
 
         if(usersService.isDuplicate(mail)){
@@ -89,19 +89,5 @@ public class UsersController {
     @GetMapping("/users/{username}")
     public ResponseEntity<Users> showUser(@PathVariable("username") final String username){
         return ResponseEntity.ok((Users) usersService.loadUserByUsername(username));
-    }
-
-    @PutMapping("/users/{username}/addToDo")
-    public void addToDo(@PathVariable("username") final String username,
-                        @RequestParam(name = "toDo") String toDo){
-        final Users user = (Users) usersService.loadUserByUsername(username);
-        usersService.addToDo(user, toDo);
-    }
-
-    @DeleteMapping("/users/{username}/removeToDo")
-    public void removeToDo(@PathVariable("username") final String username,
-                           @RequestParam(name = "toDo") String toDo){
-        final Users user = (Users) usersService.loadUserByUsername(username);
-        usersService.removeToDo(user, toDo);
     }
 }

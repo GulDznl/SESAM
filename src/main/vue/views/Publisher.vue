@@ -77,6 +77,10 @@ import { useCredentialStore } from "../stores/credentials";
 import {createApp, ref} from "vue";
 
 import QRCodeWindow from "@/main/vue/views/schemeAdministration/QRCodeWindow.vue";
+import {useQuasar} from "quasar";
+import axios from "axios";
+import router from "@/main/vue/router";
+import {useRouter} from "vue-router";
 
 export default {
 
@@ -172,11 +176,38 @@ export default {
 
       }
 
+    },
+    loadUsername() {
+      const $q = useQuasar()
+      axios.get('/api/getUsername').then(res => {
+        this.loadUserRoles(res.data);
+      }).catch(() => {
+        $q.notify({
+          type: 'negative',
+          message: 'Laden fehlgeschlagen',
+          caption: 'Benutzername konnten nicht geladen werden'
+        })
+      })
+    },
+    loadUserRoles(username) {
+      const $q = useQuasar()
+      axios.get('api/users/' + username).then(res => {
+        if(!res.data.issuer){
+          router.push("/no_access");
+        }
+      }).catch(() => {
+        $q.notify({
+          type: 'negative',
+          message: 'Laden fehlgeschlagen',
+          caption: 'Name des Benutzers konnte nicht geladen werden'
+        })
+      })
     }
 
   },
 
   setup() {
+    const router = useRouter()
 
     const credentialStore = useCredentialStore();
 
@@ -185,6 +216,10 @@ export default {
     return { credentialStore };
 
   },
+
+  created() {
+    this.loadUsername();
+  }
 
 };
 

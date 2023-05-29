@@ -74,9 +74,6 @@ public class Users implements UserDetails {
     // Token um Passwort über Link zurückzusetzen.
     private String resetPasswordToken;
 
-    @ElementCollection(fetch = FetchType.EAGER)
-    private List<String> toDos;
-
     protected Users() {
 
     }
@@ -116,8 +113,6 @@ public class Users implements UserDetails {
         this.isAdmin = isAdmin;
         this.isIssuer = isIssuer;
         this.isEditor = isEditor;
-
-        this.toDos = new ArrayList<>();
     }
 
     @Override
@@ -257,23 +252,6 @@ public class Users implements UserDetails {
             this.roles = new ArrayList<>();
         }
         this.roles.add(role);
-    }
-
-    public List<String> getToDos() {
-        return this.toDos;
-    }
-
-    public void addToDo(String toDo){
-        this.toDos.add(toDo);
-    }
-
-    public void removeToDo(String toDo){
-        for(String task: toDos){
-            if(Objects.equals(task, toDo)){
-                toDos.remove(task);
-                return;
-            }
-        }
     }
 
 }

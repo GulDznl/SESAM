@@ -27,47 +27,6 @@
 
     </div>
   </div>
-
-
-
-  <div class="login-container" v-if="userStore.authenticated">
-    <h4>
-      <q-icon name="task_alt" color="green" size="40px"></q-icon>
-      ToDo's
-    </h4>
-
-    <div class="q-pa-md">
-      <q-input
-          outlined
-          v-model="newToDo"
-          @keyup.enter="addToDo"
-          label="ToDo hinzufügen"
-      ></q-input>
-      <q-scroll-area style="height: 300px; max-width: 400px;">
-        <q-list bordered>
-          <q-item
-              v-for="(toDo, index) in todos"
-              :key="index"
-          >
-            <q-item-section>
-              <q-item-label>
-                {{ toDo }}
-              </q-item-label>
-            </q-item-section>
-            <q-item-section side>
-              <q-btn
-                  dense
-                  flat
-                  color="positive"
-                  icon="check"
-                  @click.stop="removeToDo(index)"
-              ></q-btn>
-            </q-item-section>
-          </q-item>
-        </q-list>
-      </q-scroll-area>
-    </div>
-  </div>
 </template>
 
 <script>
@@ -82,23 +41,11 @@ export default {
   methods: {
     router() {
       return router
-    },
-    addToDo() {
-      if (this.newToDo.trim() !== "") {
-        this.todos.push(this.newToDo);
-        this.newToDo = "";
-      }
-    },
-    removeToDo(index) {
-      this.todos.splice(index, 1);
-    },
-
+    }
   },
 
   data() {
     return {
-      newToDo: "",
-      todos: []
     }
   },
 
@@ -128,10 +75,8 @@ export default {
 
     }
 
-    const toDo = ref('')
 
-
-    return {username, password, login, userStore, toDo}
+    return {username, password, login, userStore}
 
 
   }

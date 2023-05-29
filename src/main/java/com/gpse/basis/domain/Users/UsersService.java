@@ -17,8 +17,4 @@ public interface UsersService extends UserDetailsService {
     public void updatePassword(Users user, String newPassword);
 
     boolean isDuplicate(String username);
-
-    Users addToDo(Users user, String toDo);
-
-    Users removeToDo(Users user, String toDo);
 }
