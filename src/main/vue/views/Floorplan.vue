@@ -121,13 +121,13 @@
         <div class="col-9" v-else>
           <q-scroll-area style="height: 60vh; width: 50vw">
             <q-list v-if="selectedBuilding && selectedFloor">
-              <q-item :key="room.number" @click="openRoomDetails(room)"  clickable v-for="room in selectedFloor['roomList']">
+              <q-item :key="room.name" @click="openRoomDetails(room)"  clickable v-for="room in selectedFloor['roomList']">
                 <q-card class="full-width" >
                   <q-card-section>
                     <div style="display: flex; justify-content: space-between;">
                       <div style="display: flex; align-items: center;">
 
-                        {{"Raum: " + room.number }}
+                        {{"Raum: " + room.name }}
 
                       </div>
                       <div style="text-align: right; display: flex">
@@ -282,11 +282,10 @@
         >
           <q-input
               filled
-              v-model="roomNumber"
-              type="number"
-              label="Raumnummer"
+              v-model="roomName"
+              label="Raumname"
               lazy-rules
-              :rules="[ val => val && val.length > 0 || 'Die Raumnummer darf nicht leer sein']"
+              :rules="[ val => val && val.length > 0 || 'Der Raumname darf nicht leer sein']"
           />
           <q-select v-model="newRoomFloor"
                     :options="selectedBuilding['floorList']"
@@ -365,7 +364,7 @@ export default {
       parenthesisOpen: false,
       closingParenthesisLast: false,
       doorIdentifier: '',
-      roomNumber: '',
+      roomName: '',
       floorNumber: '',
       detailPopup: false,
       addDoorPopup: false,
@@ -563,27 +562,28 @@ export default {
     async onSubmitRoom() {
       this.enableStandardView();
       const room = {
-        "roomNumber": this.roomNumber,
+        "roomName": this.roomName,
         "floor": this.newRoomFloor["number"]
       }
       try {
       await api.floorplan.addRoom(room);
-      room["number"] = parseInt(room["roomNumber"])
+      // Das feld im floorplan heißt anders als das Feld im Raum
+      room["name"] = room["roomName"]
       delete room["floor"]
-      delete room["roomNumber"]
+      delete room["roomName"]
       await this.syncBuildings();
       this.selectedFloor["roomList"].push(room);
-      alert("Raum gespeichert mit Raumnummer " + this.roomNumber + " und Etage " + this.newRoomFloor["number"]);
-      this.roomNumber = '';
+      alert("Raum gespeichert mit Raumnummer " + this.roomName + " und Etage " + this.newRoomFloor["number"]);
+      this.roomName = '';
       this.floorNumber = '';
       } catch {
-          alert("Raum " + this.roomNumber + " existiert bereits.");
+          alert("Raum " + this.roomName + " existiert bereits.");
       }
     },
     onDiscardRoom() {
       this.enableStandardView();
       alert("Raum verworfen!");
-      this.roomNumber = '';
+      this.roomName = '';
       this.floorNumber = '';
     },
     openRoomDetails(details) {
@@ -596,11 +596,11 @@ export default {
         for (let i = 0; i < arrayLength; i++) {
             room["doorList"].push(doors[i])
         }
-        room["roomNumber"] = parseInt(room["number"])
-        delete room["number"]
+        room["roomName"] = room["name"]
+        delete room["name"]
         api.floorplan.addDoorToRoom(room)
-        room["number"] = parseInt(room["roomNumber"])
-        delete room["roomNumber"]
+        room["name"] = parseInt(room["roomName"])
+        delete room["roomName"]
         this.selectedDoors = null
     },
     allAvailableDoors(building) {

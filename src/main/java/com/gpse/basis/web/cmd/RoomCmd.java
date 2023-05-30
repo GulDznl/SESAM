@@ -1,21 +1,19 @@
 package com.gpse.basis.web.cmd;
 
-import com.gpse.basis.domain.Building.Floor.Floor;
-
 import java.util.List;
 
 public class RoomCmd {
-    private String roomNumber;
+    private String roomName;
     private String floor;
 
     private List<String> doorList;
 
-    public String getRoomNumber() {
-        return roomNumber;
+    public String getRoomName() {
+        return roomName;
     }
 
-    public void setRoomNumber(String roomNumber) {
-        this.roomNumber = roomNumber;
+    public void setRoomName(String roomName) {
+        this.roomName = roomName;
     }
 
     public String getFloor() {

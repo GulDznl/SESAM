@@ -151,24 +151,24 @@ public class InitializeDatabase implements InitializingBean {
         floorService.createNewFloor(1L, buildingService.getBuildingByName("Hauptgebäude").get());
         floorService.createNewFloor(2L, buildingService.getBuildingByName("Hauptgebäude").get());
 
-        roomService.createNewRoom(1L, floorService.getFloorById(1L).get());
-        roomService.createNewRoom(2L, floorService.getFloorById(1L).get());
-        roomService.createNewRoom(3L, floorService.getFloorById(2L).get());
-        roomService.createNewRoom(4L, floorService.getFloorById(2L).get());
+        roomService.createNewRoom("H1", floorService.getFloorById(1L).get());
+        roomService.createNewRoom("H2", floorService.getFloorById(1L).get());
+        roomService.createNewRoom("H3", floorService.getFloorById(2L).get());
+        roomService.createNewRoom("H4", floorService.getFloorById(2L).get());
 
-        roomService.createNewRoom(5L, floorService.getFloorById(3L).get());
-        roomService.createNewRoom(6L, floorService.getFloorById(3L).get());
-        roomService.createNewRoom(7L, floorService.getFloorById(4L).get());
-        roomService.createNewRoom(8L, floorService.getFloorById(4L).get());
+        roomService.createNewRoom("H5", floorService.getFloorById(3L).get());
+        roomService.createNewRoom("H6", floorService.getFloorById(3L).get());
+        roomService.createNewRoom("H7", floorService.getFloorById(4L).get());
+        roomService.createNewRoom("H8", floorService.getFloorById(4L).get());
 
-        roomService.createNewRoom(9L, floorService.getFloorById(1L).get());
-        roomService.createNewRoom(10L, floorService.getFloorById(1L).get());
-        roomService.createNewRoom(11L, floorService.getFloorById(2L).get());
-        roomService.createNewRoom(12L, floorService.getFloorById(2L).get());
+        roomService.createNewRoom("H9", floorService.getFloorById(1L).get());
+        roomService.createNewRoom("H10", floorService.getFloorById(1L).get());
+        roomService.createNewRoom("H11", floorService.getFloorById(2L).get());
+        roomService.createNewRoom("H12", floorService.getFloorById(2L).get());
 
-        roomService.createNewRoom(13L, floorService.getFloorById(3L).get());
-        roomService.createNewRoom(14L, floorService.getFloorById(3L).get());
-        roomService.createNewRoom(15L, floorService.getFloorById(4L).get());
-        roomService.createNewRoom(16L, floorService.getFloorById(4L).get());
+        roomService.createNewRoom("H13", floorService.getFloorById(3L).get());
+        roomService.createNewRoom("H14", floorService.getFloorById(3L).get());
+        roomService.createNewRoom("H15", floorService.getFloorById(4L).get());
+        roomService.createNewRoom("H16", floorService.getFloorById(4L).get());
     }
 }

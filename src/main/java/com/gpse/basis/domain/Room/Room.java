@@ -11,8 +11,8 @@ import java.util.List;
 @Table
 public class Room {
     @Id
-    @Column(name = "ROOM_NUMBER")
-    private Long roomNumber;
+    @Column(name = "ROOM_NAME")
+    private String roomName;
     @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY, targetEntity =
             Floor.class)
@@ -40,8 +40,8 @@ public class Room {
     protected Room() {
     }
 
-    public Room(Long roomNumber, Floor floor) {
-        this.roomNumber = roomNumber;
+    public Room(String roomName, Floor floor) {
+        this.roomName = roomName;
         this.floor = floor;
     }
     public Floor getFloor() {
@@ -52,12 +52,12 @@ public class Room {
         this.floor = floor;
     }
 
-    public Long getNumber() {
-        return roomNumber;
+    public String getName() {
+        return roomName;
     }
 
-    public void setNumber(Long roomNumber) {
-        this.roomNumber = roomNumber;
+    public void setNumber(String roomName) {
+        this.roomName = roomName;
     }
 
 

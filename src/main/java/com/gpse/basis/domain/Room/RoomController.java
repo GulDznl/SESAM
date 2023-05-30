@@ -1,12 +1,8 @@
 package com.gpse.basis.domain.Room;
 
 import com.gpse.basis.domain.Building.Floor.FloorService;
-import com.gpse.basis.domain.Credentials.CredentialService;
-import com.gpse.basis.domain.Room.Room;
-import com.gpse.basis.domain.Room.RoomService;
 import com.gpse.basis.domain.Building.Floor.Floor;
 import com.gpse.basis.web.RoomExistException;
-import com.gpse.basis.web.cmd.DoorCmd;
 import com.gpse.basis.web.cmd.RoomCmd;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -28,14 +24,14 @@ public class RoomController {
 
     @PostMapping("/addRoom")
     public Room addRoom(@RequestBody RoomCmd roomCmd) throws RoomExistException {
-        Long name = Long.valueOf(roomCmd.getRoomNumber());
+        String name = roomCmd.getRoomName();
         Floor floor = floorService.getFloorById(Long.valueOf(roomCmd.getFloor())).get();
         return roomService.createNewRoom(name, floor);
     }
     @PostMapping("/addDoorToRoom")
     public void addDoor(@RequestBody RoomCmd roomCmd) {
-        Long roomNumber = Long.valueOf(roomCmd.getRoomNumber());
-        Optional<Room> room = roomService.getRoomById(roomNumber);
+        String roomName = roomCmd.getRoomName();
+        Optional<Room> room = roomService.getRoomByRoomName(roomName);
         room.get().setDoorList(roomCmd.getDoorList());
         roomService.updateRoom(room);
     }

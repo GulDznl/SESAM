@@ -29,14 +29,15 @@ public class RoomServiceImpl implements RoomService {
     }
 
     @Override
-    public Optional<Room> getRoomById(Long id) {
-        return roomRepository.findById(id);
+    public Optional<Room> getRoomByRoomName(String roomName) {
+        return roomRepository.findByRoomName(roomName);
     }
 
+
     @Override
-    public Room createNewRoom(Long roomNumber, Floor floor) throws RoomExistException {
-        final Room room = new Room(roomNumber, floor);
-        if (roomRepository.findById(roomNumber).isPresent()) {
+    public Room createNewRoom(String roomName, Floor floor) throws RoomExistException {
+        final Room room = new Room(roomName, floor);
+        if (roomRepository.findByRoomName(roomName).isPresent()) {
             throw new RoomExistException();
         }
         return roomRepository.save(room);
