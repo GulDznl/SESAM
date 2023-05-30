@@ -43,6 +43,7 @@ public class RoomServiceImpl implements RoomService {
         return roomRepository.save(room);
     }
 
+    @Override
     public void updateRoom(Optional<Room> room) {
         roomRepository.save(room.get());
     }

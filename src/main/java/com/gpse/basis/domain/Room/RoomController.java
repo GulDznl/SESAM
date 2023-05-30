@@ -28,6 +28,7 @@ public class RoomController {
         Floor floor = floorService.getFloorById(Long.valueOf(roomCmd.getFloor())).get();
         return roomService.createNewRoom(name, floor);
     }
+
     @PostMapping("/addDoorToRoom")
     public void addDoor(@RequestBody RoomCmd roomCmd) {
         String roomName = roomCmd.getRoomName();

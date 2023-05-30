@@ -1,13 +1,19 @@
-package com.gpse.basis.web;
+package com.gpse.basis.domain.Door;
 
 import com.gpse.basis.domain.Rest.RestDoorController;
+import com.gpse.basis.domain.Room.RoomService;
+import com.gpse.basis.web.DoorExistException;
 import com.gpse.basis.web.cmd.DoorCmd;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @CrossOrigin
 @RequestMapping("/api")
 public class DoorController {
+
+    private DoorService doorService;
 
     @GetMapping("/doors")
     public String getDoors() {
@@ -18,11 +24,15 @@ public class DoorController {
     }
 
     @PostMapping("/addDoor")
-    public void addDoor(@RequestBody DoorCmd description) {
+    public Door addDoor(@RequestBody DoorCmd description) {
+        List<String> credentialList = description.getCredentialList();
         String doorName = description.getDoorName();
         String config = description.getConfig();
         RestDoorController restDoorController = new RestDoorController();
         restDoorController.addDoor(doorName, config);
+
+        return doorService.createNewDoor(doorName, credentialList);
+
     }
 
     @PostMapping("/doorConfig")

@@ -1,0 +1,37 @@
+package com.gpse.basis.domain.Door;
+
+import com.gpse.basis.domain.Building.Floor.Floor;
+import com.gpse.basis.domain.Room.Room;
+import com.gpse.basis.domain.Room.RoomRepository;
+import com.gpse.basis.web.DoorExistException;
+import com.gpse.basis.web.RoomExistException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class DoorServiceImpl implements DoorService {
+
+    private final DoorRepository doorRepository;
+
+    @Autowired
+    public DoorServiceImpl(final DoorRepository doorRepository) {
+        this.doorRepository = doorRepository;
+    }
+
+    @Override
+    public Door createNewDoor(String doorName, List<String> credentialList) throws RoomExistException {
+        final Door door = new Door(doorName, credentialList);
+        if (doorRepository.findByDoorName(doorName).isPresent()) {
+            throw new DoorExistException();
+        }
+        return doorRepository.save(door);
+    }
+
+    @Override
+    public void updateDoor(Optional<Door> door) {
+        doorRepository.save(door.get());
+    }
+}

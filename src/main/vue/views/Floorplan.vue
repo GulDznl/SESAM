@@ -73,7 +73,7 @@
     </q-dialog>
 
     <q-dialog persistent square v-model="showDoorDetails" >
-        <q-card style="width: 100vh">
+        <q-card style="width: 70vh">
             <q-toolbar class="bg-primary text-white">
                 <q-toolbar-title style="text-align: center">
                     Tür: {{selectedDoor}}
@@ -81,8 +81,8 @@
                 <q-btn flat round icon="close" v-close-popup @click="detailPopup = true" ></q-btn>
             </q-toolbar>
             <q-card-section>
-                <q-scroll-area style="height: 30vh; width: 65vh">
-                    <q-item style="width: 65vh; font-size: 16px">{{this.selectedDoorConfig["data"]["description"]}}</q-item>
+                <q-scroll-area style="height: 30vh; width: auto">
+                    <q-item style="width: auto; font-size: 16px">{{this.selectedDoorConfig["data"]["description"]}}</q-item>
                     <q-list v-if="selectedBuilding && selectedFloor">
                           <q-item :key="credential" @click="" clickable v-for="credential in this.credentialList">
                             <q-card>

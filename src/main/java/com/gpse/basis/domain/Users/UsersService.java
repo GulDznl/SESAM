@@ -18,7 +18,7 @@ public interface UsersService extends UserDetailsService {
                      String password, String email,
                      int phoneNumber, boolean isAdmin,
                      boolean isIssuer, boolean isEditor,
-                     final String issuerBuilding, final String issuerFloor, final String issuerRoomNumber,String... roles);
+                      String issuerBuilding, String issuerFloor, String issuerRoomNumber,String... roles);
 
 
     public void updateResetPasswordToken(String token, String email) throws UsersNotFoundException;
