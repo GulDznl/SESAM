@@ -40,7 +40,7 @@
                       </q-form>
                 </q-card-section>
               </q-card-section>
-              <q-scroll-area style="height: 30vh; width: 30vh">
+              <q-scroll-area style="height: 30vh; width: auto">
                   <q-list v-if="selectedBuilding && selectedFloor">
                       <q-item :key="door" @click="openDoorDetails(door)" clickable v-for="door in selectedRoom['doorList']">
                           <q-card class="full-width">
@@ -73,7 +73,7 @@
     </q-dialog>
 
     <q-dialog persistent square v-model="showDoorDetails" >
-        <q-card>
+        <q-card style="width: 100vh">
             <q-toolbar class="bg-primary text-white">
                 <q-toolbar-title style="text-align: center">
                     Tür: {{selectedDoor}}
@@ -81,12 +81,13 @@
                 <q-btn flat round icon="close" v-close-popup @click="detailPopup = true" ></q-btn>
             </q-toolbar>
             <q-card-section>
-                <q-scroll-area style="height: 30vh; width: 34vh">
-                    <q-item style="font-size: 16px">{{this.selectedDoorConfig["data"]["description"]}}</q-item>
+                <q-scroll-area style="height: 30vh; width: 65vh">
+                    <q-item style="width: 65vh; font-size: 16px">{{this.selectedDoorConfig["data"]["description"]}}</q-item>
                     <q-list v-if="selectedBuilding && selectedFloor">
                           <q-item :key="credential" @click="" clickable v-for="credential in this.credentialList">
-                            <q-card class="full-width">
+                            <q-card>
                               <q-expansion-item
+                                      style="width: 60vh"
                                       icon="key"
                                       :label="credential"
                                       :key="credential" @click="" clickable
@@ -376,7 +377,7 @@ export default {
       label: "change Me",
         columns: [ // array of Objects
                    // column Object definition
-            { name: 'issuer', label: 'Herausgeber', field: 'issuer', sortable: true },
+            { name: 'issuer',label: 'Herausgeber', field: 'issuer', sortable: true },
             { name: 'building', label: 'Gebäude', field: 'building', sortable: true },
             { name: 'floor', label: 'Etage', field: 'floor', sortable: true },
             { name: 'room', label: 'Raum', field: 'room', sortable: true },
