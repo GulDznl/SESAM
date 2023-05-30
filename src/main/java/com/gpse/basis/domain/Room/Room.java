@@ -2,6 +2,7 @@ package com.gpse.basis.domain.Room;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.gpse.basis.domain.Building.Floor.Floor;
+import com.gpse.basis.domain.Door.Door;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
@@ -19,21 +20,21 @@ public class Room {
     @JoinColumn(name = "FLOOR_ID", referencedColumnName = "FLOOR_ID", nullable = false)
     private Floor floor;
 
-    @ElementCollection
-    private List<String> doorList = new ArrayList<>();
+    @OneToMany(mappedBy="room",fetch=FetchType.LAZY,cascade = CascadeType.PERSIST)
+    private List<Door> doorList = new ArrayList<>();
 
    // @OneToMany(mappedBy = "room", fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
    // private List<Floor> doorList = new ArrayList<>();
 
-    public List<String> getDoorList() {
+    public List<Door> getDoorList() {
         return doorList;
     }
 
-    public void setDoorList(List<String> doorList) {
+    public void setDoorList(List<Door> doorList) {
         this.doorList = doorList;
     }
 
-    public void addDoor(String door) {
+    public void addDoor(Door door) {
         this.doorList.add(door);
     }
 

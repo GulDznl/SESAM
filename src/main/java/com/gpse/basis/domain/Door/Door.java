@@ -1,5 +1,6 @@
 package com.gpse.basis.domain.Door;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.gpse.basis.domain.Building.Building;
 import com.gpse.basis.domain.Building.Floor.Floor;
 import com.gpse.basis.domain.Credentials.Credential;
 import com.gpse.basis.domain.Room.Room;
@@ -14,9 +15,11 @@ public class Door {
     @Id
     @Column(name = "DOOR_NAME")
     private String doorName;
+
     @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY, targetEntity =
-            Floor.class)
+            Room.class)
+    @JoinColumn(name="ROOM_NAME", referencedColumnName = "ROOM_NAME", nullable = true)
     private Room room;
 
     @ElementCollection
@@ -28,6 +31,14 @@ public class Door {
     public Door(String doorName, List<String> credentialList) {
         this.doorName = doorName;
         this.credentialList = credentialList;
+    }
+
+    public Door(String doorName) {
+        this.doorName = doorName;
+    }
+
+    public Door(String doorName, Room room, List<String> credentialList) {
+        this.doorName = doorName;
     }
 
     public List<String> getCredentialList() {

@@ -14,6 +14,7 @@ import com.gpse.basis.domain.Credentials.Credential;
 import com.gpse.basis.domain.Credentials.CredentialAttribute;
 import com.gpse.basis.domain.Credentials.CredentialAttributeService;
 import com.gpse.basis.domain.Credentials.CredentialService;
+import com.gpse.basis.domain.Door.DoorService;
 import com.gpse.basis.domain.Room.RoomService;
 import com.gpse.basis.domain.Users.Users;
 import com.gpse.basis.domain.Users.UsersService;
@@ -24,6 +25,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Optional;
 import java.util.List;
 
@@ -36,6 +38,8 @@ public class InitializeDatabase implements InitializingBean {
     private final BuildingService buildingService;
 
     private final FloorService floorService;
+
+    private final DoorService doorService;
 
     private final CredentialSchemeService credentialSchemeService;
     private final CredentialMappingService credentialMappingService;
@@ -51,12 +55,14 @@ public class InitializeDatabase implements InitializingBean {
     public InitializeDatabase(final CredentialService credentialService,final CredentialSchemeService credentialSchemeService,
                               final CredentialSchemeAttributeService credentialSchemeAttributeService, final CredentialMappingService credentialMappingService,
                               final UsersService usersService, final CredentialAttributeService credentialAttributeService, final RoomService roomService,
-                              final BuildingService buildingService, final FloorService floorService) {
+                              final BuildingService buildingService, final FloorService floorService, final DoorService doorService) {
 
         this.credentialService = credentialService;
         this.roomService = roomService;
         this.buildingService = buildingService;
         this.floorService = floorService;
+
+        this.doorService = doorService;
 
         this.credentialSchemeService = credentialSchemeService;
 
@@ -66,6 +72,7 @@ public class InitializeDatabase implements InitializingBean {
         this.credentialMappingService = credentialMappingService;
 
         this.credentialAttributeService = credentialAttributeService;
+
     }
 
     @Override
@@ -170,5 +177,9 @@ public class InitializeDatabase implements InitializingBean {
         roomService.createNewRoom("H14", floorService.getFloorById(3L).get());
         roomService.createNewRoom("H15", floorService.getFloorById(4L).get());
         roomService.createNewRoom("H16", floorService.getFloorById(4L).get());
+
+        List<String> list = Arrays.asList("T-MEMBER","U-MEMBER");
+
+        doorService.createNewDoor("T.100", list);
     }
 }

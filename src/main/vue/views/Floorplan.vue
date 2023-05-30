@@ -4,7 +4,7 @@
           <q-toolbar class="bg-primary text-white">
 
               <q-toolbar-title style="text-align: center">
-                  Raum: {{selectedRoom.number}}
+                  Raum: {{selectedRoom.name}}
               </q-toolbar-title>
           <q-btn flat round icon="close" v-close-popup @click="selectedDoors = null" ></q-btn>
           </q-toolbar>
@@ -48,7 +48,7 @@
                                   <div style="display: flex; justify-content: space-between;">
                                       <div style="display: flex; align-items: center;">
 
-                                          {{"Tür: " + door }}
+                                          {{"Tür: " + door["doorName"] }}
 
                                       </div>
                                       <div style="text-align: right; display: flex" v-on:click.stop>
@@ -322,6 +322,7 @@ async function syncBuildings() {
         buildings.push(buildingResponse.data[i])
     }
     this.buildings = buildings
+    console.log(this.buildings)
 }
 
 export default {
@@ -602,7 +603,7 @@ export default {
         room["roomName"] = room["name"]
         delete room["name"]
         api.floorplan.addDoorToRoom(room)
-        room["name"] = parseInt(room["roomName"])
+        room["name"] = room["roomName"]
         delete room["roomName"]
         this.selectedDoors = null
     },
@@ -614,7 +615,6 @@ export default {
         this.selectedDoor = door
         //lädt das array vom HTTP response mit den Gebäuden und ihren Feldern in ein array
         this.selectedDoorConfig = await api.floorplan.getDoorConfig(this.selectedDoor)
-        console.log(this.selectedDoorConfig)
         if (this.selectedDoorConfig["data"]["requestedAttributes"] !== undefined && this.selectedDoorConfig["data"]["requestedAttributes"]["attribute"]["restrictions"].length !== 0) {
             const arrayLength = this.selectedDoorConfig["data"]["requestedAttributes"]["attribute"]["restrictions"].length;
             for (let i = 0; i < arrayLength; i++) {
@@ -629,16 +629,7 @@ export default {
                 }
             }
         }
-        console.log("List")
         console.log(this.credentialList)
-
-
-        this.selectedDoorConfig = await api.floorplan.getDoorConfig("T.101")
-        console.log(this.selectedDoorConfig)
-        this.selectedDoorConfig = await api.floorplan.getDoorConfig("T.102")
-        console.log(this.selectedDoorConfig)
-        this.selectedDoorConfig = await api.floorplan.getDoorConfig("T.103")
-        console.log(this.selectedDoorConfig)
         this.detailPopup = false;
         this.showDoorDetails = true;
     }

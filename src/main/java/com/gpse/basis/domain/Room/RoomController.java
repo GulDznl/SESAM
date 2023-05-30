@@ -2,11 +2,15 @@ package com.gpse.basis.domain.Room;
 
 import com.gpse.basis.domain.Building.Floor.FloorService;
 import com.gpse.basis.domain.Building.Floor.Floor;
+import com.gpse.basis.domain.Door.Door;
+import com.gpse.basis.domain.Door.DoorService;
+import com.gpse.basis.domain.Users.Users;
 import com.gpse.basis.web.RoomExistException;
 import com.gpse.basis.web.cmd.RoomCmd;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Optional;
 
 @RestController
@@ -16,10 +20,13 @@ public class RoomController {
     private RoomService roomService;
     private FloorService floorService;
 
+    private DoorService doorService;
+
     @Autowired
-    public RoomController(RoomService roomService, FloorService floorService) {
+    public RoomController(RoomService roomService, FloorService floorService, DoorService doorService) {
         this.roomService = roomService;
         this.floorService = floorService;
+        this.doorService = doorService;
     }
 
     @PostMapping("/addRoom")
@@ -31,9 +38,15 @@ public class RoomController {
 
     @PostMapping("/addDoorToRoom")
     public void addDoor(@RequestBody RoomCmd roomCmd) {
+        List<Door> doorList = roomCmd.getDoorList();
         String roomName = roomCmd.getRoomName();
         Optional<Room> room = roomService.getRoomByRoomName(roomName);
-        room.get().setDoorList(roomCmd.getDoorList());
+        room.get().setDoorList(doorList);
         roomService.updateRoom(room);
+        for (Door door : doorList) {
+            final Door newDoor = doorService.getDoor(door.getDoorName());
+            newDoor.setRoom(room.get());
+            doorService.updateDoor(Optional.of(newDoor));
+        }
     }
 }

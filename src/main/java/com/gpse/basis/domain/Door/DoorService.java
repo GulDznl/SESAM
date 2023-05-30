@@ -13,4 +13,6 @@ public interface DoorService {
     Door createNewDoor(String doorName, List<String> credentialList) throws DoorExistException;
 
     void updateDoor(Optional<Door> door);
+
+    Door getDoor(String doorName);
 }

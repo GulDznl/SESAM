@@ -23,7 +23,7 @@ public class DoorServiceImpl implements DoorService {
 
     @Override
     public Door createNewDoor(String doorName, List<String> credentialList) throws RoomExistException {
-        final Door door = new Door(doorName, credentialList);
+        final Door door = new Door(doorName,credentialList);
         if (doorRepository.findByDoorName(doorName).isPresent()) {
             throw new DoorExistException();
         }
@@ -33,5 +33,10 @@ public class DoorServiceImpl implements DoorService {
     @Override
     public void updateDoor(Optional<Door> door) {
         doorRepository.save(door.get());
+    }
+
+    @Override
+    public Door getDoor(String doorName) {
+        return doorRepository.findByDoorName(doorName).get();
     }
 }
