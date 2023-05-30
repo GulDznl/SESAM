@@ -567,15 +567,17 @@ export default {
       this.enableStandardView();
       const room = {
         "roomName": this.roomName,
-        "floor": this.newRoomFloor["number"]
+        "floor": this.newRoomFloor["number"],
+        "doorList": []
       }
       try {
       await api.floorplan.addRoom(room);
       // Das feld im floorplan heißt anders als das Feld im Raum
-      room["name"] = room["roomName"]
+      room["name"] = room["roomName"].toUpperCase()
       delete room["floor"]
       delete room["roomName"]
       await this.syncBuildings();
+      console.log(room)
       this.selectedFloor["roomList"].push(room);
       alert("Raum gespeichert mit Raumnummer " + this.roomName + " und Etage " + this.newRoomFloor["number"]);
       this.roomName = '';
@@ -598,7 +600,11 @@ export default {
         // Das Feld für die Raumnummer muss geändert werden damit Http request geht
         const arrayLength = doors.length;
         for (let i = 0; i < arrayLength; i++) {
-            room["doorList"].push(doors[i])
+            const door = {
+                "credentialList": [],
+                "doorName": doors[i]
+            }
+            room["doorList"].push(door)
         }
         room["roomName"] = room["name"]
         delete room["name"]
