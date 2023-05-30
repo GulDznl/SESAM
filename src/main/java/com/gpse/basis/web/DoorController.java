@@ -33,12 +33,13 @@ public class DoorController {
         String[] configs = trimConfig(config);
         ArrayList<String> attributes = tokenize(configs[0]);
         ArrayList<String> predicates = tokenize(configs[1]);
-        ArrayList<String> rearrangedAttributes = rearrangeTokens(attributes);
-        ArrayList<String> rearrangedPredicates = rearrangeTokens(predicates);
-        String processedConfig = buildConfig(readableConfigs, rearrangedAttributes, rearrangedPredicates);
+        //ArrayList<String> rearrangedAttributes = rearrangeTokens(attributes);
+        //ArrayList<String> rearrangedPredicates = rearrangeTokens(predicates);
+        String processedConfig = buildConfig(readableConfigs, attributes, predicates);  //String processedConfig = buildConfig(readableConfigs, rearrangedAttributes, rearrangedPredicates);
         System.out.println("Fertige config: " + processedConfig);
         RestDoorController restDoorController = new RestDoorController();
         restDoorController.addDoor(doorName, processedConfig);
+        //restDoorController.addDoor(doorName, bothConfigs);    //Nur für testen mit festen configs direkt aus der Vue Datei
     }
 
     @PostMapping("/doorConfig")
@@ -80,7 +81,7 @@ public class DoorController {
                 while (!(config.charAt(j) == ')')) {
                     j++;
                 }
-                tokens.add(config.substring(i,j));  //Da substring exklusiv j: das ')' weglassen
+                tokens.add(config.substring(i,j-1));  //Da substring exklusiv j: das " )" weglassen
                 i=j+1;  //Die schließende Klammer überspringen
             } else if (config.charAt(i) == ' ') {  //Leertasten überspringen
                 i++;
@@ -247,63 +248,104 @@ public class DoorController {
         return config;
     }
 
+    /**
+     * Baut aus den attribute Tokens das requestedAttributes JSON Objekt. Tokens müssen dafür eintwerder ein "UND" sein, oder eine Veroderung von Attributen
+     * @param attributes die in Token vorliegenden Attribute
+     * @return das fertig gebaute requestAttributes JSON Objekt
+     */
     private String buildAllAttributes(ArrayList<String> attributes) {
         System.out.println("In build attributes");
         String processedAttributes = "";
-        processedAttributes = processedAttributes.concat("\"requestedAttributes\": {\"attribute\": {\"name\": \"attribute\",");
-        processedAttributes = processedAttributes.concat("\"restrictions\": [");
-        if (attributes.contains("ODER")) {
-            attributes.removeIf(str -> str.equals("ODER"));
-            ArrayList<String> attributeFilters = attributes;
-            for (int i = 0; i < attributeFilters.size(); i++) {
-                String filter = buildAttributeFilter(attributeFilters.get(i));
+        processedAttributes = processedAttributes.concat("\"requestedAttributes\": {");
+        if (attributes.contains("UND")) {
+            attributes.removeIf(str -> str.equals("UND"));
+            ArrayList<String> proofAttributeInfos = attributes;
+            for (int i = 0; i < proofAttributeInfos.size(); i++) {
+                processedAttributes = processedAttributes.concat("\"attribute"+i);
+                processedAttributes = processedAttributes.concat("\": {\"name\": \"");
+                String name;
+                if (proofAttributeInfos.get(i).contains("=")) {
+                    name = getAttributeName(proofAttributeInfos.get(i));
+                } else {
+                    name = "first_name";    //TODO: Lösung finden, wie der Name bei Nichtabfrage der Attribute sein muss
+                }
+                processedAttributes = processedAttributes.concat(name);
+                processedAttributes = processedAttributes.concat("\",\"restrictions\": [");
+                String filter = buildAttributeFilter(proofAttributeInfos.get(i));
                 processedAttributes = processedAttributes.concat(filter);
-                if (i+1 != attributeFilters.size()) {
+                processedAttributes = processedAttributes.concat("]}");
+                if (i+1 != proofAttributeInfos.size()) {
                     processedAttributes = processedAttributes.concat(",");
                 }
             }
         } else {
+            processedAttributes = processedAttributes.concat("\"attribute");
+            processedAttributes = processedAttributes.concat("\": {\"name\": \"");
+            String name;
+            if (attributes.get(0).contains("=")) {
+                name = getAttributeName(attributes.get(0));
+            } else {
+                name = "first_name";    //TODO: Lösung finden, wie der Name bei Nichtabfrage der Attribute sein muss
+            }
+            processedAttributes = processedAttributes.concat(name);
+            processedAttributes = processedAttributes.concat("\",\"restrictions\": [");
             String filter = buildAttributeFilter(attributes.get(0));
             processedAttributes = processedAttributes.concat(filter);
+            processedAttributes = processedAttributes.concat("]}");
         }
-        processedAttributes = processedAttributes.concat("]}}");
+        processedAttributes = processedAttributes.concat("}");
         return processedAttributes;
     }
 
+    /**
+     * Gibt von einem Token in, welchem für ein bestimmtes Attribut Gleichheit gefordert wird, den Namen dieses Attributs zurück.
+     * @param attribute das Token für welches der Name bestimmt werden soll.
+     * @return den Namen des Attributs.
+     */
+    private String getAttributeName(String attribute) {
+        int k = attribute.indexOf(".");
+        int l = attribute.indexOf("=");
+        String attributeName = attribute.substring(k+1,l);
+        return attributeName;
+    }
+
+    /**
+     * Baut für ein Token den AttributeFilter. Ein Token ist entweder ein atomares Attribut oder eine Veroderung mehrerer.
+     * @param attributeFilter das zu verarbeitende Token.
+     * @return der fertige AttributeFilter.
+     */
     private String buildAttributeFilter(String attributeFilter) {
         String processedAttributeFilter = "";
         String[] atomicAttributes;
-        if (attributeFilter.contains("UND")) {
-            atomicAttributes = attributeFilter.split(" UND ");
+        if (attributeFilter.contains("ODER")) {
+            atomicAttributes = attributeFilter.split(" ODER ");
         } else {
             atomicAttributes = new String[1];
             atomicAttributes[0] = attributeFilter;
         }
-        processedAttributeFilter = processedAttributeFilter.concat("{");
         for (int i = 0; i < atomicAttributes.length; i++) {
+            processedAttributeFilter = processedAttributeFilter.concat("{");
             if (atomicAttributes[i].contains("=")) {
                 int k = atomicAttributes[i].indexOf(".");
                 int l = atomicAttributes[i].indexOf("=");
                 String attributeName = atomicAttributes[i].substring(k+1,l);
                 String attributeValue = atomicAttributes[i].substring(l+1);
-                processedAttributeFilter = processedAttributeFilter.concat("\"attributeValue: {\"name\": \"");
+                processedAttributeFilter = processedAttributeFilter.concat("\"attributeValue\": {\"name\": \"");
                 processedAttributeFilter = processedAttributeFilter.concat(attributeName);
                 processedAttributeFilter = processedAttributeFilter.concat("\";\"value\": \"");
                 processedAttributeFilter = processedAttributeFilter.concat(attributeValue);
                 processedAttributeFilter = processedAttributeFilter.concat("\";}");
-                if (i+1 != atomicAttributes.length) {
-                    processedAttributeFilter = processedAttributeFilter.concat(",");
-                }
             } else {
                 processedAttributeFilter = processedAttributeFilter.concat("\"credentialDefinitionId\": \"$");
                 processedAttributeFilter = processedAttributeFilter.concat(atomicAttributes[i]);
                 processedAttributeFilter = processedAttributeFilter.concat("\"");
-                if (i+1 != atomicAttributes.length) {
-                    processedAttributeFilter = processedAttributeFilter.concat(",");
-                }
+            }
+            if (i+1 != atomicAttributes.length) {
+                processedAttributeFilter = processedAttributeFilter.concat("},");
+            } else {
+                processedAttributeFilter = processedAttributeFilter.concat("}");
             }
         }
-        processedAttributeFilter = processedAttributeFilter.concat("}");
         return processedAttributeFilter;
     }
 

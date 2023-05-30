@@ -522,7 +522,7 @@ export default {
       this.enableStandardView();
     },
     async saveDoor() {
-      //Demo config
+      //Demo config funktioniert (ist Beispiel von T.100)
       const demoConfig =
           {
         "description" : "please present a non-expired t-member or u-member credential for this demo room T.10x",
@@ -555,7 +555,7 @@ export default {
             }
           };
 
-      //Demo config3
+      //Demo config3 funktioniert nicht, Attribut t-member existiert nicht
       const demoConfig3 =
           {
             "description" : "please present a non-expired t-training credential and a t-member credential for this demo room T.10x",
@@ -579,10 +579,192 @@ export default {
             }
           };
 
+      //Funktioniert nicht, config wird zwar in der Tür gespeichert, aber proof request lädt ewig
+      const demoConfig4 =
+          {
+            "description": "please provide the following credentials:  T-MEMBER.Vorname=Anna",
+            "requestedAttributes": {
+              "attribute": {
+                "name": "first_name",
+                "restrictions": [
+                  {
+                    "attributeValue": {
+                      "name": "first_name",
+                      "value": "Anna",
+                    }
+                  }
+                ]
+              }
+            }
+          };
+
+      //Funktioniert, aber fragt den Vornamen mit ab
+      const demoConfig5 =
+          {
+            "description": "please provide the following credentials:  T-MEMBER",
+            "requestedAttributes": {
+              "attribute": {
+                "name": "first_name",
+                "restrictions": [
+                  {
+                    "credentialDefinitionId": "$T-MEMBER"
+                  }
+
+                ]
+              }
+            }
+          };
+
+      //Funktioniert nicht, Attribut credentialDefinitionId existiert nicht
+      const demoConfig6 =
+          {
+            "description": "please provide the following credentials:  T-MEMBER",
+            "requestedAttributes": {
+              "attribute": {
+                "name": "credentialDefinitionId",
+                "restrictions": [
+                  {
+                    "credentialDefinitionId": "$T-MEMBER"
+                  }
+
+                ]
+              }
+            }
+          };
+
+      //Funktioniert nicht, Fehlersuche mit stückweisem Erweitern
+      const demoConfig7 =
+          {
+            "description": "please provide the following credentials:  ( T-TRAINING ODER T-MEMBER ) UND ( T-TRAINING.Vorname=Max ODER T-MEMBER.Vorname=Anna )",
+            "requestedAttributes": {
+              "attribute0": {
+                "name": "first_name",
+                "restrictions": [
+                  {
+                    "credentialDefinitionId": "$T-TRAINING",
+                  },
+                  {
+                    "credentialDefinitionId": "$T-MEMBER "
+                  },
+                ]
+              },
+              "attribute1": {
+                "name": "first_name",
+                "restrictions": [
+                  {
+                    "attributeValue": {
+                      "name": "first_name",
+                      "value": "Max",
+                    },
+                  },
+                  {
+                    "attributeValue": {
+                      "name": "first_name",
+                      "value": "Anna ",
+                    }
+                  },
+                ]
+              }
+            }
+          };
+
+      //Kann zwar hinzugefügt werden, aber laden des Proof Request endet nicht
+      const demoConfig8 =
+          {
+            "description": "please provide the following credentials:  ( T-TRAINING ODER T-MEMBER ) UND ( T-TRAINING.Vorname=Max ODER T-MEMBER.Vorname=Anna )",
+            "requestedAttributes": {
+              "attribute0": {
+                "name": "first_name",
+                "restrictions": [
+                  {
+                    "credentialDefinitionId": "$T-TRAINING",
+                  },
+                  {
+                    "credentialDefinitionId": "$T-MEMBER "
+                  },
+                ]
+              },
+              "attribute1": {
+                "name": "first_name",
+                "restrictions": [
+                  {
+                    "attributeValue": {
+                      "name": "first_name",
+                      "value": "Max",
+                    },
+                  },
+                  {
+                    "attributeValue": {
+                      "name": "first_name",
+                      "value": "Anna ",
+                    }
+                  },
+                ]
+              }
+            }
+          };
+
+      //Funktioniert (aber fragt den Vornamen mit ab)
+      const demoConfig9 =
+          {
+            "description": "please provide the following credentials:  ( T-TRAINING ODER T-MEMBER ) UND ( T-TRAINING.Vorname=Max ODER T-MEMBER.Vorname=Anna )",
+            "requestedAttributes": {
+              "attribute0": {
+                "name": "first_name",
+                "restrictions": [
+                  {
+                    "credentialDefinitionId": "$T-TRAINING",
+                  },
+                  {
+                    "credentialDefinitionId": "$T-MEMBER"
+                  },
+                ]
+              }
+            }
+          };
+
+      //Funktioniert nicht (Proof Request lädt endlos)
+      const demoConfig10 =
+          {
+            "description": "please provide the following credentials:  ( T-TRAINING ODER T-MEMBER ) UND ( T-TRAINING.Vorname=Max ODER T-MEMBER.Vorname=Anna )",
+            "requestedAttributes": {
+              "attribute1": {
+                "name": "first_name",
+                "restrictions": [
+                  {
+                    "credentialDefinitionId": "$T-MEMBER",
+                    "attributeValue": {
+                      "name": "first_name",
+                      "value": "Anna ",
+                    }
+                  },
+                ]
+              }
+            }
+          }
+
+      const demoConfig11 =
+          {
+            "description": "please provide the following credentials:  ( T-TRAINING ODER T-MEMBER ) UND ( T-TRAINING.Vorname=Max ODER T-MEMBER.Vorname=Anna )",
+            "requestedAttributes": {
+              "attribute1": {
+                "name": "first_name",
+                "restrictions": [
+                  {
+                    "attributeValue": {
+                      "name": "first_name",
+                      "value": "Anna ",
+                    }
+                  }
+                ]
+              }
+            }
+          }
+
 
       const demoDoor = {
-        "doorName": this.doorIdentifier,
-        "config": JSON.stringify(demoConfig3)
+        "doorName": "T.103",
+        "config": JSON.stringify(demoConfig11)
       }
 
       const demoDoor2 = {
