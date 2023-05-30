@@ -3,6 +3,8 @@ import {defineStore} from 'pinia'
 import {ref} from 'vue'
 
 import api from '../api'
+import {useQuasar} from "quasar";
+import axios from "axios";
 
 export const useCredentialStore = defineStore('credentials', () => {
     const credentials = ref([])
@@ -84,10 +86,29 @@ export const useCredentialStore = defineStore('credentials', () => {
     function getIssuerPermissions() {
 
         // TODO dummy function, replace with backend request
+        const ids = []
 
-        return [1, 4]
+        const $q = useQuasar()
+        axios.get('api/users/getCredentials').then(res =>{
+            ids.value = res.data;
+        }).catch(() => {
+            $q.notify({
+                type: 'negative',
+                message: 'Laden fehlgeschlagen',
+                caption: 'CredentialIDs konnten nicht geladen werden'
+            })
+        })
+
+
+        return ids;
 
     }
+
+
+
+
+
+
 
     // handle click on credential card //
 

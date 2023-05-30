@@ -1,17 +1,22 @@
 package com.gpse.basis.web;
 
+import com.gpse.basis.domain.Credentials.Credential;
+import com.gpse.basis.domain.Credentials.CredentialService;
 import com.gpse.basis.domain.Users.UserAlreadyExistsException;
 import com.gpse.basis.domain.Users.Users;
 import com.gpse.basis.domain.Users.UsersService;
 import com.gpse.basis.web.cmd.UsersCmd;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.annotation.Secured;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
 import java.security.Principal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -22,10 +27,13 @@ public class UsersController {
 
     private final UsersService usersService;
 
+    private final CredentialService credentialService;
+
 
     @Autowired
-    public UsersController(final UsersService usersService) {
+    public UsersController(final UsersService usersService, final CredentialService credentialService) {
         this.usersService = usersService;
+        this.credentialService = credentialService;
     }
 
 
@@ -89,5 +97,26 @@ public class UsersController {
     @GetMapping("/users/{username}")
     public ResponseEntity<Users> showUser(@PathVariable("username") final String username){
         return ResponseEntity.ok((Users) usersService.loadUserByUsername(username));
+    }
+
+
+    /**
+     *
+     * @param principal to get the currently logged-in User
+     * @return a List of Credential IDs that the User is allowed to issue
+     */
+    @GetMapping("/users/getCredentials")
+    @Secured("Issuer")
+    public List<Long> getCredentialIds(Principal principal){
+        Users user = (Users) ((UsernamePasswordAuthenticationToken) principal).getPrincipal();
+        List<Credential> credentials = credentialService.getCredentialList();
+        List<Long> credentialIds = new ArrayList<>();
+
+        for(Credential credential: credentials){
+            if(credential.getIssuers().contains(user)){
+                credentialIds.add(credential.getId());
+            }
+        }
+        return  credentialIds;
     }
 }

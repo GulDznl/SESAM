@@ -1,5 +1,6 @@
 package com.gpse.basis.domain.Credentials;
 
+import com.gpse.basis.domain.Users.Users;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.ArrayList;
