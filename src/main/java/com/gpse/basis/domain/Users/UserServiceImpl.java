@@ -42,6 +42,9 @@ public class UserServiceImpl implements UsersService {
                             final String... roles){
         final Users user = new Users(username, firstname, lastname, birthday,
                 password, email, phoneNumber, isAdmin, isIssuer, isEditor);
+        BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+        final String encodedPassword = passwordEncoder.encode(user.getPassword());
+        user.setPassword(encodedPassword);
         for (final String role: roles){
             user.addRole(role);
         }
