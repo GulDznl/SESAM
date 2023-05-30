@@ -24,7 +24,7 @@ public class RoomController {
 
     @PostMapping("/addRoom")
     public Room addRoom(@RequestBody RoomCmd roomCmd) throws RoomExistException {
-        String name = roomCmd.getRoomName();
+        String name = roomCmd.getRoomName().toUpperCase();
         Floor floor = floorService.getFloorById(Long.valueOf(roomCmd.getFloor())).get();
         return roomService.createNewRoom(name, floor);
     }

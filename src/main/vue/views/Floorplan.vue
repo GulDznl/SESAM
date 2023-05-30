@@ -84,12 +84,12 @@
                 <q-scroll-area style="height: 30vh; width: 34vh">
                     <q-item style="font-size: 16px">{{this.selectedDoorConfig["data"]["description"]}}</q-item>
                     <q-list v-if="selectedBuilding && selectedFloor">
-                          <q-item :key="door" @click="" clickable v-for="door in selectedDoorConfig['data']['requestedPredicates']['expiration_date']['restrictions']">
+                          <q-item :key="credential" @click="" clickable v-for="credential in this.credentialList">
                             <q-card class="full-width">
                               <q-expansion-item
                                       icon="key"
-                                      :label="door['credentialDefinitionId'].substring(1)"
-                                      :key="door" @click="" clickable
+                                      :label="credential"
+                                      :key="credential" @click="" clickable
                               >
                                       <div class="q-pa-md">
                                           <q-table
@@ -310,6 +310,7 @@ import {useCredentialStore} from "../stores/credentials";
 import { useQuasar } from 'quasar'
 import api from "@/main/vue/api";
 import {ref} from "vue";
+import credential from "@/main/vue/api/credential";
 
 async function syncBuildings() {
     const buildings = []
@@ -371,6 +372,7 @@ export default {
       showDoorDetails: false,
       selectedDoor: "",
       selectedDoorConfig:  [],
+      credentialList: [],
       label: "change Me",
         columns: [ // array of Objects
                    // column Object definition
@@ -607,10 +609,34 @@ export default {
         console.log(building)
     },
     async openDoorDetails(door) {
-
+        this.credentialList = []
         this.selectedDoor = door
-        const response = await api.floorplan.getDoorConfig(this.selectedDoor)
-        this.selectedDoorConfig = response
+        //lädt das array vom HTTP response mit den Gebäuden und ihren Feldern in ein array
+        this.selectedDoorConfig = await api.floorplan.getDoorConfig(this.selectedDoor)
+        console.log(this.selectedDoorConfig)
+        if (this.selectedDoorConfig["data"]["requestedAttributes"] !== undefined && this.selectedDoorConfig["data"]["requestedAttributes"]["attribute"]["restrictions"].length !== 0) {
+            const arrayLength = this.selectedDoorConfig["data"]["requestedAttributes"]["attribute"]["restrictions"].length;
+            for (let i = 0; i < arrayLength; i++) {
+                this.credentialList.push(this.selectedDoorConfig["data"]["requestedAttributes"]["attribute"]["restrictions"][i].credentialDefinitionId.substring(1))
+            }
+        }
+        if (this.selectedDoorConfig["data"]["requestedPredicates"] !== undefined && this.selectedDoorConfig["data"]["requestedPredicates"]["expiration_date"]["restrictions"].length !== 0) {
+            const arrayLength = this.selectedDoorConfig["data"]["requestedPredicates"]["expiration_date"]["restrictions"].length;
+            for (let i = 0; i < arrayLength; i++) {
+                if (this.credentialList.indexOf(this.selectedDoorConfig["data"]["requestedPredicates"]["expiration_date"]["restrictions"][i].credentialDefinitionId.substring(1)) <= -1) {
+                    this.credentialList.push(this.selectedDoorConfig["data"]["requestedPredicates"]["expiration_date"]["restrictions"][i].credentialDefinitionId.substring(1))
+                }
+            }
+        }
+        console.log("List")
+        console.log(this.credentialList)
+
+
+        this.selectedDoorConfig = await api.floorplan.getDoorConfig("T.101")
+        console.log(this.selectedDoorConfig)
+        this.selectedDoorConfig = await api.floorplan.getDoorConfig("T.102")
+        console.log(this.selectedDoorConfig)
+        this.selectedDoorConfig = await api.floorplan.getDoorConfig("T.103")
         console.log(this.selectedDoorConfig)
         this.detailPopup = false;
         this.showDoorDetails = true;
