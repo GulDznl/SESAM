@@ -342,7 +342,7 @@ export default {
     const userStore = useUserStore()
 
     return {credentialStore,
-      userStore}:
+      userStore}
   },
   data () {
     return {

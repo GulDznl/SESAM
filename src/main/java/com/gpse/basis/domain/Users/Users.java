@@ -104,6 +104,8 @@ public class Users implements UserDetails {
     // Token um Passwort über Link zurückzusetzen.
     private String resetPasswordToken;
 
+
+
     protected Users() {
 
     }

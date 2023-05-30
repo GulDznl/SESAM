@@ -29,7 +29,7 @@
         <q-route-tab to="/" label="START"/>
         <q-route-tab to="/floorplan" label="RAUMPLAN"/>
         <q-route-tab to="/credentials" label="CREDENTIALS"/>
-        <q-route-tab to="/credentialSchemes" label="SCHEMAS"/>
+        <q-route-tab v-if="userStore.authenticated && userStore.admin" to="/credentialSchemes" label="SCHEMAS"/>
         <q-route-tab v-if="userStore.authenticated && userStore.issuer" to="/publisher" label="Herausgeber-Seite"/>
         <q-route-tab to="/imprint" label="Impressum"/>
       </q-tabs>
