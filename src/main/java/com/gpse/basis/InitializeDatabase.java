@@ -92,18 +92,18 @@ public class InitializeDatabase implements InitializingBean {
 
         credentialSchemeAttributes2.add(credentialSchemeAttributeService.create("expiration_date", "LocalDate", "Ablaufdatum"));
 
-        credentialSchemeService.createCredentialScheme(1,"T-MEMBER",null, credentialSchemeAttributes);
-        credentialSchemeService.createCredentialScheme(2,"T-TRAINING",null, credentialSchemeAttributes2);
+        credentialSchemeService.createCredentialScheme(1, "T-MEMBER", null, credentialSchemeAttributes);
+        credentialSchemeService.createCredentialScheme(2, "T-TRAINING", null, credentialSchemeAttributes2);
 
         ArrayList<CredentialAttribute> credentialAttributes = new ArrayList<>();
 
-        credentialAttributes.add(this.credentialAttributeService.create("id", null,"String", "ID"));
+        credentialAttributes.add(this.credentialAttributeService.create("id", null, "String", "ID"));
 
-        credentialAttributes.add(this.credentialAttributeService.create("first_name", null,"String", "Vorname"));
+        credentialAttributes.add(this.credentialAttributeService.create("first_name", null, "String", "Vorname"));
 
         credentialAttributes.add(this.credentialAttributeService.create("last_name", null, "String", "Nachname"));
 
-        credentialAttributes.add(this.credentialAttributeService.create("birth_date", null,"LocalDate", "Geburtsdatum"));
+        credentialAttributes.add(this.credentialAttributeService.create("birth_date", null, "LocalDate", "Geburtsdatum"));
 
         credentialAttributes.add(this.credentialAttributeService.create("expiration_date", null, "LocalDate", "Ablaufdatum"));
 
@@ -118,25 +118,33 @@ public class InitializeDatabase implements InitializingBean {
         credentialAttributes2.add(this.credentialAttributeService.create("expiration_date", null, "LocalDate", "Ablaufdatum"));
 
         credentialService.createNewCredential("T-TRAINING", "Sie müssen ein bestimmtes Training absolviert haben", credentialAttributes2);
-        credentialService.createNewCredential("T-MEMBER", "Sie müssen ein Mitarbeiter der Telekom sein",credentialAttributes);
+        credentialService.createNewCredential("T-MEMBER", "Sie müssen ein Mitarbeiter der Telekom sein", credentialAttributes);
 
         credentialMappingService.createCredentialMap("Brandschutz");
         credentialMappingService.createCredentialMap("Erste Hilfe");
 
 
-        final Users user = usersService.createUser("user",
-                "Max",
-                "Mustermann",
-                123456789,
-                "password",
-                "example@gmail.com",
-                12345,
-                true,
-                true,
-                true,
-                "Admin"
-        );
-        usersService.createUser(user);
+        try {
+            usersService.loadUserByUsername("user");
+        } catch (UsernameNotFoundException exception) {
+            final Users user = usersService.createUser("user",
+                    "Max",
+                    "Mustermann",
+                    123456789,
+                    "password",
+                    "example@gmail.com",
+                    12345,
+                    true,
+                    true,
+                    true,
+                    "Admin",
+                    "Issuer",
+                    "Editor");
+        }
+
+
+        /**
+
 
         //credentialService.createCredential(1L,"U-Example", "This credential is an example");
         //credentialService.createCredential(2L,"T-Example", "This credential is another example");
@@ -169,5 +177,7 @@ public class InitializeDatabase implements InitializingBean {
         roomService.createNewRoom(14L, floorService.getFloorById(3L).get());
         roomService.createNewRoom(15L, floorService.getFloorById(4L).get());
         roomService.createNewRoom(16L, floorService.getFloorById(4L).get());
+
+         */
     }
 }
