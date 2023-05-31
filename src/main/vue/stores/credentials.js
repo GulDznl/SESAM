@@ -130,6 +130,5 @@ export const useCredentialStore = defineStore('credentials', () => {
         sortCredentials
     }
 
-    // returns whether this user can issue the credential with id
 
 })

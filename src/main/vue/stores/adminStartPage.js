@@ -3,6 +3,7 @@ import {defineStore} from 'pinia'
 import {ref} from 'vue'
 
 import api from '../api'
+import axios from "axios";
 
 export const useAdminStartPageStore = defineStore('adminStartPage', () => {
     const todos = ref([])
@@ -28,6 +29,16 @@ export const useAdminStartPageStore = defineStore('adminStartPage', () => {
                 reject()
             })
         })
+    }
+
+    function printTodos() {
+        axios.get('/api/todos')
+            .then(response => {
+                console.log(response.data);
+            })
+            .catch(error => {
+                console.error(error);
+            });
     }
 
     // sort to-do list
@@ -76,7 +87,8 @@ export const useAdminStartPageStore = defineStore('adminStartPage', () => {
         getTodoById,
         todoClickedHandler,
         sortTodos,
-        testTodoItem: "todoItem"
+        testTodoItem: "todoItem",
+        printTodos
     }
 
 

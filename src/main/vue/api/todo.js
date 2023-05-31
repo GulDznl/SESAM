@@ -6,5 +6,5 @@ export default {
     },
     get(id) {
         return axios.get('/api/todos/' + id);
-    },
+    }
 }
