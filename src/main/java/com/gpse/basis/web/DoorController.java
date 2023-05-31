@@ -312,6 +312,9 @@ public class DoorController {
         }
         for (int i = 0; i < atomicAttributes.length; i++) {
             processedAttributeFilter = processedAttributeFilter.concat("{");
+
+            /**
+            //-----------------------------------------------------------------------------------------------------------
             if (atomicAttributes[i].contains("=")) {
                 int k = atomicAttributes[i].indexOf(".");
                 int l = atomicAttributes[i].indexOf("=");
@@ -319,9 +322,9 @@ public class DoorController {
                 String attributeValue = atomicAttributes[i].substring(l+1);
                 processedAttributeFilter = processedAttributeFilter.concat("\"attributeValue\": {\"name\": \"");
                 processedAttributeFilter = processedAttributeFilter.concat(attributeName);
-                processedAttributeFilter = processedAttributeFilter.concat("\";\"value\": \"");
+                processedAttributeFilter = processedAttributeFilter.concat("\",\"value\": \"");
                 processedAttributeFilter = processedAttributeFilter.concat(attributeValue);
-                processedAttributeFilter = processedAttributeFilter.concat("\";}");
+                processedAttributeFilter = processedAttributeFilter.concat("\"}");
             } else {
                 processedAttributeFilter = processedAttributeFilter.concat("\"credentialDefinitionId\": \"$");
                 processedAttributeFilter = processedAttributeFilter.concat(atomicAttributes[i]);
@@ -331,6 +334,26 @@ public class DoorController {
                 processedAttributeFilter = processedAttributeFilter.concat("},");
             } else {
                 processedAttributeFilter = processedAttributeFilter.concat("}");
+            }
+            //-----------------------------------------------------------------------------------------------------------
+            **/
+
+
+            int k = atomicAttributes[i].indexOf(".");
+            int l = atomicAttributes[i].indexOf("=");
+            String attributeName = atomicAttributes[i].substring(k+1,l);
+            String attributeValue = atomicAttributes[i].substring(l+1);
+            processedAttributeFilter = processedAttributeFilter.concat("\"attributeValue\": {\"name\": \"");
+            processedAttributeFilter = processedAttributeFilter.concat(attributeName);
+            processedAttributeFilter = processedAttributeFilter.concat("\",\"value\": \"");
+            processedAttributeFilter = processedAttributeFilter.concat(attributeValue);
+            processedAttributeFilter = processedAttributeFilter.concat("\"}},{ \"credentialDefinitionId\": \"$");
+            int credDefIdEnd = atomicAttributes[i].indexOf(".");
+            String credDefId = atomicAttributes[i].substring(0,credDefIdEnd);
+            processedAttributeFilter = processedAttributeFilter.concat(credDefId);
+            processedAttributeFilter = processedAttributeFilter.concat("\"}");
+            if (i+1 != atomicAttributes.length) {
+                processedAttributeFilter = processedAttributeFilter.concat(",");
             }
         }
         return processedAttributeFilter;
