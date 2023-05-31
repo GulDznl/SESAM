@@ -266,22 +266,22 @@ public class DoorController {
         int endOfName;
         int beginningOfValue;
         int endOfValue;
-        if (predicate.contains("<")) {
-            infos[1] = "<";
-            endOfName = predicate.indexOf("<");
-            beginningOfValue = predicate.indexOf("<");
-        } else if (predicate.contains("<=")) {
+        if (predicate.contains("<=")) {
             infos[1] = "<=";
             endOfName = predicate.indexOf("<=");
             beginningOfValue = predicate.indexOf("=");
-        } else if (predicate.contains(">")) {
-            infos[1] = ">";
-            endOfName = predicate.indexOf(">");
-            beginningOfValue = predicate.indexOf(">");
-        } else {
+        } else if (predicate.contains(">=")) {
             infos[1] = ">=";
             endOfName = predicate.indexOf(">=");
             beginningOfValue = predicate.indexOf("=");
+        } else if (predicate.contains("<")) {
+            infos[1] = "<";
+            endOfName = predicate.indexOf("<");
+            beginningOfValue = predicate.indexOf("<");
+        } else {
+            infos[1] = ">";
+            endOfName = predicate.indexOf(">");
+            beginningOfValue = predicate.indexOf(">");
         }
         if (predicate.contains(" ODER ")) {
             endOfValue = predicate.indexOf(" ODER ");
