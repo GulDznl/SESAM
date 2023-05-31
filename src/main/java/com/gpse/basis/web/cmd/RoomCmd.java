@@ -8,7 +8,17 @@ public class RoomCmd {
     private String roomName;
     private String floor;
 
+    private Door deletedDoor;
+
     private List<Door> doorList;
+
+    public Door getDeletedDoor() {
+        return deletedDoor;
+    }
+
+    public void setDeletedDoor(Door deletedDoor) {
+        this.deletedDoor = deletedDoor;
+    }
 
     public String getRoomName() {
         return roomName;

@@ -27,20 +27,26 @@ public class Door {
     @JoinColumn(name="NAME", referencedColumnName = "ROOM_NAME", nullable = true)
     private List<Credential> credentialList = new ArrayList<>();
 
+    @Column
+    private Boolean used;
+
+    public Boolean getUsed() {
+        return used;
+    }
+
+    public void setUsed(Boolean used) {
+        this.used = used;
+    }
+
+
+
     protected Door() {
     }
 
     public Door(String doorName, List<Credential> credentialList) {
         this.doorName = doorName;
         this.credentialList = credentialList;
-    }
-
-    public Door(String doorName) {
-        this.doorName = doorName;
-    }
-
-    public Door(String doorName, Room room, List<Credential> credentialList) {
-        this.doorName = doorName;
+        this.used = false;
     }
 
     public List<Credential> getCredentialList() {

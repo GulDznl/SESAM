@@ -24,7 +24,8 @@
                                           style="width: 200px"
                                           use-chips
                                           multiple
-                                          :rules="[ val => val !== '' || 'Die Tür darf nicht leer sein']"
+                                          lazy-rules
+                                          :rules="[ val => val !== null || 'Die Tür darf nicht leer sein']"
                                   />
                               </div>
                               <div style="margin-top: 16px; margin-left: 10px" >
@@ -63,6 +64,15 @@
                                                   Diese Tür bearbeiten
                                               </q-tooltip>
                                           </q-btn>
+                                          <q-btn
+                                                  @click="deleteDoorFromRoom(selectedRoom,door)"
+                                                  round color="primary"
+                                                  style="margin-left: 5px"
+                                                  icon="delete">
+                                              <q-tooltip>
+                                                  Diese Tür entfernen
+                                              </q-tooltip>
+                                          </q-btn>
                                       </div>
                                   </div>
                               </q-card-section>
@@ -75,7 +85,7 @@
     </q-dialog>
 
     <q-dialog persistent square v-model="showDoorDetails" >
-        <q-card style="width: 70vh">
+        <q-card style="max-width: 60vh">
             <q-toolbar class="bg-primary text-white">
                 <q-toolbar-title style="text-align: center">
                     Tür: {{selectedDoor["doorName"]}}
@@ -83,13 +93,13 @@
                 <q-btn flat round icon="close" v-close-popup @click="detailPopup = true" ></q-btn>
             </q-toolbar>
             <q-card-section>
-                <q-scroll-area style="height: 30vh; width: auto">
-                    <q-item style="width: auto; font-size: 16px">{{this.selectedDoorConfig["data"]["description"]}}</q-item>
+                <q-scroll-area style="height: 30vh; width: 50vh">
+                    <q-item style="width: 50vh; font-size: 16px">{{this.selectedDoorConfig["data"]["description"]}}</q-item>
                     <q-list v-if="selectedBuilding && selectedFloor">
                           <q-item :key="credential" @click="" clickable v-for="credential in selectedDoor['credentialList']">
                             <q-card>
                               <q-expansion-item
-                                      style="width: 60vh"
+                                      style="width: 46vh"
                                       icon="key"
                                       :label="credential['name']"
                                       :key="credential" @click="" clickable
@@ -134,8 +144,17 @@
                         {{"Raum: " + room.name }}
 
                       </div>
-                      <div style="text-align: right; display: flex">
-                      </div>
+                        <div style="text-align: right; display: flex" v-on:click.stop>
+                            <q-btn
+                                    @click=""
+                                    round color="primary"
+                                    style="margin-left: 5px"
+                                    icon="edit">
+                                <q-tooltip>
+                                    Diesen Raum bearbeiten
+                                </q-tooltip>
+                            </q-btn>
+                        </div>
                     </div>
                   </q-card-section>
                 </q-card>
@@ -325,7 +344,6 @@ async function syncBuildings() {
         buildings.push(buildingResponse.data[i])
     }
     this.buildings = buildings
-    console.log(this.buildings)
 }
 
 export default {
@@ -337,7 +355,7 @@ export default {
     //const response = await fetch('/api/doors');
     //this.doors = await response.json();
       const response = await api.floorplan.getDoorList()
-      this.doors = response["data"]
+      this.doors = response["data"].filter(x => x.used === false)
 
   },
   setup() {
@@ -550,7 +568,8 @@ export default {
 
       const demoDoor = {
         "doorName": this.doorIdentifier,
-        "config": JSON.stringify(demoConfig3)
+        "config": JSON.stringify(demoConfig3),
+          "credentialList": []
       }
 
       const response = await fetch('/api/addDoor', {
@@ -607,7 +626,6 @@ export default {
         const arrayLength = doors.length;
         for (let i = 0; i < arrayLength; i++) {
             const door = {
-                // HIER MUSS NOCH CREDENTIAL LIST GEÄNDERT WERDEN !!!!!!!!!!!!
                 "credentialList": doors[i]["credentialList"],
                 "doorName": doors[i]["doorName"]
             }
@@ -615,23 +633,34 @@ export default {
         }
         room["roomName"] = room["name"]
         delete room["name"]
-        api.floorplan.addDoorToRoom(room)
+        await api.floorplan.addDoorToRoom(room)
         room["name"] = room["roomName"]
         delete room["roomName"]
         this.selectedDoors = null
+        const response = await api.floorplan.getDoorList()
+        this.doors = response["data"].filter(x => x.used === false)
     },
     allAvailableDoors(building) {
         console.log(building)
     },
     async openDoorDetails(door) {
         this.selectedDoor = door
-        console.log(door)
         //lädt das array vom HTTP response mit den Gebäuden und ihren Feldern in ein array
         this.selectedDoorConfig = await api.floorplan.getDoorConfig(this.selectedDoor["doorName"])
-        console.log(this.credentialList)
         this.detailPopup = false;
         this.showDoorDetails = true;
-    }
+    },
+      async deleteDoorFromRoom(room, door) {
+          this.selectedRoom["doorList"] = room["doorList"].filter(x => x.doorName !== door["doorName"])
+          room["roomName"] = room["name"]
+          room["deletedDoor"] = door
+          delete room["name"]
+          await api.floorplan.deleteDoorFromRoom(room)
+          room["name"] = room["roomName"]
+          delete room["roomName"]
+          const response = await api.floorplan.getDoorList()
+          this.doors = response["data"].filter(x => x.used === false)
+      },
   },
 }
 
