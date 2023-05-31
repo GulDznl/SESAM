@@ -18,6 +18,8 @@
                                   <q-select
                                           v-model="selectedDoors"
                                           :options="doors"
+                                          option-label="doorName"
+                                          map-options
                                           label="Tür"
                                           style="width: 200px"
                                           use-chips
@@ -323,6 +325,8 @@ async function syncBuildings() {
     }
     this.buildings = buildings
     console.log(this.buildings)
+    const a = api.floorplan.getDoorList()
+    console.log(a)
 }
 
 export default {
@@ -331,8 +335,10 @@ export default {
       await this.syncBuildings();
   },
   async mounted() {
-    const response = await fetch('/api/doors');
-    this.doors = await response.json();
+    //const response = await fetch('/api/doors');
+    //this.doors = await response.json();
+      const response = await api.floorplan.getDoorList()
+      this.doors = response["data"]
 
   },
   setup() {
@@ -559,8 +565,11 @@ export default {
       await this.syncDoors()
     },
     async syncDoors() {
-      const response = await fetch('/api/doors');
-      this.doors = await response.json();
+      //const response = await fetch('/api/doors');
+      //this.doors = await response.json();
+        const response = await api.floorplan.getDoorList()
+        this.doors = respone["data"]
+
     },
     syncBuildings,
     async onSubmitRoom() {
@@ -595,14 +604,16 @@ export default {
     openRoomDetails(details) {
         this.detailPopup = true
         this.selectedRoom = details
+        console.log(details)
     },
     async addDoorToRoom(room, doors) {
         // Das Feld für die Raumnummer muss geändert werden damit Http request geht
         const arrayLength = doors.length;
         for (let i = 0; i < arrayLength; i++) {
             const door = {
-                "credentialList": [],
-                "doorName": doors[i]
+                // HIER MUSS NOCH CREDENTIAL LIST GEÄNDERT WERDEN !!!!!!!!!!!!
+                "credentialList": doors[i]["credentialList"],
+                "doorName": doors[i]["doorName"]
             }
             room["doorList"].push(door)
         }
@@ -621,20 +632,6 @@ export default {
         this.selectedDoor = door
         //lädt das array vom HTTP response mit den Gebäuden und ihren Feldern in ein array
         this.selectedDoorConfig = await api.floorplan.getDoorConfig(this.selectedDoor)
-        if (this.selectedDoorConfig["data"]["requestedAttributes"] !== undefined && this.selectedDoorConfig["data"]["requestedAttributes"]["attribute"]["restrictions"].length !== 0) {
-            const arrayLength = this.selectedDoorConfig["data"]["requestedAttributes"]["attribute"]["restrictions"].length;
-            for (let i = 0; i < arrayLength; i++) {
-                this.credentialList.push(this.selectedDoorConfig["data"]["requestedAttributes"]["attribute"]["restrictions"][i].credentialDefinitionId.substring(1))
-            }
-        }
-        if (this.selectedDoorConfig["data"]["requestedPredicates"] !== undefined && this.selectedDoorConfig["data"]["requestedPredicates"]["expiration_date"]["restrictions"].length !== 0) {
-            const arrayLength = this.selectedDoorConfig["data"]["requestedPredicates"]["expiration_date"]["restrictions"].length;
-            for (let i = 0; i < arrayLength; i++) {
-                if (this.credentialList.indexOf(this.selectedDoorConfig["data"]["requestedPredicates"]["expiration_date"]["restrictions"][i].credentialDefinitionId.substring(1)) <= -1) {
-                    this.credentialList.push(this.selectedDoorConfig["data"]["requestedPredicates"]["expiration_date"]["restrictions"][i].credentialDefinitionId.substring(1))
-                }
-            }
-        }
         console.log(this.credentialList)
         this.detailPopup = false;
         this.showDoorDetails = true;

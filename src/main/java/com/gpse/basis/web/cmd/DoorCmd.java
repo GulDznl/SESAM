@@ -1,5 +1,7 @@
 package com.gpse.basis.web.cmd;
 
+import com.gpse.basis.domain.Credentials.Credential;
+
 import java.util.List;
 
 public class DoorCmd {
@@ -8,17 +10,17 @@ public class DoorCmd {
 
     private String room;
 
-    private List<String> credentialList;
+    private List<Credential> credentialList;
 
     public String getDoorName() {
         return doorName;
     }
 
-    public List<String> getCredentialList() {
+    public List<Credential> getCredentialList() {
         return credentialList;
     }
 
-    public void setCredentialList(List<String> credentialList) {
+    public void setCredentialList(List<Credential> credentialList) {
         this.credentialList = credentialList;
     }
 

@@ -178,7 +178,7 @@ public class InitializeDatabase implements InitializingBean {
         roomService.createNewRoom("H15", floorService.getFloorById(4L).get());
         roomService.createNewRoom("H16", floorService.getFloorById(4L).get());
 
-        List<String> list = Arrays.asList("T-MEMBER","U-MEMBER");
+        List<Credential> list = Arrays.asList(credentialService.getCredentialById(1L).get(), credentialService.getCredentialById(2L).get());
 
         doorService.createNewDoor("T.100", list);
     }

@@ -22,13 +22,15 @@ public class Door {
     @JoinColumn(name="ROOM_NAME", referencedColumnName = "ROOM_NAME", nullable = true)
     private Room room;
 
-    @ElementCollection
-    private List<String> credentialList = new ArrayList<>();
+    @ManyToMany(fetch = FetchType.LAZY, targetEntity =
+            Credential.class)
+    @JoinColumn(name="NAME", referencedColumnName = "ROOM_NAME", nullable = true)
+    private List<Credential> credentialList = new ArrayList<>();
 
     protected Door() {
     }
 
-    public Door(String doorName, List<String> credentialList) {
+    public Door(String doorName, List<Credential> credentialList) {
         this.doorName = doorName;
         this.credentialList = credentialList;
     }
@@ -37,15 +39,15 @@ public class Door {
         this.doorName = doorName;
     }
 
-    public Door(String doorName, Room room, List<String> credentialList) {
+    public Door(String doorName, Room room, List<Credential> credentialList) {
         this.doorName = doorName;
     }
 
-    public List<String> getCredentialList() {
+    public List<Credential> getCredentialList() {
         return credentialList;
     }
 
-    public void setCredentialList(List<String> credentialList) {
+    public void setCredentialList(List<Credential> credentialList) {
         this.credentialList = credentialList;
     }
 

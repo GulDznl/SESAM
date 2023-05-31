@@ -1,6 +1,7 @@
 package com.gpse.basis.domain.Door;
 
 import com.gpse.basis.domain.Building.Floor.Floor;
+import com.gpse.basis.domain.Credentials.Credential;
 import com.gpse.basis.domain.Room.Room;
 import com.gpse.basis.domain.Room.RoomRepository;
 import com.gpse.basis.web.DoorExistException;
@@ -8,6 +9,7 @@ import com.gpse.basis.web.RoomExistException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -22,7 +24,7 @@ public class DoorServiceImpl implements DoorService {
     }
 
     @Override
-    public Door createNewDoor(String doorName, List<String> credentialList) throws RoomExistException {
+    public Door createNewDoor(String doorName, List<Credential> credentialList) throws RoomExistException {
         final Door door = new Door(doorName,credentialList);
         if (doorRepository.findByDoorName(doorName).isPresent()) {
             throw new DoorExistException();
@@ -33,6 +35,15 @@ public class DoorServiceImpl implements DoorService {
     @Override
     public void updateDoor(Optional<Door> door) {
         doorRepository.save(door.get());
+    }
+
+    @Override
+    public List<Door> getDoorList() {
+        final List<Door> doorList = new ArrayList<>();
+
+        doorRepository.findAll().forEach(doorList::add);
+
+        return doorList;
     }
 
     @Override
