@@ -78,7 +78,7 @@
         <q-card style="width: 70vh">
             <q-toolbar class="bg-primary text-white">
                 <q-toolbar-title style="text-align: center">
-                    Tür: {{selectedDoor}}
+                    Tür: {{selectedDoor["doorName"]}}
                 </q-toolbar-title>
                 <q-btn flat round icon="close" v-close-popup @click="detailPopup = true" ></q-btn>
             </q-toolbar>
@@ -86,15 +86,16 @@
                 <q-scroll-area style="height: 30vh; width: auto">
                     <q-item style="width: auto; font-size: 16px">{{this.selectedDoorConfig["data"]["description"]}}</q-item>
                     <q-list v-if="selectedBuilding && selectedFloor">
-                          <q-item :key="credential" @click="" clickable v-for="credential in this.credentialList">
+                          <q-item :key="credential" @click="" clickable v-for="credential in selectedDoor['credentialList']">
                             <q-card>
                               <q-expansion-item
                                       style="width: 60vh"
                                       icon="key"
-                                      :label="credential"
+                                      :label="credential['name']"
                                       :key="credential" @click="" clickable
                               >
                                       <div class="q-pa-md">
+                                          <q-item>{{credential["description"]}}</q-item>
                                           <q-table
                                                   :columns="columns"
                                                   row-key="name"
@@ -325,8 +326,6 @@ async function syncBuildings() {
     }
     this.buildings = buildings
     console.log(this.buildings)
-    const a = api.floorplan.getDoorList()
-    console.log(a)
 }
 
 export default {
@@ -380,7 +379,6 @@ export default {
       showDoorDetails: false,
       selectedDoor: "",
       selectedDoorConfig:  [],
-      credentialList: [],
       label: "change Me",
         columns: [ // array of Objects
                    // column Object definition
@@ -586,7 +584,6 @@ export default {
       delete room["floor"]
       delete room["roomName"]
       await this.syncBuildings();
-      console.log(room)
       this.selectedFloor["roomList"].push(room);
       alert("Raum gespeichert mit Raumnummer " + this.roomName + " und Etage " + this.newRoomFloor["number"]);
       this.roomName = '';
@@ -604,7 +601,6 @@ export default {
     openRoomDetails(details) {
         this.detailPopup = true
         this.selectedRoom = details
-        console.log(details)
     },
     async addDoorToRoom(room, doors) {
         // Das Feld für die Raumnummer muss geändert werden damit Http request geht
@@ -628,10 +624,10 @@ export default {
         console.log(building)
     },
     async openDoorDetails(door) {
-        this.credentialList = []
         this.selectedDoor = door
+        console.log(door)
         //lädt das array vom HTTP response mit den Gebäuden und ihren Feldern in ein array
-        this.selectedDoorConfig = await api.floorplan.getDoorConfig(this.selectedDoor)
+        this.selectedDoorConfig = await api.floorplan.getDoorConfig(this.selectedDoor["doorName"])
         console.log(this.credentialList)
         this.detailPopup = false;
         this.showDoorDetails = true;
