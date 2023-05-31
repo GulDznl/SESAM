@@ -251,22 +251,22 @@
       <!-- Ansicht zum hinzufügen eines Credentials zur Tür-Konfiguration -->
       <div class="col" v-else-if="view === 'doorCredential'">
         <!-- <q-select v-model="selectedCredentialAttribute" :options="this.selectedCredential.credentailAttributes.clientRepresentation"  @click="credentailAttributeSelected" label="Zu prüfendes Attribut" style="width: 800px" map-options /> -->
-        <label v-if="!addPredicates">Bitte zu prüfendes Attribut auswählen</label>
-        <label v-else>Bitte zu prüfendes Prädikat auswählen</label>
+        <label v-if="!addPredicates">Bitte zu prüfendes Attribut auswählen. Bei Veroderungen muss immer das gleiche Attribute geprüft werden.</label>
+        <label v-else>Bitte zu prüfendes Prädikat auswählen. Bei Veroderungen muss immer das gleiche Attribut mit dem gleichen Prädikattyp geprüft werden.</label>
         <div v-for="(attribute, index) in this.selectedCredential.credentialAttributes">
           <div v-if="attribute.dataType === 'LocalDate' && this.addPredicates">
             Festlegen, dass
             <label :for="attribute">{{attribute.clientRepresentation}}</label>
             <q-select v-model="selectedPredicate" :options="predicates" style="width: 80px" />
             <q-select v-model="dateType" :options=dateTypes @update:model-value="updateDateType(index)"/>
-            <input v-if="dateType === 'Bestimmtes Datum'" v-model="inputData[index]" type="date" :disabled="isInputDisabled(index)"/>
+            <input v-if="dateType === 'Bestimmtes Datum'" v-model="inputData[index]" type="date" :disabled="isInputDisabled(index) || (currentAttribute.length !== 0 && attribute.clientRepresentation !== currentAttribute)"/>
             <input v-if="dateType === 'Aktueller_Tag'" v-model="inputData[index]" type="text" readonly/>
           </div>
           <div v-else-if="attribute.dataType != 'LocalDate' && !this.addPredicates">
             Festlegen, dass
             <label :for="attribute">{{attribute.clientRepresentation}}</label>
             =
-            <input :id="attribute.id" v-model="inputData[index]" type="text" :disabled="isInputDisabled(index)"/>
+            <input :id="attribute.id" v-model="inputData[index]" type="text" :disabled="isInputDisabled(index) || (currentAttribute.length !== 0 && attribute.clientRepresentation !== currentAttribute)"/>
           </div>
         </div>
           <label>Bei keiner Auswahl wird nur geprüft, ob das Credential vorhanden ist</label>
@@ -358,6 +358,7 @@ export default {
       dateType: "Bestimmtes Datum",
       dateTypes: ["Bestimmtes Datum", "Aktueller_Tag"],
       predicates: ['>', '>=', '<', '<='],
+      currentAttribute: '',
       newRoomFloor: "",
       roomview: false,
       view: 'standard',
@@ -390,9 +391,10 @@ export default {
   },
   computed: {
     isInputDisabled() {
+      const inputData = this.inputData;
       return (index) => {
-        for (let i = 0; i < this.inputData.length; i++) {
-          if (i !== index && this.inputData[i]) {
+        for (let i = 0; i < inputData.length; i++) {
+          if ((i !== index && inputData[i])) {
             return true;
           }
         }
@@ -468,6 +470,7 @@ export default {
         added = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].clientRepresentation + "=" + this.inputData[index];
         hiddenAdded = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].name + "=" + this.inputData[index];
       }
+      this.currentAttribute = this.selectedCredential.credentialAttributes[index].clientRepresentation;
       this.configuration = this.configuration + ' ' + added + ' )';
       this.hiddenConfiguration = this.hiddenConfiguration + ' ' + hiddenAdded + ' )';
       this.selectedCredential = "";
@@ -490,6 +493,7 @@ export default {
       this.configuration = this.configuration + ' UND';
       this.hiddenConfiguration = this.hiddenConfiguration + ' UND';
       this.blockEnded = true;
+      this.currentAttribute = "";
       this.toggleLastStatus();
     },
     addOr() {
