@@ -113,12 +113,15 @@ public class InitializeDatabase implements InitializingBean {
         credentialMappingService.createCredentialMap("Erste Hilfe");
 
         long todoId = 1;
-        todoService.createNewUnlockUserTodo(todoId,"user111");
+        todoService.createNewUnlockUserTodo(todoId,"user");
         todoId ++;
-        todoService.createNewUnlockUserTodo(todoId ,"user222");
+        todoService.createNewUnlockUserTodo(todoId ,"user2");
+        todoId ++;
+        todoService.createNewUnlockUserTodo(todoId ,"user3");
 
 
-            final Users user = usersService.createUser("user",
+
+        final Users user = usersService.createUser("user",
                     "Max",
                     "Mustermann",
                     123456789,
@@ -131,5 +134,31 @@ public class InitializeDatabase implements InitializingBean {
                     "Admin"
                     );
             usersService.createUser(user);
+
+        final Users user2 = usersService.createUser("user2",
+                "Thomas",
+                "Müller",
+                28382726,
+                "password",
+                "thm@gmail.com",
+                38991,
+                false,
+                true,
+                false,
+                "Admin"
+        );
+        final Users user3 = usersService.createUser("user3",
+                "Dieter",
+                "Meier",
+                92929,
+                "hallo1",
+                "dm@gmail.com",
+                22222,
+                false,
+                false,
+                true,
+                "Admin"
+        );
+        usersService.createUser(user3);
     }
 }
