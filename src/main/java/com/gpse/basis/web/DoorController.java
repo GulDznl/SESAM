@@ -257,41 +257,28 @@ public class DoorController {
         System.out.println("In build attributes");
         String processedAttributes = "";
         processedAttributes = processedAttributes.concat("\"requestedAttributes\": {");
+        ArrayList<String> proofAttributeInfos;
         if (attributes.contains("UND")) {
             attributes.removeIf(str -> str.equals("UND"));
-            ArrayList<String> proofAttributeInfos = attributes;
-            for (int i = 0; i < proofAttributeInfos.size(); i++) {
-                processedAttributes = processedAttributes.concat("\"attribute"+i);
-                processedAttributes = processedAttributes.concat("\": {\"name\": \"");
-                String name;
-                if (proofAttributeInfos.get(i).contains("=")) {
-                    name = getAttributeName(proofAttributeInfos.get(i));
-                } else {
-                    name = "first_name";    //TODO: Lösung finden, wie der Name bei Nichtabfrage der Attribute sein muss
-                }
-                processedAttributes = processedAttributes.concat(name);
-                processedAttributes = processedAttributes.concat("\",\"restrictions\": [");
-                String filter = buildAttributeFilter(proofAttributeInfos.get(i));
-                processedAttributes = processedAttributes.concat(filter);
-                processedAttributes = processedAttributes.concat("]}");
-                if (i+1 != proofAttributeInfos.size()) {
-                    processedAttributes = processedAttributes.concat(",");
-                }
-            }
-        } else {
-            processedAttributes = processedAttributes.concat("\"attribute");
+        }
+        proofAttributeInfos = attributes;
+        for (int i = 0; i < proofAttributeInfos.size(); i++) {
+            processedAttributes = processedAttributes.concat("\"attribute"+i);
             processedAttributes = processedAttributes.concat("\": {\"name\": \"");
             String name;
-            if (attributes.get(0).contains("=")) {
-                name = getAttributeName(attributes.get(0));
+            if (proofAttributeInfos.get(i).contains("=")) {
+                name = getAttributeName(proofAttributeInfos.get(i));
             } else {
                 name = "first_name";    //TODO: Lösung finden, wie der Name bei Nichtabfrage der Attribute sein muss
             }
             processedAttributes = processedAttributes.concat(name);
             processedAttributes = processedAttributes.concat("\",\"restrictions\": [");
-            String filter = buildAttributeFilter(attributes.get(0));
+            String filter = buildAttributeFilter(proofAttributeInfos.get(i));
             processedAttributes = processedAttributes.concat(filter);
             processedAttributes = processedAttributes.concat("]}");
+            if (i+1 != proofAttributeInfos.size()) {
+                processedAttributes = processedAttributes.concat(",");
+            }
         }
         processedAttributes = processedAttributes.concat("}");
         return processedAttributes;
@@ -352,12 +339,104 @@ public class DoorController {
     private String buildAllPredicates(ArrayList<String> predicates) {
         System.out.println("In build predicates");
         String processedPredicates = "";
-
+        ArrayList<String> proofPredicateInfos;
+        processedPredicates = processedPredicates.concat("\"requestedPredicates\": {");
+        if (predicates.contains("UND")) {
+            predicates.removeIf(str -> str.equals("UND"));
+        }
+        proofPredicateInfos = predicates;
+        for (int i = 0; i < proofPredicateInfos.size(); i++) {
+            processedPredicates = processedPredicates.concat("\"predicate"+i);
+            processedPredicates = processedPredicates.concat("\": {\"name\": \"");
+            String[] predicateInfos = getPredicateInfos(proofPredicateInfos.get(i));
+            String name = predicateInfos[0];
+            String predicateType = predicateInfos[1];
+            String predicateValue = predicateInfos[2];
+            System.out.println("In buildAllPredicates im for an stelle " + proofPredicateInfos.get(i) + " mit name: " + name + " und typ: " + predicateType + " und value: " + predicateValue);
+            processedPredicates = processedPredicates.concat(name);
+            processedPredicates = processedPredicates.concat("\",\"predicateType\": \"");
+            processedPredicates = processedPredicates.concat(predicateType);
+            processedPredicates = processedPredicates.concat("\",\"predicateValue\": \"");
+            if (predicateValue.equals("Aktueller_Tag")) {
+                processedPredicates = processedPredicates.concat("$TODAY-YYYYMMDD");
+            }
+            processedPredicates = processedPredicates.concat("\",\"restrictions\": [");
+            String filter = buildPredicateFilter(proofPredicateInfos.get(i));
+            processedPredicates = processedPredicates.concat(filter);
+            processedPredicates = processedPredicates.concat("]}");
+            if (i+1 != proofPredicateInfos.size()) {
+                processedPredicates = processedPredicates.concat(",");
+            }
+        }
+        processedPredicates = processedPredicates.concat("}");
         return processedPredicates;
     }
 
-    private String buildPredicateFilter(ArrayList<String> predicates) {
+    /**
+     * Gibt für ein Prädikat dessen name, predicateType und predicateValue zurück.
+     * @param predicate das Prädikat, dessen name, predicateType und predicateValue herausgefunden werden sollen.
+     * @return infos[0] ist name, infos[1] ist predicateType und infos[2] ist predicateValue
+     */
+    private String[] getPredicateInfos(String predicate) {
+        System.out.println("In getPredicateInfo mit predicate = " + predicate);
+        String[] infos = new String[3];
+        int beginningOfName = predicate.indexOf(".");
+        int endOfName;
+        int beginningOfValue;
+        int endOfValue;
+        if (predicate.contains("<")) {
+            infos[1] = "<";
+            endOfName = predicate.indexOf("<");
+            beginningOfValue = predicate.indexOf("<");
+        } else if (predicate.contains("<=")) {
+            infos[1] = "<=";
+            endOfName = predicate.indexOf("<=");
+            beginningOfValue = predicate.indexOf("=");
+        } else if (predicate.contains(">")) {
+            infos[1] = ">";
+            endOfName = predicate.indexOf(">");
+            beginningOfValue = predicate.indexOf(">");
+        } else {
+            infos[1] = ">=";
+            endOfName = predicate.indexOf(">=");
+            beginningOfValue = predicate.indexOf("=");
+        }
+        if (predicate.contains(" ODER ")) {
+            endOfValue = predicate.indexOf(" ODER ");
+            infos[2] = predicate.substring(beginningOfValue+1,endOfValue);
+        } else {
+            infos[2] = predicate.substring(beginningOfValue+1);
+        }
+        infos[0] = predicate.substring(beginningOfName+1,endOfName);
+        return infos;
+    }
+
+    /**
+     * Baut für ein Token den PredicateFilter. Ein Token ist entweder ein atomares Prädikat oder eine Veroderung mehrerer.
+     * @param predicateFilter das zu verarbeitende Token.
+     * @return der fertige PredicateFilter.
+     */
+    private String buildPredicateFilter(String predicateFilter) {
         String processedPredicateFilter = "";
+        String[] atomicPredicates;
+        if (predicateFilter.contains("ODER")) {
+            atomicPredicates = predicateFilter.split(" ODER ");
+        } else {
+            atomicPredicates = new String[1];
+            atomicPredicates[0] = predicateFilter;
+        }
+        for (int i = 0; i < atomicPredicates.length; i++) {
+            processedPredicateFilter = processedPredicateFilter.concat("{\"credentialDefinitionId\": \"$");
+            int credDefIdEnd = atomicPredicates[i].indexOf(".");
+            String credDefId = atomicPredicates[i].substring(0,credDefIdEnd);
+            processedPredicateFilter = processedPredicateFilter.concat(credDefId);
+            processedPredicateFilter = processedPredicateFilter.concat("\"");
+            if (i+1 != atomicPredicates.length) {
+                processedPredicateFilter = processedPredicateFilter.concat("},");
+            } else {
+                processedPredicateFilter = processedPredicateFilter.concat("}");
+            }
+        }
         return processedPredicateFilter;
     }
 
