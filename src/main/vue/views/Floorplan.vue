@@ -217,6 +217,7 @@
             </q-item>
           </q-list>
         </q-scroll-area>
+        <label>Durch ODER wird das Credential der aktuellen Klammer hinzugefügt, durch UND wird eine neue Klammer geöffnet</label>
         <div class="col">
           <q-btn
               @click="addAnd"
@@ -228,28 +229,18 @@
               :disabled="connectionLast"
               label="ODER"
           />
-          <q-btn
-              @click="openParenthesis"
-              :disabled="parenthesisOpen || closingParenthesisLast"
-              label="("
-          />
-          <q-btn
-              @click="closeParenthesis"
-              :disabled="connectionLast || !parenthesisOpen"
-              label=")"
-          />
         </div>
 
         <q-input v-model="configuration" style="width: 25vw" hint="Die Türkonfiguration wird folgendermaßen aussehen" readonly autogrow/>
 
         <q-btn v-if="addPredicates"
             @click="saveDoor"
-            :disabled="(connectionLast && !emptyPredicates) || parenthesisOpen || (emptyAttributes && emptyPredicates)"
+            :disabled="(connectionLast && !emptyPredicates) || (emptyAttributes && emptyPredicates)"
             label="Tür speichern"
         />
         <q-btn v-else
                @click="switchToPredicates"
-               :disabled="(connectionLast && !emptyAttributes) || parenthesisOpen"
+               :disabled="connectionLast && !emptyAttributes"
                label="Weiter"
         />
         <q-btn
@@ -257,6 +248,7 @@
             label="Abbrechen"
         />
       </div>
+      <!-- Ansicht zum hinzufügen eines Credentials zur Tür-Konfiguration -->
       <div class="col" v-else-if="view === 'doorCredential'">
         <!-- <q-select v-model="selectedCredentialAttribute" :options="this.selectedCredential.credentailAttributes.clientRepresentation"  @click="credentailAttributeSelected" label="Zu prüfendes Attribut" style="width: 800px" map-options /> -->
         <label v-if="!addPredicates">Bitte zu prüfendes Attribut auswählen</label>
@@ -279,7 +271,7 @@
         </div>
           <label>Bei keiner Auswahl wird nur geprüft, ob das Credential vorhanden ist</label>
         <div>
-          <q-btn @click="addCredentialAttribute" label="Hinzufügen" />
+          <q-btn @click="addCredentialAttribute" label="Hinzufügen" :disabled="!inputMade"/>
         </div>
       </div>
 
@@ -374,10 +366,11 @@ export default {
       hiddenConfiguration: '',
       connectionLast: true,
       credentialLast: false,
-      parenthesisOpen: false,
-      closingParenthesisLast: false,
       emptyAttributes: true,
       emptyPredicates: true,
+      configInputMade: false,
+      blockEnded: true,
+      configInputIndex: -1,
       doorIdentifier: '',
       roomNumber: '',
       floorNumber: '',
@@ -405,6 +398,16 @@ export default {
         }
         return false;
       };
+    },
+    inputMade() {
+      for (let i = 0; i < this.inputData.length; i++) {
+        if (this.inputData[i]) {
+          this.configInputIndex = i;
+          return true;
+        }
+      }
+      this.configInputIndex = -1;
+      return false;
     }
   },
   methods: {
@@ -417,8 +420,6 @@ export default {
       this.hiddenConfiguration = "Attribute: (" + this.hiddenConfiguration + ") UND Prädikate:";
       this.connectionLast = true;
       this.credentialLast = false;
-      this.parenthesisOpen = false;
-      this.closingParenthesisLast = false;
     },
     enableDoorView() {
       this.view = 'door';
@@ -436,35 +437,39 @@ export default {
       this.view = "doorCredential";
     },
     addCredentialAttribute() {
+      if (this.emptyAttributes && !this.addPredicates) {
+        this.configuration = " (  )";
+        this.hiddenConfiguration = " (  )";
+      } else if (this.emptyPredicates && this.addPredicates) {
+        this.configuration = this.configuration + " (  )";
+        this.hiddenConfiguration = this.hiddenConfiguration + " (  )";
+      } else if (this.blockEnded) {
+        this.configuration = this.configuration + " (  )";
+        this.hiddenConfiguration = this.hiddenConfiguration + " (  )";
+      }
       if (this.addPredicates) {
         this.emptyPredicates = false;
       } else {
         this.emptyAttributes = false;
       }
-      let withAttribute = false;
-      let index;
+      this.blockEnded = false;
+
+      //Das " )" am Ende entfernen, sodass das neue Attribut mit in die Klammer geschrieben wird
+      this.configuration = this.configuration.slice(0, -2);
+      this.hiddenConfiguration = this.hiddenConfiguration.slice(0, -2);
       let added;
       let hiddenAdded;
-      for (let i = 0; i < this.inputData.length; i++) {
-        if (this.inputData[i]) {
-          withAttribute = true;
-          index = i;
-        }
-      }
-      if (withAttribute) {
-        if (this.selectedCredential.credentialAttributes[index].dataType === 'LocalDate') {
-          added = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].clientRepresentation + this.selectedPredicate + this.inputData[index];
-          hiddenAdded = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].name + this.selectedPredicate + this.inputData[index];
-        } else {
-          added = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].clientRepresentation + "=" + this.inputData[index];
-          hiddenAdded = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].name + "=" + this.inputData[index];
-        }
+      let index = this.configInputIndex;
+
+      if (this.selectedCredential.credentialAttributes[index].dataType === 'LocalDate') {
+        added = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].clientRepresentation + this.selectedPredicate + this.inputData[index];
+        hiddenAdded = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].name + this.selectedPredicate + this.inputData[index];
       } else {
-        added = this.selectedCredential.name;
-        hiddenAdded = this.selectedCredential.name;
+        added = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].clientRepresentation + "=" + this.inputData[index];
+        hiddenAdded = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].name + "=" + this.inputData[index];
       }
-      this.configuration = this.configuration + ' ' + added;
-      this.hiddenConfiguration = this.hiddenConfiguration + ' ' + hiddenAdded;
+      this.configuration = this.configuration + ' ' + added + ' )';
+      this.hiddenConfiguration = this.hiddenConfiguration + ' ' + hiddenAdded + ' )';
       this.selectedCredential = "";
       this.inputData = [];
       this.toggleLastStatus();
@@ -484,28 +489,20 @@ export default {
     addAnd() {
       this.configuration = this.configuration + ' UND';
       this.hiddenConfiguration = this.hiddenConfiguration + ' UND';
+      this.blockEnded = true;
       this.toggleLastStatus();
     },
     addOr() {
-      this.configuration = this.configuration + ' ODER';
-      this.hiddenConfiguration = this.hiddenConfiguration + ' ODER';
+      //Das " )" am Ende entfernen, sodass das ODER mit in die Klammer geschrieben wird
+      this.configuration = this.configuration.slice(0, -2);
+      this.hiddenConfiguration = this.hiddenConfiguration.slice(0, -2);
+      this.configuration = this.configuration + ' ODER )';
+      this.hiddenConfiguration = this.hiddenConfiguration + ' ODER )';
       this.toggleLastStatus();
-    },
-    openParenthesis() {
-      this.configuration = this.configuration + ' (';
-      this.hiddenConfiguration = this.hiddenConfiguration + ' (';
-      this.parenthesisOpen = true;
-    },
-    closeParenthesis() {
-      this.configuration = this.configuration + ' )';
-      this.hiddenConfiguration = this.hiddenConfiguration + ' )';
-      this.parenthesisOpen = false;
-      this.closingParenthesisLast = true;
     },
     toggleLastStatus() {
       this.connectionLast = !this.connectionLast;
       this.credentialLast = !this.credentialLast;
-      this.closingParenthesisLast = false;
     },
     resetAddDoor() {
       this.configuration='';
@@ -525,7 +522,7 @@ export default {
       //Demo config funktioniert (ist Beispiel von T.100)
       const demoConfig =
           {
-        "description" : "please present a non-expired t-member or u-member credential for this demo room T.10x",
+        "description" : "please present a non-expired t-member or u-member credential for this demo room T.103",
         "requestedPredicates" : {
           "expiration_date": {
             "name": "expiration_date",
@@ -539,232 +536,10 @@ export default {
         }
       };
 
-      //Demo config2
-      const demoConfig2 =
-          {
-            "description" : "please present a non-expired t-training credential for this demo room T.10x",
-            "requestedPredicates" : {
-              "expiration_date": {
-                "name": "expiration_date",
-                "predicateType": ">",
-                "predicateValue": "$TODAY-YYYYMMDD",
-                "restrictions": [
-                  { "credentialDefinitionId": "$T-TRAINING"}
-                ]
-              }
-            }
-          };
-
-      //Demo config3 funktioniert nicht, Attribut t-member existiert nicht
-      const demoConfig3 =
-          {
-            "description" : "please present a non-expired t-training credential and a t-member credential for this demo room T.10x",
-            "requestedAttributes" : {
-              "t-member": {
-                "name": "t-member",
-                "restrictions": [
-                  {"credentialDefinitionId": "$T-MEMBER"}
-                ]
-              }
-            },
-            "requestedPredicates" : {
-              "expiration_date": {
-                "name": "expiration_date",
-                "predicateType": ">",
-                "predicateValue": "$TODAY-YYYYMMDD",
-                "restrictions": [
-                  { "credentialDefinitionId": "$T-TRAINING"}
-                ]
-              }
-            }
-          };
-
-      //Funktioniert nicht, config wird zwar in der Tür gespeichert, aber proof request lädt ewig
-      const demoConfig4 =
-          {
-            "description": "please provide the following credentials:  T-MEMBER.Vorname=Anna",
-            "requestedAttributes": {
-              "attribute": {
-                "name": "first_name",
-                "restrictions": [
-                  {
-                    "attributeValue": {
-                      "name": "first_name",
-                      "value": "Anna",
-                    }
-                  }
-                ]
-              }
-            }
-          };
-
-      //Funktioniert, aber fragt den Vornamen mit ab
-      const demoConfig5 =
-          {
-            "description": "please provide the following credentials:  T-MEMBER",
-            "requestedAttributes": {
-              "attribute": {
-                "name": "first_name",
-                "restrictions": [
-                  {
-                    "credentialDefinitionId": "$T-MEMBER"
-                  }
-
-                ]
-              }
-            }
-          };
-
-      //Funktioniert nicht, Attribut credentialDefinitionId existiert nicht
-      const demoConfig6 =
-          {
-            "description": "please provide the following credentials:  T-MEMBER",
-            "requestedAttributes": {
-              "attribute": {
-                "name": "credentialDefinitionId",
-                "restrictions": [
-                  {
-                    "credentialDefinitionId": "$T-MEMBER"
-                  }
-
-                ]
-              }
-            }
-          };
-
-      //Funktioniert nicht, Fehlersuche mit stückweisem Erweitern
-      const demoConfig7 =
-          {
-            "description": "please provide the following credentials:  ( T-TRAINING ODER T-MEMBER ) UND ( T-TRAINING.Vorname=Max ODER T-MEMBER.Vorname=Anna )",
-            "requestedAttributes": {
-              "attribute0": {
-                "name": "first_name",
-                "restrictions": [
-                  {
-                    "credentialDefinitionId": "$T-TRAINING",
-                  },
-                  {
-                    "credentialDefinitionId": "$T-MEMBER "
-                  },
-                ]
-              },
-              "attribute1": {
-                "name": "first_name",
-                "restrictions": [
-                  {
-                    "attributeValue": {
-                      "name": "first_name",
-                      "value": "Max",
-                    },
-                  },
-                  {
-                    "attributeValue": {
-                      "name": "first_name",
-                      "value": "Anna ",
-                    }
-                  },
-                ]
-              }
-            }
-          };
-
-      //Kann zwar hinzugefügt werden, aber laden des Proof Request endet nicht
-      const demoConfig8 =
-          {
-            "description": "please provide the following credentials:  ( T-TRAINING ODER T-MEMBER ) UND ( T-TRAINING.Vorname=Max ODER T-MEMBER.Vorname=Anna )",
-            "requestedAttributes": {
-              "attribute0": {
-                "name": "first_name",
-                "restrictions": [
-                  {
-                    "credentialDefinitionId": "$T-TRAINING",
-                  },
-                  {
-                    "credentialDefinitionId": "$T-MEMBER "
-                  },
-                ]
-              },
-              "attribute1": {
-                "name": "first_name",
-                "restrictions": [
-                  {
-                    "attributeValue": {
-                      "name": "first_name",
-                      "value": "Max",
-                    },
-                  },
-                  {
-                    "attributeValue": {
-                      "name": "first_name",
-                      "value": "Anna ",
-                    }
-                  },
-                ]
-              }
-            }
-          };
-
-      //Funktioniert (aber fragt den Vornamen mit ab)
-      const demoConfig9 =
-          {
-            "description": "please provide the following credentials:  ( T-TRAINING ODER T-MEMBER ) UND ( T-TRAINING.Vorname=Max ODER T-MEMBER.Vorname=Anna )",
-            "requestedAttributes": {
-              "attribute0": {
-                "name": "first_name",
-                "restrictions": [
-                  {
-                    "credentialDefinitionId": "$T-TRAINING",
-                  },
-                  {
-                    "credentialDefinitionId": "$T-MEMBER"
-                  },
-                ]
-              }
-            }
-          };
-
-      //Funktioniert nicht (Proof Request lädt endlos)
-      const demoConfig10 =
-          {
-            "description": "please provide the following credentials:  ( T-TRAINING ODER T-MEMBER ) UND ( T-TRAINING.Vorname=Max ODER T-MEMBER.Vorname=Anna )",
-            "requestedAttributes": {
-              "attribute1": {
-                "name": "first_name",
-                "restrictions": [
-                  {
-                    "credentialDefinitionId": "$T-MEMBER",
-                    "attributeValue": {
-                      "name": "first_name",
-                      "value": "Anna ",
-                    }
-                  },
-                ]
-              }
-            }
-          }
-
-      const demoConfig11 =
-          {
-            "description": "please provide the following credentials:  ( T-TRAINING ODER T-MEMBER ) UND ( T-TRAINING.Vorname=Max ODER T-MEMBER.Vorname=Anna )",
-            "requestedAttributes": {
-              "attribute1": {
-                "name": "first_name",
-                "restrictions": [
-                  {
-                    "attributeValue": {
-                      "name": "first_name",
-                      "value": "Anna ",
-                    }
-                  }
-                ]
-              }
-            }
-          }
-
 
       const demoDoor = {
         "doorName": "T.103",
-        "config": JSON.stringify(demoConfig11)
+        "config": JSON.stringify(demoConfig)
       }
 
       const demoDoor2 = {
