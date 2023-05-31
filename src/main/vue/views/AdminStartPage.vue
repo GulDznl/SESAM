@@ -4,11 +4,31 @@
 
     <div style="display: flex; justify-content: center; align-items: flex-start; height: 100vh;">
       <div style="text-align: center;">
-        <q-card style="width: 97vw">
-          <q-card-section>
-            {{ adminStartPageStore.todos.length }}
+        <q-card
+            style="width: 97vw"
+            v-if="! adminStartPageStore.todoListActive()">
+          <q-card-section
+              style="text-align: left"
+              v-if="adminStartPageStore.todos.length > 0">
+            <q-icon name="notification_important" size="25px"/>
+            {{ "Sie haben "+adminStartPageStore.todos.length + " ToDos"}}
+            <q-card-actions>
+              <q-btn flat label="Anzeigen" @click="adminStartPageStore.showTodoList" />
+            </q-card-actions>
+          </q-card-section>
+          <q-card-section
+              style="text-align: left"
+              v-else>
+            <q-icon name="check_circle_outline" size="25px" color="green"/> Sie sind auf dem neuesten Stand
           </q-card-section>
         </q-card>
+
+        <q-card v-else>
+          <q-card-section>
+            (Todo Liste)
+          </q-card-section>
+        </q-card>
+
       </div>
     </div>
 

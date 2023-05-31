@@ -8,6 +8,7 @@ import axios from "axios";
 export const useAdminStartPageStore = defineStore('adminStartPage', () => {
     const todos = ref([])
     let selectedTodo = ref(null)
+    let showTodos = ref(false)
 
     function addTodo(todo) {
         const newId = todos.value.length + 1
@@ -29,6 +30,14 @@ export const useAdminStartPageStore = defineStore('adminStartPage', () => {
                 reject()
             })
         })
+    }
+
+    function showTodoList() {
+        showTodos.value = true
+    }
+
+    function todoListActive() {
+        return showTodos.value
     }
 
     function printTodos() {
@@ -84,6 +93,8 @@ export const useAdminStartPageStore = defineStore('adminStartPage', () => {
         addTodo,
         requestTodos,
         selectedTodo,
+        showTodoList,
+        todoListActive,
         getTodoById,
         todoClickedHandler,
         sortTodos,
