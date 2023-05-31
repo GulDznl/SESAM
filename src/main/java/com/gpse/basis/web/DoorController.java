@@ -33,9 +33,7 @@ public class DoorController {
         String[] configs = trimConfig(config);
         ArrayList<String> attributes = tokenize(configs[0]);
         ArrayList<String> predicates = tokenize(configs[1]);
-        //ArrayList<String> rearrangedAttributes = rearrangeTokens(attributes);
-        //ArrayList<String> rearrangedPredicates = rearrangeTokens(predicates);
-        String processedConfig = buildConfig(readableConfigs, attributes, predicates);  //String processedConfig = buildConfig(readableConfigs, rearrangedAttributes, rearrangedPredicates);
+        String processedConfig = buildConfig(readableConfigs, attributes, predicates);
         System.out.println("Fertige config: " + processedConfig);
         RestDoorController restDoorController = new RestDoorController();
         restDoorController.addDoor(doorName, processedConfig);
@@ -98,118 +96,6 @@ public class DoorController {
             System.out.println(tokens.get(k));
         }
         return tokens;
-    }
-
-    private ArrayList<String> rearrangeTokens(ArrayList<String> tokens) {
-
-        while (tokens.contains("UND")) {
-            int l = 0;
-            while (l < tokens.size()) {
-                if (tokens.get(l).equals("UND")) {
-                    String expressionOne = tokens.get(l-1);
-                    String expressionTwo = tokens.get(l+1);
-                    String newToken;
-                    tokens.remove(l+1);
-                    tokens.remove(l);
-                    tokens.remove(l-1);
-                    if ((expressionOne.contains(" UND ") || expressionOne.contains(" ODER "))
-                    && (expressionTwo.contains(" UND ") || expressionTwo.contains(" ODER "))) {
-                        newToken = mergeTokens(expressionOne, expressionTwo, true);
-                    } else if (expressionOne.contains(" UND ") || expressionOne.contains(" ODER ")) {
-                        newToken = mergeTokens(expressionOne, expressionTwo, false);
-                    } else if (expressionTwo.contains(" UND ") || expressionTwo.contains(" ODER ")) {
-                        newToken = mergeTokens(expressionTwo, expressionOne, false);
-                    } else {
-                        newToken = expressionOne + " UND " + expressionTwo;
-                    }
-                    if (newToken.contains("ODER")) {    //Um die Priorität von UND gegenüber ODER zu gewährleisten, wird das Token an den ODERs aufgeteilt
-                        ArrayList<String> newTokens = new ArrayList<String>();
-                        String[] blocks = newToken.split(" ODER ");
-                        newTokens.add(blocks[0]);
-                        for (int i = 1; i < blocks.length; i++) {
-                            newTokens.add("ODER");
-                            newTokens.add(blocks[i]);
-                        }
-                        tokens.addAll(l-1, newTokens);
-                    } else {
-                        tokens.add(l-1, newToken);
-                    }
-                }
-                l++;
-            }
-        }
-
-        System.out.println("Tokens nach zweitem Schritt:");
-        for (int k = 0; k < tokens.size(); k++) {
-            System.out.println(tokens.get(k));
-        }
-
-        /**
-         * while (tokens.contains("ODER")) {
-         *             int l = 0;
-         *             while (l < tokens.size()) {
-         *                 if (tokens.get(l).equals("ODER")) {
-         *                     System.out.println("Ausgabe der Liste in Schleife zum reduzieren der ODER:");
-         *                     for (int f = 0; f < tokens.size(); f++) {
-         *                         System.out.println(tokens.get(f));
-         *                     }
-         *                     String expressionOne = tokens.get(l-1);
-         *                     String expressionTwo = tokens.get(l+1);
-         *                     String newToken;
-         *                     tokens.remove(l+1);
-         *                     tokens.remove(l);
-         *                     tokens.remove(l-1);
-         *                     newToken = expressionOne + " ODER " + expressionTwo;
-         *                     tokens.add(l-1, newToken);
-         *                 }
-         *                 l++;
-         *             }
-         *         }
-         */
-
-        System.out.println("Tokens nach drittem Schritt, mit Tokenanzahl " + tokens.size() + " : ");
-        for (int k = 0; k < tokens.size(); k++) {
-            System.out.println(tokens.get(k));
-        }
-
-        return tokens;
-    }
-
-    /**
-     * Fügt zwei verundete Tokens zu einem zusammen, mindestens das erste Token ist eine Verknüpfung mehrerer Tokens.
-     * @param expressionOne das Token mit der aufzulösenden Klammer.
-     * @param expressionTwo potentiell ein Token mit Klammer, aber nicht zwangsläufig.
-     * @param bothParenthesis gibt an, ob beide Token geklammert sind
-     * @return das neu zusammengesetzte Token.
-     */
-    private String mergeTokens(String expressionOne, String expressionTwo, boolean bothParenthesis) {
-        String newToken;
-        if (bothParenthesis) {
-            if (expressionOne.contains("UND") && expressionTwo.contains("UND")) {
-                newToken = expressionOne + " UND " + expressionTwo;
-            } else if (expressionOne.contains("ODER") && expressionTwo.contains("UND")) {
-                String[] partsOne = expressionOne.split(" ODER ");
-                newToken = partsOne[0] + " UND " + expressionTwo + " ODER " + partsOne[1] + " UND " + expressionTwo;
-            } else if (expressionOne.contains("UND") && expressionTwo.contains("ODER")) {
-                String[] partsTwo = expressionTwo.split(" ODER ");
-                newToken = partsTwo[0] + " UND " + expressionOne + " ODER " + partsTwo[1] + " UND " + expressionOne;
-            } else {
-                String[] partsOne = expressionOne.split(" ODER ");
-                String[] partsTwo = expressionTwo.split(" ODER ");
-                System.out.println("Debug: " + partsOne[0] + " " + partsOne[1] + " " + partsTwo[0] + " " + partsTwo[1]);
-                newToken = partsOne[0] + " UND " + partsTwo[0] + " ODER " + partsOne[1] + " UND " + partsTwo[0] + " ODER "
-                        + partsOne[0] + " UND " + partsTwo[1] + " ODER " + partsOne[1] + " UND " + partsTwo[1];
-            }
-        } else {
-            if (expressionOne.contains("UND")) {
-                newToken = expressionOne + " UND " + expressionTwo;
-            } else {
-                String[] partsOne = expressionOne.split(" ODER ");
-                newToken = partsOne[0] + " UND " + expressionTwo + " ODER " + partsOne[1] + " UND " + expressionTwo;
-            }
-        }
-
-        return newToken;
     }
 
     private String buildConfig(String[] descriptions, ArrayList<String> attributes, ArrayList<String> predicates) {
@@ -312,33 +198,6 @@ public class DoorController {
         }
         for (int i = 0; i < atomicAttributes.length; i++) {
             processedAttributeFilter = processedAttributeFilter.concat("{");
-
-            /**
-            //-----------------------------------------------------------------------------------------------------------
-            if (atomicAttributes[i].contains("=")) {
-                int k = atomicAttributes[i].indexOf(".");
-                int l = atomicAttributes[i].indexOf("=");
-                String attributeName = atomicAttributes[i].substring(k+1,l);
-                String attributeValue = atomicAttributes[i].substring(l+1);
-                processedAttributeFilter = processedAttributeFilter.concat("\"attributeValue\": {\"name\": \"");
-                processedAttributeFilter = processedAttributeFilter.concat(attributeName);
-                processedAttributeFilter = processedAttributeFilter.concat("\",\"value\": \"");
-                processedAttributeFilter = processedAttributeFilter.concat(attributeValue);
-                processedAttributeFilter = processedAttributeFilter.concat("\"}");
-            } else {
-                processedAttributeFilter = processedAttributeFilter.concat("\"credentialDefinitionId\": \"$");
-                processedAttributeFilter = processedAttributeFilter.concat(atomicAttributes[i]);
-                processedAttributeFilter = processedAttributeFilter.concat("\"");
-            }
-            if (i+1 != atomicAttributes.length) {
-                processedAttributeFilter = processedAttributeFilter.concat("},");
-            } else {
-                processedAttributeFilter = processedAttributeFilter.concat("}");
-            }
-            //-----------------------------------------------------------------------------------------------------------
-            **/
-
-
             int k = atomicAttributes[i].indexOf(".");
             int l = atomicAttributes[i].indexOf("=");
             String attributeName = atomicAttributes[i].substring(k+1,l);
