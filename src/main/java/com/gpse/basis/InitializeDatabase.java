@@ -14,6 +14,7 @@ import com.gpse.basis.domain.Credentials.Credential;
 import com.gpse.basis.domain.Credentials.CredentialAttribute;
 import com.gpse.basis.domain.Credentials.CredentialAttributeService;
 import com.gpse.basis.domain.Credentials.CredentialService;
+import com.gpse.basis.domain.Door.DoorService;
 import com.gpse.basis.domain.Room.RoomService;
 import com.gpse.basis.domain.Users.Users;
 import com.gpse.basis.domain.Users.UsersService;
@@ -24,6 +25,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Optional;
 import java.util.List;
 
@@ -36,6 +38,8 @@ public class InitializeDatabase implements InitializingBean {
     private final BuildingService buildingService;
 
     private final FloorService floorService;
+
+    private final DoorService doorService;
 
     private final CredentialSchemeService credentialSchemeService;
     private final CredentialMappingService credentialMappingService;
@@ -51,12 +55,14 @@ public class InitializeDatabase implements InitializingBean {
     public InitializeDatabase(final CredentialService credentialService,final CredentialSchemeService credentialSchemeService,
                               final CredentialSchemeAttributeService credentialSchemeAttributeService, final CredentialMappingService credentialMappingService,
                               final UsersService usersService, final CredentialAttributeService credentialAttributeService, final RoomService roomService,
-                              final BuildingService buildingService, final FloorService floorService) {
+                              final BuildingService buildingService, final FloorService floorService, final DoorService doorService) {
 
         this.credentialService = credentialService;
         this.roomService = roomService;
         this.buildingService = buildingService;
         this.floorService = floorService;
+
+        this.doorService = doorService;
 
         this.credentialSchemeService = credentialSchemeService;
 
@@ -66,6 +72,7 @@ public class InitializeDatabase implements InitializingBean {
         this.credentialMappingService = credentialMappingService;
 
         this.credentialAttributeService = credentialAttributeService;
+
     }
 
     @Override
@@ -118,7 +125,7 @@ public class InitializeDatabase implements InitializingBean {
         credentialAttributes2.add(this.credentialAttributeService.create("expiration_date", null, "LocalDate", "Ablaufdatum"));
 
         credentialService.createNewCredential("T-TRAINING", "Sie müssen ein bestimmtes Training absolviert haben", credentialAttributes2);
-        credentialService.createNewCredential("T-MEMBER", "Sie müssen ein Mitarbeiter der Telekom sein",credentialAttributes);
+        credentialService.createNewCredential("T-MEMBER", "Sie müssen ein Mitarbeiter der Telekom sein", credentialAttributes);
 
         credentialMappingService.createCredentialMap("Brandschutz");
         credentialMappingService.createCredentialMap("Erste Hilfe");
@@ -142,6 +149,7 @@ public class InitializeDatabase implements InitializingBean {
         //credentialService.createCredential(2L,"T-Example", "This credential is another example");
         //credentialService.createCredential(3L,"ExampleTraining", "This is an example training credential");
         //credentialService.createCredential(4L,"U-Member", "This is an U-Member example");
+
         buildingService.createNewBuilding("Citec", "Musterstraße", "Mustermann");
         buildingService.createNewBuilding("Hauptgebäude", "Musterstraße", "Mustermann");
 
@@ -150,24 +158,28 @@ public class InitializeDatabase implements InitializingBean {
         floorService.createNewFloor(1L, buildingService.getBuildingByName("Hauptgebäude").get());
         floorService.createNewFloor(2L, buildingService.getBuildingByName("Hauptgebäude").get());
 
-        roomService.createNewRoom(1L, floorService.getFloorById(1L).get());
-        roomService.createNewRoom(2L, floorService.getFloorById(1L).get());
-        roomService.createNewRoom(3L, floorService.getFloorById(2L).get());
-        roomService.createNewRoom(4L, floorService.getFloorById(2L).get());
+        roomService.createNewRoom("H1", floorService.getFloorById(1L).get());
+        roomService.createNewRoom("H2", floorService.getFloorById(1L).get());
+        roomService.createNewRoom("H3", floorService.getFloorById(2L).get());
+        roomService.createNewRoom("H4", floorService.getFloorById(2L).get());
 
-        roomService.createNewRoom(5L, floorService.getFloorById(3L).get());
-        roomService.createNewRoom(6L, floorService.getFloorById(3L).get());
-        roomService.createNewRoom(7L, floorService.getFloorById(4L).get());
-        roomService.createNewRoom(8L, floorService.getFloorById(4L).get());
+        roomService.createNewRoom("H5", floorService.getFloorById(3L).get());
+        roomService.createNewRoom("H6", floorService.getFloorById(3L).get());
+        roomService.createNewRoom("H7", floorService.getFloorById(4L).get());
+        roomService.createNewRoom("H8", floorService.getFloorById(4L).get());
 
-        roomService.createNewRoom(9L, floorService.getFloorById(1L).get());
-        roomService.createNewRoom(10L, floorService.getFloorById(1L).get());
-        roomService.createNewRoom(11L, floorService.getFloorById(2L).get());
-        roomService.createNewRoom(12L, floorService.getFloorById(2L).get());
+        roomService.createNewRoom("H9", floorService.getFloorById(1L).get());
+        roomService.createNewRoom("H10", floorService.getFloorById(1L).get());
+        roomService.createNewRoom("H11", floorService.getFloorById(2L).get());
+        roomService.createNewRoom("H12", floorService.getFloorById(2L).get());
 
-        roomService.createNewRoom(13L, floorService.getFloorById(3L).get());
-        roomService.createNewRoom(14L, floorService.getFloorById(3L).get());
-        roomService.createNewRoom(15L, floorService.getFloorById(4L).get());
-        roomService.createNewRoom(16L, floorService.getFloorById(4L).get());
+        roomService.createNewRoom("H13", floorService.getFloorById(3L).get());
+        roomService.createNewRoom("H14", floorService.getFloorById(3L).get());
+        roomService.createNewRoom("H15", floorService.getFloorById(4L).get());
+        roomService.createNewRoom("H16", floorService.getFloorById(4L).get());
+
+        List<Credential> list = Arrays.asList(credentialService.getCredentialById(1L).get(), credentialService.getCredentialById(2L).get());
+
+        doorService.createNewDoor("T.100", list);
     }
 }

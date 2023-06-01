@@ -39,10 +39,28 @@ public class UserServiceImpl implements UsersService {
                             final String password, final String email,
                             final int phoneNumber, final boolean isAdmin,
                             final boolean isIssuer, final boolean isEditor,
-                            final String... roles){
+                            final String... roles) {
         final Users user = new Users(username, firstname, lastname, birthday,
                 password, email, phoneNumber, isAdmin, isIssuer, isEditor);
-        for (final String role: roles){
+        for (final String role: roles) {
+            user.addRole(role);
+        }
+        final Users saved = usersRepository.save(user);
+        return saved;
+
+    }
+
+
+    @Override
+    public Users createUserWithLocation(final String username, final String firstname,
+                            final String lastname, final int birthday,
+                            final String password, final String email,
+                            final int phoneNumber, final boolean isAdmin,
+                            final boolean isIssuer, final boolean isEditor,
+                            final String issuerBuilding, final String issuerFloor, final String issuerRoomNumber, String... roles) {
+        final Users user = new Users(username, firstname, lastname, birthday,
+                password, email, phoneNumber, isAdmin, isIssuer, isEditor, issuerBuilding, issuerFloor, issuerRoomNumber);
+        for (final String role: roles) {
             user.addRole(role);
         }
         final Users saved = usersRepository.save(user);

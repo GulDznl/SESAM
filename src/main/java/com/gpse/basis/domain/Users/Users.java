@@ -66,25 +66,28 @@ public class Users implements UserDetails {
     private boolean isIssuer;
 
     @Column
-    private String IssuerRoomNumber;
+    private String issuerRoomNumber;
 
     @Column
-    private String IssuerFloor;
+    private String issuerFloor;
+
+    @Column
+    private String issuerBuilding;
 
     public String getIssuerFloor() {
-        return IssuerFloor;
+        return issuerFloor;
     }
 
     public void setIssuerFloor(String issuerFloor) {
-        IssuerFloor = issuerFloor;
+        this.issuerFloor = issuerFloor;
     }
 
     public String getIssuerRoomNumber() {
-        return IssuerRoomNumber;
+        return issuerRoomNumber;
     }
 
     public void setIssuerRoomNumber(String issuerRoomNumber) {
-        IssuerRoomNumber = issuerRoomNumber;
+        this.issuerRoomNumber = issuerRoomNumber;
     }
 
     public List<String> getRoles() {
@@ -142,6 +145,35 @@ public class Users implements UserDetails {
         this.isAdmin = isAdmin;
         this.isIssuer = isIssuer;
         this.isEditor = isEditor;
+    }
+
+    public Users(final String username,
+                 final String firstname,
+                 final String lastname,
+                 final int birthday,
+                 final String password,
+                 final String email,
+                 final int phoneNumber,
+                 final boolean isAdmin,
+                 final boolean isIssuer,
+                 final boolean isEditor,
+                 final String issuerBuilding,
+                 final String issuerFloor,
+                 final String issuerRoomNumber) {
+
+        this.username = username;
+        this.firstname = firstname;
+        this.lastname = lastname;
+        this.birthday = birthday;
+        this.password = password;
+        this.email = email;
+        this.phoneNumber = phoneNumber;
+        this.isAdmin = isAdmin;
+        this.isIssuer = isIssuer;
+        this.isEditor = isEditor;
+        this.issuerBuilding = issuerBuilding;
+        this.issuerFloor = issuerFloor;
+        this.issuerRoomNumber = issuerRoomNumber;
     }
 
     @Override

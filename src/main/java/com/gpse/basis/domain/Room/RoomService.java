@@ -12,10 +12,10 @@ public interface RoomService {
     List<Room> getRooms();
 
     //Gibt den Raum mit der angegebenen id zurück
-    Optional<Room> getRoomById(Long id);
+    Optional<Room> getRoomByRoomName(String roomName);
 
     //Fügt einen neuen Raum in der Datenbank hinzu
-    Room createNewRoom(Long roomNumber, Floor floor) throws RoomExistException;
+    Room createNewRoom(String roomName, Floor floor) throws RoomExistException;
 
     void updateRoom(Optional<Room> room);
 }
