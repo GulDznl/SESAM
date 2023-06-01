@@ -25,7 +25,7 @@
       <template v-slot:body="props">
         <q-tr :props="props">
           <q-td v-for="col in props.cols" :key="col.name" :props="col.props">
-            {{ props.row[col.name] }}
+            {{ getDisplayText(props.row,col.name) }}
           </q-td>
         </q-tr>
       </template>
@@ -44,6 +44,27 @@ export default {
     onClose: {
       type: Function,
       required: true
+    }
+  },
+  methods: {
+
+    // translation of internal attribute values to user-friendly text
+    getDisplayText(row,col) {g
+      if(col === "type") {
+
+        switch(row[col]) {
+          case 'UnlockUser':
+
+            return "Nutzer-Freischaltung"
+
+          default:
+            return row[col]
+        }
+      }
+      else {
+        return row[col]
+
+      }
     }
   }
 }
