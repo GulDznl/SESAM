@@ -25,7 +25,7 @@
 
         <q-card v-else>
           <q-card-section>
-            <AdminTodoList :todos="adminStartPageStore.todos"/>
+            <AdminTodoList :todos="adminStartPageStore.todos" :on-close="adminStartPageStore.closeTodoList"/>
           </q-card-section>
         </q-card>
 

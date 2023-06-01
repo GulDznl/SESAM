@@ -35,6 +35,9 @@ export const useAdminStartPageStore = defineStore('adminStartPage', () => {
     function showTodoList() {
         showTodos.value = true
     }
+    function closeTodoList() {
+        showTodos.value = false
+    }
 
     function todoListActive() {
         return showTodos.value
@@ -94,6 +97,7 @@ export const useAdminStartPageStore = defineStore('adminStartPage', () => {
         requestTodos,
         selectedTodo,
         showTodoList,
+        closeTodoList,
         todoListActive,
         getTodoById,
         todoClickedHandler,

@@ -1,13 +1,19 @@
 <template>
-  <q-toolbar>
+  <q-toolbar style="width: 97vw">
     <q-toolbar-title>
-      list
+      <q-icon
+          name="close"
+          size="25px"
+          color="red"
+          @click="onClose">
+        <q-tooltip>Schließen</q-tooltip>
+      </q-icon>
     </q-toolbar-title>
   </q-toolbar>
 
   <q-list>
     <q-item v-for="todo in todos" :key="todo.id">
-      <q-item-section>{{ todo.username }}</q-item-section>
+      <q-item-section >{{ todo.username }}</q-item-section>
     </q-item>
   </q-list>
 </template>
@@ -18,6 +24,10 @@ export default {
   props: {
     todos: {
       type: Object,
+      required: true
+    },
+    onClose: {
+      type: Function,
       required: true
     }
   }
