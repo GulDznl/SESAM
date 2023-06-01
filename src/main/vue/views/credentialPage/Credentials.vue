@@ -219,8 +219,8 @@
 </template>
 
 <script>
-import {useCredentialStore} from "../stores/credentials";
-import {useCredentialMappingStore} from "../stores/credentialMappings";
+import {useCredentialStore} from "../../stores/credentials";
+import {useCredentialMappingStore} from "../../stores/credentialMappings";
 import {useQuasar} from 'quasar'
 import {ref} from "vue";
 
