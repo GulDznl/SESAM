@@ -1,4 +1,6 @@
 <template>
+
+
   <div>
     <h6>Admin-Dashboard</h6>
 
@@ -13,7 +15,11 @@
             <q-icon name="notification_important" size="25px"/>
             {{ "Sie haben "+adminStartPageStore.todos.length + " ToDos"}}
             <q-card-actions>
-              <q-btn flat label="Anzeigen" @click="adminStartPageStore.showTodoList" />
+              <q-btn
+                  flat
+                  label="Anzeigen"
+                  @click="adminStartPageStore.showTodoList" >
+              </q-btn>
             </q-card-actions>
           </q-card-section>
           <q-card-section
@@ -23,10 +29,8 @@
           </q-card-section>
         </q-card>
 
-        <q-card v-else>
-          <q-card-section>
+        <q-card style="width: 97vw;" v-else>
             <AdminTodoList :todos="adminStartPageStore.todos" :on-close="adminStartPageStore.closeTodoList"/>
-          </q-card-section>
         </q-card>
 
       </div>

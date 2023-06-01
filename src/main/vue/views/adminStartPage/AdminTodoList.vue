@@ -1,21 +1,24 @@
 <template>
-  <q-toolbar style="width: 97vw">
-    <q-toolbar-title>
-      <q-icon
-          name="close"
-          size="25px"
-          color="red"
-          @click="onClose">
-        <q-tooltip>Schließen</q-tooltip>
-      </q-icon>
-    </q-toolbar-title>
-  </q-toolbar>
+  <div>
+    <q-toolbar class="toolbar"            align="left"
+    >
+      <q-toolbar-title >
+        <q-icon
+            name="close"
+            size="25px"
+            color="red"
+            @click="onClose">
+          <q-tooltip>Schließen</q-tooltip>
+          </q-icon>
+      </q-toolbar-title>
+    </q-toolbar>
 
-  <q-list>
-    <q-item v-for="todo in todos" :key="todo.id">
-      <q-item-section >{{ todo.username }}</q-item-section>
-    </q-item>
-  </q-list>
+    <q-list>
+      <q-item v-for="todo in todos" :key="todo.id">
+        <q-item-section >{{ todo.username }}</q-item-section>
+      </q-item>
+    </q-list>
+  </div>
 </template>
 
 <script>
@@ -35,5 +38,7 @@ export default {
 </script>
 
 <style scoped>
-
+.toolbar {
+  background-color: lightgray;
+}
 </style>
