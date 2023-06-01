@@ -19,7 +19,8 @@
         row-key="id"
         :columns="[
         { name: 'type', required: true, label: 'Typ', align: 'center', field: 'type', sortable: true },
-        { name: 'username', required: true, label: 'Benutzername', align: 'center', field: 'username', sortable: true },
+        { name: 'description', required: true, label: 'Beschreibung', align: 'center', field: 'description', sortable: true },
+
       ]"
     >
       <template v-slot:body="props">

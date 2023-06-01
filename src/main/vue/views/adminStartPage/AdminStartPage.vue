@@ -55,7 +55,8 @@ export default {
     const adminStartPageStore = useAdminStartPageStore()
     adminStartPageStore.requestTodos()
     return {adminStartPageStore}
-  }
+  },
+
 }
 </script>
 

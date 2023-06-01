@@ -22,6 +22,7 @@ export const useAdminStartPageStore = defineStore('adminStartPage', () => {
             api.todo.list().then(res => {
                 todos.value = res.data
 
+                processTodos()
                 sortTodos()
 
                 resolve()
@@ -31,6 +32,8 @@ export const useAdminStartPageStore = defineStore('adminStartPage', () => {
             })
         })
     }
+
+
 
     function showTodoList() {
         showTodos.value = true
@@ -60,6 +63,54 @@ export const useAdminStartPageStore = defineStore('adminStartPage', () => {
         // TODO sort for time/date
 
     }
+
+    function processTodos() {
+
+        for(let i = 0; i < todos.value.length; i++) {
+            if(todos.value[i].type === 'UnlockUser')
+            {
+                loadUserData(todos.value[i].username).then(res =>{
+                    todos.value[i]['description'] = generateUnlockUserTodoDescription(res)
+                })
+
+            }
+        }
+
+
+    }
+
+    // load user data from API
+    async function loadUserData(username) {
+
+        try{
+            const res = await axios.get('/api/users/'+username)
+            return res.data
+        }
+        catch (e) {
+
+        }
+
+    }
+
+    // generate a description for an unlockUser to-do item
+    function generateUnlockUserTodoDescription(userData) {
+        let requestedRolesString = ""
+        if(userData.issuer) {
+            requestedRolesString = requestedRolesString + " " + "Herausgeber"
+        }
+        if(userData.editor) {
+            requestedRolesString = requestedRolesString + ", " + "Bearbeiter"
+        }
+        if(userData.admin) {
+            requestedRolesString = requestedRolesString + ", " + "Administrator"
+        }
+        if(! (userData.issuer || userData.admin || userData.editor)) {
+            requestedRolesString = " keine"
+        }
+
+        return userData.firstname + " " +userData.lastname + " " + userData.email + " - Angefragte Rollen: " + requestedRolesString
+    }
+
 
 
 
@@ -96,6 +147,7 @@ export const useAdminStartPageStore = defineStore('adminStartPage', () => {
         addTodo,
         requestTodos,
         selectedTodo,
+        processTodos,
         showTodoList,
         closeTodoList,
         todoListActive,
