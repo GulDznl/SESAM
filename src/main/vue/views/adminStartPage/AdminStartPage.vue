@@ -25,7 +25,7 @@
 
         <q-card v-else>
           <q-card-section>
-            (Todo Liste)
+            <AdminTodoList :todos="adminStartPageStore.todos"/>
           </q-card-section>
         </q-card>
 
@@ -39,11 +39,14 @@
 import { useQuasar } from 'quasar'
 
 import {ref} from "vue";
-import {useAdminStartPageStore} from "../stores/adminStartPage";
+import {useAdminStartPageStore} from "../../stores/adminStartPage";
+import AdminTodoList from "./AdminTodoList.vue";
 
 export default {
   name: "AdminStartPage",
-
+  components: {
+    AdminTodoList
+  },
   setup() {
     const adminStartPageStore = useAdminStartPageStore()
     adminStartPageStore.requestTodos()

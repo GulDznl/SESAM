@@ -42,7 +42,7 @@ import {ref} from "vue";
 import {useUserStore} from "@/main/vue/stores/users";
 import {useRouter} from "vue-router";
 import router from "@/main/vue/router";
-import adminStartPage from "./AdminStartPage.vue";
+import adminStartPage from "./adminStartPage/AdminStartPage.vue";
 export default {
   name: "Start",
   components: {
