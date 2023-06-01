@@ -56,7 +56,7 @@
                                       </div>
                                       <div style="text-align: right; display: flex" v-on:click.stop>
                                           <q-btn
-                                                  @click=""
+                                                  @click="editDoor(door['doorName'])"
                                                   round color="primary"
                                                   style="margin-left: 5px"
                                                   icon="edit">
@@ -200,7 +200,7 @@
 
       <!-- Ansicht zum hinzufügen einer Tür in der Listenansicht -->
       <div class="col" v-else-if="view === 'door'">
-        <q-input v-if="!addPredicates" v-model="doorIdentifier" style="width: 25vw" label="Türbezeichner" />
+        <q-input v-if="!addPredicates" v-model="doorIdentifier" style="width: 25vw" label="Türbezeichner" :readonly="this.doorIdentifierProvided"/>
         <div v-if="addPredicates">
           Erforderliche Credential Prädikate wählen:
         </div>
@@ -398,6 +398,7 @@ export default {
       emptyPredicates: true,
       configInputMade: false,
       blockEnded: true,
+      doorIdentifierProvided: false,
       configInputIndex: -1,
       doorIdentifier: '',
       roomName: '',
@@ -558,6 +559,10 @@ export default {
     },
     cancelAddDoor() {
       this.resetAddDoor();
+      if (this.doorIdentifierProvided) {
+        this.doorIdentifierProvided = false;
+        this.goBackToDetails();
+      }
       this.enableStandardView();
     },
     resetAddCredentialAttribute() {
@@ -567,6 +572,15 @@ export default {
     cancelAddCredentialAttribute() {
       this.resetAddCredentialAttribute();
       this.view = "door";
+    },
+    editDoor(doorIdentifier) {
+      this.detailPopup = false;
+      this.doorIdentifierProvided = true;
+      this.doorIdentifier = doorIdentifier;
+      this.enableDoorView();
+    },
+    goBackToDetails() {
+      this.detailPopup = true;
     },
     async saveDoor() {
       //Demo config funktioniert (ist Beispiel von T.100)
@@ -605,6 +619,10 @@ export default {
         body: JSON.stringify(demoDoor2)
       });
       this.resetAddDoor();
+      if (this.doorIdentifierProvided) {
+        this.doorIdentifierProvided = false;
+        this.goBackToDetails();
+      }
       this.enableStandardView();
       await this.syncDoors()
     },
