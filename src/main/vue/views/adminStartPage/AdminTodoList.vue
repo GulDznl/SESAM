@@ -49,7 +49,7 @@ export default {
   methods: {
 
     // translation of internal attribute values to user-friendly text
-    getDisplayText(row,col) {g
+    getDisplayText(row,col) {
       if(col === "type") {
 
         switch(row[col]) {
