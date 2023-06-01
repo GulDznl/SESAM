@@ -85,8 +85,9 @@ export const useCredentialStore = defineStore('credentials', () => {
 
     function getIssuerPermissions() {
 
+
         // TODO dummy function, replace with backend request
-        const ids = []
+        let ids = []
 
         const $q = useQuasar()
         axios.get('api/users/getCredentials').then(res =>{
@@ -98,6 +99,7 @@ export const useCredentialStore = defineStore('credentials', () => {
                 caption: 'CredentialIDs konnten nicht geladen werden'
             })
         })
+
 
 
         return ids;

@@ -106,7 +106,7 @@ public class UsersController {
      * @return a List of Credential IDs that the User is allowed to issue
      */
     @GetMapping("/users/getCredentials")
-    @Secured("Issuer")
+    @Secured("ISSUER")
     public List<Long> getCredentialIds(Principal principal){
         Users user = (Users) ((UsernamePasswordAuthenticationToken) principal).getPrincipal();
         List<Credential> credentials = credentialService.getCredentialList();

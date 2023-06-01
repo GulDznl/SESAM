@@ -12,7 +12,7 @@ public class UserServiceImpl implements UsersService {
     private final UsersRepository usersRepository;
 
     @Autowired
-    public UserServiceImpl (final UsersRepository usersRepository){
+    public UserServiceImpl(final UsersRepository usersRepository) {
         this.usersRepository = usersRepository;
     }
 
@@ -39,10 +39,13 @@ public class UserServiceImpl implements UsersService {
                             final String password, final String email,
                             final int phoneNumber, final boolean isAdmin,
                             final boolean isIssuer, final boolean isEditor,
-                            final String... roles){
+                            final String... roles) {
         final Users user = new Users(username, firstname, lastname, birthday,
                 password, email, phoneNumber, isAdmin, isIssuer, isEditor);
-        for (final String role: roles){
+        BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+        final String encodedPassword = passwordEncoder.encode(user.getPassword());
+        user.setPassword(encodedPassword);
+        for (final String role : roles) {
             user.addRole(role);
         }
         final Users saved = usersRepository.save(user);
@@ -60,12 +63,14 @@ public class UserServiceImpl implements UsersService {
             throw new UsersNotFoundException("Could not find any customer with the email " + email);
         }
     }
+
     @Override
     public Users getByResetPasswordToken(String token) {
         return usersRepository.findByResetPasswordToken(token);
     }
+
     @Override
-        public void updatePassword(Users users, String newPassword) {
+    public void updatePassword(Users users, String newPassword) {
         BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
         String encodedPassword = passwordEncoder.encode(newPassword);
         users.setPassword(encodedPassword);

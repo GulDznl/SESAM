@@ -45,4 +45,16 @@ public class CredentialServiceImpl implements CredentialService {
         return saved;
 
     }
+
+    @Override
+    public Credential addIssuer(final Credential credential, final Users user){
+        credential.addIssuer(user);
+        return credentialRepository.save(credential);
+    }
+
+    @Override
+    public Credential addIssuerList(final Credential credential, final List<Users> users){
+        credential.setIssuers(users);
+        return credentialRepository.save(credential);
+    }
 }

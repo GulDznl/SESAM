@@ -117,11 +117,13 @@ public class InitializeDatabase implements InitializingBean {
 
         credentialAttributes2.add(this.credentialAttributeService.create("expiration_date", null, "LocalDate", "Ablaufdatum"));
 
-        credentialService.createNewCredential("T-TRAINING", "Sie müssen ein bestimmtes Training absolviert haben", credentialAttributes2);
-        credentialService.createNewCredential("T-MEMBER", "Sie müssen ein Mitarbeiter der Telekom sein",credentialAttributes);
+
+        Credential tTraining = credentialService.createNewCredential("T-TRAINING", "Sie müssen ein bestimmtes Training absolviert haben", credentialAttributes2);
+        Credential tMember = credentialService.createNewCredential("T-MEMBER", "Sie müssen ein Mitarbeiter der Telekom sein",credentialAttributes);
 
         credentialMappingService.createCredentialMap("Brandschutz");
         credentialMappingService.createCredentialMap("Erste Hilfe");
+
 
 
             final Users user = usersService.createUser("user",
@@ -138,7 +140,8 @@ public class InitializeDatabase implements InitializingBean {
                     "ISSUER",
                     "EDITOR"
                     );
-            usersService.createUser(user);
+
+            credentialService.addIssuer(tTraining, user);
 
             /**
         //credentialService.createCredential(1L,"U-Example", "This credential is an example");
