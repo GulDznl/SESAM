@@ -13,11 +13,23 @@
       </q-toolbar-title>
     </q-toolbar>
 
-    <q-list>
-      <q-item v-for="todo in todos" :key="todo.id">
-        <q-item-section >{{ todo.username }}</q-item-section>
-      </q-item>
-    </q-list>
+    <q-table
+        class="table"
+        :rows="todos"
+        row-key="id"
+        :columns="[
+        { name: 'type', required: true, label: 'Typ', align: 'center', field: 'type', sortable: true },
+        { name: 'username', required: true, label: 'Benutzername', align: 'center', field: 'username', sortable: true },
+      ]"
+    >
+      <template v-slot:body="props">
+        <q-tr :props="props">
+          <q-td v-for="col in props.cols" :key="col.name" :props="col.props">
+            {{ props.row[col.name] }}
+          </q-td>
+        </q-tr>
+      </template>
+    </q-table>
   </div>
 </template>
 
@@ -26,7 +38,7 @@ export default {
   name: "AdminTodoList",
   props: {
     todos: {
-      type: Object,
+      type: Array,
       required: true
     },
     onClose: {
@@ -35,6 +47,7 @@ export default {
     }
   }
 }
+
 </script>
 
 <style scoped>
