@@ -257,10 +257,12 @@
           <div v-if="attribute.dataType === 'LocalDate' && this.addPredicates">
             Festlegen, dass
             <label :for="attribute">{{attribute.clientRepresentation}}</label>
-            <q-select v-model="selectedPredicate" :options="predicates" style="width: 80px" />
-            <q-select v-model="dateType" :options=dateTypes @update:model-value="updateDateType(index)"/>
-            <input v-if="dateType === 'Bestimmtes Datum'" v-model="inputData[index]" type="date" :disabled="isInputDisabled(index) || (currentAttribute.length !== 0 && attribute.clientRepresentation !== currentAttribute)"/>
-            <input v-if="dateType === 'Aktueller_Tag'" v-model="inputData[index]" type="text" readonly/>
+            <q-select v-model="selectedPredicate" :options="predicates" style="width: 80px" :readonly="currentAttribute.length !== 0"/>
+            <q-select v-model="dateType" :options=dateTypes @update:model-value="updateDateType(index)" :readonly="currentAttribute.length !== 0"/>
+            <!-- <input v-if="dateType === 'Bestimmtes_Datum'" v-model="inputData[index]" type="date" :disabled="isInputDisabled(index) || (currentAttribute.length !== 0 && attribute.clientRepresentation !== currentAttribute)"/> -->
+            <!-- <input v-if="dateType === 'Aktueller_Tag'" v-model="inputData[index]" type="text" readonly/> -->
+            <q-btn @click="updateDateType(index)" label="Übernehmen" :disabled="currentAttribute.length !== 0 && attribute.clientRepresentation !== currentAttribute"/>
+            <input v-model="inputData[index]" type="text" readonly/>
           </div>
           <div v-else-if="attribute.dataType != 'LocalDate' && !this.addPredicates">
             Festlegen, dass
@@ -269,9 +271,9 @@
             <input :id="attribute.id" v-model="inputData[index]" type="text" :disabled="isInputDisabled(index) || (currentAttribute.length !== 0 && attribute.clientRepresentation !== currentAttribute)"/>
           </div>
         </div>
-          <label>Bei keiner Auswahl wird nur geprüft, ob das Credential vorhanden ist</label>
         <div>
           <q-btn @click="addCredentialAttribute" label="Hinzufügen" :disabled="!inputMade"/>
+          <q-btn @click="cancelAddCredentialAttribute" label="Abbrechen"/>
         </div>
       </div>
 
@@ -355,8 +357,8 @@ export default {
       selectedCredentialAttribute: "",
       selectedPredicate: ">=",
       inputData: [],
-      dateType: "Bestimmtes Datum",
-      dateTypes: ["Bestimmtes Datum", "Aktueller_Tag"],
+      dateType: "",
+      dateTypes: ["", "Aktueller_Tag"],
       predicates: ['>', '>=', '<', '<='],
       currentAttribute: '',
       newRoomFloor: "",
@@ -422,6 +424,8 @@ export default {
       this.hiddenConfiguration = "Attribute: (" + this.hiddenConfiguration + ") UND Prädikate:";
       this.connectionLast = true;
       this.credentialLast = false;
+      this.blockEnded = true;
+      this.currentAttribute = "";
     },
     enableDoorView() {
       this.view = 'door';
@@ -482,12 +486,11 @@ export default {
       if (this.dateType === 'Aktueller_Tag') {
         this.inputData = [];
         this.inputData[index] = 'Aktueller_Tag';
-      } else if (this.dateType === 'Bestimmtes Datum') {
+      } else if (this.dateType === 'Bestimmtes_Datum') {
+        this.inputData = [];
+      } else if (this.dateType === '') {
         this.inputData = [];
       }
-    },
-    credentialAttributeSelected() {
-
     },
     addAnd() {
       this.configuration = this.configuration + ' UND';
@@ -517,10 +520,27 @@ export default {
       this.addPredicates=false;
       this.emptyPredicates=true;
       this.emptyAttributes=true;
+      this.selectedCredential="";
+      this.selectedCredentialAttribute="";
+      this.selectedPredicate=">=";
+      this.inputData=[];
+      this.dateType="";
+      this.currentAttribute='';
+      this.configInputMade=false;
+      this.blockEnded=true;
+      this.configInputIndex=-1;
     },
     cancelAddDoor() {
       this.resetAddDoor();
       this.enableStandardView();
+    },
+    resetAddCredentialAttribute() {
+      this.selectedCredential="";
+      this.inputData=[];
+    },
+    cancelAddCredentialAttribute() {
+      this.resetAddCredentialAttribute();
+      this.view = "door";
     },
     async saveDoor() {
       //Demo config funktioniert (ist Beispiel von T.100)
