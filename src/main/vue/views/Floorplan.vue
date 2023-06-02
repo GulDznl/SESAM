@@ -354,7 +354,6 @@ async function syncBuildings() {
         buildings.push(buildingResponse.data[i])
     }
     this.buildings = buildings
-    console.log(this.buildings)
 }
 
 export default {
@@ -624,33 +623,42 @@ export default {
       const demoDoor2 = {
         "doorName": this.doorIdentifier,
         "config": this.configuration + '|' + this.hiddenConfiguration,
-        "credentialList": []
+        "credentialList": this.credentialList
       }
-        console.log("DEBUG")
-      try {
           const response = await fetch('/api/addDoor', {
               method: 'POST',
               headers: {'Content-Type': 'application/json'},
               body: JSON.stringify(demoDoor2)
           });
-          this.resetAddDoor();
-          console.log("DEBUG2")
-          if (this.doorIdentifierProvided) {
-              this.doorIdentifierProvided = false;
-              this.goBackToDetails();
-          }
-          console.log("DEBUG3")
-          this.enableStandardView();
-          console.log("DEBUG4")
-          this.selectedDoor["credentialList"] = this.credentialList
-          api.floorplan.updateDoor(this.selectedDoor)
-          console.log("DEBUG5")
-          this.selectedDoor = ""
-          this.credentialList = []
-          await this.syncDoors()
-          console.log("DEBUG6")
-      }
-      catch (e) {
+        if (response.status !== 403) {
+            this.resetAddDoor();
+            if (this.doorIdentifierProvided) {
+                this.doorIdentifierProvided = false;
+                this.goBackToDetails();
+            }
+            this.enableStandardView();
+            // um es der liste von Optionen hinzuzufügen
+            const newDoor = {
+                "doorName" : this.doorIdentifier,
+                "credentialList" : this.credentialList,
+                "used" : false
+            }
+            this.doors.push(newDoor)
+
+            //WEnn eine tür bearbeitet wird !!!!!!!!!!!!
+
+            //this.selectedDoor["credentialList"] = this.credentialList
+
+            //api.floorplan.updateDoor(this.selectedDoor)
+
+            // !!!!!!!!!!!!!!
+
+
+            //this.selectedDoor = ""
+            //this.credentialList = []
+            await this.syncDoors()
+        }
+        else {
           this.$q.notify({
               position: "center",
               color: 'red',
@@ -658,13 +666,20 @@ export default {
               icon: 'error',
               message: "Tür " + this.doorIdentifier.toUpperCase() + " existiert bereits."
           })
-      }
+        }
+        this.resetAddDoor();
+        if (this.doorIdentifierProvided) {
+            this.doorIdentifierProvided = false;
+            this.goBackToDetails();
+        }
+        this.enableStandardView();
+        this.selectedDoor = ""
+        this.credentialList = []
     },
     async syncDoors() {
       //const response = await fetch('/api/doors');
       //this.doors = await response.json();
         const response = await api.floorplan.getDoorList()
-        console.log(response)
         this.doors = response["data"]
 
     },
@@ -717,7 +732,6 @@ export default {
             }
             room["doorList"].push(door)
         }
-        console.log(room)
 
         const roomApi = {
             "roomName" : room["name"],
@@ -739,7 +753,6 @@ export default {
     },
       async deleteDoorFromRoom(room, door) {
           this.selectedRoom["doorList"] = room["doorList"].filter(x => x.doorName !== door["doorName"])
-          console.log(room)
           const roomApi = {
               "roomName" : room["name"],
               "deletedDoor" : door

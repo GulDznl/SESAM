@@ -39,7 +39,6 @@ public class DoorController {
     @GetMapping("/doorsDb")
     public List<Door> getDoorsDb() {
         List<Door> doors = doorService.getDoorList();
-        System.out.println(doors);
         return doors;
     }
 
@@ -48,7 +47,6 @@ public class DoorController {
         Door door;
         List<Credential> credentialList = description.getCredentialList();
         String doorName = description.getDoorName();
-        System.out.println(doorName);
         try {
             door = doorService.createNewDoor(doorName.toUpperCase(), credentialList);
         } catch (DoorExistException e) {
@@ -70,7 +68,6 @@ public class DoorController {
         RestDoorController restDoorController = new RestDoorController();
         restDoorController.addDoor(doorName, processedConfig);
         //restDoorController.addDoor(doorName, bothConfigs);    //Nur für testen mit festen configs direkt aus der Vue Datei
-
         return door;
     }
 

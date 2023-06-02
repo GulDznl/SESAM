@@ -29,7 +29,7 @@ public class RestDoorController {
     public String addDoor(String doorName, String config) {
 
          String resultPost = client.post()
-                         .uri("/api/proof/config/" + doorName)
+                         .uri("/api/proof/config/" + doorName.toUpperCase())
                          .contentType(MediaType.APPLICATION_JSON)
                          .accept(MediaType.TEXT_PLAIN)
                          .bodyValue(config)
@@ -41,7 +41,6 @@ public class RestDoorController {
     }
 
     public String getDoorConfig(String doorName) {
-
         String resultGet = client.get()
                 .uri("/api/proof/config/" + doorName)
                 .accept(MediaType.APPLICATION_JSON)
