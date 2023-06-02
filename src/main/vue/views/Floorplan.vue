@@ -1,8 +1,9 @@
 <template>
+  <!-- Ansicht zur Detailansicht eines Raumes -->
+
     <q-dialog persistent square v-model="detailPopup" >
       <q-card>
           <q-toolbar class="bg-primary text-white">
-
               <q-toolbar-title style="text-align: center">
                   Raum: {{selectedRoom.name}}
               </q-toolbar-title>
@@ -44,6 +45,7 @@
                 </q-card-section>
               </q-card-section>
               <q-scroll-area style="height: 30vh; width: auto">
+                  <!-- Türliste -->
                   <q-list v-if="selectedBuilding && selectedFloor">
                       <q-item :key="door" @click="openDoorDetails(door)" clickable v-for="door in selectedRoom['doorList']">
                           <q-card class="full-width">
@@ -83,7 +85,7 @@
           </q-card-section>
       </q-card>
     </q-dialog>
-
+  <!-- Ansicht zur Detailansicht einer Tür -->
     <q-dialog persistent square v-model="showDoorDetails" >
         <q-card style="max-width: 60vh">
             <q-toolbar class="bg-primary text-white">
@@ -95,6 +97,7 @@
             <q-card-section>
                 <q-scroll-area style="height: 30vh; width: 50vh">
                     <q-item style="width: 50vh; font-size: 16px">{{this.selectedDoorConfig["data"]["description"]}}</q-item>
+                    <!-- Credentialliste der Tür -->
                     <q-list v-if="selectedBuilding && selectedFloor">
                           <q-item :key="credential" @click="" clickable v-for="credential in selectedDoor['credentialList']">
                             <q-card>
@@ -409,6 +412,7 @@ export default {
       showDoorDetails: false,
       selectedDoor: "",
       selectedDoorConfig:  [],
+      credentialList: [],
       label: "change Me",
         columns: [ // array of Objects
                    // column Object definition
@@ -505,10 +509,16 @@ export default {
       this.currentAttribute = this.selectedCredential.credentialAttributes[index].clientRepresentation;
       this.configuration = this.configuration + ' ' + added + ' )';
       this.hiddenConfiguration = this.hiddenConfiguration + ' ' + hiddenAdded + ' )';
+      if (!this.credentialList.some(c => c.name === this.selectedCredential.name)) {
+          this.credentialList.push(this.selectedCredential)
+      }
       this.selectedCredential = "";
       this.inputData = [];
       this.toggleLastStatus();
       this.view = "door";
+      console.log(this.credentialList)
+
+
     },
     updateDateType(index) {
       if (this.dateType === 'Aktueller_Tag') {
@@ -565,6 +575,7 @@ export default {
         this.goBackToDetails();
       }
       this.enableStandardView();
+      this.credentialList = [];
     },
     resetAddCredentialAttribute() {
       this.selectedCredential="";
