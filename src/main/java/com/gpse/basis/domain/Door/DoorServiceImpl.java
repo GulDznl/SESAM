@@ -24,7 +24,7 @@ public class DoorServiceImpl implements DoorService {
     }
 
     @Override
-    public Door createNewDoor(String doorName, List<Credential> credentialList) throws RoomExistException {
+    public Door createNewDoor(String doorName, List<Credential> credentialList) throws DoorExistException {
         final Door door = new Door(doorName.toUpperCase(),  credentialList);
         if (doorRepository.findByDoorName(doorName).isPresent()) {
             throw new DoorExistException();

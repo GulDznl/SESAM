@@ -416,6 +416,7 @@ export default {
       selectedDoor: "",
       selectedDoorConfig:  [],
       credentialList: [],
+      $q : useQuasar(),
       label: "change Me",
         columns: [ // array of Objects
                    // column Object definition
@@ -625,24 +626,39 @@ export default {
         "config": this.configuration + '|' + this.hiddenConfiguration,
         "credentialList": []
       }
-
-      const response = await fetch('/api/addDoor', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify(demoDoor2)
-      });
-      this.resetAddDoor();
-      if (this.doorIdentifierProvided) {
-        this.doorIdentifierProvided = false;
-        this.goBackToDetails();
+        console.log("DEBUG")
+      try {
+          const response = await fetch('/api/addDoor', {
+              method: 'POST',
+              headers: {'Content-Type': 'application/json'},
+              body: JSON.stringify(demoDoor2)
+          });
+          this.resetAddDoor();
+          console.log("DEBUG2")
+          if (this.doorIdentifierProvided) {
+              this.doorIdentifierProvided = false;
+              this.goBackToDetails();
+          }
+          console.log("DEBUG3")
+          this.enableStandardView();
+          console.log("DEBUG4")
+          this.selectedDoor["credentialList"] = this.credentialList
+          api.floorplan.updateDoor(this.selectedDoor)
+          console.log("DEBUG5")
+          this.selectedDoor = ""
+          this.credentialList = []
+          await this.syncDoors()
+          console.log("DEBUG6")
       }
-      this.enableStandardView();
-      console.log(this.selectedDoor)
-      this.selectedDoor["credentialList"] = this.credentialList
-      api.floorplan.updateDoor(this.selectedDoor)
-      this.selectedDoor = ""
-      this.credentialList = []
-      await this.syncDoors()
+      catch (e) {
+          this.$q.notify({
+              position: "center",
+              color: 'red',
+              textColor: 'white',
+              icon: 'error',
+              message: "Tür " + this.doorIdentifier.toUpperCase() + " existiert bereits."
+          })
+      }
     },
     async syncDoors() {
       //const response = await fetch('/api/doors');
@@ -672,7 +688,13 @@ export default {
       this.roomName = '';
       this.floorNumber = '';
       } catch {
-          alert("Raum " + this.roomName + " existiert bereits.");
+          this.$q.notify({
+              position: "center",
+              color: 'red',
+              textColor: 'white',
+              icon: 'error',
+              message: "Raum " + this.roomName.toUpperCase() + " existiert bereits."
+          })
       }
     },
     onDiscardRoom() {

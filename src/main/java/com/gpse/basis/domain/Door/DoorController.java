@@ -6,6 +6,7 @@ import com.gpse.basis.domain.Rest.RestDoorController;
 import com.gpse.basis.domain.Room.RoomService;
 import com.gpse.basis.domain.Users.Users;
 import com.gpse.basis.web.DoorExistException;
+import com.gpse.basis.web.RoomExistException;
 import com.gpse.basis.web.cmd.DoorCmd;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -43,9 +44,16 @@ public class DoorController {
     }
 
     @PostMapping("/addDoor")
-    public Door addDoor(@RequestBody DoorCmd description) {
+    public Door addDoor(@RequestBody DoorCmd description) throws DoorExistException {
+        Door door;
         List<Credential> credentialList = description.getCredentialList();
         String doorName = description.getDoorName();
+        System.out.println(doorName);
+        try {
+            door = doorService.createNewDoor(doorName.toUpperCase(), credentialList);
+        } catch (DoorExistException e) {
+            throw e;
+        }
         String bothConfigs = description.getConfig();
         System.out.println("------------Übergebener String: " + bothConfigs);
         String[] configsArray = bothConfigs.split("\\|");
@@ -63,9 +71,10 @@ public class DoorController {
         restDoorController.addDoor(doorName, processedConfig);
         //restDoorController.addDoor(doorName, bothConfigs);    //Nur für testen mit festen configs direkt aus der Vue Datei
 
-        return doorService.createNewDoor(doorName, credentialList);
-
+        return door;
     }
+
+
 
     @PostMapping("/doorConfig")
     public String getDoorConfig(@RequestBody String doorName) {
