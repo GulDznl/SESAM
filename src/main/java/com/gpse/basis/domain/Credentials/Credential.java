@@ -36,6 +36,10 @@ public class Credential {
     @Column
     private String description;
 
+    @OneToMany(cascade = CascadeType.ALL)
+    @JoinColumn(name = "parent_id", referencedColumnName = "id")
+    List<CredentialAttribute> attributes = new ArrayList<>();
+
     @OneToMany
     List<CredentialAttribute> credentialAttributes = new ArrayList<>();
 
