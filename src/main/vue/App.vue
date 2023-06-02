@@ -29,6 +29,7 @@
         <q-route-tab to="/credentialSchemes" label="SCHEMAS"/>
         <q-route-tab to="/publisher" label="Herausgeber-Seite"/>
         <q-route-tab to="/imprint" label="Impressum"/>
+        <q-route-tab to="/room_groups" label="Raumgruppen"/>
       </q-tabs>
     </q-header>
 
@@ -50,14 +51,11 @@
 </template>
 
 <script>
-import {RouterView} from 'vue-router'
 
 import {useQuasar} from "quasar";
-import {ref} from "vue";
 import {useUserStore} from "@/main/vue/stores/users";
 import {useRouter} from "vue-router";
 import axios from "axios";
-import router from "@/main/vue/router";
 export default {
   data() {
     return {

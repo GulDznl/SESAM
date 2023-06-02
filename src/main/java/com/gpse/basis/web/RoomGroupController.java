@@ -29,7 +29,7 @@ public class RoomGroupController {
         return roomGroupService.getAllGroups();
     }
 
-    @GetMapping("/mappings/{id:\\d+}")
+    @GetMapping("/groups/{id:\\d+}")
     public List<Room> showRoomList(@PathVariable("id") final Long id) {
         if (roomGroupService.getGroupById(id).isPresent()) {
             return roomGroupService.getGroupById(id).get().getRoomList();
@@ -44,7 +44,7 @@ public class RoomGroupController {
 
     }
 
-    @PutMapping("/mappings/{id:\\d+}")
+    @PutMapping("/groups/{id:\\d+}")
     public RoomGroup updateRoomList(@PathVariable("id") String id, @RequestBody ArrayList<Long> newRoomIDs) {
 
         int length = newRoomIDs.size();

@@ -170,6 +170,11 @@
                 @click="enableRoomView"
             />
             <q-btn v-else label="Raum hinzufügen" />
+            <!-- TODO: Buttons nur für eingeloggte Bearbeiter sichtbar machen -->
+            <q-btn
+                label="Gruppierungen bearbeiten"
+                @click="openRoomgroupPage"
+            />
           </div>
         </div>
 
@@ -309,8 +314,9 @@
 <script>
 import {useCredentialStore} from "../stores/credentials";
 import { useQuasar } from 'quasar'
+import {useRouter} from 'vue-router'
 import api from "@/main/vue/api";
-import {ref} from "vue";
+
 
 async function syncBuildings() {
     const buildings = []
@@ -335,10 +341,11 @@ export default {
   },
   setup() {
     const $q = useQuasar();
+    const router = useRouter();
     const credentialStore = useCredentialStore()
     credentialStore.requestCredentials()
 
-    return {credentialStore}
+    return {credentialStore,router}
   },
   data () {
     return {
@@ -613,6 +620,9 @@ export default {
         console.log(this.selectedDoorConfig)
         this.detailPopup = false;
         this.showDoorDetails = true;
+    },
+    openRoomgroupPage(){
+      this.router.push('/room_groups')
     }
   },
 }
