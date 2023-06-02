@@ -135,13 +135,14 @@
         <div class="col-9" v-else>
           <q-scroll-area style="height: 60vh; width: 50vw">
             <q-list v-if="selectedBuilding && selectedFloor">
+                <q-item style="font-size: 40px; font-weight: bold">Raumplan</q-item>
               <q-item :key="room.name" @click="openRoomDetails(room)"  clickable v-for="room in selectedFloor['roomList']">
                 <q-card class="full-width" >
                   <q-card-section>
                     <div style="display: flex; justify-content: space-between;">
-                      <div style="display: flex; align-items: center;">
+                      <div style="display: flex; align-items: center; font-weight: bold; font-size: 25px">
 
-                        {{"Raum: " + room.name }}
+                        {{ room.name }}
 
                       </div>
                         <div style="text-align: right; display: flex" v-on:click.stop>
@@ -676,12 +677,13 @@ export default {
             }
             room["doorList"].push(door)
         }
-        room["roomName"] = room["name"]
-        delete room["name"]
-        await api.floorplan.addDoorToRoom(room)
-        room["name"] = room["roomName"]
-        delete room["roomName"]
-        this.selectedDoors = null
+        console.log(room)
+
+        const roomApi = {
+            "roomName" : room["name"],
+            "doorList" : room["doorList"]
+        }
+        await api.floorplan.addDoorToRoom(roomApi)
         const response = await api.floorplan.getDoorList()
         this.doors = response["data"].filter(x => x.used === false)
     },
@@ -697,12 +699,13 @@ export default {
     },
       async deleteDoorFromRoom(room, door) {
           this.selectedRoom["doorList"] = room["doorList"].filter(x => x.doorName !== door["doorName"])
-          room["roomName"] = room["name"]
-          room["deletedDoor"] = door
-          delete room["name"]
-          await api.floorplan.deleteDoorFromRoom(room)
-          room["name"] = room["roomName"]
-          delete room["roomName"]
+          console.log(room)
+          const roomApi = {
+              "roomName" : room["name"],
+              "deletedDoor" : door
+
+          }
+          await api.floorplan.deleteDoorFromRoom(roomApi)
           const response = await api.floorplan.getDoorList()
           this.doors = response["data"].filter(x => x.used === false)
       },
