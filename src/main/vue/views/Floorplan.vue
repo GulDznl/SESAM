@@ -479,14 +479,14 @@ export default {
     },
     addCredentialAttribute() {
       if (this.emptyAttributes && !this.addPredicates) {
-        this.configuration = " (  )";
-        this.hiddenConfiguration = " (  )";
+        this.configuration = " ( )";
+        this.hiddenConfiguration = " ( )";
       } else if (this.emptyPredicates && this.addPredicates) {
-        this.configuration = this.configuration + " (  )";
-        this.hiddenConfiguration = this.hiddenConfiguration + " (  )";
+        this.configuration = this.configuration + " ( )";
+        this.hiddenConfiguration = this.hiddenConfiguration + " ( )";
       } else if (this.blockEnded) {
-        this.configuration = this.configuration + " (  )";
-        this.hiddenConfiguration = this.hiddenConfiguration + " (  )";
+        this.configuration = this.configuration + " ( )";
+        this.hiddenConfiguration = this.hiddenConfiguration + " ( )";
       }
       if (this.addPredicates) {
         this.emptyPredicates = false;
