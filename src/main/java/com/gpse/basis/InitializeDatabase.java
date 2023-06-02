@@ -121,7 +121,7 @@ public class InitializeDatabase implements InitializingBean {
 
         credentialService.createNewCredential("T-Erste-Hilfe", "Sie müssen einen Erste-Hilfe Kurs absolviert haben", credentialAttributes3);
         credentialService.createNewCredential("T-MEMBER", "Sie müssen ein Mitarbeiter der Telekom sein", credentialAttributes1);
-        credentialService.createNewCredential("U-MEMBER", "Sie müssen ein Mitarbeiter der Universitär Bielefeld sein", credentialAttributes2);
+        Credential UMember =  credentialService.createNewCredential("U-MEMBER", "Sie müssen ein Mitarbeiter der Universitär Bielefeld sein", credentialAttributes2);
 
         credentialMappingService.createCredentialMap("Brandschutz");
         credentialMappingService.createCredentialMap("Erste Hilfe");
@@ -140,15 +140,15 @@ public class InitializeDatabase implements InitializingBean {
                     true,
                     true,
                     true,
-                    "Admin",
-                    "Issuer",
-                    "Editor");
+                    "ADMIN",
+                    "ISSUER",
+                    "EDITOR");
+
+            usersService.addCredential(user, UMember);
         }
 
 
         /**
-
-
         //credentialService.createCredential(1L,"U-Example", "This credential is an example");
         //credentialService.createCredential(2L,"T-Example", "This credential is another example");
         //credentialService.createCredential(3L,"ExampleTraining", "This is an example training credential");
@@ -181,6 +181,7 @@ public class InitializeDatabase implements InitializingBean {
         roomService.createNewRoom(15L, floorService.getFloorById(4L).get());
         roomService.createNewRoom(16L, floorService.getFloorById(4L).get());
 
-         */
+             */
+
     }
 }

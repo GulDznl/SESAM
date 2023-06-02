@@ -1,6 +1,9 @@
 package com.gpse.basis.domain.Users;
 
+import com.gpse.basis.domain.Credentials.Credential;
 import org.springframework.security.core.userdetails.UserDetailsService;
+
+import java.util.List;
 
 public interface UsersService extends UserDetailsService {
 
@@ -17,4 +20,8 @@ public interface UsersService extends UserDetailsService {
     public void updatePassword(Users user, String newPassword);
 
     boolean isDuplicate(String username);
+
+    Users addCredential(Users user, Credential credential);
+
+    Users addCredentialList(Users user, List<Credential> credential);
 }
