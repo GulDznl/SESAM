@@ -1,0 +1,76 @@
+import {defineStore} from 'pinia'
+import {ref} from 'vue'
+import api from '../api'
+
+export const useRoomGroupStore = defineStore('roomGroups', () => {
+    const roomGroups = ref([])
+    const selectedGroup = ref(null)
+
+    function addNewRoomGroup(group) {
+        return new Promise((resolve, reject) => {
+            api.roomGroup.save(group).then(res => {
+                roomGroups.value.push(res)
+                resolve()
+            }).catch(() => {
+                reject()
+            })
+        })
+
+    }
+
+    function setSelectedGroup(group) {
+        selectedGroup.value = group
+        //  console.log("ausgewählt: "+selectedMapping.value.name+" id: "+selectedMapping.value.id)
+    }
+
+    function requestUpdateRooms(roomIDs) {
+        return new Promise((resolve, reject) => {
+            api.roomGroup.update(selectedGroup.value.id, roomIDs).then(res => {
+                let index = roomGroups.value.indexOf(roomGroups.value.find(room => room.id === selectedGroup.value.id))
+                roomGroups.value[index] = res.data;
+                selectedGroup.value = res.data;
+                //  updateMappingInStore(mappingID, res.data())
+                resolve()
+            }).catch(() => {
+                reject()
+            })
+        })
+    }
+
+    function requestRoomGroup(id) {
+        return new Promise((resolve, reject) => {
+            api.roomGroup.get(id).then(res => {
+                roomGroups.value = res.data
+                resolve()
+            }).catch(() => {
+                roomGroups.value = []
+                reject()
+            })
+        })
+
+    }
+
+
+    function requestRoomGroups() {
+        return new Promise((resolve, reject) => {
+            api.roomGroup.list().then(res => {
+                roomGroups.value = res.data
+                resolve()
+            }).catch(() => {
+                roomGroups.value = []
+                reject()
+            })
+        })
+    }
+
+
+    return {
+        selectedGroup,
+        setSelectedGroup,
+        roomGroups,
+        requestUpdateRooms,
+        addNewRoomGroup,
+        requestRoomGroups,
+        requestRoomGroup
+    }
+})
