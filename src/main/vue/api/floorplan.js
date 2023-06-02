@@ -19,5 +19,8 @@ export default {
     },
     getDoorList() {
         return axios.get("/api/doorsDb")
+    },
+    updateDoor(door) {
+        return axios.post("/api/updateDoor", door)
     }
 }

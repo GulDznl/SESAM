@@ -56,17 +56,17 @@ public class UsersController {
                 isIssuer,
                 isEditor);
 
-        if(isAdmin){
+        if (isAdmin) {
             user.addRole("ADMIN");
         }
-        if(isIssuer){
+        if (isIssuer) {
             user.addRole("ISSUER");
         }
-        if(isEditor){
+        if (isEditor) {
             user.addRole("EDITOR");
         }
 
-        if(usersService.isDuplicate(mail)){
+        if (usersService.isDuplicate(mail)) {
             throw new UserAlreadyExistsException(mail);
         } else {
 
@@ -81,12 +81,12 @@ public class UsersController {
     }
 
     @GetMapping("/getUsername")
-    public String getUsername(Principal principal){
+    public String getUsername(Principal principal) {
         Users user = (Users) ((UsernamePasswordAuthenticationToken) principal).getPrincipal();
         return user.getUsername();
     }
     @GetMapping("/users/{username}")
-    public ResponseEntity<Users> showUser(@PathVariable("username") final String username){
+    public ResponseEntity<Users> showUser(@PathVariable("username") final String username) {
         return ResponseEntity.ok((Users) usersService.loadUserByUsername(username));
     }
 }

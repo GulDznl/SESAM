@@ -4,6 +4,7 @@ import com.gpse.basis.domain.Credentials.Credential;
 import com.gpse.basis.domain.Credentials.CredentialService;
 import com.gpse.basis.domain.Rest.RestDoorController;
 import com.gpse.basis.domain.Room.RoomService;
+import com.gpse.basis.domain.Users.Users;
 import com.gpse.basis.web.DoorExistException;
 import com.gpse.basis.web.cmd.DoorCmd;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.ArrayList;
 
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @CrossOrigin
@@ -72,6 +74,14 @@ public class DoorController {
         RestDoorController restDoorController = new RestDoorController();
         String config = restDoorController.getDoorConfig(doorName);
         return config;
+    }
+
+    @PostMapping("/updateDoor")
+    public Door updateDoor(@RequestBody DoorCmd doorCmd) {
+        Door door = doorService.getDoor(doorCmd.getDoorName());
+        door.setCredentialList(doorCmd.getCredentialList());
+        doorService.updateDoor(Optional.of(door));
+        return null;
     }
 
     private String[] trimConfig(String config) {

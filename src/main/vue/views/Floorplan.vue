@@ -4,13 +4,13 @@
     <q-dialog persistent square v-model="detailPopup" >
       <q-card>
           <q-toolbar class="bg-primary text-white">
-              <q-toolbar-title style="text-align: center">
-                  Raum: {{selectedRoom.name}}
+              <q-toolbar-title style="text-align: center; font-weight: bold; font-size: 33px">
+                  {{selectedRoom.name}}
               </q-toolbar-title>
           <q-btn flat round icon="close" v-close-popup @click="selectedDoors = null" ></q-btn>
           </q-toolbar>
           <q-card-section>
-                  <q-item style="font-size: 22px;">Etage: {{selectedFloor["number"]}}</q-item>
+                  <q-item style="font-size: 22px; font-weight: bold">Etage: {{selectedFloor["number"]}}</q-item>
                 <q-card-section>
                   <q-card-section>
                       <q-form @submit="addDoorToRoom(selectedRoom,selectedDoors)">
@@ -47,18 +47,19 @@
               <q-scroll-area style="height: 30vh; width: auto">
                   <!-- Türliste -->
                   <q-list v-if="selectedBuilding && selectedFloor">
+                      <q-item style="font-size: 20px; font-weight: bold">Türen:</q-item>
                       <q-item :key="door" @click="openDoorDetails(door)" clickable v-for="door in selectedRoom['doorList']">
                           <q-card class="full-width">
                               <q-card-section>
                                   <div style="display: flex; justify-content: space-between;">
-                                      <div style="display: flex; align-items: center;">
+                                      <div style="display: flex; align-items: center; font-weight: bold; font-size: 22px">
 
-                                          {{"Tür: " + door["doorName"] }}
+                                          {{door["doorName"] }}
 
                                       </div>
                                       <div style="text-align: right; display: flex" v-on:click.stop>
                                           <q-btn
-                                                  @click="editDoor(door['doorName'])"
+                                                  @click="editDoor(door)"
                                                   round color="primary"
                                                   style="margin-left: 5px"
                                                   icon="edit">
@@ -89,31 +90,32 @@
     <q-dialog persistent square v-model="showDoorDetails" >
         <q-card style="max-width: 60vh">
             <q-toolbar class="bg-primary text-white">
-                <q-toolbar-title style="text-align: center">
-                    Tür: {{selectedDoor["doorName"]}}
+                <q-toolbar-title style="text-align: center; font-weight: bold; font-size: 33px">
+                    {{selectedDoor["doorName"]}}
                 </q-toolbar-title>
                 <q-btn flat round icon="close" v-close-popup @click="detailPopup = true" ></q-btn>
             </q-toolbar>
             <q-card-section>
-                <q-scroll-area style="height: 30vh; width: 50vh">
-                    <q-item style="width: 50vh; font-size: 16px">{{this.selectedDoorConfig["data"]["description"]}}</q-item>
+                <q-scroll-area style="height: 30vh; width: 53vh;">
+                    <q-item style="width: 53vh; font-size: 18px;">{{this.selectedDoorConfig["data"]["description"]}}</q-item>
                     <!-- Credentialliste der Tür -->
                     <q-list v-if="selectedBuilding && selectedFloor">
                           <q-item :key="credential" @click="" clickable v-for="credential in selectedDoor['credentialList']">
                             <q-card>
                               <q-expansion-item
-                                      style="width: 46vh"
+                                      style="width: 46vh;font-weight: bold; font-size: 22px"
                                       icon="key"
                                       :label="credential['name']"
                                       :key="credential" @click="" clickable
                               >
-                                      <div class="q-pa-md">
+                                      <div class="q-pa-md" style="font-weight: normal; font-size: 18px">
                                           <q-item>{{credential["description"]}}</q-item>
                                           <q-table
                                                   :columns="columns"
                                                   row-key="name"
                                           />
                                       </div>
+
                               </q-expansion-item>
                           </q-card>
                         </q-item>
@@ -352,6 +354,7 @@ async function syncBuildings() {
         buildings.push(buildingResponse.data[i])
     }
     this.buildings = buildings
+    console.log(this.buildings)
 }
 
 export default {
@@ -516,9 +519,6 @@ export default {
       this.inputData = [];
       this.toggleLastStatus();
       this.view = "door";
-      console.log(this.credentialList)
-
-
     },
     updateDateType(index) {
       if (this.dateType === 'Aktueller_Tag') {
@@ -588,7 +588,8 @@ export default {
     editDoor(doorIdentifier) {
       this.detailPopup = false;
       this.doorIdentifierProvided = true;
-      this.doorIdentifier = doorIdentifier;
+      this.doorIdentifier = doorIdentifier["doorName"];
+      this.selectedDoor = doorIdentifier
       this.enableDoorView();
     },
     goBackToDetails() {
@@ -636,13 +637,19 @@ export default {
         this.goBackToDetails();
       }
       this.enableStandardView();
+      console.log(this.selectedDoor)
+      this.selectedDoor["credentialList"] = this.credentialList
+      api.floorplan.updateDoor(this.selectedDoor)
+      this.selectedDoor = ""
+      this.credentialList = []
       await this.syncDoors()
     },
     async syncDoors() {
       //const response = await fetch('/api/doors');
       //this.doors = await response.json();
         const response = await api.floorplan.getDoorList()
-        this.doors = respone["data"]
+        console.log(response)
+        this.doors = response["data"]
 
     },
     syncBuildings,
