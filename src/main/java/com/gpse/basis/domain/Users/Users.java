@@ -1,15 +1,13 @@
 package com.gpse.basis.domain.Users;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.gpse.basis.domain.Credentials.Credential;
 import jakarta.persistence.*;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.userdetails.UserDetails;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 /** Entität User. */
 @Entity
@@ -71,6 +69,10 @@ public class Users implements UserDetails {
 
     @Column
     private String IssuerFloor;
+
+    @Column
+    @ManyToMany(fetch = FetchType.EAGER)
+    private List<Credential> issuerCredentials;
 
     public String getIssuerFloor() {
         return IssuerFloor;
@@ -145,6 +147,10 @@ public class Users implements UserDetails {
         this.isAdmin = isAdmin;
         this.isIssuer = isIssuer;
         this.isEditor = isEditor;
+
+        if(isIssuer){
+            this.issuerCredentials = new ArrayList<>();
+        }
     }
 
     @Override
@@ -286,4 +292,23 @@ public class Users implements UserDetails {
         this.roles.add(role);
     }
 
+    public List<Credential> getIssuerCredentials() {
+        return issuerCredentials;
+    }
+
+    public void setIssuerCredentials(List<Credential> issuerCredentials) {
+        this.issuerCredentials = issuerCredentials;
+    }
+
+    public void addCredential(Credential credential){
+        this.issuerCredentials.add(credential);
+    }
+
+    public void removeCredential(Credential credential){
+        for(Credential cred: this.issuerCredentials){
+            if(Objects.equals(credential.getId(), cred.getId())){
+                this.issuerCredentials.remove(credential);
+            }
+        }
+    }
 }

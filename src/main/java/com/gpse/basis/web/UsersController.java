@@ -106,8 +106,8 @@ public class UsersController {
      * @return a List of Credential IDs that the User is allowed to issue
      */
     @GetMapping("/users/getCredentials")
-    @Secured("ISSUER")
     public List<Long> getCredentialIds(Principal principal){
+        /**
         Users user = (Users) ((UsernamePasswordAuthenticationToken) principal).getPrincipal();
         List<Credential> credentials = credentialService.getCredentialList();
         List<Long> credentialIds = new ArrayList<>();
@@ -118,5 +118,17 @@ public class UsersController {
             }
         }
         return  credentialIds;
+         */
+
+        Users user = (Users) ((UsernamePasswordAuthenticationToken) principal).getPrincipal();
+        List<Long> credentialIds = new ArrayList<>();
+        if(user.isIssuer()) {
+            for(Credential credential: user.getIssuerCredentials()){
+                if(!credentialIds.contains(credential.getId())) {
+                    credentialIds.add(credential.getId());
+                }
+            }
+        }
+        return credentialIds;
     }
 }

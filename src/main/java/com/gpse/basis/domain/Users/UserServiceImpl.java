@@ -1,10 +1,13 @@
 package com.gpse.basis.domain.Users;
 
+import com.gpse.basis.domain.Credentials.Credential;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 public class UserServiceImpl implements UsersService {
@@ -82,4 +85,20 @@ public class UserServiceImpl implements UsersService {
     public boolean isDuplicate(final String username) {
         return usersRepository.findByMail(username).isPresent();
     }
+
+    @Override
+    public Users addCredential(final Users user, final Credential credential){
+        user.addCredential(credential);
+        return usersRepository.save(user);
+    }
+
+    @Override
+    public Users addCredentialList(final Users user, final List<Credential> credentials){
+        for(Credential credential: credentials){
+            user.addCredential(credential);
+        }
+        return usersRepository.save(user);
+    }
+
+
 }

@@ -141,7 +141,9 @@ public class InitializeDatabase implements InitializingBean {
                     "EDITOR"
                     );
 
-            credentialService.addIssuer(tTraining, user);
+            //credentialService.addIssuer(tTraining, user);
+        usersService.addCredential(user, tTraining);
+        usersService.addCredential(user, tMember);
 
             /**
         //credentialService.createCredential(1L,"U-Example", "This credential is an example");
