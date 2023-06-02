@@ -3,7 +3,7 @@
   <div>
     <div class="row">
       <div style="display: inline">
-        <h3>Schemas:</h3>
+        <h3 >        </h3>
         <q-scroll-area style="height: 85vh; width: 25vw">
           <q-list>
             <q-item v-for="credentialScheme in credentialSchemeStore.credentialSchemes">

@@ -1,6 +1,7 @@
 package com.gpse.basis.domain.CredentialMapping;
 
 import com.gpse.basis.domain.Credentials.Credential;
+import com.gpse.basis.web.BadRequestException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -13,15 +14,16 @@ import java.util.Optional;
 public class CredentialMappingServiceImpl implements CredentialMappingService {
 
     private final CredentialMappingRepository mappingRepository;
-@Autowired
-    public CredentialMappingServiceImpl(CredentialMappingRepository repo){
+
+    @Autowired
+    public CredentialMappingServiceImpl(CredentialMappingRepository repo) {
         mappingRepository = repo;
     }
+
     @Override
     public Optional<List<Credential>> getMappingListById(Long id) {
         Optional<CredentialMapping> mapping = mappingRepository.findById(id);
-        Optional<List<Credential>> list = Optional.ofNullable(mapping.get().credentials);
-        return list;
+        return Optional.ofNullable(mapping.get().credentials);
     }
 
     @Override
@@ -33,12 +35,16 @@ public class CredentialMappingServiceImpl implements CredentialMappingService {
 
     @Override
     public CredentialMapping createCredentialMap(String name) {
-    CredentialMapping newMap = new CredentialMapping(name);
+        CredentialMapping newMap = new CredentialMapping(name);
 
         return mappingRepository.save(newMap);
     }
 
     @Override
-    public void addCredentialToMapping(Long id, Credential c) {
+    public CredentialMapping changeCredentials(String id, List<Credential> credentials) {
+        CredentialMapping mapping = mappingRepository.findById(Long.valueOf(id)).orElseThrow(BadRequestException::new);
+        mapping.setCredentials(credentials);
+        return mappingRepository.save(mapping);
     }
+
 }
