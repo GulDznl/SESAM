@@ -135,9 +135,9 @@ public class InitializeDatabase implements InitializingBean {
 
 
         try {
-            usersService.loadUserByUsername("Jana");
+            usersService.loadUserByUsername("user");
         } catch (UsernameNotFoundException exception) {
-            final Users user = usersService.createUser("Jana",
+            final Users user = usersService.createUser("user",
                     "Jana",
                     "Mustermann",
                     123456789,
@@ -167,27 +167,29 @@ public class InitializeDatabase implements InitializingBean {
         floorService.createNewFloor(1L, buildingService.getBuildingByName("Hauptgebäude").get());
         floorService.createNewFloor(2L, buildingService.getBuildingByName("Hauptgebäude").get());
 
-        roomService.createNewRoom("H1", floorService.getFloorById(1L).get());
-        roomService.createNewRoom("H2", floorService.getFloorById(1L).get());
-        roomService.createNewRoom("H3", floorService.getFloorById(2L).get());
-        roomService.createNewRoom("H4", floorService.getFloorById(2L).get());
+        roomService.createNewRoom("0.001", floorService.getFloorById(1L).get());
+        roomService.createNewRoom("0.002", floorService.getFloorById(1L).get());
+        roomService.createNewRoom("0.003", floorService.getFloorById(1L).get());
+        roomService.createNewRoom("0.004", floorService.getFloorById(1L).get());
 
-        roomService.createNewRoom("H5", floorService.getFloorById(3L).get());
-        roomService.createNewRoom("H6", floorService.getFloorById(3L).get());
+
+        roomService.createNewRoom("H1", floorService.getFloorById(3L).get());
+        roomService.createNewRoom("H2", floorService.getFloorById(3L).get());
+        roomService.createNewRoom("H3", floorService.getFloorById(3L).get());
+        roomService.createNewRoom("H4", floorService.getFloorById(3L).get());
+
+
+        roomService.createNewRoom("0.005", floorService.getFloorById(2L).get());
+        roomService.createNewRoom("0.006", floorService.getFloorById(2L).get());
+        roomService.createNewRoom("0.007", floorService.getFloorById(2L).get());
+        roomService.createNewRoom("0.008", floorService.getFloorById(2L).get());
+
+        roomService.createNewRoom("H5", floorService.getFloorById(4L).get());
+        roomService.createNewRoom("H6", floorService.getFloorById(4L).get());
         roomService.createNewRoom("H7", floorService.getFloorById(4L).get());
         roomService.createNewRoom("H8", floorService.getFloorById(4L).get());
 
-        roomService.createNewRoom("H9", floorService.getFloorById(1L).get());
-        roomService.createNewRoom("H10", floorService.getFloorById(1L).get());
-        roomService.createNewRoom("H11", floorService.getFloorById(2L).get());
-        roomService.createNewRoom("H12", floorService.getFloorById(2L).get());
-
-        roomService.createNewRoom("H13", floorService.getFloorById(3L).get());
-        roomService.createNewRoom("H14", floorService.getFloorById(3L).get());
-        roomService.createNewRoom("H15", floorService.getFloorById(4L).get());
-        roomService.createNewRoom("H16", floorService.getFloorById(4L).get());
-
-        List<Credential> list = Arrays.asList(credentialService.getCredentialById(1L).get(), credentialService.getCredentialById(2L).get());
+        List<Credential> list = Arrays.asList(credentialService.getCredentialById(3L).get());
 
         doorService.createNewDoor("T.100", list);
     }
