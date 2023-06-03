@@ -1,12 +1,16 @@
 import {defineStore} from 'pinia'
 
-import {ref} from 'vue'
+import {reactive, ref} from 'vue'
 
 import api from '../api'
+import {useQuasar} from "quasar";
+import axios from "axios";
+import {useUserStore} from "@/main/vue/stores/users";
 
 export const useCredentialStore = defineStore('credentials', () => {
     const credentials = ref([])
     let selectedCredential = ref(null)
+    const userStore = useUserStore()
 
 
     function requestSaveCredential(credential, attribute) {
@@ -83,11 +87,33 @@ export const useCredentialStore = defineStore('credentials', () => {
 
     function getIssuerPermissions() {
 
-        // TODO dummy function, replace with backend request
 
-        return [1, 4]
+        let iDs = []
+        if(userStore.authenticated) {
+            // TODO dummy function, replace with backend request
 
+            const $q = useQuasar()
+            axios.get('api/users/getCredentials').then(res => {
+                for(let i = 0; i < res.data.length; i++){
+                    iDs.push(res.data[i]);
+                }
+            }).catch(() => {
+                $q.notify({
+                    type: 'negative',
+                    message: 'Laden fehlgeschlagen',
+                    caption: 'CredentialIDs konnten nicht geladen werden'
+                })
+            })
+        }
+
+        return [2,4];
     }
+
+
+
+
+
+
 
     // handle click on credential card //
 

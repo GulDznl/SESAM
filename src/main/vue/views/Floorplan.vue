@@ -178,8 +178,8 @@
                 v-model="roomview"
             />
           </div>
-          <div class="row-10">
-            <!-- TODO: Buttons nur für eingeloggte Bearbeiter sichtbar machen -->
+          <div class="row-10"
+            v-if="userStore.editor">
             <q-btn
                 v-if="roomview"
                 label="Tür hinzufügen"
@@ -347,6 +347,7 @@ import {useCredentialStore} from "../stores/credentials";
 import { useQuasar } from 'quasar'
 import api from "@/main/vue/api";
 import {ref} from "vue";
+import {useUserStore} from "@/main/vue/stores/users";
 import credential from "@/main/vue/api/credential";
 
 async function syncBuildings() {
@@ -377,7 +378,10 @@ export default {
     const credentialStore = useCredentialStore()
     credentialStore.requestCredentials()
 
-    return {credentialStore}
+    const userStore = useUserStore()
+
+    return {credentialStore,
+      userStore}
   },
   data () {
     return {
