@@ -72,7 +72,6 @@ public class DoorController {
     }
 
 
-
     @PostMapping("/doorConfig")
     public String getDoorConfig(@RequestBody String doorName) {
         // Entfernen der Anführungszeichen
@@ -84,10 +83,27 @@ public class DoorController {
 
     @PostMapping("/updateDoor")
     public Door updateDoor(@RequestBody DoorCmd doorCmd) {
+        String doorName = doorCmd.getDoorName();
         Door door = doorService.getDoor(doorCmd.getDoorName());
         door.setCredentialList(doorCmd.getCredentialList());
         doorService.updateDoor(Optional.of(door));
-        return null;
+        String bothConfigs = doorCmd.getConfig();
+        System.out.println("------------Übergebener String: " + bothConfigs);
+        String[] configsArray = bothConfigs.split("\\|");
+        System.out.println("------------Gesplitteter String 1: " + configsArray[0]);
+        System.out.println("------------Gesplitteter String 2: " + configsArray[1]);
+        String readableConfig = configsArray[0];
+        String config = configsArray[1];
+        String[] readableConfigs = trimConfig(readableConfig);
+        String[] configs = trimConfig(config);
+        ArrayList<String> attributes = tokenize(configs[0]);
+        ArrayList<String> predicates = tokenize(configs[1]);
+        String processedConfig = buildConfig(readableConfigs, attributes, predicates);
+        System.out.println("Fertige config: " + processedConfig);
+        RestDoorController restDoorController = new RestDoorController();
+        restDoorController.addDoor(doorName, processedConfig);
+        //restDoorController.addDoor(doorName, bothConfigs);    //Nur für testen mit festen configs direkt aus der Vue Datei
+        return door;
     }
 
     private String[] trimConfig(String config) {

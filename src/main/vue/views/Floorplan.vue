@@ -7,7 +7,7 @@
               <q-toolbar-title style="text-align: center; font-weight: bold; font-size: 33px">
                   {{selectedRoom.name}}
               </q-toolbar-title>
-          <q-btn flat round icon="close" v-close-popup @click="selectedDoors = null" ></q-btn>
+          <q-btn flat round icon="close" v-close-popup @click="selectedDoors = null; newDoorFlag = true" ></q-btn>
           </q-toolbar>
           <q-card-section>
                   <q-item style="font-size: 22px; font-weight: bold">Etage: {{selectedFloor["number"]}}</q-item>
@@ -415,6 +415,7 @@ export default {
       selectedDoor: "",
       selectedDoorConfig:  [],
       credentialList: [],
+      newDoorFlag: true,
       $q : useQuasar(),
       label: "change Me",
         columns: [ // array of Objects
@@ -625,47 +626,67 @@ export default {
         "config": this.configuration + '|' + this.hiddenConfiguration,
         "credentialList": this.credentialList
       }
-          const response = await fetch('/api/addDoor', {
+
+        if (this.newDoorFlag) {
+            const response = await fetch('/api/addDoor', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(demoDoor2)
+            });
+
+
+            if (response.status !== 403) {
+                this.resetAddDoor();
+                if (this.doorIdentifierProvided) {
+                    this.doorIdentifierProvided = false;
+                    this.goBackToDetails();
+                }
+                this.enableStandardView();
+                // um es der liste von Optionen hinzuzufügen
+                //hält das Frontend konsistent
+                const newDoor = {
+                    "doorName": this.doorIdentifier,
+                    "credentialList": this.credentialList,
+                    "used": false
+                }
+                this.doors.push(newDoor)
+
+                //WEnn eine tür bearbeitet wird !!!!!!!!!!!!
+
+                //this.selectedDoor["credentialList"] = this.credentialList
+
+                //api.floorplan.updateDoor(this.selectedDoor)
+
+                // !!!!!!!!!!!!!!
+
+
+                //this.selectedDoor = ""
+                //this.credentialList = []
+                //await this.syncDoors()
+            } else {
+                this.$q.notify({
+                    position: "center",
+                    color: 'red',
+                    textColor: 'white',
+                    icon: 'error',
+                    message: "Tür " + this.doorIdentifier.toUpperCase() + " existiert bereits."
+                })
+            }
+        }
+        else {
+          const response = await fetch('/api/updateDoor', {
               method: 'POST',
               headers: {'Content-Type': 'application/json'},
               body: JSON.stringify(demoDoor2)
           });
-        if (response.status !== 403) {
-            this.resetAddDoor();
-            if (this.doorIdentifierProvided) {
-                this.doorIdentifierProvided = false;
-                this.goBackToDetails();
-            }
-            this.enableStandardView();
-            // um es der liste von Optionen hinzuzufügen
-            const newDoor = {
-                "doorName" : this.doorIdentifier,
-                "credentialList" : this.credentialList,
-                "used" : false
-            }
-            this.doors.push(newDoor)
-
-            //WEnn eine tür bearbeitet wird !!!!!!!!!!!!
-
-            //this.selectedDoor["credentialList"] = this.credentialList
-
-            //api.floorplan.updateDoor(this.selectedDoor)
-
-            // !!!!!!!!!!!!!!
-
-
-            //this.selectedDoor = ""
-            //this.credentialList = []
-            await this.syncDoors()
-        }
-        else {
-          this.$q.notify({
-              position: "center",
-              color: 'red',
-              textColor: 'white',
-              icon: 'error',
-              message: "Tür " + this.doorIdentifier.toUpperCase() + " existiert bereits."
-          })
+          //hält das Frontend konsistent
+          const newDoor = {
+              "doorName": this.doorIdentifier,
+              "credentialList": this.credentialList,
+              "used": false
+          }
+          this.doors.push(newDoor)
+          this.selectedDoor["credentialList"] = this.credentialList
         }
         this.resetAddDoor();
         if (this.doorIdentifierProvided) {
@@ -673,8 +694,10 @@ export default {
             this.goBackToDetails();
         }
         this.enableStandardView();
+        this.selectedDoor
         this.selectedDoor = ""
         this.credentialList = []
+        await this.syncDoors()
     },
     async syncDoors() {
       //const response = await fetch('/api/doors');
@@ -719,6 +742,7 @@ export default {
       this.floorNumber = '';
     },
     openRoomDetails(details) {
+        this.newDoorFlag = false
         this.detailPopup = true
         this.selectedRoom = details
     },
