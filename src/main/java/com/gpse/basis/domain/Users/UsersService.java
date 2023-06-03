@@ -1,6 +1,7 @@
 package com.gpse.basis.domain.Users;
 
 import com.gpse.basis.domain.Credentials.Credential;
+import com.gpse.basis.domain.Door.Door;
 import org.springframework.security.core.userdetails.UserDetailsService;
 
 import java.util.List;
@@ -33,4 +34,6 @@ public interface UsersService extends UserDetailsService {
     Users addCredential(Users user, Credential credential);
 
     Users addCredentialList(Users user, List<Credential> credential);
+
+    List<Users> getUserList();
 }

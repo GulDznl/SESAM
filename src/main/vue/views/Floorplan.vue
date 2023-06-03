@@ -106,13 +106,14 @@
                                       style="width: 46vh;font-weight: bold; font-size: 22px"
                                       icon="key"
                                       :label="credential['name']"
-                                      :key="credential" @click="" clickable
+                                      :key="credential" @click="createIssuerList(credential['name'])" clickable
                               >
                                       <div class="q-pa-md" style="font-weight: normal; font-size: 18px">
                                           <q-item>{{credential["description"]}}</q-item>
                                           <q-table
                                                   :columns="columns"
                                                   row-key="name"
+                                                  :rows="issuerList"
                                           />
                                       </div>
 
@@ -355,6 +356,7 @@ import api from "@/main/vue/api";
 import {ref} from "vue";
 import {useUserStore} from "@/main/vue/stores/users";
 import credential from "@/main/vue/api/credential";
+import axios from "axios";
 
 async function syncBuildings() {
     const buildings = []
@@ -365,7 +367,6 @@ async function syncBuildings() {
         buildings.push(buildingResponse.data[i])
     }
     this.buildings = buildings
-    console.log(this.buildings)
 }
 
 export default {
@@ -431,14 +432,15 @@ export default {
       selectedDoorConfig:  [],
       credentialList: [],
       newDoorFlag: true,
+      issuerList: [],
       $q : useQuasar(),
       label: "change Me",
         columns: [ // array of Objects
                    // column Object definition
-            { name: 'issuer',label: 'Herausgeber', field: 'issuer', sortable: true },
-            { name: 'building', label: 'Gebäude', field: 'building', sortable: true },
-            { name: 'floor', label: 'Etage', field: 'floor', sortable: true },
-            { name: 'room', label: 'Raum', field: 'room', sortable: true },
+            { name: 'issuer',label: 'Herausgeber', field: 'fullname', sortable: true },
+            { name: 'building', label: 'Gebäude', field: 'issuerBuilding', sortable: true },
+            { name: 'floor', label: 'Etage', field: 'issuerFloor', sortable: true },
+            { name: 'room', label: 'Raum', field: 'issuerRoomNumber', sortable: true },
         ]
     }
   },
@@ -801,6 +803,22 @@ export default {
           const response = await api.floorplan.getDoorList()
           this.doors = response["data"].filter(x => x.used === false)
       },
+      async createIssuerList(credentialName) {
+          // IssuerListe wird generiert
+          const issuerList = []
+          const response = await axios.get('/api/userList')
+          const userListLength = response.data.length
+          for (let i = 0; i < userListLength; i++) {
+              const credentialListLength = response.data[i].issuerCredentials.length
+              for (let j = 0; j < credentialListLength; j++) {
+                  if (response.data[i].issuerCredentials[j].name === credentialName) {
+                      response.data[i]["fullname"] = response.data[i].firstname + " " + response.data[i].lastname
+                      issuerList.push(response.data[i])
+                  }
+              }
+          }
+          this.issuerList = issuerList
+      }
   },
 }
 

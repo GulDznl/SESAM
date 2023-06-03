@@ -7,6 +7,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -116,6 +117,15 @@ public class UserServiceImpl implements UsersService {
             user.addCredential(credential);
         }
         return usersRepository.save(user);
+    }
+
+    @Override
+    public List<Users> getUserList() {
+        final List<Users> userList = new ArrayList<>();
+
+        usersRepository.findAll().forEach(userList::add);
+
+        return userList;
     }
 
 

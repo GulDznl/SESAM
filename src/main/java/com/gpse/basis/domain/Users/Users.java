@@ -77,29 +77,6 @@ public class Users implements UserDetails {
     @ManyToMany(fetch = FetchType.EAGER)
     private List<Credential> issuerCredentials;
 
-    public String getIssuerFloor() {
-        return issuerFloor;
-    }
-
-    public void setIssuerFloor(String issuerFloor) {
-        this.issuerFloor = issuerFloor;
-    }
-
-    public String getIssuerRoomNumber() {
-        return issuerRoomNumber;
-    }
-
-    public void setIssuerRoomNumber(String issuerRoomNumber) {
-        this.issuerRoomNumber = issuerRoomNumber;
-    }
-
-    public List<String> getRoles() {
-        return roles;
-    }
-
-    public void setRoles(List<String> roles) {
-        this.roles = roles;
-    }
 
     @Column
     /* Gibt an, ob User Editor ist.*/
@@ -183,6 +160,10 @@ public class Users implements UserDetails {
         this.issuerBuilding = issuerBuilding;
         this.issuerFloor = issuerFloor;
         this.issuerRoomNumber = issuerRoomNumber;
+
+        if (isIssuer) {
+            this.issuerCredentials = new ArrayList<>();
+        }
     }
 
     @Override
@@ -342,5 +323,36 @@ public class Users implements UserDetails {
                 this.issuerCredentials.remove(credential);
             }
         }
+    }
+    public String getIssuerFloor() {
+        return issuerFloor;
+    }
+
+    public void setIssuerFloor(String issuerFloor) {
+        this.issuerFloor = issuerFloor;
+    }
+
+    public String getIssuerRoomNumber() {
+        return issuerRoomNumber;
+    }
+
+    public void setIssuerRoomNumber(String issuerRoomNumber) {
+        this.issuerRoomNumber = issuerRoomNumber;
+    }
+
+    public String getIssuerBuilding() {
+        return issuerBuilding;
+    }
+
+    public void setIssuerBuilding(String issuerBuilding) {
+        this.issuerBuilding = issuerBuilding;
+    }
+
+    public List<String> getRoles() {
+        return roles;
+    }
+
+    public void setRoles(List<String> roles) {
+        this.roles = roles;
     }
 }

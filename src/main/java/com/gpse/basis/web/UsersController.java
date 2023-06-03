@@ -2,6 +2,7 @@ package com.gpse.basis.web;
 
 import com.gpse.basis.domain.Credentials.Credential;
 import com.gpse.basis.domain.Credentials.CredentialService;
+import com.gpse.basis.domain.Door.Door;
 import com.gpse.basis.domain.Users.UserAlreadyExistsException;
 import com.gpse.basis.domain.Users.Users;
 import com.gpse.basis.domain.Users.UsersService;
@@ -97,6 +98,12 @@ public class UsersController {
     @GetMapping("/users/{username}")
     public ResponseEntity<Users> showUser(@PathVariable("username") final String username) {
         return ResponseEntity.ok((Users) usersService.loadUserByUsername(username));
+    }
+
+    @GetMapping("/userList")
+    public List<Users> getUserList() {
+        List<Users> users = usersService.getUserList();
+        return users;
     }
 
 

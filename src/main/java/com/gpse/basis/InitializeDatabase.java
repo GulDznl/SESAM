@@ -137,7 +137,7 @@ public class InitializeDatabase implements InitializingBean {
         try {
             usersService.loadUserByUsername("user");
         } catch (UsernameNotFoundException exception) {
-            final Users user = usersService.createUser("user",
+            final Users user = usersService.createUserWithLocation("user",
                     "Jana",
                     "Mustermann",
                     123456789,
@@ -147,6 +147,9 @@ public class InitializeDatabase implements InitializingBean {
                     false,
                     true,
                     true,
+                    "Hauptgebäude",
+                    "1",
+                    "V-233",
                     "ISSUER",
                     "EDITOR");
 
