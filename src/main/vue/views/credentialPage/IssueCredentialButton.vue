@@ -1,5 +1,4 @@
 <template>
-
   <router-link :to=" { name: 'issue-credential-id', params: { selectedCredentialID: credentialID} }">
 
     <!-- text look -->
