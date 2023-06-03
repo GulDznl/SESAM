@@ -3,9 +3,7 @@ package com.gpse.basis.web;
 import com.gpse.basis.domain.CredentialMapping.CredentialMapping;
 import com.gpse.basis.domain.Credentials.Credential;
 import com.gpse.basis.domain.CredentialMapping.CredentialMappingService;
-import com.gpse.basis.domain.Credentials.CredentialAttribute;
-import com.gpse.basis.web.cmd.CredentialAttributeCmd;
-import com.gpse.basis.web.cmd.CredentialCmd;
+import com.gpse.basis.domain.Credentials.CredentialService;
 import com.gpse.basis.web.cmd.CredentialMappingCmd;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -17,14 +15,17 @@ import java.util.List;
 @CrossOrigin
 @RequestMapping("/api")
 public class CredentialMappingController {
-    private CredentialMappingService mappingService;
+    private final CredentialMappingService mappingService;
+    private final CredentialService credentialService;
 
     @Autowired
-    public CredentialMappingController(CredentialMappingService service){mappingService=service;}
+    public CredentialMappingController(CredentialMappingService service, CredentialService credentialService) {
+        mappingService = service;
+        this.credentialService = credentialService;
+    }
 
     @GetMapping("/mappings")
-    public List<CredentialMapping> showCredentialList()
-    {
+    public List<CredentialMapping> showCredentialList() {
         return mappingService.getAllMappings();
     }
 
@@ -38,8 +39,20 @@ public class CredentialMappingController {
     }
 
     @PostMapping("/newMapping")
-    public CredentialMapping store(@RequestBody CredentialMappingCmd credentialMappingCmd) { //<5>
+    public CredentialMapping store(@RequestBody CredentialMappingCmd credentialMappingCmd) {
         return mappingService.createCredentialMap(credentialMappingCmd.getTitle());
 
+    }
+
+    @PutMapping("/mappings/{id:\\d+}")
+    public CredentialMapping update(@PathVariable("id") String id, @RequestBody ArrayList<Long> newCredIDs) {
+
+        int length = newCredIDs.size();
+        List<Credential> credList = new ArrayList<>();
+        for (int i = 0; i < length; i++) {
+            credList.add(credentialService.getCredentialById(newCredIDs.get(i)).orElseThrow(BadRequestException::new));
+        }
+
+        return mappingService.changeCredentials(id, credList);
     }
 }

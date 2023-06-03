@@ -4,9 +4,11 @@ import com.gpse.basis.domain.Credentials.Credential;
 import com.gpse.basis.domain.Credentials.CredentialAttribute;
 import com.gpse.basis.domain.Credentials.CredentialService;
 import com.gpse.basis.domain.Rest.IssueCredentialController;
+import com.gpse.basis.domain.Users.Users;
 import com.gpse.basis.web.cmd.CredentialAttributeCmd;
 import com.gpse.basis.web.cmd.CredentialCmd;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -37,6 +39,16 @@ public class CredentialsController {
             throw new BadRequestException();
         }
     }
+
+    @GetMapping("/credentials/{id:\\d+}/issuers")
+    public ResponseEntity<List<Users>> getCredentialIssuers(@PathVariable("id") final Long id){
+        if(service.getCredentialById(id).isPresent()) {
+            return ResponseEntity.ok(service.getCredentialById(id).get().getIssuers());
+        } else {
+            throw new BadRequestException();
+        }
+    }
+
 
     @PostMapping("/createCredential")
     public String createCredential(@RequestBody CredentialRequest request) {

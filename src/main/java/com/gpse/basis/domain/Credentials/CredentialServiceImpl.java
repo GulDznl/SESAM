@@ -1,5 +1,6 @@
 package com.gpse.basis.domain.Credentials;
 
+import com.gpse.basis.domain.Users.Users;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.ArrayList;
@@ -43,5 +44,19 @@ public class CredentialServiceImpl implements CredentialService {
         final Credential saved = credentialRepository.save(newCredential);
         return saved;
 
+    }
+
+    @Override
+    public Credential addIssuer(final Credential credential, final Users user){
+        credential.addIssuer(user);
+        return credentialRepository.save(credential);
+    }
+
+    @Override
+    public Credential addIssuerList(final Credential credential, final List<Users> users){
+        for(Users user: users){
+            credential.addIssuer(user);
+        }
+        return credentialRepository.save(credential);
     }
 }

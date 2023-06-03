@@ -1,17 +1,23 @@
 package com.gpse.basis.web;
 
+import com.gpse.basis.domain.Credentials.Credential;
+import com.gpse.basis.domain.Credentials.CredentialService;
 import com.gpse.basis.domain.Users.UserAlreadyExistsException;
 import com.gpse.basis.domain.Users.Users;
 import com.gpse.basis.domain.Users.UsersService;
 import com.gpse.basis.web.cmd.UsersCmd;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.annotation.Secured;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
 import java.security.Principal;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 @RestController
@@ -21,10 +27,13 @@ public class UsersController {
 
     private final UsersService usersService;
 
+    private final CredentialService credentialService;
+
 
     @Autowired
-    public UsersController(final UsersService usersService) {
+    public UsersController(final UsersService usersService, final CredentialService credentialService) {
         this.usersService = usersService;
+        this.credentialService = credentialService;
     }
 
 
@@ -56,17 +65,17 @@ public class UsersController {
                 isIssuer,
                 isEditor);
 
-        if (isAdmin) {
-            user.addRole("ADMIN");
+        if(isAdmin){
+            user.addRole("Admin");
         }
-        if (isIssuer) {
-            user.addRole("ISSUER");
+        if(isIssuer){
+            user.addRole("Issuer");
         }
-        if (isEditor) {
-            user.addRole("EDITOR");
+        if(isEditor){
+            user.addRole("Editor");
         }
 
-        if (usersService.isDuplicate(mail)) {
+        if(usersService.isDuplicate(mail)){
             throw new UserAlreadyExistsException(mail);
         } else {
 
@@ -81,12 +90,45 @@ public class UsersController {
     }
 
     @GetMapping("/getUsername")
-    public String getUsername(Principal principal) {
+    public String getUsername(Principal principal){
         Users user = (Users) ((UsernamePasswordAuthenticationToken) principal).getPrincipal();
         return user.getUsername();
     }
     @GetMapping("/users/{username}")
     public ResponseEntity<Users> showUser(@PathVariable("username") final String username) {
         return ResponseEntity.ok((Users) usersService.loadUserByUsername(username));
+    }
+
+
+    /**
+     *
+     * @param principal to get the currently logged-in User
+     * @return a List of Credential IDs that the User is allowed to issue
+     */
+    @GetMapping("/users/getCredentials")
+    public List<Long> getCredentialIds(Principal principal){
+        /**
+        Users user = (Users) ((UsernamePasswordAuthenticationToken) principal).getPrincipal();
+        List<Credential> credentials = credentialService.getCredentialList();
+        List<Long> credentialIds = new ArrayList<>();
+
+        for(Credential credential: credentials){
+            if(credential.getIssuers().contains(user)){
+                credentialIds.add(credential.getId());
+            }
+        }
+        return  credentialIds;
+         */
+
+        Users user = (Users) ((UsernamePasswordAuthenticationToken) principal).getPrincipal();
+        List<Long> credentialIds = new ArrayList<>();
+        if(user.isIssuer()) {
+            for(Credential credential: user.getIssuerCredentials()){
+                if(!credentialIds.contains(credential.getId())) {
+                    credentialIds.add(credential.getId());
+                }
+            }
+        }
+        return credentialIds;
     }
 }

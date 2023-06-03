@@ -15,7 +15,10 @@
             @click="loadUsername()"
         >
           <div class="column">
-            <div class="text-h7 q-mb-md">{{ fullName }}</div>
+            <div class="text-h7 q-mb-md" style="font-weight: bolder">{{ fullName }}</div>
+            <div v-if="userAdmin" class="text-h7 q-mb-md" style="font-weight: bold; color: #AA4A44">Admin</div>
+            <div v-if="userIssuer" class="text-h7 q-mb-md" style="font-weight: bold; color: #0096FF">Herausgeber</div>
+            <div v-if="userEditor" class="text-h7 q-mb-md" style="font-weight: bold; color: #E1C16E">Bearbeiter</div>
             <q-btn color="red" text-color="white" @click="logout()" label="Abmelden"></q-btn>
           </div>
         </q-btn-dropdown>
@@ -26,8 +29,8 @@
         <q-route-tab to="/" label="START"/>
         <q-route-tab to="/floorplan" label="RAUMPLAN"/>
         <q-route-tab to="/credentials" label="CREDENTIALS"/>
-        <q-route-tab to="/credentialSchemes" label="SCHEMAS"/>
-        <q-route-tab to="/publisher" label="Herausgeber-Seite"/>
+        <q-route-tab v-if="userStore.authenticated && userStore.admin" to="/credentialSchemes" label="SCHEMAS"/>
+        <q-route-tab v-if="userStore.authenticated && userStore.issuer" to="/publisher" label="Herausgeber-Seite"/>
         <q-route-tab to="/imprint" label="Impressum"/>
       </q-tabs>
     </q-header>
@@ -61,14 +64,17 @@ import router from "@/main/vue/router";
 export default {
   data() {
     return {
-      fullName: ""
+      fullName: "",
+      userAdmin: false,
+      userIssuer: false,
+      userEditor: false,
     }
   },
   methods: {
     loadUsername() {
       const $q = useQuasar()
         axios.get('/api/getUsername').then(res => {
-          this.loadFullName(res.data);
+          this.loadUserAttributes(res.data);
         }).catch(() => {
           $q.notify({
             type: 'negative',
@@ -77,15 +83,18 @@ export default {
           })
         })
     },
-    loadFullName(username) {
+    loadUserAttributes(username) {
       const $q = useQuasar()
       axios.get('api/users/' + username).then(res => {
         this.fullName = res.data.firstname + " " + res.data.lastname;
+        this.userAdmin = res.data.admin;
+        this.userIssuer = res.data.issuer;
+        this.userEditor = res.data.editor;
       }).catch(() => {
         $q.notify({
           type: 'negative',
           message: 'Laden fehlgeschlagen',
-          caption: 'Name des Benutzers konnte nicht geladen werden'
+          caption: 'Attribute des Benutzers konnte nicht geladen werden'
         })
       })
     }
@@ -97,7 +106,14 @@ export default {
       userStore.logout()
       router.push('/')
     }
+
     return {userStore, logout}
+  },
+
+  created() {
+    if(this.userStore.authenticated){
+      this.loadUsername();
+    }
   }
 }
 
