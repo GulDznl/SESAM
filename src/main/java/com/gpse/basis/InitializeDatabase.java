@@ -128,7 +128,7 @@ public class InitializeDatabase implements InitializingBean {
 
         credentialService.createNewCredential("T-Erste-Hilfe", "Sie müssen einen Erste-Hilfe Kurs absolviert haben", credentialAttributes3);
         credentialService.createNewCredential("T-MEMBER", "Sie müssen ein Mitarbeiter der Telekom sein", credentialAttributes1);
-        Credential uMember =  credentialService.createNewCredential("U-MEMBER", "Sie müssen ein Mitarbeiter der Universitär Bielefeld sein", credentialAttributes2);
+        Credential uMember =  credentialService.createNewCredential("U-MEMBER", "Sie müssen ein Mitarbeiter der Universität Bielefeld sein", credentialAttributes2);
 
         credentialMappingService.createCredentialMap("Brandschutz");
         credentialMappingService.createCredentialMap("Erste Hilfe");

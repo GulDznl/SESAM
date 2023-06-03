@@ -45,10 +45,7 @@ public class DoorController {
         List<Credential> credentialList = description.getCredentialList();
         String doorName = description.getDoorName();
         String bothConfigs = description.getConfig();
-        System.out.println("------------Übergebener String: " + bothConfigs);
         String[] configsArray = bothConfigs.split("\\|");
-        System.out.println("------------Gesplitteter String 1: " + configsArray[0]);
-        System.out.println("------------Gesplitteter String 2: " + configsArray[1]);
         String readableConfig = configsArray[0];
         String config = configsArray[1];
         String[] readableConfigs = trimConfig(readableConfig);
@@ -56,7 +53,6 @@ public class DoorController {
         ArrayList<String> attributes = tokenize(configs[0]);
         ArrayList<String> predicates = tokenize(configs[1]);
         String processedConfig = buildConfig(readableConfigs, attributes, predicates);
-        System.out.println("Fertige config: " + processedConfig);
         RestDoorController restDoorController = new RestDoorController();
         restDoorController.addDoor(doorName, processedConfig);
         //restDoorController.addDoor(doorName, bothConfigs);    //Nur für testen mit festen configs direkt aus der Vue Datei
@@ -75,7 +71,6 @@ public class DoorController {
     }
 
     private String[] trimConfig(String config) {
-        System.out.println("Vor dem bearbeiten: " + config);
         boolean attributesEmpty = config.contains("Attribute: ()");
         String trimmedConfig = config.replace("Attribute: (", "");
         String[] configs = new String[2];
@@ -89,8 +84,6 @@ public class DoorController {
         } else {
             configs = temp;
         }
-        System.out.println("Nach dem bearbeiten Attribute: " + configs[0]);
-        System.out.println("Nach dem bearbeiten Prädikate: " + configs[1]);
         return configs;
     }
 
@@ -117,24 +110,17 @@ public class DoorController {
                 i=j;
             }
         }
-        for (int k = 0; k < tokens.size(); k++) {
-            System.out.println(tokens.get(k));
-        }
         return tokens;
     }
 
     private String buildConfig(String[] descriptions, ArrayList<String> attributes, ArrayList<String> predicates) {
-        System.out.println("In Build config");
         String config = "";
         config = config.concat("{\"description\": \"please provide the following credentials: ");
         if (descriptions[0].equals("")) {
-            System.out.println("Description attributes leer");
             config = config.concat(descriptions[1]);
         } else if (descriptions[1].equals("")) {
-            System.out.println("Description predicates leer");
             config = config.concat(descriptions[0]);
         } else {
-            System.out.println("Keine description leer");
             config = config.concat(descriptions[0]);
             config = config.concat(" UND (");
             config = config.concat(descriptions[1]);
@@ -142,16 +128,13 @@ public class DoorController {
         }
         config = config.concat("\",");
         if (!attributes.isEmpty()) {
-            System.out.println("Attribute nicht leer");
             String processedAttributes = buildAllAttributes(attributes);
             config = config.concat(processedAttributes);
             if (!predicates.isEmpty()) {
-                System.out.println("Attribute nicht leer, prädikate auch nicht");
                 config = config.concat(",");
             }
         }
         if (!predicates.isEmpty()) {
-            System.out.println("Prädikate nicht leer");
             String processedPredicates = buildAllPredicates(predicates);
             config = config.concat(processedPredicates);
         }
@@ -165,7 +148,6 @@ public class DoorController {
      * @return das fertig gebaute requestAttributes JSON Objekt
      */
     private String buildAllAttributes(ArrayList<String> attributes) {
-        System.out.println("In build attributes");
         String processedAttributes = "";
         processedAttributes = processedAttributes.concat("\"requestedAttributes\": {");
         ArrayList<String> proofAttributeInfos;
@@ -244,7 +226,6 @@ public class DoorController {
     }
 
     private String buildAllPredicates(ArrayList<String> predicates) {
-        System.out.println("In build predicates");
         String processedPredicates = "";
         ArrayList<String> proofPredicateInfos;
         processedPredicates = processedPredicates.concat("\"requestedPredicates\": {");
@@ -259,7 +240,6 @@ public class DoorController {
             String name = predicateInfos[0];
             String predicateType = predicateInfos[1];
             String predicateValue = predicateInfos[2];
-            System.out.println("In buildAllPredicates im for an stelle " + proofPredicateInfos.get(i) + " mit name: " + name + " und typ: " + predicateType + " und value: " + predicateValue);
             processedPredicates = processedPredicates.concat(name);
             processedPredicates = processedPredicates.concat("\",\"predicateType\": \"");
             processedPredicates = processedPredicates.concat(predicateType);
@@ -285,7 +265,6 @@ public class DoorController {
      * @return infos[0] ist name, infos[1] ist predicateType und infos[2] ist predicateValue
      */
     private String[] getPredicateInfos(String predicate) {
-        System.out.println("In getPredicateInfo mit predicate = " + predicate);
         String[] infos = new String[3];
         int beginningOfName = predicate.indexOf(".");
         int endOfName;
