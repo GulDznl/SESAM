@@ -199,18 +199,20 @@
       </div>
 
       <!-- Ansicht zum hinzufügen einer Tür in der Listenansicht -->
-      <div class="col" v-else-if="view === 'door'">
-        <q-input v-if="!addPredicates" v-model="doorIdentifier" style="width: 25vw" label="Türbezeichner" :readonly="this.doorIdentifierProvided"/>
+      <div class="add-door-container" v-else-if="view === 'door'">
+        <q-input v-if="!addPredicates" v-model="doorIdentifier" style="width: 36vw" label="Türbezeichner (darf nicht leer sein)" :readonly="this.doorIdentifierProvided"/>
+        <div class="small-space" />
         <div v-if="addPredicates">
-          Erforderliche Credential Prädikate wählen:
+          <label>Erforderliche Credential Prädikate wählen:</label>
         </div>
         <div v-else>
-          Erforderliche Credential Attribute wählen:
+          <label>Erforderliche Credential Attribute wählen:</label>
         </div>
-        <q-scroll-area style="height: 60vh; width: 25vw">
+        <div class="small-space" />
+        <q-scroll-area style="height: 60vh; width: 34vw">
           <q-list>
             <q-item v-for="credential in credentialStore.credentials">
-              <q-card class="full-width">
+              <q-card style="width: 32vw">
                 <q-card-section>
                   <div style="display: flex; justify-content: space-between;">
                     <div style="display: flex; align-items: center;">
@@ -241,6 +243,7 @@
           </q-list>
         </q-scroll-area>
         <label>Durch ODER wird das Credential der aktuellen Klammer hinzugefügt, durch UND wird eine neue Klammer geöffnet</label>
+        <div class="small-space" />
         <div class="col">
           <q-btn
               @click="addAnd"
@@ -256,46 +259,53 @@
 
         <q-input v-model="configuration" style="width: 25vw" hint="Die Türkonfiguration wird folgendermaßen aussehen" readonly autogrow/>
 
+        <div class="small-space" />
         <q-btn v-if="addPredicates"
-            @click="saveDoor"
-            :disabled="(connectionLast && !emptyPredicates) || (emptyAttributes && emptyPredicates)"
-            label="Tür speichern"
+               @click="saveDoor"
+               :disabled="(connectionLast && !emptyPredicates) || (emptyAttributes && emptyPredicates)"
+               label="Tür speichern"
+               color="primary"
         />
         <q-btn v-else
                @click="switchToPredicates"
-               :disabled="connectionLast && !emptyAttributes"
+               :disabled="connectionLast && !emptyAttributes || doorIdentifier.length === 0"
                label="Weiter"
+               color="primary"
         />
+        <div class="small-space" />
         <q-btn
             @click="cancelAddDoor"
             label="Abbrechen"
         />
       </div>
       <!-- Ansicht zum hinzufügen eines Credentials zur Tür-Konfiguration -->
-      <div class="col" v-else-if="view === 'doorCredential'">
+      <div class="add-credential-to-door-container" v-else-if="view === 'doorCredential'">
         <!-- <q-select v-model="selectedCredentialAttribute" :options="this.selectedCredential.credentailAttributes.clientRepresentation"  @click="credentailAttributeSelected" label="Zu prüfendes Attribut" style="width: 800px" map-options /> -->
         <label v-if="!addPredicates">Bitte zu prüfendes Attribut auswählen. Bei Veroderungen muss immer das gleiche Attribute geprüft werden.</label>
         <label v-else>Bitte zu prüfendes Prädikat auswählen. Bei Veroderungen muss immer das gleiche Attribut mit dem gleichen Prädikattyp geprüft werden.</label>
+        <div class="small-space" />
         <div v-for="(attribute, index) in this.selectedCredential.credentialAttributes">
           <div v-if="attribute.dataType === 'LocalDate' && this.addPredicates">
             Festlegen, dass
             <label :for="attribute">{{attribute.clientRepresentation}}</label>
-            <q-select v-model="selectedPredicate" :options="predicates" style="width: 80px" :readonly="currentAttribute.length !== 0"/>
-            <q-select v-model="dateType" :options=dateTypes @update:model-value="updateDateType(index)" :readonly="currentAttribute.length !== 0"/>
+            <q-select v-model="selectedPredicate" :options="predicates" style="width: 10vw" :readonly="currentAttribute.length !== 0"/>
+            <q-select v-model="dateType" :options=dateTypes style="width: 10vw" @update:model-value="updateDateType(index)" :readonly="currentAttribute.length !== 0"/>
             <!-- <input v-if="dateType === 'Bestimmtes_Datum'" v-model="inputData[index]" type="date" :disabled="isInputDisabled(index) || (currentAttribute.length !== 0 && attribute.clientRepresentation !== currentAttribute)"/> -->
             <!-- <input v-if="dateType === 'Aktueller_Tag'" v-model="inputData[index]" type="text" readonly/> -->
             <q-btn @click="updateDateType(index)" label="Übernehmen" :disabled="currentAttribute.length !== 0 && attribute.clientRepresentation !== currentAttribute"/>
-            <input v-model="inputData[index]" type="text" readonly/>
+            <input v-model="inputData[index]" style="width: 10vw" type="text" readonly/>
+            <div class="big-space" />
           </div>
-          <div v-else-if="attribute.dataType != 'LocalDate' && !this.addPredicates">
+          <div v-else-if="attribute.dataType !== 'LocalDate' && !this.addPredicates">
             Festlegen, dass
             <label :for="attribute">{{attribute.clientRepresentation}}</label>
             =
-            <input :id="attribute.id" v-model="inputData[index]" type="text" :disabled="isInputDisabled(index) || (currentAttribute.length !== 0 && attribute.clientRepresentation !== currentAttribute)"/>
+            <input :id="attribute.id" v-model="inputData[index]" style="width: 23vw" type="text" :disabled="isInputDisabled(index) || (currentAttribute.length !== 0 && attribute.clientRepresentation !== currentAttribute)"/>
+            <div class="big-space" />
           </div>
         </div>
         <div>
-          <q-btn @click="addCredentialAttribute" label="Hinzufügen" :disabled="!inputMade"/>
+          <q-btn @click="addCredentialAttribute" label="Hinzufügen" color="primary" :disabled="!inputMade"/>
           <q-btn @click="cancelAddCredentialAttribute" label="Abbrechen"/>
         </div>
       </div>
@@ -712,5 +722,67 @@ export default {
 </script>
 
 <style scoped>
+.add-door-container {
 
+  display: flex;
+
+  justify-content: start;
+
+  align-items: start;
+
+  flex-direction: column;
+
+  max-width: 40vw;
+
+  padding: 20px;
+
+  background-color: #f0f0f0;
+
+  border: 1px solid #ccc;
+
+  border-radius: 5px;
+
+  height: 80vh;
+
+  margin: auto;
+
+  flex-direction: column;
+
+}
+
+.add-credential-to-door-container {
+
+  display: flex;
+
+  justify-content: start;
+
+  align-items: start;
+
+  flex-direction: column;
+
+  max-width: 25vw;
+
+  padding: 20px;
+
+  background-color: #f0f0f0;
+
+  border: 1px solid #ccc;
+
+  border-radius: 5px;
+
+  height: 80vh;
+
+  margin: auto;
+
+  flex-direction: column;
+
+}
+
+.small-space {
+  margin-top: 10px;
+}
+
+.big-space {
+  margin-top: 30px;
+}
 </style>
