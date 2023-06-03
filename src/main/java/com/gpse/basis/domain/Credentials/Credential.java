@@ -25,6 +25,7 @@ public class Credential {
     @Column()
     private String name;
 
+    @JsonIgnore
     @ManyToMany
     @JoinTable(
             name = "CREDENTIAL_ISSUERS",

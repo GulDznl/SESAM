@@ -365,6 +365,7 @@ async function syncBuildings() {
         buildings.push(buildingResponse.data[i])
     }
     this.buildings = buildings
+    console.log(this.buildings)
 }
 
 export default {

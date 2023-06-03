@@ -135,23 +135,23 @@ public class InitializeDatabase implements InitializingBean {
 
 
         try {
-            usersService.loadUserByUsername("user");
+            usersService.loadUserByUsername("Jana");
         } catch (UsernameNotFoundException exception) {
-            final Users user = usersService.createUser("user",
-                    "Max",
+            final Users user = usersService.createUser("Jana",
+                    "Jana",
                     "Mustermann",
                     123456789,
                     "password",
-                    "example@gmail.com",
+                    "jana@gmail.com",
                     12345,
+                    false,
                     true,
                     true,
-                    true,
-                    "ADMIN",
                     "ISSUER",
                     "EDITOR");
 
             usersService.addCredential(user, uMember);
+            credentialService.addIssuer(uMember, user);
         }
 
         //credentialService.createCredential(1L,"U-Example", "This credential is an example");
