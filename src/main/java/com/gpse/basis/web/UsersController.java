@@ -91,7 +91,7 @@ public class UsersController {
     }
 
     @GetMapping("/getUsername")
-    public String getUsername(Principal principal){
+    public String getUsername(Principal principal) {
         Users user = (Users) ((UsernamePasswordAuthenticationToken) principal).getPrincipal();
         return user.getUsername();
     }
