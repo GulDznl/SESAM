@@ -100,5 +100,11 @@ public class UserServiceImpl implements UsersService {
         return usersRepository.save(user);
     }
 
+    @Override
+    public Users removeCredential (final Users user, final Credential credential){
+        user.removeCredential(credential);
+        return usersRepository.save(user);
+    }
+
 
 }
