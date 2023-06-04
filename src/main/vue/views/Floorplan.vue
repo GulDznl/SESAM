@@ -26,7 +26,6 @@
                                           use-chips
                                           multiple
                                           lazy-rules
-                                          :rules="[ val => val !== null || 'Die Tür darf nicht leer sein']"
                                   />
                               </div>
                               <div style="margin-top: 16px; margin-left: 10px" >
@@ -367,6 +366,7 @@ async function syncBuildings() {
         buildings.push(buildingResponse.data[i])
     }
     this.buildings = buildings
+    console.log(this.buildings)
 }
 
 export default {
@@ -765,6 +765,7 @@ export default {
     },
     async addDoorToRoom(room, doors) {
         // Das Feld für die Raumnummer muss geändert werden damit Http request geht
+        console.log(this.selectedDoors)
         const arrayLength = doors.length;
         for (let i = 0; i < arrayLength; i++) {
             const door = {
@@ -781,6 +782,7 @@ export default {
         await api.floorplan.addDoorToRoom(roomApi)
         const response = await api.floorplan.getDoorList()
         this.doors = response["data"].filter(x => x.used === false)
+        this.selectedDoors = []
     },
     allAvailableDoors(building) {
         console.log(building)
