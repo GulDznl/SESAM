@@ -135,14 +135,14 @@ public class InitializeDatabase implements InitializingBean {
 
 
         try {
-            usersService.loadUserByUsername("user");
+            usersService.loadUserByUsername("jana");
         } catch (UsernameNotFoundException exception) {
-            final Users user = usersService.createUser("user",
-                    "Max",
+            final Users user = usersService.createUser("jana",
+                    "Jana",
                     "Mustermann",
                     123456789,
                     "password",
-                    "example@gmail.com",
+                    "jana@gmail.com",
                     12345,
                     true,
                     true,
