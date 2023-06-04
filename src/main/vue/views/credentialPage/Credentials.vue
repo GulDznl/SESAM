@@ -57,55 +57,11 @@
                     v-if="credentialStore.selectedCredential != null && credentialStore.selectedCredential.id === credential.id"
                     class="full-width" style="background-color: #e5e5e5; height: 70px"
                     @click="credentialStore.credentialClickedHandler(credential.id)">
-                  <q-card-section>
-                    <div style="display: flex; justify-content: space-between;">
-                      <div
-                          style="display: flex; align-items: center;">
-
-                        {{ credential.name }}
-                        <!--                      {{ credential.id }}-->
-
-
-                      </div>
-                      <div style="text-align: right; display: flex">
-
-                        <q-btn v-if="credentialStore.isIssuable(credential.id)" round color="primary"
-                               style="margin-left: 5px" icon="person_add_alt">
-                          <q-tooltip>
-                            Dieses Credential ausstellen
-                          </q-tooltip>
-                        </q-btn>
-
-
-                      </div>
-                    </div>
-                  </q-card-section>
+                  <CredentialQCardContent :credential="credential" :store="credentialStore" :show-issuer-button="credentialStore.isIssuable(credential.id)"/>
                 </q-card>
                 <q-card v-else class="full-width" style="height: 70px"
                         @click="credentialStore.credentialClickedHandler(credential.id)">
-                  <q-card-section>
-                    <div style="display: flex; justify-content: space-between;">
-                      <div
-                          style="display: flex; align-items: center;">
-
-                        {{ credential.name }}
-                        <!--                      {{ credential.id }}-->
-
-
-                      </div>
-                      <div style="text-align: right; display: flex">
-
-                        <q-btn v-if="credentialStore.isIssuable(credential.id)" round color="primary"
-                               style="margin-left: 5px" icon="person_add_alt">
-                          <q-tooltip>
-                            Dieses Credential ausstellen
-                          </q-tooltip>
-                        </q-btn>
-
-
-                      </div>
-                    </div>
-                  </q-card-section>
+                  <CredentialQCardContent :credential="credential" :store="credentialStore" :show-issuer-button="credentialStore.isIssuable(credential.id)"/>
                 </q-card>
               </q-item>
             </q-list>
@@ -237,9 +193,19 @@ import {useCredentialStore} from "../../stores/credentials";
 import {useCredentialMappingStore} from "../../stores/credentialMappings";
 import {useQuasar} from 'quasar'
 import {ref} from "vue";
+import CredentialQCardContent from "./CredentialQCardContent.vue";
+import IssueCredentialButton from "./IssueCredentialButton.vue";
 
 export default {
   name: "Credentials",
+  components: {
+
+    CredentialQCardContent,
+
+    IssueCredentialButton
+
+  },
+
   data() {
     return {
       //  selectedCredentialMapping: ref(null),

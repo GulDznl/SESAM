@@ -4,7 +4,7 @@
           <q-toolbar class="bg-primary text-white">
 
               <q-toolbar-title style="text-align: center">
-                  Raum: {{selectedRoom.number}}
+                  Raum: {{selectedRoom.name}}
               </q-toolbar-title>
           <q-btn flat round icon="close" v-close-popup @click="selectedDoors = null" ></q-btn>
           </q-toolbar>
@@ -18,11 +18,14 @@
                                   <q-select
                                           v-model="selectedDoors"
                                           :options="doors"
+                                          option-label="doorName"
+                                          map-options
                                           label="Tür"
                                           style="width: 200px"
                                           use-chips
                                           multiple
-                                          :rules="[ val => val !== '' || 'Die Tür darf nicht leer sein']"
+                                          lazy-rules
+                                          :rules="[ val => val !== null || 'Die Tür darf nicht leer sein']"
                                   />
                               </div>
                               <div style="margin-top: 16px; margin-left: 10px" >
@@ -40,7 +43,7 @@
                       </q-form>
                 </q-card-section>
               </q-card-section>
-              <q-scroll-area style="height: 30vh; width: 30vh">
+              <q-scroll-area style="height: 30vh; width: auto">
                   <q-list v-if="selectedBuilding && selectedFloor">
                       <q-item :key="door" @click="openDoorDetails(door)" clickable v-for="door in selectedRoom['doorList']">
                           <q-card class="full-width">
@@ -48,17 +51,26 @@
                                   <div style="display: flex; justify-content: space-between;">
                                       <div style="display: flex; align-items: center;">
 
-                                          {{"Tür: " + door }}
+                                          {{"Tür: " + door["doorName"] }}
 
                                       </div>
                                       <div style="text-align: right; display: flex" v-on:click.stop>
                                           <q-btn
-                                                  @click=""
+                                                  @click="editDoor(door['doorName'])"
                                                   round color="primary"
                                                   style="margin-left: 5px"
                                                   icon="edit">
                                               <q-tooltip>
                                                   Diese Tür bearbeiten
+                                              </q-tooltip>
+                                          </q-btn>
+                                          <q-btn
+                                                  @click="deleteDoorFromRoom(selectedRoom,door)"
+                                                  round color="primary"
+                                                  style="margin-left: 5px"
+                                                  icon="delete">
+                                              <q-tooltip>
+                                                  Diese Tür entfernen
                                               </q-tooltip>
                                           </q-btn>
                                       </div>
@@ -73,25 +85,27 @@
     </q-dialog>
 
     <q-dialog persistent square v-model="showDoorDetails" >
-        <q-card>
+        <q-card style="max-width: 60vh">
             <q-toolbar class="bg-primary text-white">
                 <q-toolbar-title style="text-align: center">
-                    Tür: {{selectedDoor}}
+                    Tür: {{selectedDoor["doorName"]}}
                 </q-toolbar-title>
                 <q-btn flat round icon="close" v-close-popup @click="detailPopup = true" ></q-btn>
             </q-toolbar>
             <q-card-section>
-                <q-scroll-area style="height: 30vh; width: 30vh">
-                    <q-item style="font-size: 16px">{{this.selectedDoorConfig["data"]["description"]}}</q-item>
+                <q-scroll-area style="height: 30vh; width: 50vh">
+                    <q-item style="width: 50vh; font-size: 16px">{{this.selectedDoorConfig["data"]["description"]}}</q-item>
                     <q-list v-if="selectedBuilding && selectedFloor">
-                          <q-item :key="door" @click="" clickable v-for="door in selectedDoorConfig['data']['requestedPredicates']['expiration_date']['restrictions']">
-                            <q-card class="full-width">
+                          <q-item :key="credential" @click="" clickable v-for="credential in selectedDoor['credentialList']">
+                            <q-card>
                               <q-expansion-item
+                                      style="width: 46vh"
                                       icon="key"
-                                      :label="door['credentialDefinitionId'].substring(1)"
-                                      :key="door" @click="" clickable
+                                      :label="credential['name']"
+                                      :key="credential" @click="" clickable
                               >
                                       <div class="q-pa-md">
+                                          <q-item>{{credential["description"]}}</q-item>
                                           <q-table
                                                   :columns="columns"
                                                   row-key="name"
@@ -121,17 +135,26 @@
         <div class="col-9" v-else>
           <q-scroll-area style="height: 60vh; width: 50vw">
             <q-list v-if="selectedBuilding && selectedFloor">
-              <q-item :key="room.number" @click="openRoomDetails(room)"  clickable v-for="room in selectedFloor['roomList']">
+              <q-item :key="room.name" @click="openRoomDetails(room)"  clickable v-for="room in selectedFloor['roomList']">
                 <q-card class="full-width" >
                   <q-card-section>
                     <div style="display: flex; justify-content: space-between;">
                       <div style="display: flex; align-items: center;">
 
-                        {{"Raum: " + room.number }}
+                        {{"Raum: " + room.name }}
 
                       </div>
-                      <div style="text-align: right; display: flex">
-                      </div>
+                        <div style="text-align: right; display: flex" v-on:click.stop>
+                            <q-btn
+                                    @click=""
+                                    round color="primary"
+                                    style="margin-left: 5px"
+                                    icon="edit">
+                                <q-tooltip>
+                                    Diesen Raum bearbeiten
+                                </q-tooltip>
+                            </q-btn>
+                        </div>
                     </div>
                   </q-card-section>
                 </q-card>
@@ -176,14 +199,20 @@
       </div>
 
       <!-- Ansicht zum hinzufügen einer Tür in der Listenansicht -->
-      <div class="col" v-else-if="view === 'door'">
-        <q-input v-model="doorIdentifier" style="width: 25vw" label="Türbezeichner" />
-
-        Erforderliche Credentials wählen:
-        <q-scroll-area style="height: 60vh; width: 25vw">
+      <div class="add-door-container" v-else-if="view === 'door'">
+        <q-input v-if="!addPredicates" v-model="doorIdentifier" style="width: 36vw" label="Türbezeichner (darf nicht leer sein)" :readonly="this.doorIdentifierProvided"/>
+        <div class="small-space" />
+        <div v-if="addPredicates">
+          <label>Erforderliche Credential Prädikate wählen:</label>
+        </div>
+        <div v-else>
+          <label>Erforderliche Credential Attribute wählen:</label>
+        </div>
+        <div class="small-space" />
+        <q-scroll-area style="height: 60vh; width: 34vw">
           <q-list>
             <q-item v-for="credential in credentialStore.credentials">
-              <q-card class="full-width">
+              <q-card style="width: 32vw">
                 <q-card-section>
                   <div style="display: flex; justify-content: space-between;">
                     <div style="display: flex; align-items: center;">
@@ -213,6 +242,8 @@
             </q-item>
           </q-list>
         </q-scroll-area>
+        <label>Durch ODER wird das Credential der aktuellen Klammer hinzugefügt, durch UND wird eine neue Klammer geöffnet</label>
+        <div class="small-space" />
         <div class="col">
           <q-btn
               @click="addAnd"
@@ -224,52 +255,58 @@
               :disabled="connectionLast"
               label="ODER"
           />
-          <q-btn
-              @click="openParenthesis"
-              :disabled="parenthesisOpen || closingParenthesisLast"
-              label="("
-          />
-          <q-btn
-              @click="closeParenthesis"
-              :disabled="connectionLast || !parenthesisOpen"
-              label=")"
-          />
         </div>
 
         <q-input v-model="configuration" style="width: 25vw" hint="Die Türkonfiguration wird folgendermaßen aussehen" readonly autogrow/>
 
-        <q-btn
-            @click="saveDoor"
-            :disabled="connectionLast || parenthesisOpen"
-            label="Tür speichern"
+        <div class="small-space" />
+        <q-btn v-if="addPredicates"
+               @click="saveDoor"
+               :disabled="(connectionLast && !emptyPredicates) || (emptyAttributes && emptyPredicates)"
+               label="Tür speichern"
+               color="primary"
         />
+        <q-btn v-else
+               @click="switchToPredicates"
+               :disabled="connectionLast && !emptyAttributes || doorIdentifier.length === 0"
+               label="Weiter"
+               color="primary"
+        />
+        <div class="small-space" />
         <q-btn
             @click="cancelAddDoor"
             label="Abbrechen"
         />
       </div>
-      <div class="col" v-else-if="view === 'doorCredential'">
+      <!-- Ansicht zum hinzufügen eines Credentials zur Tür-Konfiguration -->
+      <div class="add-credential-to-door-container" v-else-if="view === 'doorCredential'">
         <!-- <q-select v-model="selectedCredentialAttribute" :options="this.selectedCredential.credentailAttributes.clientRepresentation"  @click="credentailAttributeSelected" label="Zu prüfendes Attribut" style="width: 800px" map-options /> -->
-        <label>Bitte zu prüfendes Attribut auswählen</label>
+        <label v-if="!addPredicates">Bitte zu prüfendes Attribut auswählen. Bei Veroderungen muss immer das gleiche Attribute geprüft werden.</label>
+        <label v-else>Bitte zu prüfendes Prädikat auswählen. Bei Veroderungen muss immer das gleiche Attribut mit dem gleichen Prädikattyp geprüft werden.</label>
+        <div class="small-space" />
         <div v-for="(attribute, index) in this.selectedCredential.credentialAttributes">
-          <div v-if="attribute.dataType === 'LocalDate'">
+          <div v-if="attribute.dataType === 'LocalDate' && this.addPredicates">
             Festlegen, dass
             <label :for="attribute">{{attribute.clientRepresentation}}</label>
-            <q-select v-model="selectedPredicate" :options="predicates" style="width: 80px" />
-            <q-select v-model="dateType" :options=dateTypes @update:model-value="updateDateType(index)"/>
-            <input v-if="dateType === 'Bestimmtes Datum'" v-model="inputData[index]" type="date" :disabled="isInputDisabled(index)"/>
-            <input v-if="dateType === 'Aktueller Tag'" v-model="inputData[index]" type="text" readonly/>
+            <q-select v-model="selectedPredicate" :options="predicates" style="width: 10vw" :readonly="currentAttribute.length !== 0"/>
+            <q-select v-model="dateType" :options=dateTypes style="width: 10vw" @update:model-value="updateDateType(index)" :readonly="currentAttribute.length !== 0"/>
+            <!-- <input v-if="dateType === 'Bestimmtes_Datum'" v-model="inputData[index]" type="date" :disabled="isInputDisabled(index) || (currentAttribute.length !== 0 && attribute.clientRepresentation !== currentAttribute)"/> -->
+            <!-- <input v-if="dateType === 'Aktueller_Tag'" v-model="inputData[index]" type="text" readonly/> -->
+            <q-btn @click="updateDateType(index)" label="Übernehmen" :disabled="currentAttribute.length !== 0 && attribute.clientRepresentation !== currentAttribute"/>
+            <input v-model="inputData[index]" style="width: 10vw" type="text" readonly/>
+            <div class="big-space" />
           </div>
-          <div v-else>
+          <div v-else-if="attribute.dataType !== 'LocalDate' && !this.addPredicates">
             Festlegen, dass
             <label :for="attribute">{{attribute.clientRepresentation}}</label>
             =
-            <input :id="attribute.id" v-model="inputData[index]" type="text" :disabled="isInputDisabled(index)"/>
+            <input :id="attribute.id" v-model="inputData[index]" style="width: 23vw" type="text" :disabled="isInputDisabled(index) || (currentAttribute.length !== 0 && attribute.clientRepresentation !== currentAttribute)"/>
+            <div class="big-space" />
           </div>
         </div>
-          <label>Bei keiner Auswahl wird nur geprüft, ob das Credential vorhanden ist</label>
         <div>
-          <q-btn @click="addCredentialAttribute" label="Hinzufügen" />
+          <q-btn @click="addCredentialAttribute" label="Hinzufügen" color="primary" :disabled="!inputMade"/>
+          <q-btn @click="cancelAddCredentialAttribute" label="Abbrechen"/>
         </div>
       </div>
 
@@ -282,11 +319,10 @@
         >
           <q-input
               filled
-              v-model="roomNumber"
-              type="number"
-              label="Raumnummer"
+              v-model="roomName"
+              label="Raumname"
               lazy-rules
-              :rules="[ val => val && val.length > 0 || 'Die Raumnummer darf nicht leer sein']"
+              :rules="[ val => val && val.length > 0 || 'Der Raumname darf nicht leer sein']"
           />
           <q-select v-model="newRoomFloor"
                     :options="selectedBuilding['floorList']"
@@ -312,6 +348,7 @@ import { useQuasar } from 'quasar'
 import api from "@/main/vue/api";
 import {ref} from "vue";
 import {useUserStore} from "@/main/vue/stores/users";
+import credential from "@/main/vue/api/credential";
 
 async function syncBuildings() {
     const buildings = []
@@ -330,8 +367,10 @@ export default {
       await this.syncBuildings();
   },
   async mounted() {
-    const response = await fetch('/api/doors');
-    this.doors = await response.json();
+    //const response = await fetch('/api/doors');
+    //this.doors = await response.json();
+      const response = await api.floorplan.getDoorList()
+      this.doors = response["data"].filter(x => x.used === false)
 
   },
   setup() {
@@ -357,19 +396,26 @@ export default {
       selectedCredentialAttribute: "",
       selectedPredicate: ">=",
       inputData: [],
-      dateType: "Bestimmtes Datum",
-      dateTypes: ["Bestimmtes Datum", "Aktueller Tag"],
+      dateType: "",
+      dateTypes: ["", "Aktueller_Tag"],
       predicates: ['>', '>=', '<', '<='],
+      currentAttribute: '',
       newRoomFloor: "",
       roomview: false,
       view: 'standard',
+      addPredicates: false,
       configuration: '',
+      hiddenConfiguration: '',
       connectionLast: true,
       credentialLast: false,
-      parenthesisOpen: false,
-      closingParenthesisLast: false,
+      emptyAttributes: true,
+      emptyPredicates: true,
+      configInputMade: false,
+      blockEnded: true,
+      doorIdentifierProvided: false,
+      configInputIndex: -1,
       doorIdentifier: '',
-      roomNumber: '',
+      roomName: '',
       floorNumber: '',
       detailPopup: false,
       addDoorPopup: false,
@@ -379,27 +425,48 @@ export default {
       label: "change Me",
         columns: [ // array of Objects
                    // column Object definition
-            { name: 'issuer', label: 'Herausgeber', field: 'issuer', sortable: true },
+            { name: 'issuer',label: 'Herausgeber', field: 'issuer', sortable: true },
+            { name: 'building', label: 'Gebäude', field: 'building', sortable: true },
             { name: 'floor', label: 'Etage', field: 'floor', sortable: true },
-            { name: 'room', label: 'Raum', field: 'room' },
+            { name: 'room', label: 'Raum', field: 'room', sortable: true },
         ]
     }
   },
   computed: {
     isInputDisabled() {
+      const inputData = this.inputData;
       return (index) => {
-        for (let i = 0; i < this.inputData.length; i++) {
-          if (i !== index && this.inputData[i]) {
+        for (let i = 0; i < inputData.length; i++) {
+          if ((i !== index && inputData[i])) {
             return true;
           }
         }
         return false;
       };
+    },
+    inputMade() {
+      for (let i = 0; i < this.inputData.length; i++) {
+        if (this.inputData[i]) {
+          this.configInputIndex = i;
+          return true;
+        }
+      }
+      this.configInputIndex = -1;
+      return false;
     }
   },
   methods: {
     enableStandardView() {
       this.view = 'standard';
+    },
+    switchToPredicates() {
+      this.addPredicates = true;
+      this.configuration = "Attribute: (" + this.configuration + ") UND Prädikate:";
+      this.hiddenConfiguration = "Attribute: (" + this.hiddenConfiguration + ") UND Prädikate:";
+      this.connectionLast = true;
+      this.credentialLast = false;
+      this.blockEnded = true;
+      this.currentAttribute = "";
     },
     enableDoorView() {
       this.view = 'door';
@@ -417,79 +484,123 @@ export default {
       this.view = "doorCredential";
     },
     addCredentialAttribute() {
-      let withAttribute = false;
-      let index;
-      let added;
-      for (let i = 0; i < this.inputData.length; i++) {
-        if (this.inputData[i]) {
-          withAttribute = true;
-          index = i;
-        }
+      if (this.emptyAttributes && !this.addPredicates) {
+        this.configuration = " ( )";
+        this.hiddenConfiguration = " ( )";
+      } else if (this.emptyPredicates && this.addPredicates) {
+        this.configuration = this.configuration + " ( )";
+        this.hiddenConfiguration = this.hiddenConfiguration + " ( )";
+      } else if (this.blockEnded) {
+        this.configuration = this.configuration + " ( )";
+        this.hiddenConfiguration = this.hiddenConfiguration + " ( )";
       }
-      if (withAttribute) {
-        if (this.selectedCredential.credentialAttributes[index].dataType === 'LocalDate') {
-          added = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].clientRepresentation + this.selectedPredicate + this.inputData[index];
-        } else {
-          added = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].clientRepresentation + "=" + this.inputData[index];
-        }
+      if (this.addPredicates) {
+        this.emptyPredicates = false;
       } else {
-        added = this.selectedCredential.name
+        this.emptyAttributes = false;
       }
-      alert("Hinzufügen von " + added);
-      this.configuration = this.configuration + ' ' + added;
+      this.blockEnded = false;
+
+      //Das " )" am Ende entfernen, sodass das neue Attribut mit in die Klammer geschrieben wird
+      this.configuration = this.configuration.slice(0, -2);
+      this.hiddenConfiguration = this.hiddenConfiguration.slice(0, -2);
+      let added;
+      let hiddenAdded;
+      let index = this.configInputIndex;
+
+      if (this.selectedCredential.credentialAttributes[index].dataType === 'LocalDate') {
+        added = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].clientRepresentation + this.selectedPredicate + this.inputData[index];
+        hiddenAdded = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].name + this.selectedPredicate + this.inputData[index];
+      } else {
+        added = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].clientRepresentation + "=" + this.inputData[index];
+        hiddenAdded = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].name + "=" + this.inputData[index];
+      }
+      this.currentAttribute = this.selectedCredential.credentialAttributes[index].clientRepresentation;
+      this.configuration = this.configuration + ' ' + added + ' )';
+      this.hiddenConfiguration = this.hiddenConfiguration + ' ' + hiddenAdded + ' )';
       this.selectedCredential = "";
       this.inputData = [];
       this.toggleLastStatus();
       this.view = "door";
     },
     updateDateType(index) {
-      if (this.dateType === 'Aktueller Tag') {
+      if (this.dateType === 'Aktueller_Tag') {
         this.inputData = [];
-        this.inputData[index] = 'Aktueller Tag';
-      } else if (this.dateType === 'Bestimmtes Datum') {
+        this.inputData[index] = 'Aktueller_Tag';
+      } else if (this.dateType === 'Bestimmtes_Datum') {
+        this.inputData = [];
+      } else if (this.dateType === '') {
         this.inputData = [];
       }
     },
-    credentialAttributeSelected() {
-
-    },
     addAnd() {
       this.configuration = this.configuration + ' UND';
+      this.hiddenConfiguration = this.hiddenConfiguration + ' UND';
+      this.blockEnded = true;
+      this.currentAttribute = "";
       this.toggleLastStatus();
     },
     addOr() {
-      this.configuration = this.configuration + ' ODER';
+      //Das " )" am Ende entfernen, sodass das ODER mit in die Klammer geschrieben wird
+      this.configuration = this.configuration.slice(0, -2);
+      this.hiddenConfiguration = this.hiddenConfiguration.slice(0, -2);
+      this.configuration = this.configuration + ' ODER )';
+      this.hiddenConfiguration = this.hiddenConfiguration + ' ODER )';
       this.toggleLastStatus();
-    },
-    openParenthesis() {
-      this.configuration = this.configuration + ' (';
-      this.parenthesisOpen = true;
-    },
-    closeParenthesis() {
-      this.configuration = this.configuration + ' )';
-      this.parenthesisOpen = false;
-      this.closingParenthesisLast = true;
     },
     toggleLastStatus() {
       this.connectionLast = !this.connectionLast;
       this.credentialLast = !this.credentialLast;
-      this.closingParenthesisLast = false;
     },
     resetAddDoor() {
       this.configuration='';
+      this.hiddenConfiguration='';
       this.connectionLast=true;
       this.credentialLast=false;
       this.doorIdentifier='';
+      this.addPredicates=false;
+      this.emptyPredicates=true;
+      this.emptyAttributes=true;
+      this.selectedCredential="";
+      this.selectedCredentialAttribute="";
+      this.selectedPredicate=">=";
+      this.inputData=[];
+      this.dateType="";
+      this.currentAttribute='';
+      this.configInputMade=false;
+      this.blockEnded=true;
+      this.configInputIndex=-1;
     },
     cancelAddDoor() {
       this.resetAddDoor();
+      if (this.doorIdentifierProvided) {
+        this.doorIdentifierProvided = false;
+        this.goBackToDetails();
+      }
       this.enableStandardView();
     },
+    resetAddCredentialAttribute() {
+      this.selectedCredential="";
+      this.inputData=[];
+    },
+    cancelAddCredentialAttribute() {
+      this.resetAddCredentialAttribute();
+      this.view = "door";
+    },
+    editDoor(doorIdentifier) {
+      this.detailPopup = false;
+      this.doorIdentifierProvided = true;
+      this.doorIdentifier = doorIdentifier;
+      this.enableDoorView();
+    },
+    goBackToDetails() {
+      this.detailPopup = true;
+    },
     async saveDoor() {
-      //Demo config
+      //Demo config funktioniert (ist Beispiel von T.100)
       const demoConfig =
           {
-        "description" : "please present a non-expired t-member or u-member credential for this demo room T.10x",
+        "description" : "please present a non-expired t-member or u-member credential for this demo room T.103",
         "requestedPredicates" : {
           "expiration_date": {
             "name": "expiration_date",
@@ -503,90 +614,66 @@ export default {
         }
       };
 
-      //Demo config2
-      const demoConfig2 =
-          {
-            "description" : "please present a non-expired t-training credential for this demo room T.10x",
-            "requestedPredicates" : {
-              "expiration_date": {
-                "name": "expiration_date",
-                "predicateType": ">",
-                "predicateValue": "$TODAY-YYYYMMDD",
-                "restrictions": [
-                  { "credentialDefinitionId": "$T-TRAINING"}
-                ]
-              }
-            }
-          };
-
-      //Demo config3
-      const demoConfig3 =
-          {
-            "description" : "please present a non-expired t-training credential and a t-member credential for this demo room T.10x",
-            "requestedAttributes" : {
-              "t-member": {
-                "name": "t-member",
-                "restrictions": [
-                  {"credentialDefinitionId": "$T-MEMBER"}
-                ]
-              }
-            },
-            "requestedPredicates" : {
-              "expiration_date": {
-                "name": "expiration_date",
-                "predicateType": ">",
-                "predicateValue": "$TODAY-YYYYMMDD",
-                "restrictions": [
-                  { "credentialDefinitionId": "$T-TRAINING"}
-                ]
-              }
-            }
-          };
-
 
       const demoDoor = {
+        "doorName": "T.103",
+        "config": JSON.stringify(demoConfig),
+        "credentialList": []
+      }
+
+      const demoDoor2 = {
         "doorName": this.doorIdentifier,
-        "config": JSON.stringify(demoConfig3)
+        "config": this.configuration + '|' + this.hiddenConfiguration,
+        "credentialList": []
       }
 
       const response = await fetch('/api/addDoor', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify(demoDoor)
+        body: JSON.stringify(demoDoor2)
       });
       this.resetAddDoor();
+      if (this.doorIdentifierProvided) {
+        this.doorIdentifierProvided = false;
+        this.goBackToDetails();
+      }
       this.enableStandardView();
       await this.syncDoors()
     },
     async syncDoors() {
-      const response = await fetch('/api/doors');
-      this.doors = await response.json();
+      //const response = await fetch('/api/doors');
+      //this.doors = await response.json();
+        const response = await api.floorplan.getDoorList()
+        this.doors = respone["data"]
+
     },
     syncBuildings,
     async onSubmitRoom() {
       this.enableStandardView();
       const room = {
-        "roomNumber": this.roomNumber,
-        "floor": this.newRoomFloor["number"]
+        "roomName": this.roomName,
+        "floor": this.newRoomFloor["number"],
+        "doorList": []
       }
       try {
       await api.floorplan.addRoom(room);
-      room["number"] = parseInt(room["roomNumber"])
+      // Das feld im floorplan heißt anders als das Feld im Raum
+      room["name"] = room["roomName"].toUpperCase()
       delete room["floor"]
-      delete room["roomNumber"]
+      delete room["roomName"]
       await this.syncBuildings();
       this.selectedFloor["roomList"].push(room);
-      alert("Raum gespeichert mit Raumnummer " + this.roomNumber + " und Etage " + this.newRoomFloor["number"]);
-      this.roomNumber = '';
+      alert("Raum gespeichert mit Raumnummer " + this.roomName + " und Etage " + this.newRoomFloor["number"]);
+      this.roomName = '';
       this.floorNumber = '';
       } catch {
-          alert("Raum " + this.roomNumber + " existiert bereits.");
+          alert("Raum " + this.roomName + " existiert bereits.");
       }
     },
     onDiscardRoom() {
       this.enableStandardView();
       alert("Raum verworfen!");
-      this.roomNumber = '';
+      this.roomName = '';
       this.floorNumber = '';
     },
     openRoomDetails(details) {
@@ -597,32 +684,109 @@ export default {
         // Das Feld für die Raumnummer muss geändert werden damit Http request geht
         const arrayLength = doors.length;
         for (let i = 0; i < arrayLength; i++) {
-            room["doorList"].push(doors[i])
+            const door = {
+                "credentialList": doors[i]["credentialList"],
+                "doorName": doors[i]["doorName"]
+            }
+            room["doorList"].push(door)
         }
-        room["roomNumber"] = parseInt(room["number"])
-        delete room["number"]
-        api.floorplan.addDoorToRoom(room)
-        room["number"] = parseInt(room["roomNumber"])
-        delete room["roomNumber"]
+        room["roomName"] = room["name"]
+        delete room["name"]
+        await api.floorplan.addDoorToRoom(room)
+        room["name"] = room["roomName"]
+        delete room["roomName"]
         this.selectedDoors = null
+        const response = await api.floorplan.getDoorList()
+        this.doors = response["data"].filter(x => x.used === false)
     },
     allAvailableDoors(building) {
         console.log(building)
     },
     async openDoorDetails(door) {
-
         this.selectedDoor = door
-        const response = await api.floorplan.getDoorConfig(this.selectedDoor)
-        this.selectedDoorConfig = response
-        console.log(this.selectedDoorConfig)
+        //lädt das array vom HTTP response mit den Gebäuden und ihren Feldern in ein array
+        this.selectedDoorConfig = await api.floorplan.getDoorConfig(this.selectedDoor["doorName"])
         this.detailPopup = false;
         this.showDoorDetails = true;
-    }
+    },
+      async deleteDoorFromRoom(room, door) {
+          this.selectedRoom["doorList"] = room["doorList"].filter(x => x.doorName !== door["doorName"])
+          room["roomName"] = room["name"]
+          room["deletedDoor"] = door
+          delete room["name"]
+          await api.floorplan.deleteDoorFromRoom(room)
+          room["name"] = room["roomName"]
+          delete room["roomName"]
+          const response = await api.floorplan.getDoorList()
+          this.doors = response["data"].filter(x => x.used === false)
+      },
   },
 }
 
 </script>
 
 <style scoped>
+.add-door-container {
 
+  display: flex;
+
+  justify-content: start;
+
+  align-items: start;
+
+  flex-direction: column;
+
+  max-width: 40vw;
+
+  padding: 20px;
+
+  background-color: #f0f0f0;
+
+  border: 1px solid #ccc;
+
+  border-radius: 5px;
+
+  height: 80vh;
+
+  margin: auto;
+
+  flex-direction: column;
+
+}
+
+.add-credential-to-door-container {
+
+  display: flex;
+
+  justify-content: start;
+
+  align-items: start;
+
+  flex-direction: column;
+
+  max-width: 25vw;
+
+  padding: 20px;
+
+  background-color: #f0f0f0;
+
+  border: 1px solid #ccc;
+
+  border-radius: 5px;
+
+  height: 80vh;
+
+  margin: auto;
+
+  flex-direction: column;
+
+}
+
+.small-space {
+  margin-top: 10px;
+}
+
+.big-space {
+  margin-top: 30px;
+}
 </style>

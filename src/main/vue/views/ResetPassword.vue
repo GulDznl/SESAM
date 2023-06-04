@@ -40,7 +40,7 @@
                         outlined
                         bg-color="white"
                         lazy-rules=true
-                        style="margin-top: -5px"
+                        style="margin-top: 4px"
                         :rules="[ val => this.password === val || 'Die Passwörter sind nicht identisch']"
                     />
                     <div style="flex-direction: column; display:flex; align-items: center; height: 100%; width: 100%;">

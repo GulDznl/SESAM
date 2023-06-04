@@ -7,11 +7,17 @@ export default {
     addDoorToRoom(room)  {
         return axios.post('/api/addDoorToRoom', room);
     },
+    deleteDoorFromRoom(room) {
+        return axios.post("/api/deleteDoorFromRoom", room)
+    },
     getBuildings() {
         return axios.get("/api/buildings")
     },
     getDoorConfig(doorName) {
         const config = {headers: {'Content-Type': 'application/json'}};
         return axios.post("/api/doorConfig", doorName, config)
+    },
+    getDoorList() {
+        return axios.get("/api/doorsDb")
     }
 }
