@@ -72,6 +72,7 @@ export const useCredentialStore = defineStore('credentials', () => {
     }
     function isIssuable(id) {
         getIssuerPermissions();
+        console.log(credentialIds)
         return credentialIds.includes(id)
 
     }
@@ -98,6 +99,8 @@ export const useCredentialStore = defineStore('credentials', () => {
                     caption: 'CredentialIDs konnten nicht geladen werden'
                 })
             })
+        } else{
+            credentialIds = []
         }
     }
 

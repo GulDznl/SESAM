@@ -26,7 +26,6 @@ export const useUserStore = defineStore('users', () => {
             admin.value = false;
             issuer.value = false;
             editor.value = false;
-            credentialStore.credentialIds = [];
         }
     }
 
@@ -47,7 +46,6 @@ export const useUserStore = defineStore('users', () => {
         admin.value = false;
         issuer.value = false;
         editor.value = false;
-        credentialStore.credentialIds = [];
     }
 
     function loadUsername() {
