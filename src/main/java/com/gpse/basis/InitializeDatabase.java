@@ -159,7 +159,6 @@ public class InitializeDatabase implements InitializingBean {
         //credentialService.createCredential(3L,"ExampleTraining", "This is an example training credential");
         //credentialService.createCredential(4L,"U-Member", "This is an U-Member example");
 
-        /**
 
         buildingService.createNewBuilding("Citec", "Musterstraße", "Mustermann");
         buildingService.createNewBuilding("Hauptgebäude", "Musterstraße", "Mustermann");
@@ -192,6 +191,5 @@ public class InitializeDatabase implements InitializingBean {
         List<Credential> list = Arrays.asList(credentialService.getCredentialById(1L).get(), credentialService.getCredentialById(2L).get());
 
         doorService.createNewDoor("T.100", list);
-         */
     }
 }
