@@ -46,14 +46,7 @@ public class UserServiceImpl implements UsersService {
                             final String... roles) {
         final Users user = new Users(username, firstname, lastname, birthday,
                 password, email, phoneNumber, isAdmin, isIssuer, isEditor);
-        BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
-        final String encodedPassword = passwordEncoder.encode(user.getPassword());
-        user.setPassword(encodedPassword);
-        for (final String role: roles) {
-            user.addRole(role);
-        }
-        final Users saved = usersRepository.save(user);
-        return saved;
+        return getUsers(user, roles);
 
     }
 
@@ -67,12 +60,19 @@ public class UserServiceImpl implements UsersService {
                             final String issuerBuilding, final String issuerFloor, final String issuerRoomNumber, String... roles) {
         final Users user = new Users(username, firstname, lastname, birthday,
                 password, email, phoneNumber, isAdmin, isIssuer, isEditor, issuerBuilding, issuerFloor, issuerRoomNumber);
+        return getUsers(user, roles);
+
+    }
+
+    private Users getUsers(Users user, String[] roles) {
+        BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+        final String encodedPassword = passwordEncoder.encode(user.getPassword());
+        user.setPassword(encodedPassword);
         for (final String role: roles) {
             user.addRole(role);
         }
         final Users saved = usersRepository.save(user);
         return saved;
-
     }
 
     @Override
