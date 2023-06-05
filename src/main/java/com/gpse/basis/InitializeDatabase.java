@@ -6,6 +6,7 @@ import com.gpse.basis.domain.Building.BuildingNameNotFoundException;
 import com.gpse.basis.domain.Building.BuildingService;
 import com.gpse.basis.domain.Building.Floor.Floor;
 import com.gpse.basis.domain.Building.Floor.FloorService;
+import com.gpse.basis.domain.CredentialMapping.CredentialMappingNotFoundException;
 import com.gpse.basis.domain.CredentialMapping.CredentialMappingService;
 
 import com.gpse.basis.domain.CredentialScheme.CredentialSchemeAttribute;
@@ -25,6 +26,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
+import javax.security.auth.login.CredentialNotFoundException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Objects;
@@ -78,7 +80,7 @@ public class InitializeDatabase implements InitializingBean {
     }
 
     @Override
-    public void afterPropertiesSet() throws RoomExistException, BuildingNameNotFoundException {
+    public void afterPropertiesSet() throws RoomExistException, BuildingNameNotFoundException, CredentialNotFoundException {
         List<CredentialSchemeAttribute> credentialSchemeAttributes = new ArrayList<>();
 
         credentialSchemeAttributes.add(credentialSchemeAttributeService.create("id", "String", "ID"));
@@ -125,38 +127,53 @@ public class InitializeDatabase implements InitializingBean {
         }
     }
 
+        try {
+            credentialMappingService.getMappingListById(1L);
+            credentialMappingService.getMappingListById(2L);
+
+        } catch (CredentialMappingNotFoundException e) {
+            credentialMappingService.createCredentialMap("Brandschutz");
+            credentialMappingService.createCredentialMap("Erste Hilfe");
+        }
 
 
-        credentialService.createNewCredential("T-Erste-Hilfe", "Sie müssen einen Erste-Hilfe Kurs absolviert haben", credentialAttributes3);
-        credentialService.createNewCredential("T-MEMBER", "Sie müssen ein Mitarbeiter der Telekom sein", credentialAttributes1);
-        Credential uMember =  credentialService.createNewCredential("U-MEMBER", "Sie müssen ein Mitarbeiter der Universität Bielefeld sein", credentialAttributes2);
 
-        credentialMappingService.createCredentialMap("Brandschutz");
-        credentialMappingService.createCredentialMap("Erste Hilfe");
 
 
         try {
-            usersService.loadUserByUsername("user");
-        } catch (UsernameNotFoundException exception) {
-            final Users user = usersService.createUserWithLocation("user",
-                    "Jana",
-                    "Mustermann",
-                    123456789,
-                    "password",
-                    "jana@gmail.com",
-                    12345,
-                    false,
-                    true,
-                    true,
-                    "Hauptgebäude",
-                    "1",
-                    "V-233",
-                    "ISSUER",
-                    "EDITOR");
+            credentialService.getCredentialById(1L);
 
-            usersService.addCredential(user, uMember);
-            credentialService.addIssuer(uMember, user);
+
+        } catch (CredentialNotFoundException e) {
+            credentialService.createNewCredential("T-Erste-Hilfe", "Sie müssen einen Erste-Hilfe Kurs absolviert haben", credentialAttributes3);
+            credentialService.createNewCredential("T-MEMBER", "Sie müssen ein Mitarbeiter der Telekom sein", credentialAttributes1);
+            Credential uMember = credentialService.createNewCredential("U-MEMBER", "Sie müssen ein Mitarbeiter der Universität Bielefeld sein", credentialAttributes2);
+            try {
+                usersService.loadUserByUsername("jana");
+            } catch (UsernameNotFoundException exception) {
+                final Users user = usersService.createUserWithLocation("jana",
+                        "Jana",
+                        "Mustermann",
+                        123456789,
+                        "password",
+                        "jana@gmail.com",
+                        12345,
+                        false,
+                        true,
+                        true,
+                        "Hauptgebäude",
+                        "1",
+                        "V-233",
+                        "ISSUER",
+                        "EDITOR");
+
+                usersService.addCredential(user, uMember);
+                credentialService.addIssuer(uMember, user);
+            }
         }
+
+
+
 
         //credentialService.createCredential(1L,"U-Example", "This credential is an example");
         //credentialService.createCredential(2L,"T-Example", "This credential is another example");

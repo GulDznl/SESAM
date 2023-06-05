@@ -2,7 +2,10 @@ package com.gpse.basis.domain.Credentials;
 
 import com.gpse.basis.domain.Users.Users;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
+
+import javax.security.auth.login.CredentialNotFoundException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -31,9 +34,8 @@ public class CredentialServiceImpl implements CredentialService {
     }
 
     @Override
-    public Optional<Credential> getCredentialById(Long id)
-    {
-        return credentialRepository.findById(id);
+    public Optional<Credential> getCredentialById(Long id) throws CredentialNotFoundException {
+        return Optional.ofNullable(credentialRepository.findById(id).orElseThrow(() -> new CredentialNotFoundException("Credential with id " + id + " not found.")));
     }
 
     @Override

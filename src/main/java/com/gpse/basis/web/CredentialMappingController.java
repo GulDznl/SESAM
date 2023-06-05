@@ -1,6 +1,7 @@
 package com.gpse.basis.web;
 
 import com.gpse.basis.domain.CredentialMapping.CredentialMapping;
+import com.gpse.basis.domain.CredentialMapping.CredentialMappingNotFoundException;
 import com.gpse.basis.domain.Credentials.Credential;
 import com.gpse.basis.domain.CredentialMapping.CredentialMappingService;
 import com.gpse.basis.domain.Credentials.CredentialService;
@@ -8,6 +9,7 @@ import com.gpse.basis.web.cmd.CredentialMappingCmd;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import javax.security.auth.login.CredentialNotFoundException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -30,7 +32,7 @@ public class CredentialMappingController {
     }
 
     @GetMapping("/mappings/{id:\\d+}")
-    public List<Credential> showMappingList(@PathVariable("id") final Long id) {
+    public List<Credential> showMappingList(@PathVariable("id") final Long id) throws CredentialMappingNotFoundException {
         if (mappingService.getMappingListById(id).isPresent()) {
             return mappingService.getMappingListById(id).get();
         } else {
@@ -45,7 +47,7 @@ public class CredentialMappingController {
     }
 
     @PutMapping("/mappings/{id:\\d+}")
-    public CredentialMapping update(@PathVariable("id") String id, @RequestBody ArrayList<Long> newCredIDs) {
+    public CredentialMapping update(@PathVariable("id") String id, @RequestBody ArrayList<Long> newCredIDs) throws CredentialNotFoundException {
 
         int length = newCredIDs.size();
         List<Credential> credList = new ArrayList<>();

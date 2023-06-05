@@ -10,6 +10,8 @@ import com.gpse.basis.web.cmd.CredentialCmd;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import javax.security.auth.login.CredentialNotFoundException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -32,7 +34,7 @@ public class CredentialsController {
     }
 
     @GetMapping("/credentials/{id:\\d+}")
-    public Credential showCredential(@PathVariable("id") final Long id) {
+    public Credential showCredential(@PathVariable("id") final Long id) throws CredentialNotFoundException {
         if (service.getCredentialById(id).isPresent()) {
             return service.getCredentialById(id).get();
         } else {
@@ -41,7 +43,7 @@ public class CredentialsController {
     }
 
     @GetMapping("/credentials/{id:\\d+}/issuers")
-    public ResponseEntity<List<Users>> getCredentialIssuers(@PathVariable("id") final Long id){
+    public ResponseEntity<List<Users>> getCredentialIssuers(@PathVariable("id") final Long id) throws CredentialNotFoundException {
         if(service.getCredentialById(id).isPresent()) {
             return ResponseEntity.ok(service.getCredentialById(id).get().getIssuers());
         } else {
