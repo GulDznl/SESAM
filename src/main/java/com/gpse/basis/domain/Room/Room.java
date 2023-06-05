@@ -38,6 +38,14 @@ public class Room {
         this.doorList.add(door);
     }
 
+    public String getRoomName() {
+        return roomName;
+    }
+
+    public void setRoomName(String roomName) {
+        this.roomName = roomName;
+    }
+
     protected Room() {
     }
 
