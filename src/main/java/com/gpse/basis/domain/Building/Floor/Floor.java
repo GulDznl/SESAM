@@ -23,6 +23,9 @@ public class Floor {
     @Column(name = "FLOOR_ID")
     private Long id;
 
+    @Column
+    private Long number;
+
     @OneToMany(mappedBy="floor",fetch=FetchType.LAZY,cascade = CascadeType.PERSIST)
     private List<Room> roomList = new ArrayList<>();
 
@@ -34,8 +37,6 @@ public class Floor {
         this.id = id;
     }
 
-    @Column
-    private Long number;
 
     protected Floor() {
     }

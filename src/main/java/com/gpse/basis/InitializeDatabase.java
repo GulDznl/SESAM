@@ -162,39 +162,42 @@ public class InitializeDatabase implements InitializingBean {
         //credentialService.createCredential(3L,"ExampleTraining", "This is an example training credential");
         //credentialService.createCredential(4L,"U-Member", "This is an U-Member example");
 
+        try {
+            buildingService.getBuildingByName("Citec");
+        } catch (Exception e) {
+            buildingService.createNewBuilding("Citec", "Musterstraße", "Mustermann");
+            buildingService.createNewBuilding("Hauptgebäude", "Musterstraße", "Mustermann");
 
-        buildingService.createNewBuilding("Citec", "Musterstraße", "Mustermann");
-        buildingService.createNewBuilding("Hauptgebäude", "Musterstraße", "Mustermann");
+            floorService.createNewFloor(1L, buildingService.getBuildingByName("Citec").get());
+            floorService.createNewFloor(2L, buildingService.getBuildingByName("Citec").get());
+            floorService.createNewFloor(1L, buildingService.getBuildingByName("Hauptgebäude").get());
+            floorService.createNewFloor(2L, buildingService.getBuildingByName("Hauptgebäude").get());
 
-        floorService.createNewFloor(1L, buildingService.getBuildingByName("Citec").get());
-        floorService.createNewFloor(2L, buildingService.getBuildingByName("Citec").get());
-        floorService.createNewFloor(1L, buildingService.getBuildingByName("Hauptgebäude").get());
-        floorService.createNewFloor(2L, buildingService.getBuildingByName("Hauptgebäude").get());
-
-        roomService.createNewRoom("0.001", floorService.getFloorById(1L).get());
-        roomService.createNewRoom("0.002", floorService.getFloorById(1L).get());
-        roomService.createNewRoom("0.003", floorService.getFloorById(1L).get());
-        roomService.createNewRoom("0.004", floorService.getFloorById(1L).get());
-
-
-        roomService.createNewRoom("H1", floorService.getFloorById(3L).get());
-        roomService.createNewRoom("H2", floorService.getFloorById(3L).get());
-        roomService.createNewRoom("H3", floorService.getFloorById(3L).get());
-        roomService.createNewRoom("H4", floorService.getFloorById(3L).get());
+            roomService.createNewRoom("0.001", floorService.getFloorById(1L).get());
+            roomService.createNewRoom("0.002", floorService.getFloorById(1L).get());
+            roomService.createNewRoom("0.003", floorService.getFloorById(1L).get());
+            roomService.createNewRoom("0.004", floorService.getFloorById(1L).get());
 
 
-        roomService.createNewRoom("0.005", floorService.getFloorById(2L).get());
-        roomService.createNewRoom("0.006", floorService.getFloorById(2L).get());
-        roomService.createNewRoom("0.007", floorService.getFloorById(2L).get());
-        roomService.createNewRoom("0.008", floorService.getFloorById(2L).get());
+            roomService.createNewRoom("H1", floorService.getFloorById(3L).get());
+            roomService.createNewRoom("H2", floorService.getFloorById(3L).get());
+            roomService.createNewRoom("H3", floorService.getFloorById(3L).get());
+            roomService.createNewRoom("H4", floorService.getFloorById(3L).get());
 
-        roomService.createNewRoom("H5", floorService.getFloorById(4L).get());
-        roomService.createNewRoom("H6", floorService.getFloorById(4L).get());
-        roomService.createNewRoom("H7", floorService.getFloorById(4L).get());
-        roomService.createNewRoom("H8", floorService.getFloorById(4L).get());
 
-        List<Credential> list = Arrays.asList(credentialService.getCredentialById(3L).get());
+            roomService.createNewRoom("0.005", floorService.getFloorById(2L).get());
+            roomService.createNewRoom("0.006", floorService.getFloorById(2L).get());
+            roomService.createNewRoom("0.007", floorService.getFloorById(2L).get());
+            roomService.createNewRoom("0.008", floorService.getFloorById(2L).get());
 
-        doorService.createNewDoor("T.100", list);
+            roomService.createNewRoom("H5", floorService.getFloorById(4L).get());
+            roomService.createNewRoom("H6", floorService.getFloorById(4L).get());
+            roomService.createNewRoom("H7", floorService.getFloorById(4L).get());
+            roomService.createNewRoom("H8", floorService.getFloorById(4L).get());
+
+            List<Credential> list = Arrays.asList(credentialService.getCredentialById(3L).get());
+
+            doorService.createNewDoor("T.100", list);
+        }
     }
 }
