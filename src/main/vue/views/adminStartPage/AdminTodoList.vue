@@ -31,9 +31,9 @@
               style="text-align: left"
               v-for="col in props.cols"
               :key="col.name"
-              :props="col.props">
-            {{ getDisplayText(props.row,col.name) }}
-          </q-td>
+              :props="col.props"
+              v-html="getDisplayHtml(props.row,col.name)"/>
+
         </q-tr>
       </template>
     </q-table>
@@ -55,8 +55,8 @@ export default {
   },
   methods: {
 
-    // translation of internal attribute values to user-friendly text
-    getDisplayText(row,col) {
+    // translation of internal attribute values to user-friendly text (or buttons)
+    getDisplayHtml(row, col) {
       if(col === "type") {
 
         switch(row[col]) {
@@ -68,10 +68,33 @@ export default {
             return row[col]
         }
       }
+      else if(col === "actions") {
+        let html = ""
+        for(let i = 0; i< row[col].length; i++)
+        {
+          let action = row[col][i]
+          switch (action)
+          {
+            case 'accept': html = html+ this.getButton("done",'green'); break;
+            case 'reject': html = html + this.getButton("close","red"); break;
+            case 'info': html = html + this.getButton("info","grey"); break;
+
+
+
+
+          }
+
+        }
+        return html
+      }
       else {
         return row[col]
 
       }
+    },
+
+    getButton(iconName,color) {
+      return '<i class="material-icons" style="color: '+color+';    font-size: 30px;">'+iconName+'</i>'
     }
   }
 }
