@@ -3,6 +3,7 @@ package com.gpse.basis.domain.Building;
 import com.gpse.basis.domain.Building.Floor.Floor;
 import com.gpse.basis.domain.Room.Room;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -29,7 +30,7 @@ public class BuildingServiceImpl implements BuildingService {
 
     @Override
     public Optional<Building> getBuildingByName(String name) {
-        return buildingRepository.findByName(name);
+        return Optional.ofNullable(buildingRepository.findByName(name).orElseThrow(() -> new UsernameNotFoundException("ExampleUser name " + name + " not found.")));
     }
 
     @Override

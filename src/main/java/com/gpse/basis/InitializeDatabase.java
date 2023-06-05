@@ -2,6 +2,7 @@ package com.gpse.basis;
 
 import com.gpse.basis.*;
 import com.gpse.basis.domain.Building.Building;
+import com.gpse.basis.domain.Building.BuildingNameNotFoundException;
 import com.gpse.basis.domain.Building.BuildingService;
 import com.gpse.basis.domain.Building.Floor.Floor;
 import com.gpse.basis.domain.Building.Floor.FloorService;
@@ -77,7 +78,7 @@ public class InitializeDatabase implements InitializingBean {
     }
 
     @Override
-    public void afterPropertiesSet() throws RoomExistException {
+    public void afterPropertiesSet() throws RoomExistException, BuildingNameNotFoundException {
         List<CredentialSchemeAttribute> credentialSchemeAttributes = new ArrayList<>();
 
         credentialSchemeAttributes.add(credentialSchemeAttributeService.create("id", "String", "ID"));
@@ -135,9 +136,9 @@ public class InitializeDatabase implements InitializingBean {
 
 
         try {
-            usersService.loadUserByUsername("jana");
+            usersService.loadUserByUsername("user");
         } catch (UsernameNotFoundException exception) {
-            final Users user = usersService.createUser("jana",
+            final Users user = usersService.createUser("user",
                     "Jana",
                     "Mustermann",
                     123456789,
