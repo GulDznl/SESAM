@@ -18,14 +18,20 @@
         :rows="todos"
         row-key="id"
         :columns="[
-        { name: 'type', required: true, label: 'Typ', align: 'center', field: 'type', sortable: true },
-        { name: 'description', required: true, label: 'Beschreibung', align: 'center', field: 'description', sortable: true },
+        { name: 'type', required: true, label: 'Typ', align: 'left', field: 'type', sortable: true },
+        { name: 'description', required: true, label: 'Beschreibung', align: 'left', field: 'description', sortable: false },
+        { name: 'date', required: true, label: 'Datum', align: 'left', field: 'date', sortable: false },
+        { name: 'actions', required: true, label: 'Aktionen', align: 'left', field: 'actions', sortable: false },
 
       ]"
     >
       <template v-slot:body="props">
         <q-tr :props="props">
-          <q-td v-for="col in props.cols" :key="col.name" :props="col.props">
+          <q-td
+              style="text-align: left"
+              v-for="col in props.cols"
+              :key="col.name"
+              :props="col.props">
             {{ getDisplayText(props.row,col.name) }}
           </q-td>
         </q-tr>
