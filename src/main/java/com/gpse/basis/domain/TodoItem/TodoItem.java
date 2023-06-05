@@ -49,7 +49,6 @@ public class TodoItem {
             this.actions.add("reject");
             this.actions.add("info");
         }
-        this.actions.add("test");
     }
 
     public Long getId() {
