@@ -67,13 +67,13 @@ public class UsersController {
                 isEditor);
 
         if(isAdmin){
-            user.addRole("Admin");
+            user.addRole("ADMIN");
         }
         if(isIssuer){
-            user.addRole("Issuer");
+            user.addRole("ISSUER");
         }
         if(isEditor){
-            user.addRole("Editor");
+            user.addRole("EDITOR");
         }
 
         if(usersService.isDuplicate(mail)){
@@ -113,20 +113,8 @@ public class UsersController {
      * @return a List of Credential IDs that the User is allowed to issue
      */
     @GetMapping("/users/getCredentials")
+    @Secured("ISSUER")
     public List<Long> getCredentialIds(Principal principal){
-        /**
-        Users user = (Users) ((UsernamePasswordAuthenticationToken) principal).getPrincipal();
-        List<Credential> credentials = credentialService.getCredentialList();
-        List<Long> credentialIds = new ArrayList<>();
-
-        for(Credential credential: credentials){
-            if(credential.getIssuers().contains(user)){
-                credentialIds.add(credential.getId());
-            }
-        }
-        return  credentialIds;
-         */
-
         Users user = (Users) ((UsernamePasswordAuthenticationToken) principal).getPrincipal();
         List<Long> credentialIds = new ArrayList<>();
         if(user.isIssuer()) {

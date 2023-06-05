@@ -12,6 +12,7 @@ export const useCredentialStore = defineStore('credentials', () => {
     let selectedCredential = ref(null)
     const userStore = useUserStore()
 
+    let credentialIds = []
 
     function requestSaveCredential(credential, attribute) {
         return new Promise((resolve, reject) => {
@@ -70,33 +71,27 @@ export const useCredentialStore = defineStore('credentials', () => {
 
     }
     function isIssuable(id) {
-
-        return getIssuerPermissions().includes(id)
+        getIssuerPermissions();
+        console.log(credentialIds)
+        return credentialIds.includes(id)
 
     }
 
     // returns whether the user is an issuer
 
     function isIssuer() {
-
-        return getIssuerPermissions().length >= 1
+        getIssuerPermissions();
+        return credentialIds.length >= 1
 
     }
 
     // get IDs of credentials that the user can issue
 
     function getIssuerPermissions() {
-
-
-        let iDs = []
         if(userStore.authenticated) {
-            // TODO dummy function, replace with backend request
-
             const $q = useQuasar()
             axios.get('api/users/getCredentials').then(res => {
-                for(let i = 0; i < res.data.length; i++){
-                    iDs.push(res.data[i]);
-                }
+                credentialIds = res.data
             }).catch(() => {
                 $q.notify({
                     type: 'negative',
@@ -104,9 +99,9 @@ export const useCredentialStore = defineStore('credentials', () => {
                     caption: 'CredentialIDs konnten nicht geladen werden'
                 })
             })
+        } else{
+            credentialIds = []
         }
-
-        return [2,4];
     }
 
 
@@ -153,7 +148,8 @@ export const useCredentialStore = defineStore('credentials', () => {
         credentialClickedHandler,
         isIssuable,
         isIssuer,
-        sortCredentials
+        sortCredentials,
+        credentialIds
     }
 
     // returns whether this user can issue the credential with id

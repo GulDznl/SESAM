@@ -35,5 +35,7 @@ public interface UsersService extends UserDetailsService {
 
     Users addCredentialList(Users user, List<Credential> credential);
 
+    Users removeCredential (Users user, Credential credential);
+
     List<Users> getUserList();
 }

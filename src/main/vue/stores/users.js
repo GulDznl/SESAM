@@ -4,6 +4,7 @@ import axios from "axios";
 import api from "../api";
 import {useQuasar} from "quasar";
 import router from "@/main/vue/router";
+import {useCredentialStore} from "@/main/vue/stores/credentials";
 
 export const useUserStore = defineStore('users', () => {
     const authenticated = ref(null)
@@ -11,6 +12,8 @@ export const useUserStore = defineStore('users', () => {
     const admin = ref(null)
     const issuer = ref(null)
     const editor = ref(null)
+
+    const credentialStore = useCredentialStore()
 
     function authenticate(token) { //<1>
         if (token !== null) {

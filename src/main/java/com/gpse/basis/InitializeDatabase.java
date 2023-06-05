@@ -135,9 +135,9 @@ public class InitializeDatabase implements InitializingBean {
 
 
         try {
-            usersService.loadUserByUsername("user");
+            usersService.loadUserByUsername("jana");
         } catch (UsernameNotFoundException exception) {
-            final Users user = usersService.createUserWithLocation("user",
+            final Users user = usersService.createUser("jana",
                     "Jana",
                     "Mustermann",
                     123456789,
@@ -161,6 +161,7 @@ public class InitializeDatabase implements InitializingBean {
         //credentialService.createCredential(2L,"T-Example", "This credential is another example");
         //credentialService.createCredential(3L,"ExampleTraining", "This is an example training credential");
         //credentialService.createCredential(4L,"U-Member", "This is an U-Member example");
+
 
         buildingService.createNewBuilding("Citec", "Musterstraße", "Mustermann");
         buildingService.createNewBuilding("Hauptgebäude", "Musterstraße", "Mustermann");

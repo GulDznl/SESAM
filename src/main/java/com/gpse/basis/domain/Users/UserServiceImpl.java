@@ -73,6 +73,7 @@ public class UserServiceImpl implements UsersService {
         }
         final Users saved = usersRepository.save(user);
         return saved;
+
     }
 
     @Override
@@ -116,6 +117,12 @@ public class UserServiceImpl implements UsersService {
         for(Credential credential: credentials){
             user.addCredential(credential);
         }
+        return usersRepository.save(user);
+    }
+
+    @Override
+    public Users removeCredential (final Users user, final Credential credential){
+        user.removeCredential(credential);
         return usersRepository.save(user);
     }
 
