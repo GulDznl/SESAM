@@ -1,15 +1,12 @@
 package com.gpse.basis.domain.TodoItem;
 
-import com.gpse.basis.domain.CredentialScheme.CredentialScheme;
-import com.gpse.basis.domain.Credentials.CredentialAttribute;
-import com.gpse.basis.domain.Users.Users;
 import jakarta.persistence.*;
-
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 public class TodoItem {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -19,20 +16,56 @@ public class TodoItem {
     @Column
     private String type;
 
+    @Column
+    private String date;
+
+    @ElementCollection
+    @CollectionTable(name = "actions_strings")
+    @Column(name = "actions")
+    private List<String> actions = new ArrayList<>();
+
     public TodoItem() {
 
     }
 
-    public TodoItem(Long id,String type) {
+    public void setDate(String date) {
+        this.date = date;
+    }
+
+    public List<String> getActions() {
+        return actions;
+    }
+
+    public void setActions(List<String> actions) {
+        this.actions = actions;
+    }
+
+    public TodoItem(Long id, String type) {
         this.id = id;
         this.type = type;
+        this.date = today();
+        if(type.equals("UnlockUser")) {
+            this.actions.add("accept");
+            this.actions.add("reject");
+            this.actions.add("info");
+        }
+        this.actions.add("test");
     }
 
     public Long getId() {
         return id;
     }
+    public String getDate() {
+        return date;
+    }
 
     public String getType() {
         return type;
+    }
+
+    // current date
+    private String today() {
+        return LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+
     }
 }
