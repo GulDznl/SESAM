@@ -57,8 +57,18 @@ public class IssueCredentialController {
 
         String content = "";
         // {"agent":"tlabs","credential":{"credentialDefinitionId":"$T-MEMBER","attributes":[{"name":"id","value":"1"},{"name":"first_name","value":"Alice"},{"name":"last_name","value":"Ananas"},{"name":"birth_date","value":"19880101"},{"name":"expiration_date","value":"20241010"}]}}'
+        // content = content.concat("{\"agent\":\"university\",\"credential\":{\"credentialDefinitionId\":\"$");
 
-        content = content.concat("{\"agent\":\"tlabs\",\"credential\":{\"credentialDefinitionId\":\"$");
+        String credentialName = request.getCredential().getName();
+        String agentName = "university";
+
+        if(credentialName.startsWith("T")){
+            agentName = "tlabs";
+        }
+
+        content = content.concat("{\"agent\":\"");
+        content = content.concat(agentName);
+        content = content.concat("\",\"credential\":{\"credentialDefinitionId\":\"$");
         content = content.concat(request.getCredential().getName());
         content = content.concat("\",\"attributes\":[");
 
@@ -97,6 +107,10 @@ public class IssueCredentialController {
         }
 
         content = content.concat("]}}");
+
+        System.out.println();
+        System.out.println(content);
+        System.out.println();
 
         return content;
     }
