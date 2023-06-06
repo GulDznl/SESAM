@@ -87,7 +87,7 @@
     </q-dialog>
   <!-- Ansicht zur Detailansicht einer Tür -->
     <q-dialog persistent square v-model="showDoorDetails" >
-        <q-card style="max-width: 60vh">
+        <q-card style="max-width: 72vh">
             <q-toolbar class="bg-primary text-white">
                 <q-toolbar-title style="text-align: center; font-weight: bold; font-size: 33px">
                     {{selectedDoor["doorName"]}}
@@ -95,14 +95,14 @@
                 <q-btn flat round icon="close" v-close-popup @click="detailPopup = true" ></q-btn>
             </q-toolbar>
             <q-card-section>
-                <q-scroll-area style="height: 30vh; width: 53vh;">
+                <q-scroll-area style="height: 50vh; width: 70vh;">
                     <q-item style="width: 53vh; font-size: 18px;">{{this.selectedDoorConfig["data"]["description"]}}</q-item>
                     <!-- Credentialliste der Tür -->
                     <q-list v-if="selectedBuilding && selectedFloor">
                           <q-item :key="credential" @click="" clickable v-for="credential in selectedDoor['credentialList']">
                             <q-card>
                               <q-expansion-item
-                                      style="width: 46vh;font-weight: bold; font-size: 22px"
+                                      style="width: 57vh;font-weight: bold; font-size: 22px"
                                       icon="key"
                                       :label="credential['name']"
                                       :key="credential" @click="createIssuerList(credential['name'])" clickable

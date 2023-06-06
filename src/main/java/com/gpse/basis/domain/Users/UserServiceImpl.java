@@ -23,7 +23,7 @@ public class UserServiceImpl implements UsersService {
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        System.out.println(username);
+        //System.out.println(username);
         return usersRepository.findById(username)
                 .orElseThrow(() -> new UsernameNotFoundException("ExampleUser name " + username + " not found."));
     }
