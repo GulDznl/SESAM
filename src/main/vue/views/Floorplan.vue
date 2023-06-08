@@ -105,14 +105,14 @@
                                       style="width: 57vh;font-weight: bold; font-size: 22px"
                                       icon="key"
                                       :label="credential['name']"
-                                      :key="credential" @click="createIssuerList(credential['name'])" clickable
+                                      :key="credential" @click="" clickable
                               >
                                       <div class="q-pa-md" style="font-weight: normal; font-size: 18px">
                                           <q-item>{{credential["description"]}}</q-item>
                                           <q-table
                                                   :columns="columns"
-                                                  row-key="name"
-                                                  :rows="issuerList"
+                                                  row-key="username"
+                                                  :rows="issuerList.find(x => x.credentialName === credential['name']).issuer"
                                           />
                                       </div>
 
@@ -366,7 +366,6 @@ async function syncBuildings() {
         buildings.push(buildingResponse.data[i])
     }
     this.buildings = buildings
-    console.log(this.buildings)
 }
 
 export default {
@@ -379,7 +378,16 @@ export default {
     //this.doors = await response.json();
       const response = await api.floorplan.getDoorList()
       this.doors = response["data"].filter(x => x.used === false)
-
+      this.existingCredentials = (await api.credential.list()).data
+      const arrayLength = this.existingCredentials.length
+      // erstellt die issuerListen der credentials wenn die seite geöffnet wird
+      for (let i = 0; i < arrayLength; i++) {
+          const issuerElement = {
+              "credentialName": this.existingCredentials[i].name,
+              "issuer": await this.createIssuerList(this.existingCredentials[i].name)
+          }
+          this.issuerList.push(issuerElement)
+      }
   },
   setup() {
     const $q = useQuasar();
@@ -434,6 +442,7 @@ export default {
       newDoorFlag: true,
       issuerList: [],
       $q : useQuasar(),
+      existingCredentials: [],
       label: "change Me",
         columns: [ // array of Objects
                    // column Object definition
@@ -711,7 +720,6 @@ export default {
             this.goBackToDetails();
         }
         this.enableStandardView();
-        this.selectedDoor
         this.selectedDoor = ""
         this.credentialList = []
         await this.syncDoors()
@@ -765,7 +773,6 @@ export default {
     },
     async addDoorToRoom(room, doors) {
         // Das Feld für die Raumnummer muss geändert werden damit Http request geht
-        console.log(this.selectedDoors)
         const arrayLength = doors.length;
         for (let i = 0; i < arrayLength; i++) {
             const door = {
@@ -805,22 +812,22 @@ export default {
           const response = await api.floorplan.getDoorList()
           this.doors = response["data"].filter(x => x.used === false)
       },
-      async createIssuerList(credentialName) {
-          // IssuerListe wird generiert
-          const issuerList = []
-          const response = await axios.get('/api/userList')
-          const userListLength = response.data.length
-          for (let i = 0; i < userListLength; i++) {
-              const credentialListLength = response.data[i].issuerCredentials.length
-              for (let j = 0; j < credentialListLength; j++) {
-                  if (response.data[i].issuerCredentials[j].name === credentialName) {
-                      response.data[i]["fullname"] = response.data[i].firstname + " " + response.data[i].lastname
-                      issuerList.push(response.data[i])
-                  }
-              }
-          }
-          this.issuerList = issuerList
-      }
+       async createIssuerList(credentialName) {
+           // IssuerListe wird generiert
+           const issuerList = []
+           const response = await axios.get('/api/userList')
+               const userListLength = response.data.length
+               for (let i = 0; i < userListLength; i++) {
+                   const credentialListLength = response.data[i].issuerCredentials.length
+                   for (let j = 0; j < credentialListLength; j++) {
+                       if (response.data[i].issuerCredentials[j].name === credentialName) {
+                           response.data[i]["fullname"] = response.data[i].firstname + " " + response.data[i].lastname
+                           issuerList.push(response.data[i])
+                       }
+                   }
+               }
+           return(issuerList)
+       }
   },
 }
 
