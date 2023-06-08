@@ -1,6 +1,6 @@
 <template>
   <div>
-    <q-toolbar class="toolbar"            align="left"
+    <q-toolbar class="toolbar" align="left"
     >
       <q-toolbar-title >
         <q-icon
@@ -22,7 +22,6 @@
         { name: 'description', required: true, label: 'Beschreibung', align: 'left', field: 'description', sortable: false },
         { name: 'date', required: true, label: 'Datum', align: 'left', field: 'date', sortable: false },
         { name: 'actions', required: true, label: 'Aktionen', align: 'left', field: 'actions', sortable: false },
-
       ]"
     >
       <template v-slot:body="props">
@@ -32,7 +31,8 @@
               v-for="col in props.cols"
               :key="col.name"
               :props="col.props"
-              v-html="getDisplayHtml(props.row,col.name)"/>
+              v-html="getDisplayHtml(props.row,col.name)"
+              @click="actionButtonClickHandler($event)"/>
 
         </q-tr>
       </template>
@@ -55,15 +55,12 @@ export default {
   },
   methods: {
 
-    // translation of internal attribute values to user-friendly text (or buttons)
+    // translation of internal attribute values to user-friendly text or html code
     getDisplayHtml(row, col) {
       if(col === "type") {
-
         switch(row[col]) {
           case 'UnlockUser':
-
             return "Nutzer-Freischaltung"
-
           default:
             return row[col]
         }
@@ -75,26 +72,44 @@ export default {
           let action = row[col][i]
           switch (action)
           {
-            case 'accept': html = html+ this.getButton("done",'green'); break;
-            case 'reject': html = html + this.getButton("close","red"); break;
-            case 'info': html = html + this.getButton("info","grey"); break;
-
-
-
-
+            case 'accept': html = html + this.getButton("done",   "green", action); break;
+            case 'reject': html = html + this.getButton("close",  "red", action); break;
+            case 'info':   html = html + this.getButton("info",   "grey", action); break;
           }
-
         }
         return html
       }
       else {
         return row[col]
-
       }
     },
 
-    getButton(iconName,color) {
-      return '<i class="material-icons" style="color: '+color+';    font-size: 30px;">'+iconName+'</i>'
+    // generate button html dynamically
+    getButton(iconName,color,actionName) {
+      return '<i actionName="'+actionName+'" class="material-icons" style="color: '+color+';    font-size: 30px;">'+iconName+'</i>'
+
+    },
+
+    // handler for to do-item action button clicks
+    // define actions for all used action button names here
+    actionButtonClickHandler(event) {
+      if (event.target.tagName === 'I') {
+        const action = event.target.getAttribute('actionName');
+
+        switch(action) {
+          case "accept":
+            console.log("accept clicked")
+                break
+          case "reject":
+            console.log("reject clicked")
+                break
+          case "info":
+            console.log("info clicked")
+                break
+          default:
+            console.error("Unknown action: "+action+". Assign an action in AdminTodoList.vue:actionButtonClickedHandler")
+        }
+      }
     }
   }
 }
