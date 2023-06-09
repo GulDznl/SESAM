@@ -87,9 +87,17 @@ export default {
       const $q = useQuasar()
       axios.get('api/users/' + username).then(res => {
         this.fullName = res.data.firstname + " " + res.data.lastname;
-        this.userAdmin = res.data.admin;
-        this.userIssuer = res.data.issuer;
-        this.userEditor = res.data.editor;
+        for(let i = 0; i < res.data.authorities.length; i++){
+          if(res.data.authorities[i].authority === "ADMIN"){
+            this.userAdmin = true;
+          }
+          if(res.data.authorities[i].authority === "ISSUER"){
+            this.userIssuer = true;
+          }
+          if(res.data.authorities[i].authority === "EDITOR"){
+            this.userEditor = true;
+          }
+        }
       }).catch(() => {
         $q.notify({
           type: 'negative',
