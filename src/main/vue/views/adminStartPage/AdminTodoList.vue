@@ -31,7 +31,7 @@
               v-for="col in props.cols"
               :key="col.name"
               :props="col.props"
-              v-html="getDisplayHtml(props.row,col.name)"
+              v-html="getTableContent(props.row,col.name)"
               @click="actionButtonClickHandler($event)"/>
 
         </q-tr>
@@ -56,35 +56,47 @@ export default {
   methods: {
 
     // translation of internal attribute values to user-friendly text or html code
-    getDisplayHtml(row, col) {
+    getTableContent(row, col) {
       if(col === "type") {
-        switch(row[col]) {
-          case 'UnlockUser':
-            return "Nutzer-Freischaltung"
-          default:
-            return row[col]
-        }
+        return this.getTypeName(row[col])
       }
       else if(col === "actions") {
-        let html = ""
-        for(let i = 0; i< row[col].length; i++)
-        {
-          let action = row[col][i]
-          switch (action)
-          {
-            case 'accept': html = html + this.getButton("done",   "green", action); break;
-            case 'reject': html = html + this.getButton("close",  "red", action); break;
-            case 'info':   html = html + this.getButton("info",   "grey", action); break;
-            default:
-              console.error("Unknown action: "+action+". Assign an action in AdminTodoList.vue:getDisplayHtml")
-          }
-        }
-        return html
+        return this.getActionButtons(row[col])
       }
       else {
         return row[col]
       }
     },
+
+    // get names for to-do types
+    getTypeName(type) {
+      switch(type) {
+        case 'UnlockUser':
+          return "Nutzer-Freischaltung"
+        default:
+          return type
+      }
+    },
+
+    // generate html for action buttons
+    getActionButtons(actions) {
+      let html = ""
+      for(let i = 0; i<actions.length; i++)
+      {
+        let action = actions[i]
+        switch (action)
+        {
+          case 'accept': html = html + this.getButton("done",   "green", action); break;
+          case 'reject': html = html + this.getButton("close",  "red", action); break;
+          case 'info':   html = html + this.getButton("info",   "grey", action); break;
+          default:
+            console.error("Unknown action: "+action+". Assign an action in AdminTodoList.vue:getActionButtons")
+        }
+      }
+      return html
+
+    }
+
 
     // generate button html dynamically
     getButton(iconName,color,actionName) {
