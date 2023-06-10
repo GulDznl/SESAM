@@ -75,6 +75,8 @@ export default {
             case 'accept': html = html + this.getButton("done",   "green", action); break;
             case 'reject': html = html + this.getButton("close",  "red", action); break;
             case 'info':   html = html + this.getButton("info",   "grey", action); break;
+            default:
+              console.error("Unknown action: "+action+". Assign an action in AdminTodoList.vue:getDisplayHtml")
           }
         }
         return html
