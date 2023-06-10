@@ -61,7 +61,7 @@ export default {
         return this.getTypeName(row[col])
       }
       else if(col === "actions") {
-        return this.getActionButtons(row[col])
+        return this.getActionButtons(row[col],row.id)
       }
       else {
         return row[col]
@@ -79,28 +79,28 @@ export default {
     },
 
     // generate html for action buttons
-    getActionButtons(actions) {
+    getActionButtons(actions,todoId) {
       let html = ""
       for(let i = 0; i<actions.length; i++)
       {
         let action = actions[i]
         switch (action)
         {
-          case 'accept': html = html + this.getButton("done",   "green", action); break;
-          case 'reject': html = html + this.getButton("close",  "red", action); break;
-          case 'info':   html = html + this.getButton("info",   "grey", action); break;
+          case 'accept': html = html + this.getButton("done",   "green", action, todoId); break;
+          case 'reject': html = html + this.getButton("close",  "red",   action, todoId); break;
+          case 'info':   html = html + this.getButton("info",   "grey",  action, todoId); break;
           default:
             console.error("Unknown action: "+action+". Assign an action in AdminTodoList.vue:getActionButtons")
         }
       }
       return html
 
-    }
+    },
 
 
     // generate button html dynamically
-    getButton(iconName,color,actionName) {
-      return '<i actionName="'+actionName+'" class="material-icons" style="color: '+color+';    font-size: 30px;">'+iconName+'</i>'
+    getButton(iconName,color,actionName,actionParam) {
+      return '<i actionName="'+actionName+'" actionParam="'+actionParam+'" class="material-icons" style="color: '+color+';    font-size: 30px;">'+iconName+'</i>'
 
     },
 
@@ -109,6 +109,7 @@ export default {
     actionButtonClickHandler(event) {
       if (event.target.tagName === 'I') {
         const action = event.target.getAttribute('actionName');
+        const param  = event.target.getAttribute('actionParam');
 
         switch(action) {
           case "accept":
@@ -122,7 +123,9 @@ export default {
                 break
           default:
             console.error("Unknown action: "+action+". Assign an action in AdminTodoList.vue:actionButtonClickedHandler")
+                return
         }
+        console.log("Parameter:"+param)
       }
     }
   }
