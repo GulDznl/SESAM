@@ -41,7 +41,7 @@ public class Credential {
     @JoinColumn(name = "parent_id", referencedColumnName = "id")
     List<CredentialAttribute> attributes = new ArrayList<>();
 
-    @OneToMany
+    @OneToMany(fetch = FetchType.EAGER)
     List<CredentialAttribute> credentialAttributes = new ArrayList<>();
 
     protected Credential() {

@@ -66,17 +66,17 @@ public class UsersController {
                 isIssuer,
                 isEditor);
 
-        if(isAdmin){
+        if (isAdmin) {
             user.addRole("ADMIN");
         }
-        if(isIssuer){
+        if (isIssuer) {
             user.addRole("ISSUER");
         }
-        if(isEditor){
+        if (isEditor) {
             user.addRole("EDITOR");
         }
 
-        if(usersService.isDuplicate(mail)){
+        if (usersService.isDuplicate(mail)) {
             throw new UserAlreadyExistsException(mail);
         } else {
 
@@ -95,6 +95,7 @@ public class UsersController {
         Users user = (Users) ((UsernamePasswordAuthenticationToken) principal).getPrincipal();
         return user.getUsername();
     }
+
     @GetMapping("/users/{username}")
     public ResponseEntity<Users> showUser(@PathVariable("username") final String username) {
         return ResponseEntity.ok((Users) usersService.loadUserByUsername(username));
@@ -108,22 +109,26 @@ public class UsersController {
 
 
     /**
-     *
      * @param principal to get the currently logged-in User
      * @return a List of Credential IDs that the User is allowed to issue
      */
-    @GetMapping("/users/getCredentials")
+    @GetMapping("/users/getCredentialIds")
     @Secured("ISSUER")
-    public List<Long> getCredentialIds(Principal principal){
+    public List<Long> getCredentialIds(Principal principal) {
         Users user = (Users) ((UsernamePasswordAuthenticationToken) principal).getPrincipal();
         List<Long> credentialIds = new ArrayList<>();
-        if(user.isIssuer()) {
-            for(Credential credential: user.getIssuerCredentials()){
-                if(!credentialIds.contains(credential.getId())) {
-                    credentialIds.add(credential.getId());
-                }
+        for (Credential credential : user.getIssuerCredentials()) {
+            if (!credentialIds.contains(credential.getId())) {
+                credentialIds.add(credential.getId());
             }
         }
         return credentialIds;
+    }
+
+    @GetMapping("/users/getCredentials")
+    @Secured("ISSUER")
+    public List<Credential> getCredentials(Principal principal) {
+        Users user = (Users) ((UsernamePasswordAuthenticationToken) principal).getPrincipal();
+        return new ArrayList<>(user.getIssuerCredentials());
     }
 }

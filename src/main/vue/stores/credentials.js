@@ -73,14 +73,17 @@ export const useCredentialStore = defineStore('credentials', () => {
 
     }
 
+    /**
     function setIssuableCreds(){
         issuableCredentials.value = []
         for (let credential of credentials.value) {
+            console.log(credential.id);
             if (isIssuable(credential.id)) {
                 issuableCredentials.value.push(credential)
             }
         }
     }
+     */
     function isIssuable(id) {
         getIssuerPermissions();
         return credentialIds.includes(id)
@@ -100,7 +103,7 @@ export const useCredentialStore = defineStore('credentials', () => {
     function getIssuerPermissions() {
         if(userStore.authenticated) {
             const $q = useQuasar()
-            axios.get('api/users/getCredentials').then(res => {
+            axios.get('api/users/getCredentialIds').then(res => {
                 credentialIds = res.data
             }).catch(() => {
                 $q.notify({
@@ -114,7 +117,23 @@ export const useCredentialStore = defineStore('credentials', () => {
         }
     }
 
-
+    function setIssuableCreds(){
+        if(userStore.authenticated) {
+            const $q = useQuasar()
+            axios.get('api/users/getCredentials').then(res => {
+                issuableCredentials.value = res.data
+            }).catch(() => {
+                $q.notify({
+                    type: 'negative',
+                    message: 'Laden fehlgeschlagen',
+                    caption: 'Credentials konnten nicht geladen werden'
+                })
+                issuableCredentials.value = []
+            })
+        } else{
+            issuableCredentials.value = []
+        }
+    }
 
 
 
