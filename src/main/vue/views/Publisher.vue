@@ -188,6 +188,8 @@ export default {
     const credentialStore = useCredentialStore();
 
     credentialStore.requestCredentials();
+    credentialStore.setIssuableCreds();
+
 
     return { credentialStore, userStore};
 

@@ -9,6 +9,7 @@ import com.gpse.basis.web.cmd.CredentialAttributeCmd;
 import com.gpse.basis.web.cmd.CredentialCmd;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.*;
 
 import javax.security.auth.login.CredentialNotFoundException;
@@ -53,6 +54,7 @@ public class CredentialsController {
 
 
     @PostMapping("/createCredential")
+    @Secured({"ISSUER", "ADMIN"})
     public String createCredential(@RequestBody CredentialRequest request) {
 
         IssueCredentialController issueCredentialController = new IssueCredentialController();
@@ -62,6 +64,7 @@ public class CredentialsController {
     }
 
     @PostMapping("/newCredential")
+    @Secured({"ISSUER", "ADMIN"})
     public Credential store(@RequestBody CredentialCmd credentialCmd) { //<5>
         ArrayList<CredentialAttributeCmd> attList = credentialCmd.getAttributes();
         ArrayList<CredentialAttribute> attListNew = new ArrayList<>();

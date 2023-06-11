@@ -7,6 +7,7 @@ import com.gpse.basis.domain.Door.DoorService;
 import com.gpse.basis.web.RoomExistException;
 import com.gpse.basis.web.cmd.RoomCmd;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -29,6 +30,7 @@ public class RoomController {
     }
 
     @PostMapping("/addRoom")
+    @Secured("EDITOR")
     public Room addRoom(@RequestBody RoomCmd roomCmd) throws RoomExistException {
         String name = roomCmd.getRoomName().toUpperCase();
         Floor floor = floorService.getFloorById(Long.valueOf(roomCmd.getFloor())).get();
@@ -36,6 +38,7 @@ public class RoomController {
     }
 
     @PostMapping("/addDoorToRoom")
+    @Secured("EDITOR")
     public void addDoorToRoom(@RequestBody RoomCmd roomCmd) {
         List<Door> doorList = roomCmd.getDoorList();
         String roomName = roomCmd.getRoomName();
@@ -51,6 +54,7 @@ public class RoomController {
     }
 
     @PostMapping("/deleteDoorFromRoom")
+    @Secured("EDITOR")
     public void deleteDoorFromRoom(@RequestBody RoomCmd roomCmd) {
         List<Door> doorList = roomCmd.getDoorList();
         String roomName = roomCmd.getRoomName();

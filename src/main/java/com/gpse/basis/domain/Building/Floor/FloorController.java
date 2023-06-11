@@ -5,6 +5,7 @@ import com.gpse.basis.domain.Building.Floor.FloorService;
 import com.gpse.basis.domain.Building.Building;
 import com.gpse.basis.web.cmd.FloorCmd;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -14,6 +15,7 @@ public class FloorController {
     private FloorService floorService;
 
     @PostMapping("/addFloor")
+    @Secured("EDITOR")
     public Floor addFloor(@RequestBody FloorCmd floorCmd) {
         Long name = floorCmd.getFloorNumber();
         Building building = floorCmd.getBuilding();

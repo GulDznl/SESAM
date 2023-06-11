@@ -39,7 +39,6 @@ export const useCredentialStore = defineStore('credentials', () => {
         return new Promise((resolve, reject) => {
             api.credential.list().then(res => {
                 credentials.value = res.data
-                issuableCredentials.value = []
 
                 sortCredentials()
 
@@ -63,7 +62,6 @@ export const useCredentialStore = defineStore('credentials', () => {
             if (isIssuable(credential.id)) {
 
                 issuableCreds.value.push(credential)
-                issuableCredentials.value.push(credential)
 
                 credentials.value.splice(credentials.value.indexOf(credential), 1)
 
@@ -73,6 +71,15 @@ export const useCredentialStore = defineStore('credentials', () => {
 
         credentials.value = [].concat(issuableCreds.value, credentials.value)
 
+    }
+
+    function setIssuableCreds(){
+        issuableCredentials.value = []
+        for (let credential of credentials.value) {
+            if (isIssuable(credential.id)) {
+                issuableCredentials.value.push(credential)
+            }
+        }
     }
     function isIssuable(id) {
         getIssuerPermissions();
@@ -153,7 +160,8 @@ export const useCredentialStore = defineStore('credentials', () => {
         isIssuer,
         sortCredentials,
         credentialIds,
-        issuableCredentials
+        issuableCredentials,
+        setIssuableCreds
     }
 
     // returns whether this user can issue the credential with id

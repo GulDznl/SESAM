@@ -7,6 +7,7 @@ import com.gpse.basis.domain.CredentialMapping.CredentialMappingService;
 import com.gpse.basis.domain.Credentials.CredentialService;
 import com.gpse.basis.web.cmd.CredentialMappingCmd;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.*;
 
 import javax.security.auth.login.CredentialNotFoundException;
@@ -41,12 +42,14 @@ public class CredentialMappingController {
     }
 
     @PostMapping("/newMapping")
+    @Secured("ADMIN")
     public CredentialMapping store(@RequestBody CredentialMappingCmd credentialMappingCmd) {
         return mappingService.createCredentialMap(credentialMappingCmd.getTitle());
 
     }
 
     @PutMapping("/mappings/{id:\\d+}")
+    @Secured("ADMIN")
     public CredentialMapping update(@PathVariable("id") String id, @RequestBody ArrayList<Long> newCredIDs) throws CredentialNotFoundException {
 
         int length = newCredIDs.size();

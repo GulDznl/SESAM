@@ -9,6 +9,7 @@ import com.gpse.basis.web.DoorExistException;
 import com.gpse.basis.web.RoomExistException;
 import com.gpse.basis.web.cmd.DoorCmd;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -43,6 +44,7 @@ public class DoorController {
     }
 
     @PostMapping("/addDoor")
+    @Secured("EDITOR")
     public Door addDoor(@RequestBody DoorCmd description) throws DoorExistException {
         Door door;
         List<Credential> credentialList = description.getCredentialList();
@@ -78,6 +80,7 @@ public class DoorController {
     }
 
     @PostMapping("/updateDoor")
+    @Secured("EDITOR")
     public Door updateDoor(@RequestBody DoorCmd doorCmd) {
         String doorName = doorCmd.getDoorName();
         Door door = doorService.getDoor(doorCmd.getDoorName());
