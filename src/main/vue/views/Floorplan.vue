@@ -376,8 +376,7 @@ export default {
   async mounted() {
     //const response = await fetch('/api/doors');
     //this.doors = await response.json();
-      const response = await api.floorplan.getDoorList()
-      this.doors = response["data"].filter(x => x.used === false)
+      await this.syncDoors()
       this.existingCredentials = (await api.credential.list()).data
       const arrayLength = this.existingCredentials.length
       // erstellt die issuerListen der credentials wenn die seite geöffnet wird
@@ -698,6 +697,7 @@ export default {
                     message: "Tür " + this.doorIdentifier.toUpperCase() + " existiert bereits."
                 })
             }
+            console.log("DEBUG new door")
         }
         else {
           const response = await fetch('/api/updateDoor', {
@@ -709,10 +709,10 @@ export default {
           const newDoor = {
               "doorName": this.doorIdentifier,
               "credentialList": this.credentialList,
-              "used": false
+              "used": true
           }
-          this.doors.push(newDoor)
           this.selectedDoor["credentialList"] = this.credentialList
+          console.log("DEBUG old door")
         }
         this.resetAddDoor();
         if (this.doorIdentifierProvided) {
@@ -725,10 +725,8 @@ export default {
         await this.syncDoors()
     },
     async syncDoors() {
-      //const response = await fetch('/api/doors');
-      //this.doors = await response.json();
         const response = await api.floorplan.getDoorList()
-        this.doors = response["data"]
+        this.doors = response["data"].filter(x => x.used === false)
 
     },
     syncBuildings,
@@ -787,8 +785,7 @@ export default {
             "doorList" : room["doorList"]
         }
         await api.floorplan.addDoorToRoom(roomApi)
-        const response = await api.floorplan.getDoorList()
-        this.doors = response["data"].filter(x => x.used === false)
+        await this.syncDoors()
         this.selectedDoors = []
     },
     allAvailableDoors(building) {
@@ -809,8 +806,7 @@ export default {
 
           }
           await api.floorplan.deleteDoorFromRoom(roomApi)
-          const response = await api.floorplan.getDoorList()
-          this.doors = response["data"].filter(x => x.used === false)
+          await this.syncDoors()
       },
        async createIssuerList(credentialName) {
            // IssuerListe wird generiert
