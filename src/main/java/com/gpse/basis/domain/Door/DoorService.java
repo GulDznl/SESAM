@@ -17,6 +17,8 @@ public interface DoorService {
 
     List<Door> getDoorList();
 
+    void deleteDoor(Door door);
+
     Door getDoor(String doorName);
 
 }

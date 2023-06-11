@@ -18,7 +18,7 @@
                               <div>
                                   <q-select
                                           v-model="selectedDoors"
-                                          :options="doors"
+                                          :options="unusedDoors"
                                           option-label="doorName"
                                           map-options
                                           label="Tür"
@@ -70,7 +70,7 @@
                                                   @click="deleteDoorFromRoom(selectedRoom,door)"
                                                   round color="primary"
                                                   style="margin-left: 5px"
-                                                  icon="delete">
+                                                  icon="close">
                                               <q-tooltip>
                                                   Diese Tür entfernen
                                               </q-tooltip>
@@ -186,19 +186,42 @@
           </div>
           <div class="row-10"
             v-if="userStore.editor">
-            <q-btn
-                v-if="roomview"
-                label="Tür hinzufügen"
-                @click="enableDoorView"
-            />
-            <q-btn v-else label="Tür hinzufügen" />
-            <!-- TODO: Buttons nur für eingeloggte Bearbeiter sichtbar machen -->
-            <q-btn
-                v-if="roomview"
-                label="Raum hinzufügen"
-                @click="enableRoomView"
-            />
-            <q-btn v-else label="Raum hinzufügen" />
+
+            <div class="column">
+                <div class="col">
+                  <q-btn
+                      v-if="roomview"
+                      label="Tür hinzufügen"
+                      @click="enableDoorView"
+                  />
+                  <q-btn v-else label="Tür hinzufügen" />
+                  <!-- TODO: Buttons nur für eingeloggte Bearbeiter sichtbar machen -->
+                    <q-btn
+                            v-if="roomview"
+                            label="Raum hinzufügen"
+                            @click="enableRoomView"
+                    />
+                    <q-btn v-else label="Raum hinzufügen" />
+                </div>
+                <div class="col">
+                    <q-btn
+                            v-if="roomview"
+                            style="width: 155px;"
+                            label="Tür löschen"
+                            color="primary"
+                            @click="enableDeleteDoorView"
+                    />
+                    <q-btn
+                            style="width: 155px"
+                            v-else
+                            label="Tür löschen"
+                            color="primary"
+                            @click=""
+                    />
+
+                </div>
+
+            </div>
           </div>
         </div>
 
@@ -344,6 +367,39 @@
           </div>
         </q-form>
       </div>
+
+        <!-- Ansicht zum Löschen einer Tür -->
+        <div  class="fixed-center" v-else-if="view === 'deleteDoor'" style="border-radius: 10px; width: 300px; height: 300px; background-color: #f0f0f0; padding: 10px;">
+            <div  style="height:40px; width: 280px; border-bottom-color: black;border-bottom-width: 1px; border-bottom-style: solid; padding: 1px">
+                <p class="text-weight-bold text-left" style="font-size: 18px">Türen Löschen</p>
+            </div>
+            <div  style="height:40px; width: 280px; padding: 1px">
+                <p  style="margin-top: 10px; margin-bottom: 30px; font-size: 13px">Bitte wählen Sie eine oder mehr Türen aus.</p>
+                <q-form
+                        @submit="onSubmitDeleteDoor(selectedDeleteDoors)"
+                        class="q-gutter-md"
+                        style="margin-left: -18px"
+
+                >
+                    <q-select
+                            v-model="selectedDeleteDoors"
+                            :options="doors"
+                            option-label="doorName"
+                            map-options
+                            label="Tür"
+                            style="width: 200px"
+                            use-chips
+                            multiple
+                            lazy-rules
+                    />
+                    <div>
+                        <q-btn class="fixed-bottom-right" style="margin-bottom: 20px; margin-right: 40px;" label="Abbrechen" @click="$router.go(-1)"  color="primary"/>
+                        <q-btn class="fixed-bottom-left" style="margin-bottom: 20px; margin-left: 40px;" label="Löschen" type="submit" color="primary"/>
+                    </div>
+                </q-form>
+            </div>
+
+        </div>
     </div>
   </div>
 </template>
@@ -366,6 +422,7 @@ async function syncBuildings() {
         buildings.push(buildingResponse.data[i])
     }
     this.buildings = buildings
+    console.log(this.buildings)
 }
 
 export default {
@@ -401,12 +458,14 @@ export default {
   data () {
     return {
       doors: [],
+      unusedDoors: [],
       rooms: [],
       buildings: [],
       selectedBuilding: [],
       selectedFloor: "",
       selectedRoom: "",
       selectedDoors: [],
+      selectedDeleteDoors: [],
       selectedCredential: "",
       selectedCredentialAttribute: "",
       selectedPredicate: ">=",
@@ -490,6 +549,9 @@ export default {
     },
     enableDoorView() {
       this.view = 'door';
+    },
+    enableDeleteDoorView() {
+        this.view = 'deleteDoor';
     },
     enableRoomView() {
         if(this.selectedBuilding.length !== 0) {
@@ -674,7 +736,7 @@ export default {
                     "credentialList": this.credentialList,
                     "used": false
                 }
-                this.doors.push(newDoor)
+                this.unusedDoors.push(newDoor)
 
                 //WEnn eine tür bearbeitet wird !!!!!!!!!!!!
 
@@ -697,7 +759,6 @@ export default {
                     message: "Tür " + this.doorIdentifier.toUpperCase() + " existiert bereits."
                 })
             }
-            console.log("DEBUG new door")
         }
         else {
           const response = await fetch('/api/updateDoor', {
@@ -712,7 +773,6 @@ export default {
               "used": true
           }
           this.selectedDoor["credentialList"] = this.credentialList
-          console.log("DEBUG old door")
         }
         this.resetAddDoor();
         if (this.doorIdentifierProvided) {
@@ -726,8 +786,8 @@ export default {
     },
     async syncDoors() {
         const response = await api.floorplan.getDoorList()
-        this.doors = response["data"].filter(x => x.used === false)
-
+        this.unusedDoors = response["data"].filter(x => x.used === false)
+        this.doors = response["data"]
     },
     syncBuildings,
     async onSubmitRoom() {
@@ -823,7 +883,20 @@ export default {
                    }
                }
            return(issuerList)
-       }
+       },
+      async onSubmitDeleteDoor(doors) {
+          // Das Feld für die Raumnummer muss geändert werden damit Http request geht
+          const arrayLength = doors.length;
+          for (let i = 0; i < arrayLength; i++) {
+              const door = {
+                  "credentialList": doors[i]["credentialList"],
+                  "doorName": doors[i]["doorName"]
+              }
+              await api.floorplan.deleteDoor(door)
+          }
+          await this.syncDoors()
+          this.selectedDeleteDoors = []
+      }
   },
 }
 

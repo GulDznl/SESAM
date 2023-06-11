@@ -22,5 +22,9 @@ export default {
     },
     updateDoor(door) {
         return axios.post("/api/updateDoor", door)
+    },
+
+    deleteDoor(door) {
+        return axios.post("/api/deleteDoor", door)
     }
 }

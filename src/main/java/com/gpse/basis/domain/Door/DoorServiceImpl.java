@@ -47,6 +47,11 @@ public class DoorServiceImpl implements DoorService {
     }
 
     @Override
+    public void deleteDoor(Door door) {
+        doorRepository.delete(door);
+    }
+
+    @Override
     public Door getDoor(String doorName) {
         return doorRepository.findByDoorName(doorName).get();
     }

@@ -36,6 +36,12 @@ public class DoorController {
         return doors;
     }
 
+    @PostMapping("/deleteDoor")
+    public void deleteDoor(@RequestBody DoorCmd doorCmd) {
+        Door door = doorService.getDoor(doorCmd.getDoorName());
+        doorService.deleteDoor(door);
+    }
+
     @GetMapping("/doorsDb")
     public List<Door> getDoorsDb() {
         List<Door> doors = doorService.getDoorList();
