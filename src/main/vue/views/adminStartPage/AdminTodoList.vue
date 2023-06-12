@@ -59,6 +59,7 @@ export default {
 
   setup() {
 
+    // implementation for "accept" action: unlock user account with username
     function unlock(username) {
       const adminStartPageStore = useAdminStartPageStore()
       adminStartPageStore.requestUnlockUser(username)
@@ -70,6 +71,13 @@ export default {
   },
 
   methods: {
+
+    // get username from to-do id
+    getUsernameFromTodoId(todoList, todoId) {
+      return todoList.find(todo => todo.id == todoId).username
+    },
+
+
 
 
     // translation of internal attribute values to user-friendly text or html code
@@ -126,12 +134,14 @@ export default {
     actionButtonClickHandler(event) {
       if (event.target.tagName === 'I') {
         const action = event.target.getAttribute('actionName');
+
+        // param is to-do id
         const param  = event.target.getAttribute('actionParam');
 
         switch(action) {
           case "accept":
             console.log("accept clicked")
-              this.unlock("user")
+              this.unlock(this.getUsernameFromTodoId(this.todos,param))
                 break
           case "reject":
             console.log("reject clicked")
