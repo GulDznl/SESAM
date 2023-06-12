@@ -4,6 +4,7 @@ import credentialScheme from "@/main/vue/api/credentialScheme";
 import auth from "./auth";
 import forgotPassword from "./forgotPassword"
 import todo from "./todo"
+import users from "./users"
 
 export default {
     credential,
@@ -11,5 +12,6 @@ export default {
     credentialMapping,
     auth,
     forgotPassword,
-    todo
+    todo,
+    users
 }

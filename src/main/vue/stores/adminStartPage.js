@@ -92,6 +92,18 @@ export const useAdminStartPageStore = defineStore('adminStartPage', () => {
 
     }
 
+    // unlock user
+    function requestUnlockUser(user) {
+        return new Promise((resolve, reject) => {
+            api.users.unlock(user).then(res => {
+                user = res.data
+                resolve()
+            }).catch(() => {
+                reject()
+            })
+        })
+    }
+
     // generate a description for an unlockUser to-do item
     function generateUnlockUserTodoDescription(userData) {
         let requestedRolesString = ""
@@ -116,7 +128,7 @@ export const useAdminStartPageStore = defineStore('adminStartPage', () => {
 
 
 
-    // handle click on todo card
+    // handle click on to-do card
 
     function todoClickedHandler(id) {
         selectedTodo.value = getTodoById(id)
@@ -155,7 +167,8 @@ export const useAdminStartPageStore = defineStore('adminStartPage', () => {
         todoClickedHandler,
         sortTodos,
         testTodoItem: "todoItem",
-        printTodos
+        printTodos,
+        requestUnlockUser
     }
 
 

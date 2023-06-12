@@ -41,6 +41,9 @@
 </template>
 
 <script>
+import api from "../../api";
+import {useAdminStartPageStore} from "../../stores/adminStartPage";
+
 export default {
   name: "AdminTodoList",
   props: {
@@ -53,7 +56,21 @@ export default {
       required: true
     }
   },
+
+  setup() {
+
+    function unlock(username) {
+      const adminStartPageStore = useAdminStartPageStore()
+      adminStartPageStore.requestUnlockUser(username)
+
+    }
+    return {
+      unlock
+    }
+  },
+
   methods: {
+
 
     // translation of internal attribute values to user-friendly text or html code
     getTableContent(row, col) {
@@ -114,6 +131,7 @@ export default {
         switch(action) {
           case "accept":
             console.log("accept clicked")
+              this.unlock("user")
                 break
           case "reject":
             console.log("reject clicked")
