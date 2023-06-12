@@ -1,4 +1,24 @@
 <template>
+
+    <q-dialog persistent square v-model="roomDeletePopup" >
+        <q-card>
+            <q-toolbar class="bg-primary text-white">
+                <q-toolbar-title style="text-align: center; font-weight: bold; font-size: 33px">
+                    Raum löschen
+                </q-toolbar-title>
+                <q-btn flat round icon="close" v-close-popup @click="selectedDoors = null; newDoorFlag = true" ></q-btn>
+            </q-toolbar>
+            <q-card-section style="font-weight: bold; font-size: 22px">
+                Wollen Sie Raum: {{selectedRoom.name}} wirklich löschen?
+            </q-card-section>
+            <div style="margin-bottom:  20px; margin-left: 20px">
+                <q-btn label="Löschen" v-close-popup @click="deleteRoom(this.selectedRoom)" color="primary"/>
+                <q-btn style="margin-left: 10px" label="Abbrechen" v-close-popup @click="this.selectedRoom = ''"  color="primary"/>
+            </div>
+        </q-card>
+    </q-dialog>
+
+
   <!-- Ansicht zur Detailansicht eines Raumes -->
 
     <q-dialog persistent square v-model="detailPopup" >
@@ -162,7 +182,7 @@
                                 </q-tooltip>
                             </q-btn>
                             <q-btn
-                                    @click="deleteRoom(room)"
+                                    @click="this.selectedRoom = room; roomDeletePopup = true"
                                     round color="primary"
                                     style="margin-left: 5px"
                                     icon="delete">
@@ -546,6 +566,7 @@ export default {
       roomName: '',
       floorNumber: '',
       detailPopup: false,
+      roomDeletePopup: false,
       addDoorPopup: false,
       showDoorDetails: false,
       selectedDoor: "",
@@ -976,6 +997,7 @@ export default {
           }
           api.floorplan.changeRoom(room)
           await this.syncBuildings()
+          this.selectedRoom = "";
       },
       cancelChangeRoom() {
           this.roomName = "";
@@ -985,14 +1007,13 @@ export default {
           this.enableStandardView();
       },
       async deleteRoom(room) {
-          console.log(this.selectedFloor)
           await api.floorplan.deleteRoom(room)
           // Das feld im floorplan heißt anders als das Feld im Raum
           room["name"] = room["roomName"]
           delete room["roomName"]
           await this.syncBuildings();
           this.selectedFloor.roomList = this.selectedFloor.roomList.filter(x => x.name !== room.name)
-          console.log(this.selectedFloor)
+          this.selectedRoom = "";
       }
   },
 }
