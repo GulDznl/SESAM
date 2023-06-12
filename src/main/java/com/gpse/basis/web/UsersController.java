@@ -100,7 +100,7 @@ public class UsersController {
             usersService.loadUserByUsername(username);
         }
         catch(UsernameNotFoundException e) {
-            throw new BadRequestException();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
         }
         usersService.unlockAccount(username);
         return ResponseEntity.ok(username+" unlocked successfully");
