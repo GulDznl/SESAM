@@ -138,6 +138,7 @@
           <div> Gebäudeplan</div>
         </div>
         <div class="col-9" v-else>
+        <!-- Raumliste -->
           <q-scroll-area style="height: 60vh; width: 50vw">
             <q-list v-if="selectedBuilding && selectedFloor">
                 <q-item style="font-size: 40px; font-weight: bold">Raumplan</q-item>
@@ -152,7 +153,7 @@
                       </div>
                         <div style="text-align: right; display: flex" v-on:click.stop>
                             <q-btn
-                                    @click=""
+                                    @click="this.roomName = room.name; enableChangeRoomView()"
                                     round color="primary"
                                     style="margin-left: 5px"
                                     icon="edit">
@@ -373,6 +374,44 @@
             </div>
         </div>
 
+        <!-- Ansicht zum ändern eines bestehenden Raumes -->
+        <div  class="fixed-center" v-else-if="view === 'changeRoom'" style="border-radius: 10px; width: 400px; height: 430px; background-color: #f0f0f0; padding: 10px;">
+            <div  style="height:40px; width: 280px; border-bottom-color: black;border-bottom-width: 1px; border-bottom-style: solid; padding: 1px">
+                <p class="text-weight-bold text-left" style="font-size: 18px">Raum verändern</p>
+            </div>
+            <div  style="height:40px; width: 280px; padding: 1px">
+                <p  style="margin-top: 10px; margin-bottom: 30px; font-size: 13px">Bitte Rauminformationen ändern oder die alten beibehalten:</p>
+                <q-form
+                        @submit="onSubmitChangeRoom"
+                        class="q-gutter-md"
+                >
+                    <q-input
+                            filled
+                            v-model="roomName"
+                            label="Raumname"
+                            lazy-rules
+                            :rules="[ val => val && val.length > 0 || 'Der Raumname darf nicht leer sein']"
+                    />
+
+                    <q-select v-model="newRoomBuilding" :options=buildings @update:model-value="selectedFloor = ''"  @click="syncBuildings" label="Gebäude"  option-label="name" option-value="floorList"  style="width: 300px" map-options/>
+
+                    <q-select v-model="newRoomFloor"
+                              :options="newRoomBuilding['floorList']"
+                              label="Etage"
+                              option-label="number"
+                              style="width: 80px"
+                              map-options
+                              :rules="[ val => val['number'] && val['number'] != null || 'Die Etage darf nicht leer sein']"
+                    />
+
+
+                    <div>
+                        <q-btn class="fixed-bottom-right" style="margin-bottom: 20px; margin-right: 40px;" label="Abbrechen" @click="cancelChangeRoom"/>
+                        <q-btn class="fixed-bottom-left" style="margin-bottom: 20px; margin-left: 40px;" label="Raum speichern" type="submit" color="primary"/>
+                    </div>
+                </q-form>
+            </div>
+        </div>
 
         <!-- Ansicht zum Löschen einer Tür -->
         <div  class="fixed-center" v-else-if="view === 'deleteDoor'" style="border-radius: 10px; width: 300px; height: 300px; background-color: #f0f0f0; padding: 10px;">
@@ -428,7 +467,6 @@ async function syncBuildings() {
         buildings.push(buildingResponse.data[i])
     }
     this.buildings = buildings
-    console.log(this.buildings)
 }
 
 export default {
@@ -481,6 +519,7 @@ export default {
       predicates: ['>', '>=', '<', '<='],
       currentAttribute: '',
       newRoomFloor: "",
+      newRoomBuilding: "",
       roomview: false,
       view: 'standard',
       addPredicates: false,
@@ -558,6 +597,11 @@ export default {
     },
     enableDeleteDoorView() {
         this.view = 'deleteDoor';
+    },
+    enableChangeRoomView() {
+          this.view = 'changeRoom';
+          this.newRoomFloor = this.selectedFloor;
+          this.newRoomBuilding = this.selectedBuilding;
     },
     enableRoomView() {
         if(this.selectedBuilding.length !== 0) {
@@ -911,6 +955,15 @@ export default {
       },
       cancelDeleteDoor() {
           this.selectedDeleteDoors = []
+          this.enableStandardView();
+      },
+      onSubmitChangeRoom() {
+
+      },
+      cancelChangeRoom() {
+          this.roomName = "";
+          this.newRoomBuilding = "";
+          this.newRoomFloor = "";
           this.enableStandardView();
       },
   },
