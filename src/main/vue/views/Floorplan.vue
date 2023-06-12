@@ -422,7 +422,7 @@
                             :rules="[ val => val && val.length > 0 || 'Der Raumname darf nicht leer sein']"
                     />
 
-                    <q-select v-model="newRoomBuilding" :options=buildings @update:model-value="selectedFloor = ''"  @click="syncBuildings" label="Gebäude"  option-label="name" option-value="floorList"  style="width: 300px" map-options/>
+                    <q-select v-model="newRoomBuilding" :options=buildings @update:model-value="newRoomFloor = ''"  @click="syncBuildings" label="Gebäude"  option-label="name" option-value="floorList"  style="width: 300px" map-options/>
 
                     <q-select v-model="newRoomFloor"
                               :options="newRoomBuilding['floorList']"
@@ -432,7 +432,6 @@
                               map-options
                               :rules="[ val => val['number'] && val['number'] != null || 'Die Etage darf nicht leer sein']"
                     />
-
 
                     <div>
                         <q-btn class="fixed-bottom-right" style="margin-bottom: 20px; margin-right: 40px;" label="Abbrechen" @click="cancelChangeRoom"/>
@@ -990,14 +989,28 @@ export default {
       },
       async onSubmitChangeRoom() {
           const room = {
-              "roomName": this.selectedRoom.roomName,
+              "roomName": this.selectedRoom.name,
               "newName": this.roomName,
               "doorList": this.selectedRoom.doorList,
               "floor": this.newRoomFloor.id,
           }
           api.floorplan.changeRoom(room)
           await this.syncBuildings()
+          // Das feld im floorplan heißt anders als das Feld im Raum
+          room["oldName"] = room["roomName"]
+          room["name"] = room["newName"]
+          delete room["roomName"]
+          await this.syncBuildings();
+          this.selectedFloor.roomList = this.selectedFloor.roomList.filter(x => x.name !== room.oldName)
+          console.log(this.selectedFloor)
+          //aktualisiert die Etage in der der Raum hinzugefügt wird
+          const index = this.selectedBuilding.floorList.findIndex(e => e.id === this.newRoomFloor.id)
+          this.selectedBuilding.floorList[index].roomList.push(room)
+          this.roomName = "";
+          this.newRoomBuilding = "";
+          this.newRoomFloor = "";
           this.selectedRoom = "";
+          this.enableStandardView();
       },
       cancelChangeRoom() {
           this.roomName = "";
