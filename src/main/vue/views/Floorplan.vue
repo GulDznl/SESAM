@@ -153,7 +153,7 @@
                       </div>
                         <div style="text-align: right; display: flex" v-on:click.stop>
                             <q-btn
-                                    @click="this.roomName = room.name; enableChangeRoomView()"
+                                    @click="this.selectedRoom = room; enableChangeRoomView()"
                                     round color="primary"
                                     style="margin-left: 5px"
                                     icon="edit">
@@ -600,6 +600,7 @@ export default {
     },
     enableChangeRoomView() {
           this.view = 'changeRoom';
+          this.roomName = this.selectedRoom.name;
           this.newRoomFloor = this.selectedFloor;
           this.newRoomBuilding = this.selectedBuilding;
     },
@@ -958,12 +959,19 @@ export default {
           this.enableStandardView();
       },
       onSubmitChangeRoom() {
-
+          const room = {
+              "roomName" : this.selectedRoom.roomName,
+              "newName" : this.roomName,
+              "doorList" : this.selectedRoom.doorList,
+              "floor" : this.newRoomFloor.id,
+          }
+        api.floorplan.changeRoom(room)
       },
       cancelChangeRoom() {
           this.roomName = "";
           this.newRoomBuilding = "";
           this.newRoomFloor = "";
+          this.selectedRoom = "";
           this.enableStandardView();
       },
   },

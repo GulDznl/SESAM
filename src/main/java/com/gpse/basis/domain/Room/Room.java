@@ -65,9 +65,5 @@ public class Room {
         return roomName;
     }
 
-    public void setNumber(String roomName) {
-        this.roomName = roomName;
-    }
-
 
 }

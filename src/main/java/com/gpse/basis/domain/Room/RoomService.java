@@ -1,6 +1,7 @@
 package com.gpse.basis.domain.Room;
 
 import com.gpse.basis.domain.Building.Floor.Floor;
+import com.gpse.basis.domain.Door.Door;
 import com.gpse.basis.web.RoomExistException;
 
 import java.util.List;
@@ -18,4 +19,6 @@ public interface RoomService {
     Room createNewRoom(String roomName, Floor floor) throws RoomExistException;
 
     void updateRoom(Optional<Room> room);
+
+    void deleteRoom(Room room);
 }

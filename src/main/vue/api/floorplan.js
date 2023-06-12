@@ -26,5 +26,8 @@ export default {
 
     deleteDoor(door) {
         return axios.post("/api/deleteDoor", door)
+    },
+    changeRoom(room) {
+        return axios.post("/api/changeRoom", room)
     }
 }
