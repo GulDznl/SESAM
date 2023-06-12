@@ -340,33 +340,39 @@
       </div>
 
       <!-- Ansicht zum hinzufügen eines neuen Raumes -->
-      <div class="col" v-else-if="view === 'room'">
-        Bitte Rauminformationen eingeben:
-        <q-form
-            @submit="onSubmitRoom"
-            class="q-gutter-md"
-        >
-          <q-input
-              filled
-              v-model="roomName"
-              label="Raumname"
-              lazy-rules
-              :rules="[ val => val && val.length > 0 || 'Der Raumname darf nicht leer sein']"
-          />
-          <q-select v-model="newRoomFloor"
-                    :options="selectedBuilding['floorList']"
-                    label="Etage"
-                    option-label="number"
-                    style="width: 80px"
-                    map-options
-                    :rules="[ val => val['number'] && val['number'] != null || 'Die Etage darf nicht leer sein']"
-          />
-          <div>
-            <q-btn label="Raum speichern" type="submit" color="primary"/>
-            <q-btn label="Raum verwerfen" @click="onDiscardRoom"/>
-          </div>
-        </q-form>
-      </div>
+        <div  class="fixed-center" v-else-if="view === 'room'" style="border-radius: 10px; width: 400px; height: 430px; background-color: #f0f0f0; padding: 10px;">
+            <div  style="height:40px; width: 280px; border-bottom-color: black;border-bottom-width: 1px; border-bottom-style: solid; padding: 1px">
+                <p class="text-weight-bold text-left" style="font-size: 18px">Raum hinzufügen</p>
+            </div>
+            <div  style="height:40px; width: 280px; padding: 1px">
+                <p  style="margin-top: 10px; margin-bottom: 30px; font-size: 13px">Bitte Rauminformationen eingeben:</p>
+                <q-form
+                        @submit="onSubmitRoom"
+                        class="q-gutter-md"
+                >
+                <q-input
+                        filled
+                        v-model="roomName"
+                        label="Raumname"
+                        lazy-rules
+                        :rules="[ val => val && val.length > 0 || 'Der Raumname darf nicht leer sein']"
+                />
+                    <q-select v-model="newRoomFloor"
+                              :options="selectedBuilding['floorList']"
+                              label="Etage"
+                              option-label="number"
+                              style="width: 80px"
+                              map-options
+                              :rules="[ val => val['number'] && val['number'] != null || 'Die Etage darf nicht leer sein']"
+                    />
+                    <div>
+                        <q-btn class="fixed-bottom-right" style="margin-bottom: 20px; margin-right: 40px;" label="Abbrechen" @click="onDiscardRoom"/>
+                        <q-btn class="fixed-bottom-left" style="margin-bottom: 20px; margin-left: 40px;" label="Raum speichern" type="submit" color="primary"/>
+                    </div>
+                </q-form>
+            </div>
+        </div>
+
 
         <!-- Ansicht zum Löschen einer Tür -->
         <div  class="fixed-center" v-else-if="view === 'deleteDoor'" style="border-radius: 10px; width: 300px; height: 300px; background-color: #f0f0f0; padding: 10px;">
@@ -393,7 +399,7 @@
                             lazy-rules
                     />
                     <div>
-                        <q-btn class="fixed-bottom-right" style="margin-bottom: 20px; margin-right: 40px;" label="Abbrechen" @click="$router.go(-1)"  color="primary"/>
+                        <q-btn class="fixed-bottom-right" style="margin-bottom: 20px; margin-right: 40px;" label="Abbrechen" @click="cancelDeleteDoor"  color="primary"/>
                         <q-btn class="fixed-bottom-left" style="margin-bottom: 20px; margin-left: 40px;" label="Löschen" type="submit" color="primary"/>
                     </div>
                 </q-form>
@@ -820,7 +826,13 @@ export default {
     },
     onDiscardRoom() {
       this.enableStandardView();
-      alert("Raum verworfen!");
+        this.$q.notify({
+            position: "center",
+            color: 'red',
+            textColor: 'white',
+            icon: '',
+            message: "Raum verworfen!"
+        })
       this.roomName = '';
       this.floorNumber = '';
     },
@@ -896,7 +908,11 @@ export default {
           }
           await this.syncDoors()
           this.selectedDeleteDoors = []
-      }
+      },
+      cancelDeleteDoor() {
+          this.selectedDeleteDoors = []
+          this.enableStandardView();
+      },
   },
 }
 
