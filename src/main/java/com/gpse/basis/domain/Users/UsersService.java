@@ -16,5 +16,6 @@ public interface UsersService extends UserDetailsService {
     public Users getByResetPasswordToken(String token);
     public void updatePassword(Users user, String newPassword);
 
+    public void unlockAccount(String username);
     boolean isDuplicate(String username);
 }

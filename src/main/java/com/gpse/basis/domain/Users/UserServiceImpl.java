@@ -77,4 +77,9 @@ public class UserServiceImpl implements UsersService {
     public boolean isDuplicate(final String username) {
         return usersRepository.findByMail(username).isPresent();
     }
+
+    @Override
+    public void unlockAccount(String username) {
+        System.out.println("Unlocking "+username); //TODO
+    }
 }

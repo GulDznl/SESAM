@@ -2,11 +2,14 @@ package com.gpse.basis.web;
 
 import com.gpse.basis.domain.Users.UserAlreadyExistsException;
 import com.gpse.basis.domain.Users.Users;
+import com.gpse.basis.domain.Users.UsersNotFoundException;
 import com.gpse.basis.domain.Users.UsersService;
 import com.gpse.basis.web.cmd.UsersCmd;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -89,6 +92,19 @@ public class UsersController {
     @GetMapping("/users/{username}")
     public ResponseEntity<Users> showUser(@PathVariable("username") final String username){
         return ResponseEntity.ok((Users) usersService.loadUserByUsername(username));
+    }
+
+    @PutMapping("/users/unlock/{username}")
+    public ResponseEntity<String> unlockAccount(@PathVariable ("username") final String username) {
+        try {
+            usersService.loadUserByUsername(username);
+        }
+        catch(UsernameNotFoundException e) {
+            throw new BadRequestException();
+        }
+        usersService.unlockAccount(username);
+        return ResponseEntity.ok(username+" unlocked successfully");
+
     }
 
 }
