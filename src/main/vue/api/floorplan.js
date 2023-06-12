@@ -29,5 +29,8 @@ export default {
     },
     changeRoom(room) {
         return axios.post("/api/changeRoom", room)
+    },
+    deleteRoom(room) {
+        return axios.post("/api/deleteRoom", room)
     }
 }

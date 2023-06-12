@@ -161,6 +161,15 @@
                                     Diesen Raum bearbeiten
                                 </q-tooltip>
                             </q-btn>
+                            <q-btn
+                                    @click="deleteRoom(room)"
+                                    round color="primary"
+                                    style="margin-left: 5px"
+                                    icon="delete">
+                                <q-tooltip>
+                                    Diesen Raum löschen
+                                </q-tooltip>
+                            </q-btn>
                         </div>
                     </div>
                   </q-card-section>
@@ -958,14 +967,15 @@ export default {
           this.selectedDeleteDoors = []
           this.enableStandardView();
       },
-      onSubmitChangeRoom() {
+      async onSubmitChangeRoom() {
           const room = {
-              "roomName" : this.selectedRoom.roomName,
-              "newName" : this.roomName,
-              "doorList" : this.selectedRoom.doorList,
-              "floor" : this.newRoomFloor.id,
+              "roomName": this.selectedRoom.roomName,
+              "newName": this.roomName,
+              "doorList": this.selectedRoom.doorList,
+              "floor": this.newRoomFloor.id,
           }
-        api.floorplan.changeRoom(room)
+          api.floorplan.changeRoom(room)
+          await this.syncBuildings()
       },
       cancelChangeRoom() {
           this.roomName = "";
@@ -974,6 +984,16 @@ export default {
           this.selectedRoom = "";
           this.enableStandardView();
       },
+      async deleteRoom(room) {
+          console.log(this.selectedFloor)
+          await api.floorplan.deleteRoom(room)
+          // Das feld im floorplan heißt anders als das Feld im Raum
+          room["name"] = room["roomName"]
+          delete room["roomName"]
+          await this.syncBuildings();
+          this.selectedFloor.roomList = this.selectedFloor.roomList.filter(x => x.name !== room.name)
+          console.log(this.selectedFloor)
+      }
   },
 }
 
