@@ -27,6 +27,7 @@ export default {
     deleteUser(username) {
         return axios.delete(`/api/users/${username}`);
     },
+    // Macht PUT-Aufruf auf /api/users/username und gibt das Ergebnis zurück.
     updateUser(user) {
         let usersCmd = {firstname: user.firstname,
                         lastname: user.lastname,

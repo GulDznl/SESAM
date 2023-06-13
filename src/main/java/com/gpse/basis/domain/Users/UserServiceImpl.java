@@ -8,7 +8,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 /**
  * Service-Klasse fuer User..
@@ -83,7 +82,6 @@ public class UserServiceImpl implements UsersService {
      * @param isAdmin : isAdmin des Users.
      * @param isIssuer : isIssuer des Users.
      * @param isEditor : isEditor des Users.
-     * @return : Aktuelle User wird in die Datenbank gespeichert.
      * @throws BadRequestException : Fehlermeldung, falls der User nicht existiert.
      */
     @Override

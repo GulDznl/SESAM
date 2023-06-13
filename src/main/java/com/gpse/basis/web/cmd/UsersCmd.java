@@ -4,6 +4,9 @@ import com.gpse.basis.domain.Users.Users;
 
 import java.util.List;
 
+/**
+ * UsersCmd Klasse, um Daten von Frontend nach Backend zu übertragen.
+ */
 public class UsersCmd {
 
     /**
@@ -68,15 +71,15 @@ public class UsersCmd {
 
     /**
      * Get-Method isEditor.
-     * @return: True & False
+     * @return : Editor Wert.
      */
     public boolean isEditor() {
         return isEditor;
     }
 
     /**
-     * Set-Method isEditor
-     * @param editor: True & False
+     * Set-Method isEditor.
+     * @param editor : True & False
      */
     public void setEditor(boolean editor) {
         isEditor = editor;
@@ -84,7 +87,7 @@ public class UsersCmd {
 
     /**
      * Get-Method für Issuer.
-     * @return: True & False
+     * @return : True & False
      */
     public boolean isIssuer() {
         return isIssuer;
@@ -92,7 +95,7 @@ public class UsersCmd {
 
     /**
      * Set-Method für Issuer.
-     * @param issuer: True & False
+     * @param issuer : True & False
      */
     public void setIssuer(boolean issuer) {
         isIssuer = issuer;
@@ -100,7 +103,7 @@ public class UsersCmd {
 
     /**
      * Get-Method für Admin.
-     * @return: True & False
+     * @return : True & False
      */
     public boolean isAdmin() {
         return isAdmin;
@@ -108,7 +111,7 @@ public class UsersCmd {
 
     /**
      * Set-Method für Admin.
-     * @param admin: True & False
+     * @param admin : True & False
      */
     public void setAdmin(boolean admin) {
         isAdmin = admin;
@@ -116,7 +119,7 @@ public class UsersCmd {
 
     /**
      * Get-Method für Roles-List.
-     * @return: Roles-List
+     * @return : Roles-List
      */
     public List<String> getRoles() {
         return roles;
@@ -124,7 +127,7 @@ public class UsersCmd {
 
     /**
      * Set-Method für Roles-List.
-     * @param roles: Roles-List
+     * @param roles : Roles-List
      */
     public void setRoles(List<String> roles) {
         this.roles = roles;
@@ -132,7 +135,7 @@ public class UsersCmd {
 
     /**
      * Get-Method für PhoneNumber.
-     * @return: PhoneNumber
+     * @return : PhoneNumber
      */
     public int getPhoneNumber() {
         return phoneNumber;
@@ -140,7 +143,7 @@ public class UsersCmd {
 
     /**
      * Set-Method für PhoneNumber.
-     * @param phoneNumber: PhoneNumber
+     * @param phoneNumber : integer.
      */
     public void setPhoneNumber(int phoneNumber) {
         this.phoneNumber = phoneNumber;
@@ -148,7 +151,7 @@ public class UsersCmd {
 
     /**
      * Get-Method für Email.
-     * @return: Email
+     * @return : Email
      */
     public String getEmail() {
         return email;
@@ -156,7 +159,7 @@ public class UsersCmd {
 
     /**
      * Set-Method für Email.
-     * @param email: Email
+     * @param email : Email
      */
     public void setEmail(String email) {
         this.email = email;
@@ -164,7 +167,7 @@ public class UsersCmd {
 
     /**
      * Get-Method für Password.
-     * @return: Password
+     * @return : Password
      */
     public String getPassword() {
         return password;
@@ -172,7 +175,7 @@ public class UsersCmd {
 
     /**
      * Set-Method für Password.
-     * @param password: Password
+     * @param password : Password
      */
     public void setPassword(String password) {
         this.password = password;
@@ -180,7 +183,7 @@ public class UsersCmd {
 
     /**
      * Get-Method für Birthday.
-     * @return: Birthday
+     * @return : Birthday
      */
     public int getBirthday() {
         return birthday;
@@ -188,7 +191,7 @@ public class UsersCmd {
 
     /**
      * Set-Method für Birthday.
-     * @param birthday: Birthday
+     * @param birthday : Birthday
      */
     public void setBirthday(int birthday) {
         this.birthday = birthday;
@@ -196,7 +199,7 @@ public class UsersCmd {
 
     /**
      * Get-Method für Lastname.
-     * @return: Lastname
+     * @return : Lastname
      */
     public String getLastname() {
         return lastname;
@@ -204,7 +207,7 @@ public class UsersCmd {
 
     /**
      * Set-Method für Lastname.
-     * @param lastname: Lastname
+     * @param lastname : Lastname
      */
     public void setLastname(String lastname) {
         this.lastname = lastname;
@@ -212,7 +215,7 @@ public class UsersCmd {
 
     /**
      * Get-Method für Firstname.
-     * @return: Firstname
+     * @return : Firstname
      */
     public String getFirstname() {
         return firstname;
@@ -220,7 +223,7 @@ public class UsersCmd {
 
     /**
      * Set-Method für Firstname.
-     * @param firstname: Firstname
+     * @param firstname : Firstname
      */
     public void setFirstname(String firstname) {
         this.firstname = firstname;
@@ -228,7 +231,7 @@ public class UsersCmd {
 
     /**
      * Get-Method für Username.
-     * @return: Username
+     * @return : Username
      */
     public String getUsername() {
         return username;
@@ -236,7 +239,7 @@ public class UsersCmd {
 
     /**
      * Set-Method für Username.
-     * @param username: Username
+     * @param username : Username
      */
     public void setUsername(String username) {
         this.username = username;
@@ -244,7 +247,7 @@ public class UsersCmd {
 
     /**
      * Get-Method für User.
-     * @return: user
+     * @return : user
      */
     public Users getUser() {
         return user;
@@ -252,7 +255,7 @@ public class UsersCmd {
 
     /**
      * Set-Method für User.
-     * @param user: user
+     * @param user : user
      */
     public void setUser(Users user) {
         this.user = user;
