@@ -70,6 +70,69 @@ public class UsersCmd {
     private List<String> roles;
 
     /**
+     * String Variable von isAdmin.
+     */
+    private String roleAdmin;
+
+    /**
+     * String Variable von isIssuer.
+     */
+    private String roleIssuer;
+
+    /**
+     * String Variable von isEditor.
+     */
+    private String roleEditor;
+
+    /**
+     * Get-Method roleAdmin.
+     * @return : roleAdmin Wert.
+     */
+    public String getRoleAdmin() {
+        return roleAdmin;
+    }
+
+    /**
+     * Set-Method roleAdmin.
+     * @param roleAdmin : roleAdmin
+     */
+    public void setRoleAdmin(String roleAdmin) {
+        this.roleAdmin = roleAdmin;
+    }
+
+    /**
+     * Get-Method roleIssuer.
+     * @return : roleIssuer Wert.
+     */
+    public String getRoleIssuer() {
+        return roleIssuer;
+    }
+
+    /**
+     * Set-Method roleIssuer.
+     * @param roleIssuer : roleIssuer
+     */
+    public void setRoleIssuer(String roleIssuer) {
+        this.roleIssuer = roleIssuer;
+    }
+
+    /**
+     * Get-Method roleEditor.
+     * @return : roleEditor Wert.
+     */
+    public String getRoleEditor() {
+        return roleEditor;
+    }
+
+    /**
+     * Set-Method roleEditor.
+     * @param roleEditor : roleEditor
+     */
+    public void setRoleEditor(String roleEditor) {
+        this.roleEditor = roleEditor;
+    }
+
+    /**
      * Get-Method isEditor.
      * @return : Editor Wert.
      */

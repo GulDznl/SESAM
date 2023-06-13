@@ -81,9 +81,9 @@
             <q-input v-model="editedUser.phoneNumber" label="Phone Number" />
           </div>
           <div class="q-gutter-md">
-            <q-checkbox v-model="editedUser.roleAdmin" label="Admin" />
-            <q-checkbox v-model="editedUser.roleIssuer" label="Issuer" />
-            <q-checkbox v-model="editedUser.roleEditor" label="Editor" />
+            <q-checkbox v-model="editedUser.roleAdmin" :true-value="'true'" :false-value="'false'" label="Admin" />
+            <q-checkbox v-model="editedUser.roleIssuer" :true-value="'true'" :false-value="'false'" label="Issuer" />
+            <q-checkbox v-model="editedUser.roleEditor" :true-value="'true'" :false-value="'false'" label="Editor" />
           </div>
           <div class="q-gutter-md">
             <q-btn type="submit" color="primary" label="Save" />
@@ -192,9 +192,9 @@ export default {
           .updateUser(user)
           .then(() => {
             console.log("User updated successfully");
-            console.log("isAdmin:", user.roleAdmin);
-            console.log("isIssuer:", user. roleIssuer);
-            console.log("isEditor:", user.roleEditor);
+            //console.log("isAdmin:", user.roleAdmin);
+            //console.log("isIssuer:", user. roleIssuer);
+            //console.log("isEditor:", user.roleEditor);
             closeEditDialog();
             // Aktualisiere die Tabelle automatisch
             usersStore.requestUsers();

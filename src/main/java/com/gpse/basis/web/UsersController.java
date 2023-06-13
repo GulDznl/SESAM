@@ -158,10 +158,11 @@ public class UsersController {
     public void update(@PathVariable("username") String username, @RequestBody UsersCmd usersCmd) {
         usersService.updateUser(username, usersCmd.getFirstname(), usersCmd.getLastname(),
                 usersCmd.getBirthday(), usersCmd.getPassword(), usersCmd.getEmail(),
-                usersCmd.getPhoneNumber(), usersCmd.isAdmin(), usersCmd.isIssuer(), usersCmd.isEditor());
+                usersCmd.getPhoneNumber(), usersCmd.isAdmin(), usersCmd.isIssuer(), usersCmd.isEditor(),
+                usersCmd.getRoleAdmin(), usersCmd.getRoleIssuer(), usersCmd.getRoleEditor());
 
-        System.out.println("usersService isAdmin: " + usersCmd.isAdmin());
-        System.out.println("usersService isIssuer: " + usersCmd.isIssuer());
-        System.out.println("usersService isEditor: " + usersCmd.isEditor());
+        System.out.println("usersService isAdmin: " + usersCmd.getRoleAdmin());
+        System.out.println("usersService isIssuer: " + usersCmd.getRoleIssuer());
+        System.out.println("usersService isEditor: " + usersCmd.getRoleEditor());
     }
 }

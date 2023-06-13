@@ -37,7 +37,10 @@ export default {
                         phoneNumber: user.phoneNumber,
                         isAdmin: Boolean(user.roleAdmin),
                         isIssuer: Boolean(user.roleIssuer),
-                        isEditor: Boolean(user.roleEditor)};
+                        isEditor: Boolean(user.roleEditor),
+                        roleAdmin: user.roleAdmin,
+                        roleIssuer: user.roleIssuer,
+                        roleEditor: user.roleEditor};
 
         console.log('usersCmd isAdmin:', usersCmd.isAdmin);
         console.log('usersCmd isIssuer:', usersCmd.isIssuer);

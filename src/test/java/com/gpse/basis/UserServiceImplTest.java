@@ -37,6 +37,9 @@ public class UserServiceImplTest {
         boolean isAdmin = true;
         boolean isIssuer = false;
         boolean isEditor = false;
+        String roleAdmin = "true";
+        String roleIssuer = "false";
+        String roleEditor = "false";
 
         // Mock des vorhandenen Benutzers
         Users existingUser = new Users(username, "Old Firstname", "Old Lastname", 123456,
@@ -46,7 +49,7 @@ public class UserServiceImplTest {
 
         // Aufruf der updateUser-Methode
         usersService.updateUser(username, firstname, lastname, birthday, password, email, phoneNumber,
-                isAdmin, isIssuer, isEditor);
+                isAdmin, isIssuer, isEditor, roleAdmin, roleIssuer, roleEditor);
 
         // Überprüfung der Methodenaufrufe und Änderungen am Benutzerobjekt
         verify(usersRepository, times(1)).findById(username);
@@ -63,6 +66,9 @@ public class UserServiceImplTest {
         assertEquals(isAdmin, existingUser.isAdmin());
         assertEquals(isIssuer, existingUser.isIssuer());
         assertEquals(isEditor, existingUser.isEditor());
+        assertEquals(roleAdmin, existingUser.getRoleAdmin());
+        assertEquals(roleIssuer, existingUser.getRoleIssuer());
+        assertEquals(roleEditor, existingUser.getRoleEditor());
 
     }
 }

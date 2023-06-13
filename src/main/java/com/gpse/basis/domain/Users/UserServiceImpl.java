@@ -94,7 +94,10 @@ public class UserServiceImpl implements UsersService {
                             final int phoneNumber,
                             final boolean isAdmin,
                             final boolean isIssuer,
-                            final boolean isEditor) throws BadRequestException {
+                            final boolean isEditor,
+                            final String roleAdmin,
+                            final String roleIssuer,
+                            final String roleEditor) throws BadRequestException {
 
         Users user = usersRepository.findById(username)
                 .orElseThrow(BadRequestException::new);
@@ -108,9 +111,9 @@ public class UserServiceImpl implements UsersService {
         user.setAdmin(isAdmin);
         user.setIssuer(isIssuer);
         user.setEditor(isEditor);
-        user.setRoleAdmin(String.valueOf(isAdmin));
-        user.setRoleIssuer(String.valueOf(isIssuer));
-        user.setRoleEditor(String.valueOf(isEditor));
+        user.setRoleAdmin(roleAdmin);
+        user.setRoleIssuer(roleIssuer);
+        user.setRoleEditor(roleEditor);
 
         List<String> roles = new ArrayList<>();
 
