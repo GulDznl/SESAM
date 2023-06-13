@@ -38,12 +38,8 @@ public class RoomController {
     public void changeRoom(@RequestBody RoomCmd roomCmd) throws RoomExistException {
         if (roomService.getRoomByRoomName(roomCmd.getNewName()).isPresent()
                 && !roomService.getRoomByRoomName(roomCmd.getNewName()).get().getName().equals(roomCmd.getRoomName())) {
-            System.out.println(!(roomService.getRoomByRoomName(roomCmd.getNewName()).get().getName().equals(roomCmd.getRoomName())));
-            System.out.println(roomService.getRoomByRoomName(roomCmd.getNewName()).get().getName());
-            System.out.println(roomCmd.getRoomName());
             throw new RoomExistException();
         }
-        System.out.println(roomCmd.getRoomName());
         Room room = roomService.getRoomByRoomName(roomCmd.getRoomName()).get();
         List <Door> doorList = roomCmd.getDoorList();
         // entfernt die referenz der alten Tür

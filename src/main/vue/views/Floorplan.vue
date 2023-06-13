@@ -1002,7 +1002,6 @@ export default {
           delete room["roomName"]
           await this.syncBuildings();
           this.selectedFloor.roomList = this.selectedFloor.roomList.filter(x => x.name !== room.oldName)
-          console.log(this.selectedFloor)
           //aktualisiert die Etage in der der Raum hinzugefügt wird
           const index = this.selectedBuilding.floorList.findIndex(e => e.id === this.newRoomFloor.id)
           this.selectedBuilding.floorList[index].roomList.push(room)
