@@ -8,8 +8,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Implementiert die Methoden von FloorService.
+ */
 @Service
-public class FloorServiceImpl implements FloorService{
+public class FloorServiceImpl implements FloorService {
 
     private final FloorRepository floorRepository;
 
@@ -40,3 +43,4 @@ public class FloorServiceImpl implements FloorService{
         return floorRepository.save(floor);
     }
 }
+

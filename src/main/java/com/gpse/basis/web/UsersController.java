@@ -2,7 +2,6 @@ package com.gpse.basis.web;
 
 import com.gpse.basis.domain.Credentials.Credential;
 import com.gpse.basis.domain.Credentials.CredentialService;
-import com.gpse.basis.domain.Door.Door;
 import com.gpse.basis.domain.Users.UserAlreadyExistsException;
 import com.gpse.basis.domain.Users.Users;
 import com.gpse.basis.domain.Users.UsersService;
@@ -10,7 +9,6 @@ import com.gpse.basis.web.cmd.UsersCmd;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -21,6 +19,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+/**
+ * Controller für die User Klasse.
+ */
 @RestController
 @CrossOrigin
 @RequestMapping("/api")
@@ -38,6 +39,11 @@ public class UsersController {
     }
 
 
+    /**
+     * Erstellt einen neuen User.
+     * @param usersCmd
+     * @return ResponseEntity mit dem erstellten Nutzer
+     */
     @PostMapping("/users")
     public ResponseEntity<Users> createUser(@RequestBody final UsersCmd usersCmd) {
         final String mail = usersCmd.getEmail();
@@ -90,17 +96,31 @@ public class UsersController {
         }
     }
 
+    /**
+     * Gibt den Usernamen des eingeloggten Users zurück
+     * @param principal
+     * @return Username
+     */
     @GetMapping("/getUsername")
     public String getUsername(Principal principal) {
         Users user = (Users) ((UsernamePasswordAuthenticationToken) principal).getPrincipal();
         return user.getUsername();
     }
 
+    /**
+     * Gibt den User mit dem angegebenen Usernamen zurück.
+     * @param username
+     * @return ResponseEntity mit dem gesuchten User
+     */
     @GetMapping("/users/{username}")
     public ResponseEntity<Users> showUser(@PathVariable("username") final String username) {
         return ResponseEntity.ok((Users) usersService.loadUserByUsername(username));
     }
 
+    /**
+     * Gibt eine Liste aller User in der Datenbank zurück.
+     * @return Liste aller User
+     */
     @GetMapping("/userList")
     public List<Users> getUserList() {
         List<Users> users = usersService.getUserList();
@@ -109,8 +129,9 @@ public class UsersController {
 
 
     /**
-     * @param principal to get the currently logged-in User
-     * @return a List of Credential IDs that the User is allowed to issue
+     * Eine Liste aller Credential Ids, die der eingeloggte User(Issuer) ausstellen darf.
+     * @param principal
+     * @return Liste von Credential Ids
      */
     @GetMapping("/users/getCredentialIds")
     @Secured("ISSUER")
@@ -125,6 +146,11 @@ public class UsersController {
         return credentialIds;
     }
 
+    /**
+     * Eine Liste aller Credential, die der eingeloggte User(Issuer) ausstellen darf.
+     * @param principal
+     * @return Liste von Credentials
+     */
     @GetMapping("/users/getCredentials")
     @Secured("ISSUER")
     public List<Credential> getCredentials(Principal principal) {

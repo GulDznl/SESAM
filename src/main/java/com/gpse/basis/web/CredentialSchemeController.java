@@ -7,27 +7,36 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/**
+ * Controller für die Credential Schemata.
+ */
 @RestController
 @CrossOrigin
 @RequestMapping("/api")
-public class CredentialSchemeController
-{
+public class CredentialSchemeController {
 
     private CredentialSchemeService service;
 
     @Autowired
-    public CredentialSchemeController(CredentialSchemeService service)
-    {
+    public CredentialSchemeController(CredentialSchemeService service) {
         this.service = service;
     }
 
+    /**
+     * Gitb eine Liste aller Credential Schemata in der Datenbank zurück.
+     * @return Liste aller Credential Schemata
+     */
     @GetMapping("/schemes")
-    public List<CredentialScheme> showCredentialList()
-    {
+    public List<CredentialScheme> showCredentialList() {
         List<CredentialScheme> credentialSchemes = service.getCredentialSchemeList();
         return credentialSchemes;
     }
 
+    /**
+     * Gibt das Credential Schema mit der angegebenen id zurück.
+     * @param id
+     * @return Das gesuchte Credential Schema
+     */
     @GetMapping("/schemes/{id:\\d+}")
     public CredentialScheme showCredential(@PathVariable("id") final Long id) {
         if (service.getCredentialSchemeById(id).isPresent()) {

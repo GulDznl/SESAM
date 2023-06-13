@@ -8,6 +8,9 @@ import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Klasse Room repräsentiert einen Raum in der Anwendung.
+ */
 @Entity
 @Table
 public class Room {
@@ -20,11 +23,19 @@ public class Room {
     @JoinColumn(name = "FLOOR_ID", referencedColumnName = "FLOOR_ID", nullable = false)
     private Floor floor;
 
-    @OneToMany(mappedBy="room",fetch=FetchType.LAZY,cascade = CascadeType.PERSIST)
+    @OneToMany(mappedBy = "room", fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
     private List<Door> doorList = new ArrayList<>();
 
    // @OneToMany(mappedBy = "room", fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
    // private List<Floor> doorList = new ArrayList<>();
+
+    protected Room() {
+    }
+
+    public Room(String roomName, Floor floor) {
+        this.roomName = roomName;
+        this.floor = floor;
+    }
 
     public List<Door> getDoorList() {
         return doorList;
@@ -45,14 +56,6 @@ public class Room {
     public void setRoomName(String roomName) {
         this.roomName = roomName;
     }
-
-    protected Room() {
-    }
-
-    public Room(String roomName, Floor floor) {
-        this.roomName = roomName;
-        this.floor = floor;
-    }
     public Floor getFloor() {
         return floor;
     }
@@ -71,3 +74,4 @@ public class Room {
 
 
 }
+

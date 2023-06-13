@@ -2,8 +2,14 @@ package com.gpse.basis.web.cmd;
 
 import java.util.ArrayList;
 
+/**
+ * Klasse zum erstellen und editieren von CredentialMappings.
+ * {@link com.gpse.basis.domain.CredentialMapping.CredentialMapping}
+ */
 public class CredentialMappingCmd {
     String title;
+
+    ArrayList<Long> credentialIDs = new ArrayList<>();
 
     public ArrayList<Long> getCredentials() {
         return credentialIDs;
@@ -13,8 +19,6 @@ public class CredentialMappingCmd {
         this.credentialIDs = credentials;
     }
 
-    ArrayList<Long> credentialIDs = new ArrayList<>();
-
     public String getTitle() {
         return title;
     }
@@ -23,3 +27,4 @@ public class CredentialMappingCmd {
         this.title = title;
     }
 }
+

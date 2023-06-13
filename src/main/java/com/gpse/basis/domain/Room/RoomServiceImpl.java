@@ -9,6 +9,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Implementiert die Methoden von RoomService.
+ */
 @Service
 public class RoomServiceImpl implements RoomService {
 
@@ -48,3 +51,4 @@ public class RoomServiceImpl implements RoomService {
         roomRepository.save(room.get());
     }
 }
+

@@ -128,11 +128,27 @@ public class Users implements UserDetails {
         this.isIssuer = isIssuer;
         this.isEditor = isEditor;
 
-        if(isIssuer){
+        if (isIssuer) {
             this.issuerCredentials = new ArrayList<>();
         }
     }
 
+    /**
+     * Konstrukter für den Nutzer.
+     * @param username
+     * @param firstname
+     * @param lastname
+     * @param birthday
+     * @param password
+     * @param email
+     * @param phoneNumber
+     * @param isAdmin
+     * @param isIssuer
+     * @param isEditor
+     * @param issuerBuilding
+     * @param issuerFloor
+     * @param issuerRoomNumber
+     */
     public Users(final String username,
                  final String firstname,
                  final String lastname,
@@ -288,6 +304,10 @@ public class Users implements UserDetails {
         return this.resetPasswordToken;
     }
 
+    /**
+     * Fügt dem Nutzer die angegebene Rolle hinzu.
+     * @param role
+     */
     public void addRole(String role) {
         if (roles == null) {
             this.roles = new ArrayList<>();
@@ -303,13 +323,17 @@ public class Users implements UserDetails {
         this.issuerCredentials = issuerCredentials;
     }
 
-    public void addCredential(Credential credential){
+    public void addCredential(Credential credential) {
         this.issuerCredentials.add(credential);
     }
 
-    public void removeCredential(Credential credential){
-        for(Credential cred: this.issuerCredentials){
-            if(Objects.equals(credential.getId(), cred.getId())){
+    /**
+     * Nimmt dem Nutzer die Berechtigung das angegebene Credential auszustellen.
+     * @param credential
+     */
+    public void removeCredential(Credential credential) {
+        for (Credential cred: this.issuerCredentials) {
+            if (Objects.equals(credential.getId(), cred.getId())) {
                 this.issuerCredentials.remove(credential);
             }
         }

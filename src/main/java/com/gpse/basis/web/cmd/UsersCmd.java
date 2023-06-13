@@ -2,6 +2,9 @@ package com.gpse.basis.web.cmd;
 
 import java.util.List;
 
+/**
+ * Klasse zum erstellen und editieren von Nutzern. {@link com.gpse.basis.domain.Users.Users}
+ */
 public class UsersCmd {
 
     private String username;
@@ -11,15 +14,11 @@ public class UsersCmd {
     private String password;
     private String email;
     private int phoneNumber;
-    /**
-    private boolean isAdmin;
-    private boolean isIssuer;
-    private boolean isEditor;
-     */
-
     private String isAdmin;
     private String isIssuer;
     private String isEditor;
+
+    private List<String> roles;
 
     public String getIsEditor() {
         return isEditor;
@@ -44,36 +43,6 @@ public class UsersCmd {
     public void setIsAdmin(String isAdmin) {
         this.isAdmin = isAdmin;
     }
-
-    private List<String> roles;
-
-    /**
-
-    public boolean isEditor() {
-        return isEditor;
-    }
-
-    public void setEditor(boolean editor) {
-        isEditor = editor;
-    }
-
-    public boolean isIssuer() {
-        return isIssuer;
-    }
-
-    public void setIssuer(boolean issuer) {
-        isIssuer = issuer;
-    }
-
-    public boolean isAdmin() {
-        return isAdmin;
-    }
-
-    public void setAdmin(boolean admin) {
-        isAdmin = admin;
-    }
-
-     */
 
     public List<String> getRoles() {
         return roles;

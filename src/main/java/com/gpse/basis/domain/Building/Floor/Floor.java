@@ -8,6 +8,9 @@ import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Floor Klasse repräsentiert ein Stockwerk in der Anwendung.
+ */
 @Entity
 @Table
 public class Floor {
@@ -15,7 +18,7 @@ public class Floor {
     @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY, targetEntity =
             Building.class)
-    @JoinColumn(name="BUILDING_ID", referencedColumnName = "BUILDING_ID", nullable = false)
+    @JoinColumn(name = "BUILDING_ID", referencedColumnName = "BUILDING_ID", nullable = false)
     private Building building;
 
     @Id
@@ -26,8 +29,16 @@ public class Floor {
     @Column
     private Long number;
 
-    @OneToMany(mappedBy="floor",fetch=FetchType.LAZY,cascade = CascadeType.PERSIST)
+    @OneToMany(mappedBy = "floor", fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
     private List<Room> roomList = new ArrayList<>();
+
+    protected Floor() {
+    }
+
+    public Floor(Long floorNumber, Building building) {
+        this.number = floorNumber;
+        this.building = building;
+    }
 
     public Long getId() {
         return id;
@@ -37,14 +48,6 @@ public class Floor {
         this.id = id;
     }
 
-
-    protected Floor() {
-    }
-
-    public Floor(Long floorNumber, Building building) {
-        this.number = floorNumber;
-        this.building = building;
-    }
     public List<Room> getRoomList() {
         return roomList;
     }
@@ -68,7 +71,5 @@ public class Floor {
     public void setNumber(Long number) {
         this.number = number;
     }
-
-
-
 }
+

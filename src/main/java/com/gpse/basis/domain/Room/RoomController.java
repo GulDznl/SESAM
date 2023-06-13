@@ -13,6 +13,9 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Controller für die Räume.
+ */
 @RestController
 @CrossOrigin
 @RequestMapping("/api")
@@ -22,6 +25,12 @@ public class RoomController {
 
     private DoorService doorService;
 
+    /**
+     * Konstrukter für den Controller.
+     * @param roomService
+     * @param floorService
+     * @param doorService
+     */
     @Autowired
     public RoomController(RoomService roomService, FloorService floorService, DoorService doorService) {
         this.roomService = roomService;
@@ -29,6 +38,12 @@ public class RoomController {
         this.doorService = doorService;
     }
 
+    /**
+     * Fügt einem Stockwerk einen Raum hinzu.
+     * @param roomCmd
+     * @return Der erstellte Raum
+     * @throws RoomExistException
+     */
     @PostMapping("/addRoom")
     @Secured("EDITOR")
     public Room addRoom(@RequestBody RoomCmd roomCmd) throws RoomExistException {
@@ -37,6 +52,10 @@ public class RoomController {
         return roomService.createNewRoom(name, floor);
     }
 
+    /**
+     * Fügt einem Raum eine Tür hinzu.
+     * @param roomCmd
+     */
     @PostMapping("/addDoorToRoom")
     @Secured("EDITOR")
     public void addDoorToRoom(@RequestBody RoomCmd roomCmd) {
@@ -53,6 +72,10 @@ public class RoomController {
         }
     }
 
+    /**
+     * Entfernt eine Tür eines Raumes.
+     * @param roomCmd
+     */
     @PostMapping("/deleteDoorFromRoom")
     @Secured("EDITOR")
     public void deleteDoorFromRoom(@RequestBody RoomCmd roomCmd) {
@@ -67,3 +90,4 @@ public class RoomController {
         doorService.updateDoor(Optional.of(newDoor));
     }
 }
+

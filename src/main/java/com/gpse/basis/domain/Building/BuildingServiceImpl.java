@@ -1,16 +1,17 @@
 package com.gpse.basis.domain.Building;
 
 import com.gpse.basis.domain.Building.Floor.Floor;
-import com.gpse.basis.domain.Room.Room;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Implementiert die Methoden von BuildingService.
+ */
 @Service
 public class BuildingServiceImpl implements BuildingService {
     private final BuildingRepository buildingRepository;
@@ -30,7 +31,8 @@ public class BuildingServiceImpl implements BuildingService {
 
     @Override
     public Optional<Building> getBuildingByName(String name) {
-        return Optional.ofNullable(buildingRepository.findByName(name).orElseThrow(() -> new UsernameNotFoundException("ExampleUser name " + name + " not found.")));
+        return Optional.ofNullable(buildingRepository.findByName(name).orElseThrow(
+                () -> new UsernameNotFoundException("ExampleUser name " + name + " not found.")));
     }
 
     @Override
@@ -46,3 +48,4 @@ public class BuildingServiceImpl implements BuildingService {
         return buildings;
     }
 }
+

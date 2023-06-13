@@ -8,6 +8,9 @@ import com.gpse.basis.domain.CredentialScheme.*;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Credential Klasse repräsentiert ein Credential in der Anwendung.
+ */
 @Entity
 public class Credential {
 
@@ -22,7 +25,7 @@ public class Credential {
     @Column
     private Long id;
 
-    @Column()
+    @Column
     private String name;
 
     @JsonIgnore
@@ -37,10 +40,16 @@ public class Credential {
     @Column
     private String description;
 
+    /**
+     * Credentialattribute.
+     */
     @OneToMany(cascade = CascadeType.ALL)
     @JoinColumn(name = "parent_id", referencedColumnName = "id")
     List<CredentialAttribute> attributes = new ArrayList<>();
 
+    /**
+     * Credentialattribute.
+     */
     @OneToMany(fetch = FetchType.EAGER)
     List<CredentialAttribute> credentialAttributes = new ArrayList<>();
 
@@ -48,7 +57,13 @@ public class Credential {
 
     }
 
-    public Credential( final String name, final String description, ArrayList<CredentialAttribute> attribute) {
+    /**
+     * Konstrukter für ein Credential.
+     * @param name
+     * @param description
+     * @param attribute
+     */
+    public Credential(final String name, final String description, ArrayList<CredentialAttribute> attribute) {
         this.credentialAttributes = attribute;
 
         this.name = name;
@@ -57,18 +72,18 @@ public class Credential {
     }
 
     // add user object to issuers list //
-    public void addIssuer(Users newIssuer)
-    {
+    public void addIssuer(Users newIssuer) {
         this.issuers.add(newIssuer);
     }
 
-    // remove issuer by username //
-    public boolean removeIssuer(String username)
-    {
-        for(Users u: issuers)
-        {
-            if(u.getUsername().equals(username))
-            {
+    /**
+     * Entfernt den Herausgeber mit dem angegebenen Usernamen.
+     * @param username
+     * @return Wahrheitswert, ob der gesuchte Herausgeber existiert
+     */
+    public boolean removeIssuer(String username) {
+        for (Users u: issuers) {
+            if (u.getUsername().equals(username)) {
                 issuers.remove(username);
                 return true;
             }

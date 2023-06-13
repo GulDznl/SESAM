@@ -1,22 +1,41 @@
 package com.gpse.basis.domain.Door;
 
-import com.gpse.basis.domain.Building.Floor.Floor;
 import com.gpse.basis.domain.Credentials.Credential;
-import com.gpse.basis.domain.Room.Room;
 import com.gpse.basis.web.DoorExistException;
-import com.gpse.basis.web.RoomExistException;
-
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Service für die Türen.
+ */
 public interface DoorService {
-    //Fügt einen neuen Raum in der Datenbank hinzu
+
+    /**
+     * Fügt einen neuen Raum in der Datenbank hinzu.
+     * @param doorName
+     * @param credentialList
+     * @return Erstellter Raum
+     * @throws DoorExistException
+     */
     Door createNewDoor(String doorName, List<Credential> credentialList) throws DoorExistException;
 
+    /**
+     * Aktualisiert die angegebene Tür.
+     * @param door
+     */
     void updateDoor(Optional<Door> door);
 
+    /**
+     * Gibt eine Liste aller Türen in der Datenbank zurück.
+     * @return Liste aller Türen
+     */
     List<Door> getDoorList();
 
+    /**
+     * Gibt die Tür mit dem angegebenen Namen zurück.
+     * @param doorName
+     * @return Gesuchte Tür
+     */
     Door getDoor(String doorName);
 
 }
