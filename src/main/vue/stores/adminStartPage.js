@@ -46,16 +46,6 @@ export const useAdminStartPageStore = defineStore('adminStartPage', () => {
         return showTodos.value
     }
 
-    function printTodos() {
-        axios.get('/api/todos')
-            .then(response => {
-                console.log(response.data);
-            })
-            .catch(error => {
-                console.error(error);
-            });
-    }
-
     // sort to-do list
 
     function sortTodos() {
@@ -166,8 +156,6 @@ export const useAdminStartPageStore = defineStore('adminStartPage', () => {
         getTodoById,
         todoClickedHandler,
         sortTodos,
-        testTodoItem: "todoItem",
-        printTodos,
         requestUnlockUser
     }
 

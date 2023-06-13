@@ -41,7 +41,6 @@
 </template>
 
 <script>
-import api from "../../api";
 import {useAdminStartPageStore} from "../../stores/adminStartPage";
 
 export default {
@@ -63,7 +62,6 @@ export default {
     function unlock(username) {
       const adminStartPageStore = useAdminStartPageStore()
       adminStartPageStore.requestUnlockUser(username)
-
     }
     return {
       unlock
@@ -76,9 +74,6 @@ export default {
     getUsernameFromTodoId(todoList, todoId) {
       return todoList.find(todo => todo.id == todoId).username
     },
-
-
-
 
     // translation of internal attribute values to user-friendly text or html code
     getTableContent(row, col) {
@@ -129,7 +124,7 @@ export default {
 
     },
 
-    // handler for to do-item action button clicks
+    // handler for to-do item action button clicks
     // define actions for all used action button names here
     actionButtonClickHandler(event) {
       if (event.target.tagName === 'I') {
@@ -144,16 +139,15 @@ export default {
               this.unlock(this.getUsernameFromTodoId(this.todos,param))
                 break
           case "reject":
-            console.log("reject clicked")
+            // todo
                 break
           case "info":
-            console.log("info clicked")
+            // todo
                 break
           default:
             console.error("Unknown action: "+action+". Assign an action in AdminTodoList.vue:actionButtonClickedHandler")
                 return
         }
-        console.log("Parameter:"+param)
       }
     }
   }
