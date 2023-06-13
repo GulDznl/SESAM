@@ -2,14 +2,14 @@
   <div>
     <q-toolbar class="toolbar" align="left"
     >
-      <q-toolbar-title >
+      <q-toolbar-title>
         <q-icon
             name="close"
             size="25px"
             color="red"
             @click="onClose">
           <q-tooltip>Schließen</q-tooltip>
-          </q-icon>
+        </q-icon>
       </q-toolbar-title>
     </q-toolbar>
 
@@ -63,6 +63,7 @@ export default {
       const adminStartPageStore = useAdminStartPageStore()
       adminStartPageStore.requestUnlockUser(username)
     }
+
     return {
       unlock
     }
@@ -77,20 +78,18 @@ export default {
 
     // translation of internal attribute values to user-friendly text or html code
     getTableContent(row, col) {
-      if(col === "type") {
+      if (col === "type") {
         return this.getTypeName(row[col])
-      }
-      else if(col === "actions") {
-        return this.getActionButtons(row[col],row.id)
-      }
-      else {
+      } else if (col === "actions") {
+        return this.getActionButtons(row[col], row.id)
+      } else {
         return row[col]
       }
     },
 
     // get names for to-do types
     getTypeName(type) {
-      switch(type) {
+      switch (type) {
         case 'UnlockUser':
           return "Nutzer-Freischaltung"
         default:
@@ -99,18 +98,22 @@ export default {
     },
 
     // generate html for action buttons
-    getActionButtons(actions,todoId) {
+    getActionButtons(actions, todoId) {
       let html = ""
-      for(let i = 0; i<actions.length; i++)
-      {
+      for (let i = 0; i < actions.length; i++) {
         let action = actions[i]
-        switch (action)
-        {
-          case 'accept': html = html + this.getButton("done",   "green", action, todoId); break;
-          case 'reject': html = html + this.getButton("close",  "red",   action, todoId); break;
-          case 'info':   html = html + this.getButton("info",   "grey",  action, todoId); break;
+        switch (action) {
+          case 'accept':
+            html = html + this.getButton("done", "green", action, todoId);
+            break;
+          case 'reject':
+            html = html + this.getButton("close", "red", action, todoId);
+            break;
+          case 'info':
+            html = html + this.getButton("info", "grey", action, todoId);
+            break;
           default:
-            console.error("Unknown action: "+action+". Assign an action in AdminTodoList.vue:getActionButtons")
+            console.error("Unknown action: " + action + ". Assign an action in AdminTodoList.vue:getActionButtons")
         }
       }
       return html
@@ -119,8 +122,8 @@ export default {
 
 
     // generate button html dynamically
-    getButton(iconName,color,actionName,actionParam) {
-      return '<i actionName="'+actionName+'" actionParam="'+actionParam+'" class="material-icons" style="color: '+color+';    font-size: 30px;">'+iconName+'</i>'
+    getButton(iconName, color, actionName, actionParam) {
+      return '<i actionName="' + actionName + '" actionParam="' + actionParam + '" class="material-icons" style="color: ' + color + ';    font-size: 30px;">' + iconName + '</i>'
 
     },
 
@@ -131,22 +134,20 @@ export default {
         const action = event.target.getAttribute('actionName');
 
         // param is to-do id
-        const param  = event.target.getAttribute('actionParam');
+        const param = event.target.getAttribute('actionParam');
 
-        switch(action) {
+        switch (action) {
           case "accept":
             console.log("accept clicked")
-              this.unlock(this.getUsernameFromTodoId(this.todos,param))
-                break
+            this.unlock(this.getUsernameFromTodoId(this.todos, param))
+            break
           case "reject":
             // todo
-                break
+            break
           case "info":
             // todo
-                break
-          default:
-            console.error("Unknown action: "+action+". Assign an action in AdminTodoList.vue:actionButtonClickedHandler")
-                return
+            console.error("Unknown action: " + action + ". Assign an action in AdminTodoList.vue:actionButtonClickedHandler")
+            return
         }
       }
     }
