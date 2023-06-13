@@ -81,19 +81,19 @@ public class InitializeDatabase implements InitializingBean {
         credentialMappingService.createCredentialMap("Erste Hilfe");
 
 
-            final Users user01 = usersService.createUser("user01",
-                    "Max01",
-                    "Mustermann",
-                    123456789,
-                    "$2a$10$WoG5Z4YN9Z37EWyNCkltyeFr6PtrSXSLMeFWOeDUwcanht5CIJgPa",
-                    "example@gmail.com",
-                    12345,
-                    true,
-                    true,
-                    true,
-                    "Admin"
-                    );
-            usersService.createUser(user01);
+        final Users user01 = usersService.createUser("user01",
+                "Max01",
+                "Mustermann",
+                123456789,
+                "$2a$10$WoG5Z4YN9Z37EWyNCkltyeFr6PtrSXSLMeFWOeDUwcanht5CIJgPa",
+                "example@gmail.com",
+                12345,
+                true,
+                true,
+                true,
+                "ADMIN", "ISSUER", "EDITOR"
+                );
+        usersService.createUser(user01);
 
         final Users user02 = usersService.createUser("user02",
                 "Max02",
@@ -105,7 +105,7 @@ public class InitializeDatabase implements InitializingBean {
                 true,
                 false,
                 false,
-                "Admin"
+                "ADMIN"
         );
         usersService.createUser(user02);
 
@@ -119,7 +119,7 @@ public class InitializeDatabase implements InitializingBean {
                 true,
                 false,
                 true,
-                "Admin"
+                "ADMIN", "EDITOR"
         );
         usersService.createUser(user03);
 
@@ -133,7 +133,7 @@ public class InitializeDatabase implements InitializingBean {
                 true,
                 true,
                 false,
-                "Admin"
+                "ADMIN", "ISSUER"
         );
         usersService.createUser(user04);
 
@@ -147,7 +147,7 @@ public class InitializeDatabase implements InitializingBean {
                 true,
                 true,
                 true,
-                "Admin"
+                "ADMIN", "ISSUER", "EDITOR"
         );
         usersService.createUser(user05);
     }

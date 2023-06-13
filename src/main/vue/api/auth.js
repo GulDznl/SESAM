@@ -26,5 +26,23 @@ export default {
     // Macht DELETE-Aufruf auf /api/users/username und gibt das Ergebnis zurück.
     deleteUser(username) {
         return axios.delete(`/api/users/${username}`);
+    },
+    updateUser(user) {
+        let usersCmd = {firstname: user.firstname,
+                        lastname: user.lastname,
+                        birthday: user.birthday,
+                        password: user.password,
+                        email: user.email,
+                        phoneNumber: user.phoneNumber,
+                        isAdmin: Boolean(user.roleAdmin),
+                        isIssuer: Boolean(user.roleIssuer),
+                        isEditor: Boolean(user.roleEditor)};
+
+        console.log('usersCmd isAdmin:', usersCmd.isAdmin);
+        console.log('usersCmd isIssuer:', usersCmd.isIssuer);
+        console.log('usersCmd isEditor:', usersCmd.isEditor);
+
+        return axios.put('/api/users/' + user.username, usersCmd);
     }
+
 }

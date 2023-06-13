@@ -5,6 +5,7 @@ import com.gpse.basis.domain.Users.UsersService;
 import com.gpse.basis.web.cmd.UsersCmd;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -133,6 +134,7 @@ public class UsersController {
      * @return : der gewuenschte User.
      */
     @GetMapping("/users/{username}")
+    //@Secured("Admin")
     public Users showUser(@PathVariable("username") final String username) {
         for (int i = 0; i < usersService.getUserList().size(); i++) {
             if (usersService.getUserList().get(i).getUsername().equals(username)) {
@@ -147,7 +149,19 @@ public class UsersController {
      * @param username : Username des Users.
      */
     @DeleteMapping("/users/{username}")
+    //@Secured("ADMIN")
     public void deleteUser(@PathVariable String username) {
         usersService.deleteUserByUsername(username);
+    }
+
+    @PutMapping("/users/{username}")
+    public void update(@PathVariable("username") String username, @RequestBody UsersCmd usersCmd) {
+        usersService.updateUser(username, usersCmd.getFirstname(), usersCmd.getLastname(),
+                usersCmd.getBirthday(), usersCmd.getPassword(), usersCmd.getEmail(),
+                usersCmd.getPhoneNumber(), usersCmd.isAdmin(), usersCmd.isIssuer(), usersCmd.isEditor());
+
+        System.out.println("usersService isAdmin: " + usersCmd.isAdmin());
+        System.out.println("usersService isIssuer: " + usersCmd.isIssuer());
+        System.out.println("usersService isEditor: " + usersCmd.isEditor());
     }
 }

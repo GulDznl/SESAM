@@ -1,15 +1,20 @@
 <template>
   <div class="q-pa-md">
     <div class="button-group">
-      <div class="left-buttons">
-        <q-btn color="primary" glossy label="All Users" @click="allUsers" />
-        <q-btn class="button" color="primary" glossy label="Admins" @click="adminTable" />
-        <q-btn class="button" color="primary" glossy label="Issuers" @click="issuerTable" />
-        <q-btn class="button" color="primary" glossy label="Editors" @click="editorTable" />
-      </div>
       <div class="right-buttons">
         <q-btn color="primary" glossy label="Activate" @click="activateUser" />
         <q-btn color="primary" glossy label="Delete" @click="deleteUser" />
+      </div>
+      <div class="left-buttons">
+        <q-select
+            v-model="selectedTable"
+            :options="tableOptions"
+            emit-value
+            map-options
+            dense
+            outlined
+            color="primary"
+        />
       </div>
     </div>
   </div>
@@ -48,22 +53,65 @@
         </q-input>
       </template>
 
+      <template v-slot:body-cell-edit="{ row }">
+        <q-btn
+            color="primary"
+            @click="editUser(row)"
+            class="q-mr-md"
+            glossy flat dense icon="edit"
+        />
+      </template>
+
     </q-table>
 
     <div class="q-mt-md">
       Selected: {{ JSON.stringify(selected) }}
     </div>
   </div>
+
+  <q-dialog v-model="editDialogVisible" persistent>
+    <q-card>
+      <q-card-section>
+        <q-form @submit="updateUser">
+          <div class="q-gutter-md">
+            <q-input v-model="editedUser.firstname" label="First Name" />
+            <q-input v-model="editedUser.lastname" label="Last Name" />
+            <q-input v-model="editedUser.birthday" label="Birthday" />
+            <q-input v-model="editedUser.email" label="Email" />
+            <q-input v-model="editedUser.phoneNumber" label="Phone Number" />
+          </div>
+          <div class="q-gutter-md">
+            <q-checkbox v-model="editedUser.roleAdmin" label="Admin" />
+            <q-checkbox v-model="editedUser.roleIssuer" label="Issuer" />
+            <q-checkbox v-model="editedUser.roleEditor" label="Editor" />
+          </div>
+          <div class="q-gutter-md">
+            <q-btn type="submit" color="primary" label="Save" />
+            <q-btn type="reset" color="primary" label="Cancel" @click="closeEditDialog" />
+          </div>
+        </q-form>
+      </q-card-section>
+    </q-card>
+  </q-dialog>
+
+
 </template>
 
 <script>
 import {useUserStore} from "../stores/users"
-import {computed, ref} from "vue";
+import {computed, reactive, ref} from "vue";
 import axios from "axios";
 
 export default {
   data() {
     return {
+      selectedTable: 'all',
+      tableOptions: [
+        { value: 'all', label: 'All Users' },
+        { value: 'admins', label: 'Admins' },
+        { value: 'issuers', label: 'Issuers' },
+        { value: 'editors', label: 'Editors' },
+      ],
       columns: [
       { name: 'username', align: 'center', label: 'USERNAME', field: 'username', sortable: true },
       { name: 'firstname', align: 'center', label: 'FIRSTNAME', field: 'firstname', sortable: true },
@@ -71,12 +119,28 @@ export default {
       { name: 'birthday', align: 'center', label: 'BIRTHDAY', field: 'birthday', sortable: true },
       { name: 'email', align: 'center', label: 'EMAIL', field: 'email', sortable: true },
       { name: 'phoneNumber', align: 'center', label: 'PHONENUMBER', field: 'phoneNumber', sortable: true },
-      { name: 'admin', align: 'center', label: 'ADMIN', field: 'admin', sortable: true },
-      { name: 'issuer', align: 'center', label: 'ISSUER', field: 'issuer', sortable: true },
-      { name: 'editor', align: 'center', label: 'EDITOR', field: 'editor', sortable: true },
+      { name: 'roleAdmin', align: 'center', label: 'ADMIN', field: 'roleAdmin', sortable: true },
+      { name: 'roleIssuer', align: 'center', label: 'ISSUER', field: 'roleIssuer', sortable: true },
+      { name: 'roleEditor', align: 'center', label: 'EDITOR', field: 'roleEditor', sortable: true },
+      { name: 'edit', align: 'center', label: 'EDIT', field: 'username', sortable: false },
     ],
       data: [useUserStore().requestUsers()]
     };
+  },
+
+  // Änderungen von 'selectedTable' überwachen
+  watch: {
+    selectedTable(newValue) {
+      if (newValue === 'admins') {
+        this.adminTable();
+      } else if (newValue === 'issuers') {
+        this.issuerTable();
+      } else if (newValue === 'editors') {
+        this.editorTable();
+      } else {
+        this.allUsers();
+      }
+    },
   },
 
   methods: {
@@ -91,13 +155,59 @@ export default {
     },
     editorTable() {
       this.data = [useUserStore().requestEditors()]
-    }
+    },
+    editUser(user) {
+      this.editedUser = { ...user };
+      this.editDialogVisible = true;
+    },
   },
 
   setup() {
     const usersStore = useUserStore()
     usersStore.requestUsers()
     const selected = ref([])
+
+    const editDialogVisible = ref(false);
+    const editedUser = ref({
+      firstname: "",
+      lastname: "",
+      birthday: "",
+      email: "",
+      phoneNumber: "",
+      roleAdmin: true,
+      roleIssuer: true,
+      roleEditor: true,
+    });
+
+    function updateUser() {
+      console.log("updateUser called");
+      const user = {
+        ...editedUser.value,
+        roleAdmin: editedUser.value.roleAdmin,
+        roleIssuer: editedUser.value.roleIssuer,
+        roleEditor: editedUser.value.roleEditor
+      };
+
+      usersStore
+          .updateUser(user)
+          .then(() => {
+            console.log("User updated successfully");
+            console.log("isAdmin:", user.roleAdmin);
+            console.log("isIssuer:", user. roleIssuer);
+            console.log("isEditor:", user.roleEditor);
+            closeEditDialog();
+            // Aktualisiere die Tabelle automatisch
+            usersStore.requestUsers();
+          })
+          .catch((error) => {
+            console.error("Error updating user:", error);
+          });
+    }
+
+    function closeEditDialog() {
+      editDialogVisible.value = false;
+    }
+
 
     function deleteUser() {
       const selectedUsers = selected.value;
@@ -130,17 +240,22 @@ export default {
 
     }
 
-
     return {
       usersStore,
       selected,
 
       getSelectedString () {
-        return selected.value.length === 0 ? '' : `${selected.value.length} user${selected.value.length > 1 ? 's' : ''} selected of ${usersStore.users.length}`
+        return selected.value.length === 0 ? '' : `${selected.value.length} user${selected.value.length > 1 ? 's' : ''}
+        selected of ${usersStore.users.length}`
       },
 
       deleteUser,
       activateUser,
+
+      editDialogVisible,
+      editedUser,
+      closeEditDialog,
+      updateUser,
 
       filter: ref('')
     }
@@ -164,7 +279,7 @@ export default {
 .right-buttons {
   display: flex;
   gap: 10px;
-  margin-left: auto;
+  margin-right: auto;
 }
 
 

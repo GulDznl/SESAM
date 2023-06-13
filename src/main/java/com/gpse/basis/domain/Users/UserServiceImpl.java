@@ -1,11 +1,14 @@
 package com.gpse.basis.domain.Users;
 
+import com.gpse.basis.web.BadRequestException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Service-Klasse fuer User..
@@ -66,6 +69,69 @@ public class UserServiceImpl implements UsersService {
      */
     public void deleteUserByUsername(String username) {
         usersRepository.deleteById(username);
+    }
+
+    /**
+     * Method für die Aktualisierung des Users.
+     * @param username : username des Users.
+     * @param firstname : firstname des Users.
+     * @param lastname : lastname des Users.
+     * @param birthday : birthday des Users.
+     * @param password : password des Users.
+     * @param email : email des Users.
+     * @param phoneNumber : phoneNumber des Users.
+     * @param isAdmin : isAdmin des Users.
+     * @param isIssuer : isIssuer des Users.
+     * @param isEditor : isEditor des Users.
+     * @return : Aktuelle User wird in die Datenbank gespeichert.
+     * @throws BadRequestException : Fehlermeldung, falls der User nicht existiert.
+     */
+    @Override
+    public void updateUser(final String username,
+                            final String firstname,
+                            final String lastname,
+                            final int birthday,
+                            final String password,
+                            final String email,
+                            final int phoneNumber,
+                            final boolean isAdmin,
+                            final boolean isIssuer,
+                            final boolean isEditor) throws BadRequestException {
+
+        Users user = usersRepository.findById(username)
+                .orElseThrow(BadRequestException::new);
+
+        user.setFirstname(firstname);
+        user.setLastname(lastname);
+        user.setBirthday(birthday);
+        user.setPassword(password);
+        user.setEmail(email);
+        user.setPhoneNumber(phoneNumber);
+        user.setAdmin(isAdmin);
+        user.setIssuer(isIssuer);
+        user.setEditor(isEditor);
+        user.setRoleAdmin(String.valueOf(isAdmin));
+        user.setRoleIssuer(String.valueOf(isIssuer));
+        user.setRoleEditor(String.valueOf(isEditor));
+
+        List<String> roles = new ArrayList<>();
+
+        if (isAdmin) {
+            roles.add("ADMIN");
+        }
+
+        if (isIssuer) {
+            roles.add("ISSUER");
+        }
+
+        if (isEditor) {
+            roles.add("EDITOR");
+        }
+
+        user.setRoles(roles);
+
+        usersRepository.save(user);
+
     }
 
 }

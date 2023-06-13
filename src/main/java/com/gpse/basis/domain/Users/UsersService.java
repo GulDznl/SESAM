@@ -22,4 +22,10 @@ public interface UsersService extends UserDetailsService {
 
     void deleteUserByUsername(String username);
 
+    void updateUser(String username, String firstname,
+                     String lastname, int birthday,
+                     String password, String email,
+                     int phoneNumber, boolean isAdmin,
+                     boolean isIssuer, boolean isEditor);
+
 }

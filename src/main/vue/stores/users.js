@@ -6,7 +6,6 @@ import api from "../api";
 export const useUserStore = defineStore('users', () => {
     const authenticated = ref(null)
     const users = ref([])
-    const user = ref(null)
 
 
     function authenticate(token) { //<1>
@@ -112,7 +111,21 @@ export const useUserStore = defineStore('users', () => {
                     resolve();
                 })
                 .catch((error) => {
-                    // Promise wird rejected, wenn einen Fehler auftritt.
+                    // Fehler bei dem Löschen des Users
+                    reject(error);
+                });
+        });
+    }
+
+    function updateUser(user) {
+        return new Promise((resolve, reject) => {
+            api.auth.updateUser(user)
+                .then(res => {
+                    // Promise wird resolved, wenn die Aktualisierung erfolgreich ist
+                    resolve(res.data);
+                })
+                .catch(error => {
+                    // Fehler bei der Benutzeraktualisierung
                     reject(error);
                 });
         });
@@ -129,9 +142,9 @@ export const useUserStore = defineStore('users', () => {
                                                                        birthday,
                                                                        email,
                                                                        phoneNumber,
-                                                                       admin,
-                                                                       issuer,
-                                                                       editor}) => {
+                                                                       roleAdmin,
+                                                                       roleIssuer,
+                                                                       roleEditor}) => {
         return {
             username,
             firstname,
@@ -139,14 +152,15 @@ export const useUserStore = defineStore('users', () => {
             birthday,
             email,
             phoneNumber,
-            admin,
-            issuer,
-            editor
+            roleAdmin,
+            roleIssuer,
+            roleEditor
         }
     })))
 
     return {authenticated, authenticate, requestToken, logout,
-        users, requestUsers, requestAdmins, requestIssuers, requestEditors, adminsOverview, deleteUser}
+        users, requestUsers, requestAdmins, requestIssuers, requestEditors, adminsOverview,
+        deleteUser, updateUser}
 })
 
 axios.defaults.headers['Authorization'] = localStorage.getItem('token') //<3>
