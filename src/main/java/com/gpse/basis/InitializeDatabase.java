@@ -91,7 +91,7 @@ public class InitializeDatabase implements InitializingBean {
                 true,
                 true,
                 true,
-                "ADMIN", "ISSUER", "EDITOR"
+                "ADMIN ?", "ISSUER ?", "EDITOR ?"
                 );
         usersService.createUser(user01);
 
@@ -105,7 +105,7 @@ public class InitializeDatabase implements InitializingBean {
                 true,
                 false,
                 false,
-                "ADMIN"
+                "ADMIN ?"
         );
         usersService.createUser(user02);
 
@@ -119,7 +119,7 @@ public class InitializeDatabase implements InitializingBean {
                 true,
                 false,
                 true,
-                "ADMIN", "EDITOR"
+                "ADMIN ?", "EDITOR ?"
         );
         usersService.createUser(user03);
 
@@ -133,7 +133,7 @@ public class InitializeDatabase implements InitializingBean {
                 true,
                 true,
                 false,
-                "ADMIN", "ISSUER"
+                "ADMIN ?", "ISSUER ?"
         );
         usersService.createUser(user04);
 
@@ -147,7 +147,7 @@ public class InitializeDatabase implements InitializingBean {
                 true,
                 true,
                 true,
-                "ADMIN", "ISSUER", "EDITOR"
+                "ADMIN ?", "ISSUER ?", "EDITOR ?"
         );
         usersService.createUser(user05);
     }

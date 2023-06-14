@@ -135,4 +135,49 @@ public class UserServiceImpl implements UsersService {
 
     }
 
+    /**
+     * Method zum Freischalten des Users.
+     * @param username : username des Users
+     */
+    @Override
+    public void activateUser(final String username) {
+
+        Users user = usersRepository.findById(username)
+                .orElseThrow(BadRequestException::new);
+
+        List<String> roles = new ArrayList<>();
+
+        if(user.getRoleAdmin().equals("true ?")) {
+            user.setAdmin(true);
+            user.setRoleAdmin("true");
+            roles.add("ADMIN");
+        } else if (user.getRoleAdmin().equals("false ?")){
+            user.setAdmin(false);
+            user.setRoleAdmin("false");
+        }
+
+        if(user.getRoleIssuer().equals("true ?")) {
+            user.setIssuer(true);
+            user.setRoleIssuer("true");
+            roles.add("ISSUER");
+        } else if (user.getRoleIssuer().equals("false ?")){
+            user.setIssuer(false);
+            user.setRoleIssuer("false");
+        }
+
+        if(user.getRoleEditor().equals("true ?")) {
+            user.setEditor(true);
+            user.setRoleEditor("true");
+            roles.add("EDITOR");
+        } else if (user.getRoleEditor().equals("false ?")) {
+            user.setEditor(false);
+            user.setRoleEditor("false");
+        }
+
+        user.setRoles(roles);
+
+        usersRepository.save(user);
+
+    }
+
 }

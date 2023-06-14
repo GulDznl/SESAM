@@ -154,6 +154,11 @@ public class UsersController {
         usersService.deleteUserByUsername(username);
     }
 
+    /**
+     * Method zum Editieren des Users.
+     * @param username : username des Users
+     * @param usersCmd : Daten vom Frontend
+     */
     @PutMapping("/users/{username}")
     public void update(@PathVariable("username") String username, @RequestBody UsersCmd usersCmd) {
         usersService.updateUser(username, usersCmd.getFirstname(), usersCmd.getLastname(),
@@ -164,5 +169,14 @@ public class UsersController {
         System.out.println("usersService isAdmin: " + usersCmd.getRoleAdmin());
         System.out.println("usersService isIssuer: " + usersCmd.getRoleIssuer());
         System.out.println("usersService isEditor: " + usersCmd.getRoleEditor());
+    }
+
+    /**
+     * Method zum Freischalten des Users.
+     * @param username : username des Users
+     */
+    @PutMapping("/users/{username}/activate")
+    public void activate(@PathVariable String username) {
+        usersService.activateUser(username);
     }
 }

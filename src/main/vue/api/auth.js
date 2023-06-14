@@ -42,11 +42,15 @@ export default {
                         roleIssuer: user.roleIssuer,
                         roleEditor: user.roleEditor};
 
-        console.log('usersCmd isAdmin:', usersCmd.isAdmin);
-        console.log('usersCmd isIssuer:', usersCmd.isIssuer);
-        console.log('usersCmd isEditor:', usersCmd.isEditor);
+        console.log('usersCmd-updateUser isAdmin:', usersCmd.isAdmin);
+        console.log('usersCmd-updateUser isIssuer:', usersCmd.isIssuer);
+        console.log('usersCmd-updateUser isEditor:', usersCmd.isEditor);
 
         return axios.put('/api/users/' + user.username, usersCmd);
+    },
+    // Macht PUT-Aufruf auf /api/users/username und gibt das Ergebnis zurück.
+    activateUser(username) {
+        return axios.put('/api/users/' + username + '/activate');
     }
 
 }

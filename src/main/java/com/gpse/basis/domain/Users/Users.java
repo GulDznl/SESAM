@@ -119,9 +119,9 @@ public class Users implements UserDetails {
         this.isAdmin = isAdmin;
         this.isIssuer = isIssuer;
         this.isEditor = isEditor;
-        this.roleAdmin = String.valueOf(isAdmin);
-        this.roleEditor = String.valueOf(isEditor);
-        this.roleIssuer = String.valueOf(isIssuer);
+        this.roleAdmin = String.valueOf(isAdmin) + " ?";
+        this.roleEditor = String.valueOf(isEditor) + " ?";
+        this.roleIssuer = String.valueOf(isIssuer) + " ?";
     }
 
     @Override

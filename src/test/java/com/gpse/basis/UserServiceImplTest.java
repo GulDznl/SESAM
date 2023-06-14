@@ -9,7 +9,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 public class UserServiceImplTest {
@@ -24,6 +24,11 @@ public class UserServiceImplTest {
         MockitoAnnotations.openMocks(this);
     }
 
+    /**
+     * Szenario: Admin wählt einen Benutzer und ändert seine Informationen im Frontend.
+     * Neue Informationen des Benutzers werden in das Backend geschickt. User wird anhand
+     * seines Benutzernames in der Datenbank gefunden und seine neuen Informationen gespeichert.
+     */
     @Test
     public void testUpdateUser() {
         // Mock-Daten
@@ -51,11 +56,11 @@ public class UserServiceImplTest {
         usersService.updateUser(username, firstname, lastname, birthday, password, email, phoneNumber,
                 isAdmin, isIssuer, isEditor, roleAdmin, roleIssuer, roleEditor);
 
-        // Überprüfung der Methodenaufrufe und Änderungen am Benutzerobjekt
+        // Überprüfung der Methodenaufrufe und Änderungen
         verify(usersRepository, times(1)).findById(username);
         verify(usersRepository, times(1)).save(existingUser);
 
-        // Überprüfung der Aktualisierungen am Benutzerobjekt
+        // Überprüfung der Aktualisierungen des Users
         assertEquals(username, existingUser.getUsername());
         assertEquals(firstname, existingUser.getFirstname());
         assertEquals(lastname, existingUser.getLastname());
@@ -69,6 +74,41 @@ public class UserServiceImplTest {
         assertEquals(roleAdmin, existingUser.getRoleAdmin());
         assertEquals(roleIssuer, existingUser.getRoleIssuer());
         assertEquals(roleEditor, existingUser.getRoleEditor());
+
+    }
+
+    /**
+     * Szenario: Admin wählt einen Benutzer und schaltet es durch die Funktion activateUser.
+     * Der Benutzer wird anhand seines Benutzernamens in der Datenbank gefunden und seine isAdmin-Eigenschaft
+     * wird aktualisiert.
+     */
+    @Test
+    public void testActivateUser() {
+        // Mock-Daten
+        String username = "gduezenli";
+
+        // Mock des vorhandenen Benutzers
+        Users existingUser = new Users(username, "Firstname", "Lastname", 123456,
+                "password", "email@example.com", 987654,
+                true, false, true);
+        when(usersRepository.findById(username)).thenReturn(java.util.Optional.of(existingUser));
+
+        // Überprüfung der ersten Werte
+        assertEquals("true ?", existingUser.getRoleAdmin());
+        assertEquals("false ?", existingUser.getRoleIssuer());
+        assertEquals("true ?", existingUser.getRoleEditor());
+
+        // Aufruf der activateUser-Methode
+        usersService.activateUser(username);
+
+        // Überprüfung der Methodenaufrufe und Änderungen am Benutzerobjekt
+        verify(usersRepository, times(1)).findById(username);
+        verify(usersRepository, times(1)).save(existingUser);
+
+        // Überprüfung der Aktualisierung des Users
+        assertEquals("true", existingUser.getRoleAdmin());
+        assertEquals("false", existingUser.getRoleIssuer());
+        assertEquals("true", existingUser.getRoleEditor());
 
     }
 }

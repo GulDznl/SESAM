@@ -237,7 +237,30 @@ export default {
     }
 
     function activateUser() {
+      const selectedUsers = selected.value;
 
+      if (selectedUsers.length === 0) {
+        return;
+      }
+
+      // Promise, dass alle Users erfolgreich freigescahltet werden, bevor man die Seite neu lädt
+      const activationPromises = selectedUsers.map((user) => {
+        return usersStore.activateUser(user.username)
+            .then(() => {
+              console.log(`User ${user.username} activated successfully.`);
+            })
+            .catch((error) => {
+              console.error(`Error activing user ${user.username}:`, error);
+            });
+      });
+
+      Promise.all(activationPromises)
+          .then(() => {
+            // Die Seite nach dem Freischalten neu laden
+            location.reload();
+          });
+
+      selected.value = [];
     }
 
     return {

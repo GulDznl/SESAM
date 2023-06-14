@@ -117,6 +117,11 @@ export const useUserStore = defineStore('users', () => {
         });
     }
 
+    /**
+     * Method zum Editieren des Users.
+     * @param user : der ausgewählte User
+     * @returns {Promise<unknown>} : resolve oder reject des Promises.
+     */
     function updateUser(user) {
         return new Promise((resolve, reject) => {
             api.auth.updateUser(user)
@@ -126,6 +131,25 @@ export const useUserStore = defineStore('users', () => {
                 })
                 .catch(error => {
                     // Fehler bei der Benutzeraktualisierung
+                    reject(error);
+                });
+        });
+    }
+
+    /**
+     * Funktion zum Freischalten des Users.
+     * @param user : der ausgewählte User
+     * @returns {Promise<unknown>} : resolve oder reject des Promises.
+     */
+    function activateUser(username) {
+        return new Promise((resolve, reject) => {
+            api.auth.activateUser(username)
+                .then(() => {
+                    // Promise wird resolved, wenn das Freischalten erfolgreich ist
+                    resolve();
+                })
+                .catch((error) => {
+                    // Fehler bei dem Freischalten des Users
                     reject(error);
                 });
         });
@@ -160,7 +184,7 @@ export const useUserStore = defineStore('users', () => {
 
     return {authenticated, authenticate, requestToken, logout,
         users, requestUsers, requestAdmins, requestIssuers, requestEditors, adminsOverview,
-        deleteUser, updateUser}
+        deleteUser, updateUser, activateUser}
 })
 
 axios.defaults.headers['Authorization'] = localStorage.getItem('token') //<3>
