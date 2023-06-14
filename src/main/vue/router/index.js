@@ -9,6 +9,7 @@ import Register from '../views/Register.vue'
 import Page7View from "../views/Forgot.vue"
 import Page8View from "../views/ResetPassword.vue"
 import NoAccess from "../views/NoAccess.vue"
+import Page9View from "../views/CanvasComponent.vue"
 
 
 const router = createRouter({
@@ -64,6 +65,11 @@ const router = createRouter({
       path: '/reset_password',
       name: 'Passwort_Zuruecksetzen',
       component: Page8View
+    },
+    {
+      path: '/canvas',
+      name: 'RaumplanAnsicht',
+      component: Page9View
     },
     {
       path: '/no_access',
