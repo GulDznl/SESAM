@@ -341,7 +341,7 @@
       <div class="add-credential-to-door-container" v-else-if="view === 'doorCredential'">
         <!-- <q-select v-model="selectedCredentialAttribute" :options="this.selectedCredential.credentailAttributes.clientRepresentation"  @click="credentailAttributeSelected" label="Zu prüfendes Attribut" style="width: 800px" map-options /> -->
         <label v-if="!addPredicates">Bitte zu prüfendes Attribut auswählen. Bei Veroderungen muss immer das gleiche Attribute geprüft werden.</label>
-        <label v-else>Bitte zu prüfendes Prädikat auswählen. Bei Veroderungen muss immer das gleiche Attribut mit dem gleichen Prädikattyp geprüft werden.</label>
+        <label v-else>Bitte zu prüfendes Prädikat auswählen. Bei Veroderungen muss immer das gleiche Attribut mit dem gleichen Prädikattyp auf den gleichen Wert geprüft werden.</label>
         <div class="small-space" />
         <div v-for="(attribute, index) in this.selectedCredential.credentialAttributes">
           <div v-if="attribute.dataType === 'LocalDate' && this.addPredicates">
@@ -349,10 +349,10 @@
             <label :for="attribute">{{attribute.clientRepresentation}}</label>
             <q-select v-model="selectedPredicate" :options="predicates" style="width: 10vw" :readonly="currentAttribute.length !== 0"/>
             <q-select v-model="dateType" :options=dateTypes style="width: 10vw" @update:model-value="updateDateType(index)" :readonly="currentAttribute.length !== 0"/>
-            <!-- <input v-if="dateType === 'Bestimmtes_Datum'" v-model="inputData[index]" type="date" :disabled="isInputDisabled(index) || (currentAttribute.length !== 0 && attribute.clientRepresentation !== currentAttribute)"/> -->
-            <!-- <input v-if="dateType === 'Aktueller_Tag'" v-model="inputData[index]" type="text" readonly/> -->
             <q-btn @click="updateDateType(index)" label="Übernehmen" :disabled="currentAttribute.length !== 0 && attribute.clientRepresentation !== currentAttribute"/>
-            <input v-model="inputData[index]" style="width: 10vw" type="text" readonly/>
+            <input v-if="dateType === 'Bestimmtes_Datum'" v-model="inputData[index]" style="width: 10vw" type="date" :disabled="isInputDisabled(index) || (currentAttribute.length !== 0 && attribute.clientRepresentation !== currentAttribute) || currentValue.length !== 0"/>
+            <input v-if="dateType === 'Aktueller_Tag'" v-model="inputData[index]" style="width: 10vw" type="text" readonly/>
+            <!-- <input v-model="inputData[index]" style="width: 10vw" type="text" readonly/> -->
             <div class="big-space" />
           </div>
           <div v-else-if="attribute.dataType !== 'LocalDate' && !this.addPredicates">
@@ -542,10 +542,11 @@ export default {
       selectedCredentialAttribute: "",
       selectedPredicate: ">=",
       inputData: [],
-      dateType: "",
-      dateTypes: ["", "Aktueller_Tag"],
+      dateType: "Aktueller_Tag",
+      dateTypes: ["Bestimmtes_Datum", "Aktueller_Tag"],
       predicates: ['>', '>=', '<', '<='],
       currentAttribute: '',
+      currentValue: '',
       newRoomFloor: "",
       newRoomBuilding: "",
       roomview: false,
@@ -620,6 +621,7 @@ export default {
       this.credentialLast = false;
       this.blockEnded = true;
       this.currentAttribute = "";
+      this.currentValue = "";
     },
     enableDoorView() {
       this.view = 'door';
@@ -678,6 +680,7 @@ export default {
         hiddenAdded = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].name + "=" + this.inputData[index];
       }
       this.currentAttribute = this.selectedCredential.credentialAttributes[index].clientRepresentation;
+      this.currentValue = this.inputData[index];
       this.configuration = this.configuration + ' ' + added + ' )';
       this.hiddenConfiguration = this.hiddenConfiguration + ' ' + hiddenAdded + ' )';
       if (!this.credentialList.some(c => c.name === this.selectedCredential.name)) {
@@ -694,6 +697,9 @@ export default {
         this.inputData[index] = 'Aktueller_Tag';
       } else if (this.dateType === 'Bestimmtes_Datum') {
         this.inputData = [];
+        if (this.currentValue.length !== 0) {
+          this.inputData[index] = this.currentValue;
+        }
       } else if (this.dateType === '') {
         this.inputData = [];
       }
@@ -703,6 +709,7 @@ export default {
       this.hiddenConfiguration = this.hiddenConfiguration + ' UND';
       this.blockEnded = true;
       this.currentAttribute = "";
+      this.currentValue = "";
       this.toggleLastStatus();
     },
     addOr() {
@@ -730,8 +737,9 @@ export default {
       this.selectedCredentialAttribute="";
       this.selectedPredicate=">=";
       this.inputData=[];
-      this.dateType="";
+      this.dateType="Aktueller_Tag";
       this.currentAttribute='';
+      this.currentValue='';
       this.configInputMade=false;
       this.blockEnded=true;
       this.configInputIndex=-1;

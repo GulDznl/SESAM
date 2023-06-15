@@ -284,6 +284,8 @@ public class DoorController {
             processedPredicates = processedPredicates.concat("\",\"predicateValue\": \"");
             if (predicateValue.equals("Aktueller_Tag")) {
                 processedPredicates = processedPredicates.concat("$TODAY-YYYYMMDD");
+            } else {
+                processedPredicates = processedPredicates.concat(predicateValue.replaceAll("-",""));
             }
             processedPredicates = processedPredicates.concat("\",\"restrictions\": [");
             String filter = buildPredicateFilter(proofPredicateInfos.get(i));
