@@ -32,10 +32,8 @@ public class JwtAuthenticationFilter extends UsernamePasswordAuthenticationFilte
 
     @Override
     public Authentication attemptAuthentication(HttpServletRequest request, HttpServletResponse response) { //<3>
-        //String username = request.getParameter("username");
-        //String password = request.getParameter("password");
-        String username = "jana";
-        String password = "password";
+        String username = request.getParameter("username");
+        String password = request.getParameter("password");
         UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(username, password);
         return authenticationManager.authenticate(authenticationToken);
     }
