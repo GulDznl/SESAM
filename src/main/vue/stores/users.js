@@ -7,11 +7,11 @@ import router from "@/main/vue/router";
 import {useCredentialStore} from "@/main/vue/stores/credentials";
 
 export const useUserStore = defineStore('users', () => {
-    const authenticated = true
+    const authenticated = ref(null)
 
-    const admin = true
-    const issuer = true
-    const editor = true
+    const admin = ref(null)
+    const issuer = ref(null)
+    const editor = ref(null)
 
     const credentialStore = useCredentialStore()
 
