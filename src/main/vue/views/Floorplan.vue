@@ -495,8 +495,6 @@ async function syncBuildings() {
         buildings.push(buildingResponse.data[i])
     }
     this.buildings = buildings
-    console.log(this.buildings)
-    console.log(this.selectedBuilding)
 }
 
 export default {
@@ -873,7 +871,6 @@ export default {
     },
     syncBuildings,
     async onSubmitRoom() {
-      console.log(this.newRoomFloor)
       const room = {
         "roomName": this.roomName,
         "floor": this.newRoomFloor["id"],
@@ -924,6 +921,7 @@ export default {
         this.newDoorFlag = false
         this.detailPopup = true
         this.selectedRoom = details
+        this.sortDoorList()
     },
     async addDoorToRoom(room, doors) {
         // Das Feld für die Raumnummer muss geändert werden damit Http request geht
@@ -940,6 +938,7 @@ export default {
             "roomName" : room["name"],
             "doorList" : room["doorList"]
         }
+        this.sortDoorList()
         await api.floorplan.addDoorToRoom(roomApi)
         await this.syncDoors()
         this.selectedDoors = []
@@ -1010,7 +1009,6 @@ export default {
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify(room)
         });
-        console.log(response)
         if (response.status !== 403) {
           await this.syncBuildings()
           // Das feld im floorplan heißt anders als das Feld im Raum
@@ -1061,6 +1059,14 @@ export default {
         for (let i = 0; i < floorListLength; i++) {
           this.selectedBuilding.floorList[i].roomList = this.selectedBuilding.floorList[i].roomList.sort((a,b) => (a.name > b.name) ? 1 : ((b.name > a.name) ? -1 : 0))
         }
+      },
+      sortDoorList() {
+        //sortiert die List der Räume
+        const floorListLength = this.selectedBuilding.floorList.length
+        for (let i = 0; i < floorListLength; i++) {
+          this.selectedRoom.doorList = this.selectedRoom.doorList.sort((a,b) => (a.doorName > b.doorName) ? 1 : ((b.doorName > a.doorName) ? -1 : 0))
+        }
+        console.log(this.selectedRoom)
       }
   },
 }
