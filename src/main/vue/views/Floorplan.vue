@@ -1066,7 +1066,6 @@ export default {
         for (let i = 0; i < floorListLength; i++) {
           this.selectedRoom.doorList = this.selectedRoom.doorList.sort((a,b) => (a.doorName > b.doorName) ? 1 : ((b.doorName > a.doorName) ? -1 : 0))
         }
-        console.log(this.selectedRoom)
       }
   },
 }
