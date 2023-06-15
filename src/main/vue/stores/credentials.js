@@ -72,7 +72,6 @@ export const useCredentialStore = defineStore('credentials', () => {
     }
     function isIssuable(id) {
         getIssuerPermissions();
-        console.log(credentialIds)
         return credentialIds.includes(id)
 
     }

@@ -871,7 +871,6 @@ export default {
     },
     syncBuildings,
     async onSubmitRoom() {
-      this.enableStandardView();
       const room = {
         "roomName": this.roomName,
         "floor": this.newRoomFloor["number"],
@@ -885,9 +884,14 @@ export default {
       delete room["roomName"]
       await this.syncBuildings();
       this.selectedFloor["roomList"].push(room);
-      alert("Raum gespeichert mit Raumnummer " + this.roomName + " und Etage " + this.newRoomFloor["number"]);
-      this.roomName = '';
-      this.floorNumber = '';
+      this.$q.notify({
+        position: "center",
+        color: 'green',
+        textColor: 'white',
+        icon: 'check',
+        message: "Raum gespeichert mit Raumnummer " + this.roomName + " und Etage " + this.newRoomFloor["number"]
+      })
+      this.enableStandardView();
       } catch {
           this.$q.notify({
               position: "center",
@@ -897,6 +901,8 @@ export default {
               message: "Raum " + this.roomName.toUpperCase() + " existiert bereits."
           })
       }
+      this.roomName = '';
+      this.floorNumber = '';
     },
     onDiscardRoom() {
       this.enableStandardView();
@@ -988,13 +994,20 @@ export default {
           this.enableStandardView();
       },
       async onSubmitChangeRoom() {
-          const room = {
-              "roomName": this.selectedRoom.name,
-              "newName": this.roomName,
-              "doorList": this.selectedRoom.doorList,
-              "floor": this.newRoomFloor.id,
-          }
-          api.floorplan.changeRoom(room)
+        const room = {
+            "roomName": this.selectedRoom.name,
+            "newName": this.roomName,
+            "doorList": this.selectedRoom.doorList,
+            "floor": this.newRoomFloor.id,
+        }
+
+        const response = await fetch('/api/changeRoom', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(room)
+        });
+        console.log(response)
+        if (response.status !== 403) {
           await this.syncBuildings()
           // Das feld im floorplan heißt anders als das Feld im Raum
           room["oldName"] = room["roomName"]
@@ -1010,6 +1023,17 @@ export default {
           this.newRoomFloor = "";
           this.selectedRoom = "";
           this.enableStandardView();
+        } else {
+          this.$q.notify({
+            position: "center",
+            color: 'red',
+            textColor: 'white',
+            icon: 'error',
+            message: "Raum " + this.roomName.toUpperCase() + " existiert bereits."
+          })
+        }
+
+
       },
       cancelChangeRoom() {
           this.roomName = "";
