@@ -200,8 +200,8 @@
         </div>
         <div class="col-3">
           <div class="row-1">
-            <q-select v-model="selectedBuilding" :options=buildings @update:model-value="selectedFloor = ''"  @click="syncBuildings" label="Gebäude"  option-label="name" option-value="floorList"  style="width: 300px" map-options/>
-            <q-select v-model="selectedFloor" :options="selectedBuilding['floorList']" label="Etage"  option-label="number" style="width: 80px" map-options />
+            <q-select v-model="selectedBuilding" :options=buildings @update:model-value="selectedFloor = ''; syncBuildings" label="Gebäude"  option-label="name" option-value="floorList"  style="width: 300px" map-options/>
+            <q-select v-model="selectedFloor" :options="selectedBuilding['floorList']" label="Etage" @update:model-value="sortRoomList"  option-label="number" style="width: 80px" map-options />
           </div>
           <div class="row-1">
             <div class="row" v-if="roomview">
@@ -495,6 +495,8 @@ async function syncBuildings() {
         buildings.push(buildingResponse.data[i])
     }
     this.buildings = buildings
+    console.log(this.buildings)
+    console.log(this.selectedBuilding)
 }
 
 export default {
@@ -871,9 +873,10 @@ export default {
     },
     syncBuildings,
     async onSubmitRoom() {
+      console.log(this.newRoomFloor)
       const room = {
         "roomName": this.roomName,
-        "floor": this.newRoomFloor["number"],
+        "floor": this.newRoomFloor["id"],
         "doorList": []
       }
       try {
@@ -891,6 +894,7 @@ export default {
         icon: 'check',
         message: "Raum gespeichert mit Raumnummer " + this.roomName + " und Etage " + this.newRoomFloor["number"]
       })
+      this.sortRoomList();
       this.enableStandardView();
       } catch {
           this.$q.notify({
@@ -1050,6 +1054,13 @@ export default {
           await this.syncBuildings();
           this.selectedFloor.roomList = this.selectedFloor.roomList.filter(x => x.name !== room.name)
           this.selectedRoom = "";
+      },
+      sortRoomList() {
+        //sortiert die List der Räume
+        const floorListLength = this.selectedBuilding.floorList.length
+        for (let i = 0; i < floorListLength; i++) {
+          this.selectedBuilding.floorList[i].roomList = this.selectedBuilding.floorList[i].roomList.sort((a,b) => (a.name > b.name) ? 1 : ((b.name > a.name) ? -1 : 0))
+        }
       }
   },
 }
