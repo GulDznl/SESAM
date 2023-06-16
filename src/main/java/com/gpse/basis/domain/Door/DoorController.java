@@ -281,13 +281,13 @@ public class DoorController {
             processedPredicates = processedPredicates.concat(name);
             processedPredicates = processedPredicates.concat("\",\"predicateType\": \"");
             processedPredicates = processedPredicates.concat(predicateType);
-            processedPredicates = processedPredicates.concat("\",\"predicateValue\": \"");
+            processedPredicates = processedPredicates.concat("\",\"predicateValue\": ");
             if (predicateValue.equals("Aktueller_Tag")) {
-                processedPredicates = processedPredicates.concat("$TODAY-YYYYMMDD");
+                processedPredicates = processedPredicates.concat("\"$TODAY-YYYYMMDD\"");
             } else {
                 processedPredicates = processedPredicates.concat(predicateValue.replaceAll("-",""));
             }
-            processedPredicates = processedPredicates.concat("\",\"restrictions\": [");
+            processedPredicates = processedPredicates.concat(",\"restrictions\": [");
             String filter = buildPredicateFilter(proofPredicateInfos.get(i));
             processedPredicates = processedPredicates.concat(filter);
             processedPredicates = processedPredicates.concat("]}");
