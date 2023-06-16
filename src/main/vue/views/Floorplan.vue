@@ -362,6 +362,16 @@
             <input :id="attribute.id" v-model="inputData[index]" style="width: 23vw" type="text" :disabled="isInputDisabled(index) || (currentAttribute.length !== 0 && attribute.clientRepresentation !== currentAttribute)"/>
             <div class="big-space" />
           </div>
+          <div v-else-if="attribute.dataType === 'LocalDate' && !this.addPredicates">
+            Festlegen, dass
+            <label :for="attribute">{{attribute.clientRepresentation}}</label>
+            =
+            <q-select v-model="dateType" :options=dateTypes style="width: 10vw" @update:model-value="updateDateType(index)" :readonly="currentAttribute.length !== 0"/>
+            <q-btn @click="updateDateType(index)" label="Übernehmen" :disabled="currentAttribute.length !== 0 && attribute.clientRepresentation !== currentAttribute"/>
+            <input v-if="dateType === 'Bestimmtes_Datum'" v-model="inputData[index]" style="width: 10vw" type="date" :disabled="isInputDisabled(index) || (currentAttribute.length !== 0 && attribute.clientRepresentation !== currentAttribute) || currentValue.length !== 0"/>
+            <input v-if="dateType === 'Aktueller_Tag'" v-model="inputData[index]" style="width: 10vw" type="text" readonly/>
+            <div class="big-space" />
+          </div>
         </div>
         <div>
           <q-btn @click="addCredentialAttribute" label="Hinzufügen" color="primary" :disabled="!inputMade"/>
@@ -543,7 +553,7 @@ export default {
       selectedPredicate: ">=",
       inputData: [],
       dateType: "Aktueller_Tag",
-      dateTypes: ["Bestimmtes_Datum", "Aktueller_Tag"],
+      dateTypes: ["","Bestimmtes_Datum", "Aktueller_Tag"],
       predicates: ['>', '>=', '<', '<='],
       currentAttribute: '',
       currentValue: '',
