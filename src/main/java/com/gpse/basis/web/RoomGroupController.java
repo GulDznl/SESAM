@@ -1,15 +1,19 @@
 package com.gpse.basis.web;
 
 
+import com.gpse.basis.domain.Building.Building;
+import com.gpse.basis.domain.Building.BuildingService;
 import com.gpse.basis.domain.Room.Room;
 import com.gpse.basis.domain.Room.RoomService;
 import com.gpse.basis.domain.RoomGroup.RoomGroup;
 import com.gpse.basis.domain.RoomGroup.RoomGroupService;
+import com.gpse.basis.web.cmd.RoomGroupCmd;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @CrossOrigin
@@ -17,16 +21,22 @@ import java.util.List;
 public class RoomGroupController {
     private final RoomGroupService roomGroupService;
     private final RoomService roomService;
+    private final BuildingService buildingService;
 
     @Autowired
-    public RoomGroupController(RoomGroupService roomGroupService, RoomService roomService) {
+    public RoomGroupController(RoomGroupService roomGroupService, RoomService roomService,BuildingService buildingService) {
         this.roomService = roomService;
         this.roomGroupService = roomGroupService;
+        this.buildingService = buildingService;
     }
 
-    @GetMapping("/groups")
-    public List<RoomGroup> showGroupList() {
-        return roomGroupService.getAllGroups();
+    @GetMapping("/allGroups/{id:\\d+}")
+    public List<RoomGroup> showGroupList(@PathVariable("id") final Long id) {
+if(buildingService.getGroupsInBuilding(id).isPresent()) {
+    return buildingService.getGroupsInBuilding(id).get();
+}else{
+    throw new BadRequestException();
+}
     }
 
     @GetMapping("/groups/{id:\\d+}")
@@ -39,9 +49,15 @@ public class RoomGroupController {
     }
 
     @PostMapping("/newGroup")
-    public RoomGroup store(@RequestBody String name) {
-        return roomGroupService.createNewGroup(name);
-
+    public RoomGroup store(@RequestBody RoomGroupCmd cmd) {
+Optional<Building> building = buildingService.getBuildingById(cmd.getBuildingID());
+        if(building.isPresent()){
+            RoomGroup group = roomGroupService.createNewGroup(cmd.getName(),building.get());
+            building.get().addGroup(group);
+        return group;
+        } else {
+            throw new BadRequestException();
+        }
     }
 
     @PutMapping("/groups/{id:\\d+}")

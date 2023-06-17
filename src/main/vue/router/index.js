@@ -66,12 +66,15 @@ const router = createRouter({
       component: Page8View
     },
     {
-      path: '/room_groups',
+      path: '/room_groups/:id',
       name: 'Raum-Gruppierungen',
-      component: Page9View
+      component: Page9View,
+      props:true
     }
   ]
 })
+
+//app.use(router);
 
 router.beforeEach((to) => {
   // Something which should be executed before each routing

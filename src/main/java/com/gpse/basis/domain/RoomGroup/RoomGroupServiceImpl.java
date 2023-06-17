@@ -1,11 +1,11 @@
 package com.gpse.basis.domain.RoomGroup;
 
+import com.gpse.basis.domain.Building.Building;
 import com.gpse.basis.domain.Room.Room;
 import com.gpse.basis.web.BadRequestException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,14 +19,6 @@ public class RoomGroupServiceImpl implements RoomGroupService {
         this.groupRepository = groupRepository;
     }
 
-    @Override
-    public List<RoomGroup> getAllGroups() {
-        final List<RoomGroup> floors = new ArrayList<>();
-
-        groupRepository.findAll().forEach(floors::add);
-
-        return floors;
-    }
 
     @Override
     public Optional<RoomGroup> getGroupById(Long id) {
@@ -35,8 +27,8 @@ public class RoomGroupServiceImpl implements RoomGroupService {
 
 
     @Override
-    public RoomGroup createNewGroup(String name) {
-        final RoomGroup group = new RoomGroup(name);
+    public RoomGroup createNewGroup(String name, Building building) {
+        final RoomGroup group = new RoomGroup(name,building);
 
         return groupRepository.save(group);
     }

@@ -5,11 +5,13 @@ import api from '../api'
 export const useRoomGroupStore = defineStore('roomGroups', () => {
     const roomGroups = ref([])
     const selectedGroup = ref(null)
+    const rooms = ref([])
 
-    function addNewRoomGroup(group) {
+    function addNewRoomGroup(name,buildingID) {
+        console.log("Check aus stores");
         return new Promise((resolve, reject) => {
-            api.roomGroup.save(group).then(res => {
-                roomGroups.value.push(res)
+            api.roomGroup.save(name,buildingID).then(res => {
+                roomGroups.value.push(res.data)
                 resolve()
             }).catch(() => {
                 reject()
@@ -51,9 +53,9 @@ export const useRoomGroupStore = defineStore('roomGroups', () => {
     }
 
 
-    function requestRoomGroups() {
+    function requestRoomGroups(id) {
         return new Promise((resolve, reject) => {
-            api.roomGroup.list().then(res => {
+            api.roomGroup.listInBuilding(id).then(res => {
                 roomGroups.value = res.data
                 resolve()
             }).catch(() => {
@@ -63,14 +65,27 @@ export const useRoomGroupStore = defineStore('roomGroups', () => {
         })
     }
 
+    function requestAllRoomsInBuilding(id){
+        return new Promise((resolve, reject) => {
+            api.roomGroup.getAllRoomsInBuilding(id).then(res => {
+                rooms.value = res.data
+                resolve()
+            }).catch(() => {
+                reject()
+            })
+        })
+    }
+
 
     return {
         selectedGroup,
+        rooms,
         setSelectedGroup,
         roomGroups,
         requestUpdateRooms,
         addNewRoomGroup,
         requestRoomGroups,
-        requestRoomGroup
+        requestRoomGroup,
+        requestAllRoomsInBuilding
     }
 })

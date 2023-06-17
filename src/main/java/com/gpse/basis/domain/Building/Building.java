@@ -1,6 +1,7 @@
 package com.gpse.basis.domain.Building;
 
 import com.gpse.basis.domain.Building.Floor.Floor;
+import com.gpse.basis.domain.RoomGroup.RoomGroup;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
@@ -23,6 +24,17 @@ public class Building {
     private String owner;
     @OneToMany(mappedBy="building",fetch=FetchType.LAZY,cascade = CascadeType.PERSIST)
     private List<Floor> floorList = new ArrayList<>();
+
+    public List<RoomGroup> getGroupList() {
+        return groupList;
+    }
+
+    public void addGroup(RoomGroup group) {
+        groupList.add(group);
+    }
+
+    @OneToMany(mappedBy="building",fetch=FetchType.LAZY,cascade = CascadeType.PERSIST)
+    private List<RoomGroup> groupList = new ArrayList<>();
 
     protected Building() {
 

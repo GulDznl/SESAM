@@ -2,6 +2,7 @@ package com.gpse.basis.domain.Building;
 
 import com.gpse.basis.domain.Building.Floor.Floor;
 import com.gpse.basis.domain.Room.Room;
+import com.gpse.basis.domain.RoomGroup.RoomGroup;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -43,5 +44,38 @@ public class BuildingServiceImpl implements BuildingService {
         final List<Building> buildings = new ArrayList<>();
         buildingRepository.findAll().forEach(buildings::add);
         return buildings;
+    }
+
+    @Override
+    public Optional<List<Room>> getRoomsInBuilding(Long id) {
+        System.out.println("getRoomBuildingController");
+        final Optional<List<Room>> rooms = Optional.of(new ArrayList<>());
+        Optional<Building> building = getBuildingById(id);
+
+        if(building.isPresent()) {
+            final List<Floor> floorList = building.get().getFloorList();
+            for (Floor floor : floorList) {
+                rooms.ifPresent(list -> {
+                    list.addAll(floor.getRoomList());
+                });
+            }
+
+        }
+        return rooms;
+
+    }
+
+    @Override
+    public Optional<List<RoomGroup>> getGroupsInBuilding(Long id) {
+        Optional<Building> building = getBuildingById(id);
+
+        return building.map(Building::getGroupList);
+    }
+
+    @Override
+    public void addGroupToBuilding(Long id, RoomGroup group) {
+        Optional<Building> building = getBuildingById(id);
+
+        building.ifPresent(value -> value.addGroup(group));
     }
 }

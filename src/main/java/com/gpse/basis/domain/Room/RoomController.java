@@ -1,12 +1,8 @@
 package com.gpse.basis.domain.Room;
 
 import com.gpse.basis.domain.Building.Floor.FloorService;
-import com.gpse.basis.domain.Credentials.CredentialService;
-import com.gpse.basis.domain.Room.Room;
-import com.gpse.basis.domain.Room.RoomService;
 import com.gpse.basis.domain.Building.Floor.Floor;
 import com.gpse.basis.web.RoomExistException;
-import com.gpse.basis.web.cmd.DoorCmd;
 import com.gpse.basis.web.cmd.RoomCmd;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -39,4 +35,6 @@ public class RoomController {
         room.get().setDoorList(roomCmd.getDoorList());
         roomService.updateRoom(room);
     }
+
+
 }

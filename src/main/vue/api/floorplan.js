@@ -13,5 +13,6 @@ export default {
     getDoorConfig(doorName) {
         const config = {headers: {'Content-Type': 'application/json'}};
         return axios.post("/api/doorConfig", doorName, config)
-    }
+    },
+
 }

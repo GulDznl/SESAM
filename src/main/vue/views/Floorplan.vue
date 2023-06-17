@@ -622,7 +622,7 @@ export default {
         this.showDoorDetails = true;
     },
     openRoomgroupPage(){
-      this.router.push('/room_groups')
+      this.router.push({ name: 'Raum-Gruppierungen',params:{id:this.selectedBuilding.id}})
     }
   },
 }

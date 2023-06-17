@@ -29,7 +29,6 @@
         <q-route-tab to="/credentialSchemes" label="SCHEMAS"/>
         <q-route-tab to="/publisher" label="Herausgeber-Seite"/>
         <q-route-tab to="/imprint" label="Impressum"/>
-        <q-route-tab to="/room_groups" label="Raumgruppen"/>
       </q-tabs>
     </q-header>
 
