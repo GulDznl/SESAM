@@ -9,6 +9,7 @@ import Register from '../views/Register.vue'
 import Page7View from "../views/Forgot.vue"
 import Page8View from "../views/ResetPassword.vue"
 import NoAccess from "../views/NoAccess.vue"
+import Page9View from "../views/Profile.vue"
 
 
 const router = createRouter({
@@ -69,6 +70,11 @@ const router = createRouter({
       path: '/no_access',
       name: 'No_Access',
       component: NoAccess
+    },
+    {
+      path: '/profile',
+      name: 'Profil',
+      component: Page9View
     }
   ]
 })

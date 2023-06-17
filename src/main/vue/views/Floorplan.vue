@@ -157,8 +157,9 @@
           <div> der</div>
           <div> Gebäudeplan</div>
         </div>
-        <div class="col-9" v-else>
+
         <!-- Raumliste -->
+        <div class="col-9" v-else>
           <q-scroll-area style="height: 60vh; width: 50vw">
             <q-list v-if="selectedBuilding && selectedFloor">
                 <q-item style="font-size: 40px; font-weight: bold">Raumplan</q-item>
