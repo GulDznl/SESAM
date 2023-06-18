@@ -71,7 +71,7 @@ export const useUserStore = defineStore('users', () => {
             $q.notify({
                 type: 'negative',
                 message: 'Laden fehlgeschlagen',
-                caption: 'Rollen des Benutzers konnte nicht geladen werden'
+                caption: 'Daten des Benutzers konnten nicht geladen werden'
             })
         })
     }
@@ -91,7 +91,23 @@ export const useUserStore = defineStore('users', () => {
         })
     }
 
-    return {authenticated, authenticate, requestToken, logout, admin, issuer, editor, profildata}
+    function updateUser(user) {
+        const $q = useQuasar()
+        console.log(user)
+        axios.post('api/updateProfile', user).then(res => {
+            profildata.value = user
+        }).catch(() => {
+            $q.notify({
+                type: 'negative',
+                message: 'Aktualisierung fehlgeschlagen',
+                caption: 'Benutzers konnte nicht aktualisiert werden.'
+            })
+        })
+    }
+
+
+
+    return {authenticated, updateUser, authenticate, requestToken, logout, admin, issuer, editor, profildata}
 })
 
 axios.defaults.headers['Authorization'] = localStorage.getItem('token') //<3>

@@ -1,10 +1,10 @@
 package com.gpse.basis.domain.Users;
 
 import com.gpse.basis.domain.Credentials.Credential;
-import com.gpse.basis.domain.Door.Door;
 import org.springframework.security.core.userdetails.UserDetailsService;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface UsersService extends UserDetailsService {
 
@@ -13,19 +13,24 @@ public interface UsersService extends UserDetailsService {
     Users createUser(String username, String firstname,
                      String lastname, int birthday,
                      String password, String email,
-                     int phoneNumber, boolean isAdmin,
+                     Long phoneNumber, boolean isAdmin,
                      boolean isIssuer, boolean isEditor,
                      String... roles);
 
     Users createUserWithLocation(String username, String firstname,
                      String lastname, int birthday,
                      String password, String email,
-                     int phoneNumber, boolean isAdmin,
+                     Long phoneNumber, boolean isAdmin,
                      boolean isIssuer, boolean isEditor,
                       String issuerBuilding, String issuerFloor, String issuerRoomNumber,String... roles);
 
 
     public void updateResetPasswordToken(String token, String email) throws UsersNotFoundException;
+
+    void updateUser(Users newUser);
+
+    Optional<Users> getUserByUsername(String username) throws UsersNotFoundException;
+
     public Users getByResetPasswordToken(String token);
     public void updatePassword(Users user, String newPassword);
 

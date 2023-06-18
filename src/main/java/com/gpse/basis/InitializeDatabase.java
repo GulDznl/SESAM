@@ -157,7 +157,7 @@ public class InitializeDatabase implements InitializingBean {
                         123456789,
                         "password",
                         "jana@gmail.com",
-                        12345,
+                        12345L,
                         false,
                         true,
                         true,
