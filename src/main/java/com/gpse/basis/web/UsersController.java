@@ -23,6 +23,7 @@ import java.security.Principal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 @RestController
 @CrossOrigin
@@ -120,6 +121,23 @@ public class UsersController {
     public List<Users> getUserList() {
         List<Users> users = usersService.getUserList();
         return users;
+    }
+
+    @PostMapping("/updateProfile")
+    public void updateProfile(@RequestBody UsersCmd userCmd) throws UsersNotFoundException {
+        System.out.println(userCmd.getUsername());
+        Optional<Users> user = usersService.getUserByUsername(userCmd.getUsername());
+        if (user.isEmpty()) {
+            return;
+        }
+        user.get().setFirstname(userCmd.getFirstname());
+        user.get().setLastname(userCmd.getLastname());
+        user.get().setEmail(userCmd.getEmail());
+        user.get().setResetPasswordToken(String.valueOf(userCmd.getPhoneNumber()));
+        user.get().setIssuerBuilding(userCmd.getIssuerBuilding());
+        user.get().setIssuerFloor(userCmd.getIssuerFloor());
+        user.get().setIssuerRoomNumber(userCmd.getIssuerRoomNumber());
+        usersService.updateUser(user.get());
     }
 
 

@@ -10,7 +10,7 @@ public class UsersCmd {
     private int birthday;
     private String password;
     private String email;
-    private int phoneNumber;
+    private Long phoneNumber;
     /**
     private boolean isAdmin;
     private boolean isIssuer;
@@ -20,6 +20,12 @@ public class UsersCmd {
     private String isAdmin;
     private String isIssuer;
     private String isEditor;
+
+    private String issuerBuilding;
+
+    private String issuerFloor;
+
+    private String issuerRoomNumber;
 
     public String getIsEditor() {
         return isEditor;
@@ -31,6 +37,30 @@ public class UsersCmd {
 
     public String getIsIssuer() {
         return isIssuer;
+    }
+
+    public String getIssuerRoomNumber() {
+        return issuerRoomNumber;
+    }
+
+    public void setIssuerRoomNumber(String issuerRoomNumber) {
+        this.issuerRoomNumber = issuerRoomNumber;
+    }
+
+    public String getIssuerFloor() {
+        return issuerFloor;
+    }
+
+    public void setIssuerFloor(String issuerFloor) {
+        this.issuerFloor = issuerFloor;
+    }
+
+    public String getIssuerBuilding() {
+        return issuerBuilding;
+    }
+
+    public void setIssuerBuilding(String issuerBuilding) {
+        this.issuerBuilding = issuerBuilding;
     }
 
     public void setIsIssuer(String isIssuer) {
@@ -83,11 +113,11 @@ public class UsersCmd {
         this.roles = roles;
     }
 
-    public int getPhoneNumber() {
+    public Long getPhoneNumber() {
         return phoneNumber;
     }
 
-    public void setPhoneNumber(int phoneNumber) {
+    public void setPhoneNumber(Long phoneNumber) {
         this.phoneNumber = phoneNumber;
     }
 
