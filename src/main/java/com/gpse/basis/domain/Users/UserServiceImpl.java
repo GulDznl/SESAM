@@ -1,10 +1,14 @@
 package com.gpse.basis.domain.Users;
 
+import com.gpse.basis.domain.Credentials.Credential;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class UserServiceImpl implements UsersService {
@@ -12,13 +16,14 @@ public class UserServiceImpl implements UsersService {
     private final UsersRepository usersRepository;
 
     @Autowired
-    public UserServiceImpl (final UsersRepository usersRepository){
+    public UserServiceImpl(final UsersRepository usersRepository) {
         this.usersRepository = usersRepository;
     }
 
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+        //System.out.println(username);
         return usersRepository.findById(username)
                 .orElseThrow(() -> new UsernameNotFoundException("ExampleUser name " + username + " not found."));
     }
@@ -39,10 +44,32 @@ public class UserServiceImpl implements UsersService {
                             final String password, final String email,
                             final int phoneNumber, final boolean isAdmin,
                             final boolean isIssuer, final boolean isEditor,
-                            final String... roles){
+                            final String... roles) {
         final Users user = new Users(username, firstname, lastname, birthday,
                 password, email, phoneNumber, isAdmin, isIssuer, isEditor);
-        for (final String role: roles){
+        return getUsers(user, roles);
+
+    }
+
+
+    @Override
+    public Users createUserWithLocation(final String username, final String firstname,
+                            final String lastname, final int birthday,
+                            final String password, final String email,
+                            final int phoneNumber, final boolean isAdmin,
+                            final boolean isIssuer, final boolean isEditor,
+                            final String issuerBuilding, final String issuerFloor, final String issuerRoomNumber, String... roles) {
+        final Users user = new Users(username, firstname, lastname, birthday,
+                password, email, phoneNumber, isAdmin, isIssuer, isEditor, issuerBuilding, issuerFloor, issuerRoomNumber);
+        return getUsers(user, roles);
+
+    }
+
+    private Users getUsers(Users user, String[] roles) {
+        BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+        final String encodedPassword = passwordEncoder.encode(user.getPassword());
+        user.setPassword(encodedPassword);
+        for (final String role: roles) {
             user.addRole(role);
         }
         final Users saved = usersRepository.save(user);
@@ -60,12 +87,14 @@ public class UserServiceImpl implements UsersService {
             throw new UsersNotFoundException("Could not find any customer with the email " + email);
         }
     }
+
     @Override
     public Users getByResetPasswordToken(String token) {
         return usersRepository.findByResetPasswordToken(token);
     }
+
     @Override
-        public void updatePassword(Users users, String newPassword) {
+    public void updatePassword(Users users, String newPassword) {
         BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
         String encodedPassword = passwordEncoder.encode(newPassword);
         users.setPassword(encodedPassword);
@@ -77,6 +106,37 @@ public class UserServiceImpl implements UsersService {
     public boolean isDuplicate(final String username) {
         return usersRepository.findByMail(username).isPresent();
     }
+
+    @Override
+    public Users addCredential(final Users user, final Credential credential){
+        user.addCredential(credential);
+        return usersRepository.save(user);
+    }
+
+    @Override
+    public Users addCredentialList(final Users user, final List<Credential> credentials){
+        for(Credential credential: credentials){
+            user.addCredential(credential);
+        }
+        return usersRepository.save(user);
+    }
+
+    @Override
+    public Users removeCredential (final Users user, final Credential credential){
+        user.removeCredential(credential);
+        return usersRepository.save(user);
+    }
+
+    @Override
+    public List<Users> getUserList() {
+        final List<Users> userList = new ArrayList<>();
+
+        usersRepository.findAll().forEach(userList::add);
+
+        return userList;
+    }
+
+
 
     @Override
     public void unlockAccount(String username) {

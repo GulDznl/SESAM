@@ -3,8 +3,19 @@ package com.gpse.basis.domain.Credentials;
 import jakarta.persistence.*;
 
 @Entity
-//@Table(name = "attributes_credential")
+@Table(name = "attributes_credential")
 public class CredentialAttribute {
+
+    public Credential getCredential() {
+        return credential;
+    }
+
+    public void setCredential(Credential credential) {
+        this.credential = credential;
+    }
+
+    @ManyToOne
+    private Credential credential;
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

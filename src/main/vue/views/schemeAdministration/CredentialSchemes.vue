@@ -3,7 +3,7 @@
   <div>
     <div class="row">
       <div style="display: inline">
-        <h3>Schemas:</h3>
+        <h3 >        </h3>
         <q-scroll-area style="height: 85vh; width: 25vw">
           <q-list>
             <q-item v-for="credentialScheme in credentialSchemeStore.credentialSchemes">
@@ -56,6 +56,8 @@
 import {useCredentialSchemeStore} from "../../stores/credentialSchemes";
 import {useCredentialStore} from "@/main/vue/stores/credentials";
 import {ref} from "vue";
+import {useUserStore} from "@/main/vue/stores/users";
+import router from "@/main/vue/router";
 
 export default {
   name: "CredentialSchemes",
@@ -81,9 +83,15 @@ export default {
   setup() {
     const credentialSchemeStore = useCredentialSchemeStore()
     const credentialStore = useCredentialStore()
+    const userStore = useUserStore()
     credentialSchemeStore.requestCredentialSchemes()
 
-    return {credentialSchemeStore, credentialStore}
+    return {credentialSchemeStore, credentialStore, userStore}
+  },
+  created() {
+    if(!this.userStore.admin){
+      router.push("/no_access");
+    }
   }
 }
 </script>

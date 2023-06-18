@@ -1,6 +1,6 @@
 package com.gpse.basis.domain.Building;
 
-import com.gpse.basis.domain.Floor.Floor;
+import com.gpse.basis.domain.Building.Floor.Floor;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
@@ -24,11 +24,52 @@ public class Building {
     @OneToMany(mappedBy="building",fetch=FetchType.LAZY,cascade = CascadeType.PERSIST)
     private List<Floor> floorList = new ArrayList<>();
 
-    protected Building() {}
+    protected Building() {
 
-    public Building(String name, String address, String owner){
+    }
+    public Building(String name, String address, String owner) {
         this.name = name;
         this.address = address;
         this.owner = owner;
+    }
+
+    public Long getId() {
+        return Id;
+    }
+
+    public void setFloorList(List<Floor> floorList) {
+        this.floorList = floorList;
+    }
+
+    public void setOwner(String owner) {
+        this.owner = owner;
+    }
+
+    public void setAddress(String address) {
+        this.address = address;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void setId(Long id) {
+        Id = id;
+    }
+
+    public List<Floor> getFloorList() {
+        return floorList;
+    }
+
+    public String getOwner() {
+        return owner;
+    }
+
+    public String getAddress() {
+        return address;
+    }
+
+    public String getName() {
+        return name;
     }
 }

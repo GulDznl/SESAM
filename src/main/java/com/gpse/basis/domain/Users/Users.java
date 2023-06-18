@@ -1,14 +1,13 @@
 package com.gpse.basis.domain.Users;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.gpse.basis.domain.Credentials.Credential;
 import jakarta.persistence.*;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.userdetails.UserDetails;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
+import java.util.*;
 
 /** Entität User. */
 @Entity
@@ -66,12 +65,28 @@ public class Users implements UserDetails {
     private boolean isIssuer;
 
     @Column
+    private String issuerRoomNumber;
+
+    @Column
+    private String issuerFloor;
+
+    @Column
+    private String issuerBuilding;
+
+    @Column
+    @ManyToMany(fetch = FetchType.EAGER)
+    private List<Credential> issuerCredentials;
+
+
+    @Column
     /* Gibt an, ob User Editor ist.*/
     private boolean isEditor;
 
     @Column
     // Token um Passwort über Link zurückzusetzen.
     private String resetPasswordToken;
+
+
 
     protected Users() {
 
@@ -112,6 +127,43 @@ public class Users implements UserDetails {
         this.isAdmin = isAdmin;
         this.isIssuer = isIssuer;
         this.isEditor = isEditor;
+
+        if(isIssuer){
+            this.issuerCredentials = new ArrayList<>();
+        }
+    }
+
+    public Users(final String username,
+                 final String firstname,
+                 final String lastname,
+                 final int birthday,
+                 final String password,
+                 final String email,
+                 final int phoneNumber,
+                 final boolean isAdmin,
+                 final boolean isIssuer,
+                 final boolean isEditor,
+                 final String issuerBuilding,
+                 final String issuerFloor,
+                 final String issuerRoomNumber) {
+
+        this.username = username;
+        this.firstname = firstname;
+        this.lastname = lastname;
+        this.birthday = birthday;
+        this.password = password;
+        this.email = email;
+        this.phoneNumber = phoneNumber;
+        this.isAdmin = isAdmin;
+        this.isIssuer = isIssuer;
+        this.isEditor = isEditor;
+        this.issuerBuilding = issuerBuilding;
+        this.issuerFloor = issuerFloor;
+        this.issuerRoomNumber = issuerRoomNumber;
+
+        if (isIssuer) {
+            this.issuerCredentials = new ArrayList<>();
+        }
     }
 
     @Override
@@ -131,24 +183,7 @@ public class Users implements UserDetails {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        List<String> list = new ArrayList<>();
-        if(isAdmin()){
-            list.add("Admin");
-        }
-        if(isIssuer()){
-            list.add("Issuer");
-        }
-        if(isEditor()){
-            list.add("Editor");
-        }
-        return AuthorityUtils.createAuthorityList(list.toArray(new String[0]));
-
-        /**
-        if(isAdmin()){
-            return AuthorityUtils.createAuthorityList("Admin");
-        }
-        return AuthorityUtils.createAuthorityList();
-         */
+        return AuthorityUtils.createAuthorityList(roles.toArray(new String[0]));
     }
 
     public String getFirstname() {
@@ -258,5 +293,56 @@ public class Users implements UserDetails {
             this.roles = new ArrayList<>();
         }
         this.roles.add(role);
+    }
+
+    public List<Credential> getIssuerCredentials() {
+        return issuerCredentials;
+    }
+
+    public void setIssuerCredentials(List<Credential> issuerCredentials) {
+        this.issuerCredentials = issuerCredentials;
+    }
+
+    public void addCredential(Credential credential){
+        this.issuerCredentials.add(credential);
+    }
+
+    public void removeCredential(Credential credential){
+        for(Credential cred: this.issuerCredentials){
+            if(Objects.equals(credential.getId(), cred.getId())){
+                this.issuerCredentials.remove(credential);
+            }
+        }
+    }
+    public String getIssuerFloor() {
+        return issuerFloor;
+    }
+
+    public void setIssuerFloor(String issuerFloor) {
+        this.issuerFloor = issuerFloor;
+    }
+
+    public String getIssuerRoomNumber() {
+        return issuerRoomNumber;
+    }
+
+    public void setIssuerRoomNumber(String issuerRoomNumber) {
+        this.issuerRoomNumber = issuerRoomNumber;
+    }
+
+    public String getIssuerBuilding() {
+        return issuerBuilding;
+    }
+
+    public void setIssuerBuilding(String issuerBuilding) {
+        this.issuerBuilding = issuerBuilding;
+    }
+
+    public List<String> getRoles() {
+        return roles;
+    }
+
+    public void setRoles(List<String> roles) {
+        this.roles = roles;
     }
 }

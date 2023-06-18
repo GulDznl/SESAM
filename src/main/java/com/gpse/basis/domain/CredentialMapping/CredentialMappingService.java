@@ -7,11 +7,11 @@ import java.util.Optional;
 
 public interface CredentialMappingService {
 
-    Optional<List<Credential>> getMappingListById(Long id);
+    Optional<List<Credential>> getMappingListById(Long id) throws CredentialMappingNotFoundException;
 
     List<CredentialMapping> getAllMappings();
 
     CredentialMapping createCredentialMap(String name);
 
-    void addCredentialToMapping(Long id, Credential c);
+    CredentialMapping changeCredentials(String id, List<Credential> c);
 }

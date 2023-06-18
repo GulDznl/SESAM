@@ -1,13 +1,18 @@
 import {defineStore} from 'pinia'
 
-import {ref} from 'vue'
+import {reactive, ref} from 'vue'
 
 import api from '../api'
+import {useQuasar} from "quasar";
+import axios from "axios";
+import {useUserStore} from "@/main/vue/stores/users";
 
 export const useCredentialStore = defineStore('credentials', () => {
     const credentials = ref([])
     let selectedCredential = ref(null)
+    const userStore = useUserStore()
 
+    let credentialIds = []
 
     function requestSaveCredential(credential, attribute) {
         return new Promise((resolve, reject) => {
@@ -66,28 +71,43 @@ export const useCredentialStore = defineStore('credentials', () => {
 
     }
     function isIssuable(id) {
-
-        return getIssuerPermissions().includes(id)
+        getIssuerPermissions();
+        return credentialIds.includes(id)
 
     }
 
     // returns whether the user is an issuer
 
     function isIssuer() {
-
-        return getIssuerPermissions().length >= 1
+        getIssuerPermissions();
+        return credentialIds.length >= 1
 
     }
 
     // get IDs of credentials that the user can issue
 
     function getIssuerPermissions() {
-
-        // TODO dummy function, replace with backend request
-
-        return [1, 4]
-
+        if(userStore.authenticated) {
+            const $q = useQuasar()
+            axios.get('api/users/getCredentials').then(res => {
+                credentialIds = res.data
+            }).catch(() => {
+                $q.notify({
+                    type: 'negative',
+                    message: 'Laden fehlgeschlagen',
+                    caption: 'CredentialIDs konnten nicht geladen werden'
+                })
+            })
+        } else{
+            credentialIds = []
+        }
     }
+
+
+
+
+
+
 
     // handle click on credential card //
 
@@ -127,7 +147,8 @@ export const useCredentialStore = defineStore('credentials', () => {
         credentialClickedHandler,
         isIssuable,
         isIssuer,
-        sortCredentials
+        sortCredentials,
+        credentialIds
     }
 
 

@@ -29,8 +29,8 @@
         <q-route-tab to="/" label="START"/>
         <q-route-tab to="/floorplan" label="RAUMPLAN"/>
         <q-route-tab to="/credentials" label="CREDENTIALS"/>
-        <q-route-tab to="/credentialSchemes" label="SCHEMAS"/>
-        <q-route-tab to="/publisher" label="Herausgeber-Seite"/>
+        <q-route-tab v-if="userStore.authenticated && userStore.admin" to="/credentialSchemes" label="SCHEMAS"/>
+        <q-route-tab v-if="userStore.authenticated && userStore.issuer" to="/publisher" label="Herausgeber-Seite"/>
         <q-route-tab to="/imprint" label="Impressum"/>
       </q-tabs>
     </q-header>
@@ -74,7 +74,7 @@ export default {
     loadUsername() {
       const $q = useQuasar()
         axios.get('/api/getUsername').then(res => {
-          this.loadFullName(res.data);
+          this.loadUserAttributes(res.data);
         }).catch(() => {
           $q.notify({
             type: 'negative',
@@ -83,7 +83,7 @@ export default {
           })
         })
     },
-    loadFullName(username) {
+    loadUserAttributes(username) {
       const $q = useQuasar()
       axios.get('api/users/' + username).then(res => {
         this.fullName = res.data.firstname + " " + res.data.lastname;
@@ -94,7 +94,7 @@ export default {
         $q.notify({
           type: 'negative',
           message: 'Laden fehlgeschlagen',
-          caption: 'Name des Benutzers konnte nicht geladen werden'
+          caption: 'Attribute des Benutzers konnte nicht geladen werden'
         })
       })
     }
@@ -108,6 +108,12 @@ export default {
     }
 
     return {userStore, logout}
+  },
+
+  created() {
+    if(this.userStore.authenticated){
+      this.loadUsername();
+    }
   }
 }
 

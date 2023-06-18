@@ -1,5 +1,7 @@
 package com.gpse.basis.domain.Credentials;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.gpse.basis.domain.CredentialMapping.CredentialMapping;
 import com.gpse.basis.domain.Users.Users;
 import jakarta.persistence.*;
 import com.gpse.basis.domain.CredentialScheme.*;
@@ -12,6 +14,9 @@ public class Credential {
     @ManyToOne
     private CredentialScheme scheme;
 
+    @ManyToMany
+    private List<CredentialMapping> mappings;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column
@@ -20,6 +25,7 @@ public class Credential {
     @Column()
     private String name;
 
+    @JsonIgnore
     @ManyToMany
     @JoinTable(
             name = "CREDENTIAL_ISSUERS",
@@ -31,14 +37,18 @@ public class Credential {
     @Column
     private String description;
 
+    @OneToMany(cascade = CascadeType.ALL)
+    @JoinColumn(name = "parent_id", referencedColumnName = "id")
+    List<CredentialAttribute> attributes = new ArrayList<>();
+
     @OneToMany
     List<CredentialAttribute> credentialAttributes = new ArrayList<>();
 
-    protected Credential(){
+    protected Credential() {
 
     }
 
-    public Credential( final String name, final String description, ArrayList<CredentialAttribute> attribute){
+    public Credential( final String name, final String description, ArrayList<CredentialAttribute> attribute) {
         this.credentialAttributes = attribute;
 
         this.name = name;

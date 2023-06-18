@@ -1,5 +1,8 @@
 package com.gpse.basis.web;
 
+import com.gpse.basis.domain.Credentials.Credential;
+import com.gpse.basis.domain.Credentials.CredentialService;
+import com.gpse.basis.domain.Door.Door;
 import com.gpse.basis.domain.Users.UserAlreadyExistsException;
 import com.gpse.basis.domain.Users.Users;
 import com.gpse.basis.domain.Users.UsersNotFoundException;
@@ -8,6 +11,8 @@ import com.gpse.basis.web.cmd.UsersCmd;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.annotation.Secured;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.*;
@@ -15,6 +20,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
 import java.security.Principal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -25,10 +31,13 @@ public class UsersController {
 
     private final UsersService usersService;
 
+    private final CredentialService credentialService;
+
 
     @Autowired
-    public UsersController(final UsersService usersService) {
+    public UsersController(final UsersService usersService, final CredentialService credentialService) {
         this.usersService = usersService;
+        this.credentialService = credentialService;
     }
 
 
@@ -85,12 +94,12 @@ public class UsersController {
     }
 
     @GetMapping("/getUsername")
-    public String getUsername(Principal principal){
+    public String getUsername(Principal principal) {
         Users user = (Users) ((UsernamePasswordAuthenticationToken) principal).getPrincipal();
         return user.getUsername();
     }
     @GetMapping("/users/{username}")
-    public ResponseEntity<Users> showUser(@PathVariable("username") final String username){
+    public ResponseEntity<Users> showUser(@PathVariable("username") final String username) {
         return ResponseEntity.ok((Users) usersService.loadUserByUsername(username));
     }
 
@@ -107,4 +116,30 @@ public class UsersController {
 
     }
 
+    @GetMapping("/userList")
+    public List<Users> getUserList() {
+        List<Users> users = usersService.getUserList();
+        return users;
+    }
+
+
+    /**
+     *
+     * @param principal to get the currently logged-in User
+     * @return a List of Credential IDs that the User is allowed to issue
+     */
+    @GetMapping("/users/getCredentials")
+    @Secured("ISSUER")
+    public List<Long> getCredentialIds(Principal principal){
+        Users user = (Users) ((UsernamePasswordAuthenticationToken) principal).getPrincipal();
+        List<Long> credentialIds = new ArrayList<>();
+        if(user.isIssuer()) {
+            for(Credential credential: user.getIssuerCredentials()){
+                if(!credentialIds.contains(credential.getId())) {
+                    credentialIds.add(credential.getId());
+                }
+            }
+        }
+        return credentialIds;
+    }
 }

@@ -2,17 +2,30 @@ import {defineStore} from 'pinia'
 import {ref} from 'vue'
 import axios from "axios";
 import api from "../api";
+import {useQuasar} from "quasar";
+import router from "@/main/vue/router";
+import {useCredentialStore} from "@/main/vue/stores/credentials";
 
 export const useUserStore = defineStore('users', () => {
     const authenticated = ref(null)
 
+    const admin = ref(null)
+    const issuer = ref(null)
+    const editor = ref(null)
+
+    const credentialStore = useCredentialStore()
+
     function authenticate(token) { //<1>
         if (token !== null) {
             authenticated.value = true
+            loadUsername();
             localStorage.setItem('token', token);
             axios.defaults.headers['Authorization'] = token
         } else {
             authenticated.value = false
+            admin.value = false;
+            issuer.value = false;
+            editor.value = false;
         }
     }
 
@@ -30,9 +43,40 @@ export const useUserStore = defineStore('users', () => {
 
     function logout() {
         authenticated.value = false;
+        admin.value = false;
+        issuer.value = false;
+        editor.value = false;
     }
 
-    return {authenticated, authenticate, requestToken, logout}
+    function loadUsername() {
+        const $q = useQuasar()
+        axios.get('/api/getUsername').then(res => {
+            loadUserRoles(res.data);
+        }).catch(() => {
+            $q.notify({
+                type: 'negative',
+                message: 'Laden fehlgeschlagen',
+                caption: 'Benutzername konnten nicht geladen werden'
+            })
+        })
+    }
+
+    function loadUserRoles(username) {
+        const $q = useQuasar()
+        axios.get('api/users/' + username).then(res => {
+            admin.value = res.data.admin;
+            issuer.value = res.data.issuer;
+            editor.value = res.data.editor;
+        }).catch(() => {
+            $q.notify({
+                type: 'negative',
+                message: 'Laden fehlgeschlagen',
+                caption: 'Rollen des Benutzers konnte nicht geladen werden'
+            })
+        })
+    }
+
+    return {authenticated, authenticate, requestToken, logout, admin, issuer, editor}
 })
 
 axios.defaults.headers['Authorization'] = localStorage.getItem('token') //<3>

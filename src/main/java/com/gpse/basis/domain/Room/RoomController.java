@@ -1,4 +1,113 @@
 package com.gpse.basis.domain.Room;
 
+import com.gpse.basis.domain.Building.Floor.FloorService;
+import com.gpse.basis.domain.Building.Floor.Floor;
+import com.gpse.basis.domain.Door.Door;
+import com.gpse.basis.domain.Door.DoorService;
+import com.gpse.basis.domain.Users.Users;
+import com.gpse.basis.domain.Users.UsersNotFoundException;
+import com.gpse.basis.web.ForgotPwCmd;
+import com.gpse.basis.web.RoomExistException;
+import com.gpse.basis.web.cmd.DoorCmd;
+import com.gpse.basis.web.cmd.RoomCmd;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Optional;
+
+@RestController
+@CrossOrigin
+@RequestMapping("/api")
 public class RoomController {
+    private RoomService roomService;
+    private FloorService floorService;
+
+    private DoorService doorService;
+
+    @Autowired
+    public RoomController(RoomService roomService, FloorService floorService, DoorService doorService) {
+        this.roomService = roomService;
+        this.floorService = floorService;
+        this.doorService = doorService;
+    }
+
+
+
+    @PostMapping("/changeRoom")
+    public void changeRoom(@RequestBody RoomCmd roomCmd) throws RoomExistException {
+        if (roomService.getRoomByRoomName(roomCmd.getNewName()).isPresent()
+                && !roomService.getRoomByRoomName(roomCmd.getNewName()).get().getName().equals(roomCmd.getRoomName())) {
+            throw new RoomExistException();
+        }
+        Room room = roomService.getRoomByRoomName(roomCmd.getRoomName()).get();
+        List <Door> doorList = roomCmd.getDoorList();
+        // entfernt die referenz der alten Tür
+        for (Door doorElement : room.getDoorList()) {
+            final Door newDoor = doorService.getDoor(doorElement.getDoorName());
+            newDoor.setRoom(null);
+            doorService.updateDoor(Optional.of(newDoor));
+        }
+        //doorService.updateDoor(Optional.of(door));
+        roomService.deleteRoom(roomService.getRoomByRoomName(roomCmd.getRoomName()).get());
+        Room changedRoom = new Room(roomCmd.getNewName(),
+                floorService.getFloorById(Long.valueOf(roomCmd.getFloor())).get());
+        changedRoom.setDoorList(room.getDoorList());
+        roomService.updateRoom(Optional.of(changedRoom));
+        //aktualisiert die referenz für den neuen Raum
+        for (Door doorElement : room.getDoorList()) {
+            final Door newDoor = doorService.getDoor(doorElement.getDoorName());
+            newDoor.setRoom(changedRoom);
+            newDoor.setUsed(true);
+            doorService.updateDoor(Optional.of(newDoor));
+        }
+    }
+
+    @PostMapping("/addRoom")
+    public Room addRoom(@RequestBody RoomCmd roomCmd) throws RoomExistException {
+        String name = roomCmd.getRoomName().toUpperCase();
+        Floor floor = floorService.getFloorById(Long.valueOf(roomCmd.getFloor())).get();
+        return roomService.createNewRoom(name, floor);
+    }
+
+    @PostMapping("/deleteRoom")
+    public void deleteDoor(@RequestBody RoomCmd roomCmd) {
+        Room room = roomService.getRoomByRoomName(roomCmd.getRoomName()).get();
+        List <Door> doorList = roomCmd.getDoorList();
+        // entfernt die referenz der alten Tür
+        for (Door doorElement : room.getDoorList()) {
+            final Door newDoor = doorService.getDoor(doorElement.getDoorName());
+            newDoor.setRoom(null);
+            doorService.updateDoor(Optional.of(newDoor));
+        }
+        roomService.deleteRoom(room);
+    }
+
+    @PostMapping("/addDoorToRoom")
+    public void addDoorToRoom(@RequestBody RoomCmd roomCmd) {
+        List<Door> doorList = roomCmd.getDoorList();
+        String roomName = roomCmd.getRoomName();
+        Optional<Room> room = roomService.getRoomByRoomName(roomName);
+        room.get().setDoorList(doorList);
+        roomService.updateRoom(room);
+        for (Door door : doorList) {
+            final Door newDoor = doorService.getDoor(door.getDoorName());
+            newDoor.setRoom(room.get());
+            newDoor.setUsed(true);
+            doorService.updateDoor(Optional.of(newDoor));
+        }
+    }
+
+    @PostMapping("/deleteDoorFromRoom")
+    public void deleteDoorFromRoom(@RequestBody RoomCmd roomCmd) {
+        List<Door> doorList = roomCmd.getDoorList();
+        String roomName = roomCmd.getRoomName();
+        Optional<Room> room = roomService.getRoomByRoomName(roomName);
+        room.get().setDoorList(doorList);
+        roomService.updateRoom(room);
+        final Door newDoor = doorService.getDoor(roomCmd.getDeletedDoor().getDoorName());
+        newDoor.setRoom(null);
+        newDoor.setUsed(false);
+        doorService.updateDoor(Optional.of(newDoor));
+    }
 }

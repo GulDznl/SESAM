@@ -1,6 +1,12 @@
 package com.gpse.basis;
 
 import com.gpse.basis.*;
+import com.gpse.basis.domain.Building.Building;
+import com.gpse.basis.domain.Building.BuildingNameNotFoundException;
+import com.gpse.basis.domain.Building.BuildingService;
+import com.gpse.basis.domain.Building.Floor.Floor;
+import com.gpse.basis.domain.Building.Floor.FloorService;
+import com.gpse.basis.domain.CredentialMapping.CredentialMappingNotFoundException;
 import com.gpse.basis.domain.CredentialMapping.CredentialMappingService;
 
 import com.gpse.basis.domain.CredentialScheme.CredentialSchemeAttribute;
@@ -10,21 +16,34 @@ import com.gpse.basis.domain.Credentials.Credential;
 import com.gpse.basis.domain.Credentials.CredentialAttribute;
 import com.gpse.basis.domain.Credentials.CredentialAttributeService;
 import com.gpse.basis.domain.Credentials.CredentialService;
-import com.gpse.basis.domain.TodoItem.TodoItemService;
+import com.gpse.basis.domain.Door.DoorService;
+import com.gpse.basis.domain.Room.RoomService;
 import com.gpse.basis.domain.Users.Users;
 import com.gpse.basis.domain.Users.UsersService;
+import com.gpse.basis.web.RoomExistException;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
+import javax.security.auth.login.CredentialNotFoundException;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.List;
 
 @Service
 public class InitializeDatabase implements InitializingBean {
 
     private final CredentialService credentialService;
+    private final RoomService roomService;
+
+    private final BuildingService buildingService;
+
+    private final FloorService floorService;
+
+    private final DoorService doorService;
 
     private final CredentialSchemeService credentialSchemeService;
     private final CredentialMappingService credentialMappingService;
@@ -35,15 +54,19 @@ public class InitializeDatabase implements InitializingBean {
 
     private final UsersService usersService;
 
-    private final TodoItemService todoService;
-
 
     @Autowired
     public InitializeDatabase(final CredentialService credentialService,final CredentialSchemeService credentialSchemeService,
                               final CredentialSchemeAttributeService credentialSchemeAttributeService, final CredentialMappingService credentialMappingService,
-                              final UsersService usersService, final CredentialAttributeService credentialAttributeService, final TodoItemService todoService) {
+                              final UsersService usersService, final CredentialAttributeService credentialAttributeService, final RoomService roomService,
+                              final BuildingService buildingService, final FloorService floorService, final DoorService doorService) {
 
         this.credentialService = credentialService;
+        this.roomService = roomService;
+        this.buildingService = buildingService;
+        this.floorService = floorService;
+
+        this.doorService = doorService;
 
         this.credentialSchemeService = credentialSchemeService;
 
@@ -54,11 +77,10 @@ public class InitializeDatabase implements InitializingBean {
 
         this.credentialAttributeService = credentialAttributeService;
 
-        this.todoService = todoService;
     }
 
     @Override
-    public void afterPropertiesSet() {
+    public void afterPropertiesSet() throws RoomExistException, BuildingNameNotFoundException, CredentialNotFoundException {
         List<CredentialSchemeAttribute> credentialSchemeAttributes = new ArrayList<>();
 
         credentialSchemeAttributes.add(credentialSchemeAttributeService.create("id", "String", "ID"));
@@ -81,84 +103,119 @@ public class InitializeDatabase implements InitializingBean {
 
         credentialSchemeAttributes2.add(credentialSchemeAttributeService.create("expiration_date", "LocalDate", "Ablaufdatum"));
 
-        credentialSchemeService.createCredentialScheme(1,"T-MEMBER",null, credentialSchemeAttributes);
-        credentialSchemeService.createCredentialScheme(2,"T-TRAINING",null, credentialSchemeAttributes2);
+        credentialSchemeService.createCredentialScheme(1, "MEMBER", null, credentialSchemeAttributes);
+        credentialSchemeService.createCredentialScheme(2, "TRAINING", null, credentialSchemeAttributes2);
 
-        ArrayList<CredentialAttribute> credentialAttributes = new ArrayList<>();
-
-        credentialAttributes.add(this.credentialAttributeService.create("id", null,"String", "ID"));
-
-        credentialAttributes.add(this.credentialAttributeService.create("first_name", null,"String", "Vorname"));
-
-        credentialAttributes.add(this.credentialAttributeService.create("last_name", null, "String", "Nachname"));
-
-        credentialAttributes.add(this.credentialAttributeService.create("birth_date", null,"LocalDate", "Geburtsdatum"));
-
-        credentialAttributes.add(this.credentialAttributeService.create("expiration_date", null, "LocalDate", "Ablaufdatum"));
-
+        ArrayList<CredentialAttribute> credentialAttributes1 = new ArrayList<>();
         ArrayList<CredentialAttribute> credentialAttributes2 = new ArrayList<>();
+        ArrayList<CredentialAttribute> credentialAttributes3 = new ArrayList<>();
 
-        credentialAttributes2.add(this.credentialAttributeService.create("first_name", null, "String", "Vorname"));
+        for (CredentialSchemeAttribute att : credentialSchemeAttributes) {
+            credentialAttributes1.add(this.credentialAttributeService.create(att.getName(), null, att.getDataType(), att.getClientRepresentation()));
+        }
 
-        credentialAttributes2.add(this.credentialAttributeService.create("last_name", null, "String", "Nachname"));
+        for (CredentialSchemeAttribute att : credentialSchemeAttributes) {
+            credentialAttributes2.add(this.credentialAttributeService.create(att.getName(), null, att.getDataType(), att.getClientRepresentation()));
+        }
 
-        credentialAttributes2.add(this.credentialAttributeService.create("type_of_training", "Erste Hilfe", "String", "Trainingstyp"));
+        for (CredentialSchemeAttribute att : credentialSchemeAttributes2) {
+            if (Objects.equals(att.getName(), "type_of_training")) {
+                credentialAttributes3.add(this.credentialAttributeService.create(att.getName(), "Erste Hilfe", att.getDataType(), att.getClientRepresentation()));
 
-        credentialAttributes2.add(this.credentialAttributeService.create("expiration_date", null, "LocalDate", "Ablaufdatum"));
+            } else{
+                credentialAttributes3.add(this.credentialAttributeService.create(att.getName(), null, att.getDataType(), att.getClientRepresentation()));
+        }
+    }
 
-        credentialService.createNewCredential("T-TRAINING", "This credential is an example", credentialAttributes2);
-        credentialService.createNewCredential("T-MEMBER", "This is an U-Member example",credentialAttributes);
+        try {
+            credentialMappingService.getMappingListById(1L);
+            credentialMappingService.getMappingListById(2L);
 
-        credentialMappingService.createCredentialMap("Brandschutz");
-        credentialMappingService.createCredentialMap("Erste Hilfe");
-
-        long todoId = 1;
-        todoService.createNewUnlockUserTodo(todoId,"user");
-        todoId ++;
-        todoService.createNewUnlockUserTodo(todoId ,"user2");
-        todoId ++;
-        todoService.createNewUnlockUserTodo(todoId ,"user3");
-
+        } catch (CredentialMappingNotFoundException e) {
+            credentialMappingService.createCredentialMap("Brandschutz");
+            credentialMappingService.createCredentialMap("Erste Hilfe");
+        }
 
 
-        final Users user = usersService.createUser("user",
-                    "Max",
-                    "Mustermann",
-                    123456789,
-                    "password",
-                    "example@gmail.com",
-                    12345,
-                    true,
-                    true,
-                    true,
-                    "Admin"
-                    );
-            usersService.createUser(user);
 
-        final Users user2 = usersService.createUser("user2",
-                "Thomas",
-                "Müller",
-                28382726,
-                "password",
-                "thm@gmail.com",
-                38991,
-                false,
-                true,
-                false,
-                "Admin"
-        );
-        final Users user3 = usersService.createUser("user3",
-                "Dieter",
-                "Meier",
-                92929,
-                "hallo1",
-                "dm@gmail.com",
-                22222,
-                false,
-                false,
-                true,
-                "Admin"
-        );
-        usersService.createUser(user3);
+
+
+        try {
+            credentialService.getCredentialById(1L);
+
+
+        } catch (CredentialNotFoundException e) {
+            credentialService.createNewCredential("T-Erste-Hilfe", "Sie müssen einen Erste-Hilfe Kurs absolviert haben", credentialAttributes3);
+            credentialService.createNewCredential("T-MEMBER", "Sie müssen ein Mitarbeiter der Telekom sein", credentialAttributes1);
+            Credential uMember = credentialService.createNewCredential("U-MEMBER", "Sie müssen ein Mitarbeiter der Universität Bielefeld sein", credentialAttributes2);
+            try {
+                usersService.loadUserByUsername("jana");
+            } catch (UsernameNotFoundException exception) {
+                final Users user = usersService.createUserWithLocation("jana",
+                        "Jana",
+                        "Mustermann",
+                        123456789,
+                        "password",
+                        "jana@gmail.com",
+                        12345,
+                        false,
+                        true,
+                        true,
+                        "Hauptgebäude",
+                        "1",
+                        "V-233",
+                        "ISSUER",
+                        "EDITOR");
+
+                usersService.addCredential(user, uMember);
+                credentialService.addIssuer(uMember, user);
+            }
+        }
+
+
+
+
+        //credentialService.createCredential(1L,"U-Example", "This credential is an example");
+        //credentialService.createCredential(2L,"T-Example", "This credential is another example");
+        //credentialService.createCredential(3L,"ExampleTraining", "This is an example training credential");
+        //credentialService.createCredential(4L,"U-Member", "This is an U-Member example");
+
+        try {
+            buildingService.getBuildingByName("Citec");
+        } catch (Exception e) {
+            buildingService.createNewBuilding("Citec", "Musterstraße", "Mustermann");
+            buildingService.createNewBuilding("Hauptgebäude", "Musterstraße", "Mustermann");
+
+            floorService.createNewFloor(1L, buildingService.getBuildingByName("Citec").get());
+            floorService.createNewFloor(2L, buildingService.getBuildingByName("Citec").get());
+            floorService.createNewFloor(1L, buildingService.getBuildingByName("Hauptgebäude").get());
+            floorService.createNewFloor(2L, buildingService.getBuildingByName("Hauptgebäude").get());
+
+            roomService.createNewRoom("0.001", floorService.getFloorById(1L).get());
+            roomService.createNewRoom("0.002", floorService.getFloorById(1L).get());
+            roomService.createNewRoom("0.003", floorService.getFloorById(1L).get());
+            roomService.createNewRoom("0.004", floorService.getFloorById(1L).get());
+
+
+            roomService.createNewRoom("H1", floorService.getFloorById(3L).get());
+            roomService.createNewRoom("H2", floorService.getFloorById(3L).get());
+            roomService.createNewRoom("H3", floorService.getFloorById(3L).get());
+            roomService.createNewRoom("H4", floorService.getFloorById(3L).get());
+
+
+            roomService.createNewRoom("0.005", floorService.getFloorById(2L).get());
+            roomService.createNewRoom("0.006", floorService.getFloorById(2L).get());
+            roomService.createNewRoom("0.007", floorService.getFloorById(2L).get());
+            roomService.createNewRoom("0.008", floorService.getFloorById(2L).get());
+
+            roomService.createNewRoom("H5", floorService.getFloorById(4L).get());
+            roomService.createNewRoom("H6", floorService.getFloorById(4L).get());
+            roomService.createNewRoom("H7", floorService.getFloorById(4L).get());
+            roomService.createNewRoom("H8", floorService.getFloorById(4L).get());
+
+            List<Credential> list = Arrays.asList(credentialService.getCredentialById(3L).get());
+
+            doorService.createNewDoor("T.100", list);
+        }
     }
 }
