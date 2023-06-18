@@ -15,6 +15,10 @@ public interface TodoItemService {
     // Returns a single to do by its id //
     Optional<TodoItem> getTodoById(Long id);
 
+
+    // Deletes a to do //
+    void deleteTodo(Long id);
+
     // Inserts a new to do  into the database //
     UnlockUserTodoItem createNewUnlockUserTodo( Long id, String username);
 

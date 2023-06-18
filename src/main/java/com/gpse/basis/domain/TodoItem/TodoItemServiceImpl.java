@@ -45,4 +45,9 @@ public class TodoItemServiceImpl implements TodoItemService {
         final UnlockUserTodoItem saved = todoItemRepository.save(newTodo);
         return saved;
     }
+
+    @Override
+    public void deleteTodo(Long id) {
+        todoItemRepository.deleteById(id);
+    }
 }

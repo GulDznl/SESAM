@@ -36,4 +36,13 @@ public class TodoItemsController {
         }
     }
 
+    @DeleteMapping("/todos/delete/{id:\\d+}")
+    public void deleleTodo(@PathVariable("id") final Long id) {
+        if (service.getTodoById(id).isPresent()) {
+            service.deleteTodo(id);
+        } else {
+            throw new BadRequestException();
+        }
+    }
+
 }
