@@ -15,7 +15,7 @@
             :label=fullName
         >
           <div class="column" style="text-align: center">
-            <div class="text-h7 q-mb-md"><q-item class="items-center" @click="$router.push('/profile')" clickable><q-icon class="absolute-center" name="account_circle"   color=primary size="3em"></q-icon></q-item></div>
+            <div class="text-h7 q-mb-md"><q-item class="items-center" @click="this.$router.push('/profile')" clickable><q-icon class="absolute-center" name="account_circle"   color=primary size="3em"></q-icon></q-item></div>
             <div v-if="userAdmin" class="text-h7 q-mb-md" style="font-weight: bold; color: #ea0a8e">Admin</div>
             <div v-if="userIssuer" class="text-h7 q-mb-md" style="font-weight: bold; color: #ea0a8e">Herausgeber</div>
             <div v-if="userEditor" class="text-h7 q-mb-md" style="font-weight: bold; color: #ea0a8e">Bearbeiter</div>

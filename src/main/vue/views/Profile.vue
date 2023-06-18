@@ -19,11 +19,43 @@ export default {
   methods: {
     router() {
       return router
+    },
+    onDiscardProfileData() {
+      // setzt die Änderungen zurück
+      for (const attr in this.oldProfilData) {
+        this.currentProfilData[attr] = this.oldProfilData[attr]
+        console.log(this.currentProfilData[attr])
+        console.log(this.oldProfilData[attr])
+      }
+      this.$q.notify({
+        position: "center",
+        color: 'red',
+        textColor: 'white',
+        icon: "close",
+        message: "Änderungen wurden verworfen."
+      })
     }
   },
 
   data() {
-    return {}
+    return {leavingPopup: false}
+  },
+
+  beforeRouteLeave (to, from, next) {
+    let isNotEqual = false
+    for (const attr in this.oldProfilData) {
+      if (this.currentProfilData[attr] !== this.oldProfilData[attr] && attr !== "issuerCredentials"  && attr !== "authorities") {
+        isNotEqual = true
+        console.log(attr)
+      }
+    }
+    if (isNotEqual) {
+      this.leavingPopup = true
+    }
+
+    if (!isNotEqual) {
+      next()
+    }
   },
 
 
@@ -35,7 +67,9 @@ export default {
     const credentialStore = useCredentialStore();
     credentialStore.requestCredentials();
 
-    const profilData = userStore.profildata
+    const oldProfilData = JSON.parse(JSON.stringify(userStore.profildata));
+    const currentProfilData = userStore.profildata
+
 
 
 
@@ -45,8 +79,6 @@ export default {
 
     const test = ref(null)
 
-    console.log(profilData)
-    console.log(credentialStore.credentials)
 
     if(userStore.profildata.admin === true) {
       statusAdmin.value = "freigeschaltet"
@@ -61,7 +93,7 @@ export default {
       statusEditor.value = "freigeschaltet"
     }
 
-    return  {profilData, statusAdmin, statusIssuer, statusEditor, credentialStore}
+    return  {currentProfilData, oldProfilData, userStore, statusAdmin, statusIssuer, statusEditor, credentialStore}
 
 
   }
@@ -73,6 +105,26 @@ export default {
 
 
   <div class="q-pa-md example-row-equal-width fixed-center" style="border-radius: 5px; width: 100vh; height: 80vh; background-color: #f0f0f0; padding: 20px;">
+
+    <!-- Verlassen Popup -->
+    <q-dialog persistent square v-model="leavingPopup" >
+      <q-card>
+        <q-toolbar class="bg-primary text-white">
+          <q-toolbar-title style="text-align: center; font-weight: bold; font-size: 33px">
+            Raum löschen
+          </q-toolbar-title>
+        </q-toolbar>
+        <q-card-section style="font-weight: bold; font-size: 22px">
+          Wollen Sie die Änderungen verwerfen?
+        </q-card-section>
+        <div style="margin-bottom:  20px; margin-left: 20px">
+          <q-btn label="Verwerfen" v-close-popup @click="onDiscardProfileData" color="primary"/>
+          <q-btn style="margin-left: 10px" label="Abbrechen" v-close-popup color="primary"/>
+        </div>
+      </q-card>
+    </q-dialog>
+
+
     <q-card style="width: 100%; height: 77vh">
       <div class="row" style="padding: 10px">
         <!-- Profildaten -->
@@ -82,37 +134,37 @@ export default {
             <q-card-section>
               <q-card style="width: auto;">
                 <q-card-section style="font-size: 22px">
-                  <span style="padding-left: 5px; font-weight: bold">Benutzername:</span><span style="padding-left: 10px; font-weight: normal">{{profilData.username}}</span>
+                  <span style="padding-left: 5px; font-weight: bold">Benutzername:</span><span style="padding-left: 10px; font-weight: normal">{{currentProfilData.username}}</span>
                 </q-card-section>
               </q-card>
               <q-card style="width: auto; cursor: pointer">
                 <q-card-section style="font-size: 22px">
-                  <span style="padding-left: 5px; font-weight: bold">Vorname:</span><span style="padding-left: 10px; font-weight: normal">{{profilData.firstname}}</span>
-                  <q-popup-edit title="Vorname" v-model="profilData.firstname" auto-save v-slot="scope">
+                  <span style="padding-left: 5px; font-weight: bold">Vorname:</span><span style="padding-left: 10px; font-weight: normal">{{currentProfilData.firstname}}</span>
+                  <q-popup-edit title="Vorname" v-model="currentProfilData.firstname" auto-save v-slot="scope">
                     <q-input v-model="scope.value" dense autofocus counter @keyup.enter="scope.set" />
                   </q-popup-edit>
                 </q-card-section>
               </q-card>
               <q-card style="width: auto; cursor: pointer">
                 <q-card-section style="font-size: 22px">
-                  <span style="padding-left: 5px; font-weight: bold">Nachname:</span><span style="padding-left: 10px; font-weight: normal">{{profilData.lastname}}</span>
-                  <q-popup-edit title="Nachname" v-model="profilData.lastname" auto-save v-slot="scope">
+                  <span style="padding-left: 5px; font-weight: bold">Nachname:</span><span style="padding-left: 10px; font-weight: normal">{{currentProfilData.lastname}}</span>
+                  <q-popup-edit title="Nachname" v-model="currentProfilData.lastname" auto-save v-slot="scope">
                     <q-input v-model="scope.value" dense autofocus counter @keyup.enter="scope.set" />
                   </q-popup-edit>
                 </q-card-section>
               </q-card>
               <q-card style="width: auto; cursor: pointer">
                 <q-card-section style="font-size: 22px">
-                  <span style="padding-left: 5px; font-weight: bold">Email-Adresse:</span><span style="padding-left: 10px; font-weight: normal">{{profilData.email}}</span>
-                  <q-popup-edit title="Email-Adresse" v-model="profilData.email" auto-save v-slot="scope">
+                  <span style="padding-left: 5px; font-weight: bold">Email-Adresse:</span><span style="padding-left: 10px; font-weight: normal">{{currentProfilData.email}}</span>
+                  <q-popup-edit title="Email-Adresse" v-model="currentProfilData.email" auto-save v-slot="scope">
                     <q-input v-model="scope.value" dense autofocus counter @keyup.enter="scope.set" />
                   </q-popup-edit>
                 </q-card-section>
               </q-card>
               <q-card style="width: auto; cursor: pointer">
                 <q-card-section style="font-size: 22px">
-                  <span style="padding-left: 5px; font-weight: bold">Telefonnummer:</span><span style="padding-left: 10px; font-weight: normal">{{profilData.phoneNumber}}</span>
-                  <q-popup-edit title="Telefonnummer" v-model="profilData.phoneNumber" auto-save v-slot="scope">
+                  <span style="padding-left: 5px; font-weight: bold">Telefonnummer:</span><span style="padding-left: 10px; font-weight: normal">{{currentProfilData.phoneNumber}}</span>
+                  <q-popup-edit title="Telefonnummer" v-model="currentProfilData.phoneNumber" auto-save v-slot="scope">
                     <q-input v-model="scope.value" dense autofocus counter @keyup.enter="scope.set" />
                   </q-popup-edit>
                 </q-card-section>
@@ -122,22 +174,22 @@ export default {
                   <span style="padding-left: 5px; font-weight: bold">Büro:</span>
                   <q-card-section >
                     <span style="padding-left: 5px; font-weight: bold; cursor: pointer">Gebäude:
-                      <span style="padding-left: 10px; font-weight: normal; cursor: pointer">{{profilData.issuerBuilding}}</span>
-                        <q-popup-edit title="Gebäude" v-model="profilData.issuerBuilding" auto-save v-slot="scope">
+                      <span style="padding-left: 10px; font-weight: normal; cursor: pointer">{{currentProfilData.issuerBuilding}}</span>
+                        <q-popup-edit title="Gebäude" v-model="currentProfilData.issuerBuilding" auto-save v-slot="scope">
                           <q-input v-model="scope.value" dense autofocus counter @keyup.enter="scope.set" />
                         </q-popup-edit>
                     </span>
                     <br>
                     <span style="padding-left: 5px; font-weight: bold; cursor: pointer">Etage:
-                      <span style="padding-left: 10px; font-weight: normal; cursor: pointer">{{profilData.issuerFloor}}</span>
-                      <q-popup-edit title="Etage" v-model="profilData.issuerFloor" auto-save v-slot="scope">
+                      <span style="padding-left: 10px; font-weight: normal; cursor: pointer">{{currentProfilData.issuerFloor}}</span>
+                      <q-popup-edit title="Etage" v-model="currentProfilData.issuerFloor" auto-save v-slot="scope">
                           <q-input v-model="scope.value" dense autofocus counter @keyup.enter="scope.set" />
                       </q-popup-edit>
                     </span>
                     <br>
                     <span style="padding-left: 5px; font-weight: bold; cursor: pointer">Raumname:
-                      <span style="padding-left: 10px; font-weight: normal; cursor: pointer">{{profilData.issuerRoomNumber}}</span>
-                      <q-popup-edit title="Raumname" v-model="profilData.issuerRoomNumber" auto-save v-slot="scope">
+                      <span style="padding-left: 10px; font-weight: normal; cursor: pointer">{{currentProfilData.issuerRoomNumber}}</span>
+                      <q-popup-edit title="Raumname" v-model="currentProfilData.issuerRoomNumber" auto-save v-slot="scope">
                           <q-input v-model="scope.value" dense autofocus counter @keyup.enter="scope.set" />
                       </q-popup-edit>
                     </span>
@@ -146,7 +198,7 @@ export default {
               </q-card>
               <q-card-section style="">
                 <q-btn label="Speichern" color="primary"/>
-                <q-btn style="margin-left: 40px;" label="Verwerfen" @click=""  color="negative"/>
+                <q-btn style="margin-left: 40px;" label="Verwerfen" @click="onDiscardProfileData"  color="negative"/>
               </q-card-section>
             </q-card-section>
           </q-card-section>
