@@ -3,11 +3,13 @@
     <canvas ref="canvasElement"></canvas>
     <button @click="addRoom">Raum hinzufügen</button>
     <button @click="addOpenRoom">Öffentlichen Raum hinzufügen</button>
+    <button @click="saveCanvasState">Speichern</button>
   </div>
 </template>
 
 <script>
 import { fabric } from 'fabric';
+import axios from 'axios';
 
 export default {
   data() {
@@ -85,6 +87,17 @@ export default {
       });
 
       this.canvas.add(rect);
+    },
+    // Save canvas state to database
+    saveCanvasState() {
+      const canvasState = this.canvas.toJSON();
+      axios.post('/api/canvas/state', canvasState)
+          .then(response => {
+            console.log('Canvas state saved');
+          })
+          .catch(error => {
+            console.error('Could not save canvas state: ', error);
+          });
     },
   },
 };
