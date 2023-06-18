@@ -164,7 +164,7 @@ public class InitializeDatabase implements InitializingBean {
 
                 "thm@gmail.com",
 
-                38991,
+                (long) 38991,
 
                 false,
 
@@ -188,7 +188,7 @@ public class InitializeDatabase implements InitializingBean {
 
                 "dm@gmail.com",
 
-                22222,
+                (long) 22222,
 
                 false,
 
@@ -201,7 +201,6 @@ public class InitializeDatabase implements InitializingBean {
         );
 
         usersService.createUser(user3);
-
 
 
         try {
