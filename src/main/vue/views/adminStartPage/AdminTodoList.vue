@@ -15,7 +15,7 @@
 
     <q-table
         class="table"
-        :rows="todos"
+        :rows="this.todos"
         row-key="id"
         :columns="[
         { name: 'type', required: true, label: 'Typ', align: 'left', field: 'type', sortable: true },
@@ -42,6 +42,7 @@
 
 <script>
 import {useAdminStartPageStore} from "../../stores/adminStartPage";
+import {ref} from "vue";
 
 export default {
   name: "AdminTodoList",
@@ -56,18 +57,32 @@ export default {
     }
   },
 
+
   setup() {
 
+    let todoList = []
     // implementation for "accept" action: unlock user account with username
     function unlock(username) {
       const adminStartPageStore = useAdminStartPageStore()
       adminStartPageStore.requestUnlockUser(username)
+
+
+    }
+
+    // delete to do
+    async function deleteTodo(id) {
+      const adminStartPageStore = useAdminStartPageStore()
+      await adminStartPageStore.deleteTodo(id)
+      this.$emit('refresh');
     }
 
     return {
-      unlock
+      unlock,
+      deleteTodo,
+      todoList
     }
   },
+
 
   methods: {
 
@@ -140,9 +155,11 @@ export default {
           case "accept":
             console.log("accept clicked")
             this.unlock(this.getUsernameFromTodoId(this.todos, param))
+            this.deleteTodo(param)
             break
           case "reject":
-            // todo
+            console.log("reject clicked")
+              this.deleteTodo(param)
             break
           case "info":
             // todo
@@ -150,7 +167,8 @@ export default {
             return
         }
       }
-    }
+    },
+
   }
 }
 

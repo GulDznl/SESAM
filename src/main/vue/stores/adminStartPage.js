@@ -11,11 +11,12 @@ export const useAdminStartPageStore = defineStore('adminStartPage', () => {
     let showTodos = ref(false)
 
     function addTodo(todo) {
-        const newId = todos.value.length + 1
         todos.value.push(
             todo
         )
     }
+
+
 
     function requestTodos() {
         return new Promise((resolve, reject) => {
@@ -53,6 +54,20 @@ export const useAdminStartPageStore = defineStore('adminStartPage', () => {
         // TODO sort for time/date
 
     }
+
+    // deletes to do from database
+    function deleteTodo(id) {
+        return new Promise((resolve, reject) => {
+            api.todo.delete(id).then(res => {
+
+                resolve()
+            }).catch(() => {
+                reject()
+            })
+        })
+    }
+
+
 
     function processTodos() {
 
@@ -152,6 +167,7 @@ export const useAdminStartPageStore = defineStore('adminStartPage', () => {
         processTodos,
         showTodoList,
         closeTodoList,
+        deleteTodo,
         todoListActive,
         getTodoById,
         todoClickedHandler,

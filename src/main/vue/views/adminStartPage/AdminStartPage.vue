@@ -30,7 +30,7 @@
         </q-card>
 
         <q-card style="width: 97vw;" v-else>
-            <AdminTodoList :todos="adminStartPageStore.todos" :on-close="adminStartPageStore.closeTodoList"/>
+            <AdminTodoList :todos="adminStartPageStore.todos" :on-close="adminStartPageStore.closeTodoList" @refresh="this.refreshTodoList"/>
         </q-card>
 
       </div>
@@ -56,6 +56,13 @@ export default {
     adminStartPageStore.requestTodos()
     return {adminStartPageStore}
   },
+
+  methods: {
+    refreshTodoList() {
+      this.adminStartPageStore.requestTodos()
+
+    }
+  }
 
 }
 </script>

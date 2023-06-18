@@ -38,6 +38,7 @@ public class TodoItemsController {
 
     @DeleteMapping("/todos/delete/{id:\\d+}")
     public void deleleTodo(@PathVariable("id") final Long id) {
+        System.out.println("Deleting todo "+id);
         if (service.getTodoById(id).isPresent()) {
             service.deleteTodo(id);
         } else {

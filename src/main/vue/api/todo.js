@@ -6,8 +6,8 @@ export default {
     },
     get(id) {
         return axios.get('/api/todos/' + id);
-    }
+    },
     delete(id) {
-        return axios.get('/api/todos/delete/' + id);
+        return axios.delete('/api/todos/delete/' + id);
     }
 }
