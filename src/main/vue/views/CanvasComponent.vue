@@ -2,6 +2,7 @@
   <div>
     <canvas ref="canvasElement"></canvas>
     <button @click="addRoom">Raum hinzufügen</button>
+    <button @click="addOpenRoom">Öffentlichen Raum hinzufügen</button>
   </div>
 </template>
 
@@ -49,6 +50,24 @@ export default {
     this.canvas.dispose();
   },
   methods: {
+    // this method adds an open Room to the canvas
+    addOpenRoom() {
+      const rect = new fabric.Rect({
+        left: 50,
+        top: 50,
+        fill: 'lightgrey', // Light grey fill
+        stroke: 'black', // Black border
+        strokeWidth: 1, // Border width
+        width: 60,
+        height: 70,
+        selectable: true,
+        hasBorders: true,
+        hasControls: true,
+        lockUniScaling: false,
+      });
+
+      this.canvas.add(rect);
+    },
     // this method adds a Room to the canvas
     addRoom() {
       const rect = new fabric.Rect({
