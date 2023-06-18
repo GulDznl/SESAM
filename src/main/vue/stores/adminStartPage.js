@@ -60,14 +60,18 @@ export const useAdminStartPageStore = defineStore('adminStartPage', () => {
         return new Promise((resolve, reject) => {
             api.todo.delete(id).then(res => {
 
+
                 resolve()
             }).catch(() => {
                 reject()
             })
         })
+
     }
 
-
+    function getNumberOfTodos() {
+        return todos.value.length
+    }
 
     function processTodos() {
 
@@ -169,6 +173,7 @@ export const useAdminStartPageStore = defineStore('adminStartPage', () => {
         closeTodoList,
         deleteTodo,
         todoListActive,
+        getNumberOfTodos,
         getTodoById,
         todoClickedHandler,
         sortTodos,

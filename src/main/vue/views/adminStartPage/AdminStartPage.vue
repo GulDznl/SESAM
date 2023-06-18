@@ -11,7 +11,7 @@
             v-if="! adminStartPageStore.todoListActive()">
           <q-card-section
               style="text-align: left"
-              v-if="adminStartPageStore.todos.length > 0">
+              v-if="adminStartPageStore.getNumberOfTodos() > 0">
             <q-icon name="notification_important" size="25px"/>
             {{ "Sie haben "+adminStartPageStore.todos.length + " ToDos"}}
             <q-card-actions>
@@ -58,8 +58,13 @@ export default {
   },
 
   methods: {
-    refreshTodoList() {
-      this.adminStartPageStore.requestTodos()
+    async refreshTodoList() {
+      await this.adminStartPageStore.requestTodos()
+      // close list if empty
+      console.log(this.adminStartPageStore.getNumberOfTodos())
+      if (this.adminStartPageStore.getNumberOfTodos() == 0) {
+        this.adminStartPageStore.closeTodoList()
+      }
 
     }
   }
