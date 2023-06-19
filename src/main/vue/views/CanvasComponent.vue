@@ -59,6 +59,31 @@ export default {
       canvasObject: null,
     };
   },
+  watch: {
+    // If a new building is selected, the list of floors has to be updated and
+    // a selected floor deselected. Also the canvas has to be cleared.
+    selectedBuilding: {
+      handler(newValue, oldValue) {
+        // When a new building is selected, clear the selected floor
+        this.selectedFloor = null;
+
+        if (newValue) {
+          this.floors = newValue.floorList;
+        } else {
+          this.floors = [];
+        }
+        this.canvas.clear();
+      },
+      immediate: true, // This ensures the handler is also run on initialization, not only on update
+    },
+    // If a new floor is selected the canvas has to be cleared.
+    selectedFloor: {
+      handler(newValue, oldValue) {
+        this.canvas.clear();
+      },
+      immediate: true, // This ensures the handler is also run on initialization, not only on update
+    }
+  },
   mounted() {
 
     // Fetch buildings when the component is created
