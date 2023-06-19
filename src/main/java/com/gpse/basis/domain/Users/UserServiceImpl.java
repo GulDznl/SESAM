@@ -11,6 +11,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Implementiert die Methoden von UsersService.
+ */
 @Service
 public class UserServiceImpl implements UsersService {
 
@@ -59,9 +62,11 @@ public class UserServiceImpl implements UsersService {
                             final String password, final String email,
                             final Long phoneNumber, final boolean isAdmin,
                             final boolean isIssuer, final boolean isEditor,
-                            final String issuerBuilding, final String issuerFloor, final String issuerRoomNumber, String... roles) {
+                            final String issuerBuilding, final String issuerFloor,
+                                        final String issuerRoomNumber, String... roles) {
         final Users user = new Users(username, firstname, lastname, birthday,
-                password, email, phoneNumber, isAdmin, isIssuer, isEditor, issuerBuilding, issuerFloor, issuerRoomNumber);
+                password, email, phoneNumber, isAdmin, isIssuer, isEditor,
+                issuerBuilding, issuerFloor, issuerRoomNumber);
         return getUsers(user, roles);
 
     }
@@ -124,21 +129,21 @@ public class UserServiceImpl implements UsersService {
     }
 
     @Override
-    public Users addCredential(final Users user, final Credential credential){
+    public Users addCredential(final Users user, final Credential credential) {
         user.addCredential(credential);
         return usersRepository.save(user);
     }
 
     @Override
-    public Users addCredentialList(final Users user, final List<Credential> credentials){
-        for(Credential credential: credentials){
+    public Users addCredentialList(final Users user, final List<Credential> credentials) {
+        for (Credential credential: credentials) {
             user.addCredential(credential);
         }
         return usersRepository.save(user);
     }
 
     @Override
-    public Users removeCredential (final Users user, final Credential credential){
+    public Users removeCredential(final Users user, final Credential credential) {
         user.removeCredential(credential);
         return usersRepository.save(user);
     }

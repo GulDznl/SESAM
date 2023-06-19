@@ -10,7 +10,7 @@
 
         <option value="">Wähle eine Credential Definition ID</option>
 
-        <option v-for="credential in credentialStore.credentials" :value="credential">{{credential.name}}</option>
+        <option v-for="credential in credentialStore.issuableCredentials" :value="credential">{{credential.name}}</option>
 
       </select>
 
@@ -100,7 +100,6 @@ export default {
   },
 
   mounted() {
-
     this.credentialStore.requestCredentials().then(
 
         () => {this.selectedCredential = ref(
@@ -188,7 +187,9 @@ export default {
 
     const credentialStore = useCredentialStore();
 
-    credentialStore.requestCredentials();
+    credentialStore.requestCredentials()
+    credentialStore.setIssuableCreds()
+
 
     return { credentialStore, userStore};
 

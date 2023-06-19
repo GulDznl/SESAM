@@ -22,12 +22,12 @@ public class ForgotPasswordController {
     private UsersService service;
 
     @Autowired
+    private EmailSenderService senderService;
+
+    @Autowired
     public ForgotPasswordController(UsersService service) {
         this.service = service;
     }
-
-    @Autowired
-    private EmailSenderService senderService;
 
     @GetMapping("/forgot_password")
     public String showForgotPasswordForm() {

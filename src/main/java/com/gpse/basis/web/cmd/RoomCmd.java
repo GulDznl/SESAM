@@ -4,6 +4,9 @@ import com.gpse.basis.domain.Door.Door;
 
 import java.util.List;
 
+/**
+ * Klasse zum erstellen und editieren von Räumen. {@link com.gpse.basis.domain.Room.Room}
+ */
 public class RoomCmd {
     private String roomName;
 

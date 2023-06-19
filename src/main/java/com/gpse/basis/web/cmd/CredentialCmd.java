@@ -1,10 +1,10 @@
 package com.gpse.basis.web.cmd;
 
-import com.gpse.basis.domain.CredentialScheme.CredentialSchemeAttribute;
-import com.gpse.basis.domain.Credentials.CredentialAttribute;
-
 import java.util.ArrayList;
 
+/**
+ * Klasse zum erstellen und editieren von Credentials. {@link com.gpse.basis.domain.Credentials.Credential}
+ */
 public class CredentialCmd {
 
     private ArrayList<CredentialAttributeCmd> attributes;
@@ -28,3 +28,4 @@ public class CredentialCmd {
     }
 
 }
+

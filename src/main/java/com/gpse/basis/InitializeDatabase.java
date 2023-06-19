@@ -1,10 +1,7 @@
 package com.gpse.basis;
 
-import com.gpse.basis.*;
-import com.gpse.basis.domain.Building.Building;
 import com.gpse.basis.domain.Building.BuildingNameNotFoundException;
 import com.gpse.basis.domain.Building.BuildingService;
-import com.gpse.basis.domain.Building.Floor.Floor;
 import com.gpse.basis.domain.Building.Floor.FloorService;
 import com.gpse.basis.domain.CredentialMapping.CredentialMappingNotFoundException;
 import com.gpse.basis.domain.CredentialMapping.CredentialMappingService;
@@ -31,9 +28,11 @@ import javax.security.auth.login.CredentialNotFoundException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.List;
 
+/**
+ * Initialisiert die Datenbank mit Standardwerten.
+ */
 @Service
 public class InitializeDatabase implements InitializingBean {
 
@@ -59,10 +58,17 @@ public class InitializeDatabase implements InitializingBean {
 
 
     @Autowired
-    public InitializeDatabase(final CredentialService credentialService,final CredentialSchemeService credentialSchemeService,
-                              final CredentialSchemeAttributeService credentialSchemeAttributeService, final CredentialMappingService credentialMappingService,
-                              final UsersService usersService, final CredentialAttributeService credentialAttributeService, final RoomService roomService,
-                              final BuildingService buildingService, final FloorService floorService, final DoorService doorService,final TodoItemService todoService) {
+    public InitializeDatabase(final CredentialService credentialService,
+                              final CredentialSchemeService credentialSchemeService,
+                              final CredentialSchemeAttributeService credentialSchemeAttributeService,
+                              final CredentialMappingService credentialMappingService,
+                              final UsersService usersService,
+                              final CredentialAttributeService credentialAttributeService,
+                              final RoomService roomService,
+                              final BuildingService buildingService,
+                              final FloorService floorService,
+                              final DoorService doorService,
+                              final TodoItemService todoService) {
 
         this.credentialService = credentialService;
         this.roomService = roomService;
@@ -84,7 +90,8 @@ public class InitializeDatabase implements InitializingBean {
     }
 
     @Override
-    public void afterPropertiesSet() throws RoomExistException, BuildingNameNotFoundException, CredentialNotFoundException {
+    public void afterPropertiesSet() throws RoomExistException, BuildingNameNotFoundException,
+            CredentialNotFoundException {
         List<CredentialSchemeAttribute> credentialSchemeAttributes = new ArrayList<>();
 
         credentialSchemeAttributes.add(credentialSchemeAttributeService.create("id", "String", "ID"));
@@ -126,7 +133,7 @@ public class InitializeDatabase implements InitializingBean {
             if (Objects.equals(att.getName(), "type_of_training")) {
                 credentialAttributes3.add(this.credentialAttributeService.create(att.getName(), "Erste Hilfe", att.getDataType(), att.getClientRepresentation()));
 
-            } else{
+            } else {
                 credentialAttributes3.add(this.credentialAttributeService.create(att.getName(), null, att.getDataType(), att.getClientRepresentation()));
         }
     }

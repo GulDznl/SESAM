@@ -79,9 +79,17 @@ export const useUserStore = defineStore('users', () => {
     function loadUserRoles(username) {
         const $q = useQuasar()
         axios.get('api/users/' + username).then(res => {
-            admin.value = res.data.admin;
-            issuer.value = res.data.issuer;
-            editor.value = res.data.editor;
+            for(let i = 0; i < res.data.authorities.length; i++){
+                if(res.data.authorities[i].authority === "ADMIN"){
+                    admin.value = true;
+                }
+                if(res.data.authorities[i].authority === "ISSUER"){
+                    issuer.value = true;
+                }
+                if(res.data.authorities[i].authority === "EDITOR"){
+                    editor.value = true;
+                }
+            }
         }).catch(() => {
             $q.notify({
                 type: 'negative',

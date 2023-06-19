@@ -2,7 +2,6 @@ package com.gpse.basis.web;
 
 import com.gpse.basis.domain.Credentials.Credential;
 import com.gpse.basis.domain.Credentials.CredentialService;
-import com.gpse.basis.domain.Door.Door;
 import com.gpse.basis.domain.Users.UserAlreadyExistsException;
 import com.gpse.basis.domain.Users.Users;
 import com.gpse.basis.domain.Users.UsersNotFoundException;
@@ -12,7 +11,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.*;
@@ -25,6 +23,9 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+/**
+ * Controller für die User Klasse.
+ */
 @RestController
 @CrossOrigin
 @RequestMapping("/api")
@@ -42,6 +43,11 @@ public class UsersController {
     }
 
 
+    /**
+     * Erstellt einen neuen User.
+     * @param usersCmd
+     * @return ResponseEntity mit dem erstellten Nutzer
+     */
     @PostMapping("/users")
     public ResponseEntity<Users> createUser(@RequestBody final UsersCmd usersCmd) {
         final String mail = usersCmd.getEmail();
@@ -70,17 +76,17 @@ public class UsersController {
                 isIssuer,
                 isEditor);
 
-        if(isAdmin){
+        if (isAdmin) {
             user.addRole("ADMIN");
         }
-        if(isIssuer){
+        if (isIssuer) {
             user.addRole("ISSUER");
         }
-        if(isEditor){
+        if (isEditor) {
             user.addRole("EDITOR");
         }
 
-        if(usersService.isDuplicate(mail)){
+        if (usersService.isDuplicate(mail)) {
             throw new UserAlreadyExistsException(mail);
         } else {
 
@@ -94,11 +100,22 @@ public class UsersController {
         }
     }
 
+    /**
+     * Gibt den Usernamen des eingeloggten Users zurück
+     * @param principal
+     * @return Username
+     */
     @GetMapping("/getUsername")
     public String getUsername(Principal principal) {
         Users user = (Users) ((UsernamePasswordAuthenticationToken) principal).getPrincipal();
         return user.getUsername();
     }
+
+    /**
+     * Gibt den User mit dem angegebenen Usernamen zurück.
+     * @param username
+     * @return ResponseEntity mit dem gesuchten User
+     */
     @GetMapping("/users/{username}")
     public ResponseEntity<Users> showUser(@PathVariable("username") final String username) {
         return ResponseEntity.ok((Users) usersService.loadUserByUsername(username));
@@ -118,6 +135,10 @@ public class UsersController {
 
     }
 
+    /**
+     * Gibt eine Liste aller User in der Datenbank zurück.
+     * @return Liste aller User
+     */
     @GetMapping("/userList")
     public List<Users> getUserList() {
         List<Users> users = usersService.getUserList();
@@ -143,22 +164,32 @@ public class UsersController {
 
 
     /**
-     *
-     * @param principal to get the currently logged-in User
-     * @return a List of Credential IDs that the User is allowed to issue
+     * Eine Liste aller Credential Ids, die der eingeloggte User(Issuer) ausstellen darf.
+     * @param principal
+     * @return Liste von Credential Ids
      */
-    @GetMapping("/users/getCredentials")
+    @GetMapping("/users/getCredentialIds")
     @Secured("ISSUER")
-    public List<Long> getCredentialIds(Principal principal){
+    public List<Long> getCredentialIds(Principal principal) {
         Users user = (Users) ((UsernamePasswordAuthenticationToken) principal).getPrincipal();
         List<Long> credentialIds = new ArrayList<>();
-        if(user.isIssuer()) {
-            for(Credential credential: user.getIssuerCredentials()){
-                if(!credentialIds.contains(credential.getId())) {
-                    credentialIds.add(credential.getId());
-                }
+        for (Credential credential : user.getIssuerCredentials()) {
+            if (!credentialIds.contains(credential.getId())) {
+                credentialIds.add(credential.getId());
             }
         }
         return credentialIds;
+    }
+
+    /**
+     * Eine Liste aller Credential, die der eingeloggte User(Issuer) ausstellen darf.
+     * @param principal
+     * @return Liste von Credentials
+     */
+    @GetMapping("/users/getCredentials")
+    @Secured("ISSUER")
+    public List<Credential> getCredentials(Principal principal) {
+        Users user = (Users) ((UsernamePasswordAuthenticationToken) principal).getPrincipal();
+        return new ArrayList<>(user.getIssuerCredentials());
     }
 }

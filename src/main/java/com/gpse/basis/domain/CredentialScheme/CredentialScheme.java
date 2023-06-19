@@ -6,35 +6,58 @@ import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * CredentialScheme Klasse repräsentiert ein Credential Schema in der Anwendung.
+ */
 @Entity
 public class CredentialScheme {
     @Id
     @Column
     private int id;
 
+    /**
+     * Die Credentials, die dem Schema angehören.
+     */
     @OneToMany
     List<Credential> credentials = new ArrayList<>();
 
     @ElementCollection
-    private List<String> attributes= new ArrayList<>();
+    private List<String> attributes = new ArrayList<>();
 
     @Column
     private String name;
 
+    /**
+     * Liste der Attribute des Credential Schemas.
+     */
     @OneToMany
     List<CredentialSchemeAttribute> credentialSchemeAttributes = new ArrayList<>();
 
-    protected CredentialScheme(){
+    protected CredentialScheme() {
 
     }
-    public CredentialScheme(int id,String name, List<String> attributes){
+
+    /**
+     * Konstrukter, wenn ein neues CredentialScheme erstellt wird.
+     * @param id
+     * @param name
+     * @param attributes
+     */
+    public CredentialScheme(int id, String name, List<String> attributes) {
         this.id = id;
         this.name = name;
         this.attributes = attributes;
     }
 
-    public CredentialScheme(int id,String name, List<String> attributes,
-                            List<CredentialSchemeAttribute> credentialSchemeAttributes){
+    /**
+     * Konstrukter, wenn ein neues CredentialScheme erstellt wird.
+     * @param id
+     * @param name
+     * @param attributes
+     * @param credentialSchemeAttributes
+     */
+    public CredentialScheme(int id, String name, List<String> attributes,
+                            List<CredentialSchemeAttribute> credentialSchemeAttributes) {
         this.id = id;
         this.name = name;
         this.attributes = attributes;

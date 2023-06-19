@@ -4,6 +4,9 @@ import com.gpse.basis.domain.Credentials.Credential;
 
 import java.util.List;
 
+/**
+ * Klasse zum erstellen und editieren von Türen. {@link com.gpse.basis.domain.Door.Door}
+ */
 public class DoorCmd {
     private String doorName;
     private String config;
