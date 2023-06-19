@@ -4,6 +4,7 @@ package com.gpse.basis.web;
 import com.gpse.basis.domain.TodoItem.TodoItem;
 import com.gpse.basis.domain.TodoItem.TodoItemService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -22,12 +23,14 @@ public class TodoItemsController {
     }
 
     @GetMapping("/todos")
+    @Secured("ADMIN")
     public List<TodoItem> showTodoItemList() {
         List<TodoItem> todoItems = service.getTodoList();
         return todoItems;
     }
 
     @GetMapping("/todos/{id:\\d+}")
+    @Secured("ADMIN")
     public TodoItem showTodo(@PathVariable("id") final Long id) {
         if (service.getTodoById(id).isPresent()) {
             return service.getTodoById(id).get();
@@ -37,6 +40,7 @@ public class TodoItemsController {
     }
 
     @DeleteMapping("/todos/delete/{id:\\d+}")
+    @Secured("ADMIN")
     public void deleleTodo(@PathVariable("id") final Long id) {
         System.out.println("Deleting todo "+id);
         if (service.getTodoById(id).isPresent()) {

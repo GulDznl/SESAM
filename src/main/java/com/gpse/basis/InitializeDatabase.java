@@ -172,7 +172,7 @@ public class InitializeDatabase implements InitializingBean {
 
                 false,
 
-                "Admin"
+                "ADMIN"
 
         );
 
@@ -196,7 +196,7 @@ public class InitializeDatabase implements InitializingBean {
 
                 true,
 
-                "Admin"
+                "ADMIN"
 
         );
 

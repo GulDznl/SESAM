@@ -105,6 +105,7 @@ public class UsersController {
     }
 
     @PutMapping("/users/unlock/{username}")
+    @Secured("ADMIN")
     public ResponseEntity<String> unlockAccount(@PathVariable ("username") final String username) {
         try {
             usersService.loadUserByUsername(username);
