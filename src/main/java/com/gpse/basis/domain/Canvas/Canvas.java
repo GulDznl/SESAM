@@ -18,18 +18,26 @@ public class Canvas {
     @Lob // Lob annotation is used for handling large data types
     private String jsonState;
 
-    @OneToOne(fetch=FetchType.LAZY,cascade = CascadeType.REMOVE)
+    @OneToOne(cascade = CascadeType.REMOVE)
     private Floor floor;
 
     public Canvas(java.lang.String jsonState, Floor floor) {
+
         this.jsonState = jsonState;
+        this.floor=floor;
     }
 
-    public Canvas() {
+    protected Canvas () {
 
     }
 
+    public Floor getFloor() {
+        return floor;
+    }
 
+    public void setFloor(Floor floor) {
+        this.floor = floor;
+    }
 
     public java.lang.Long getId() {
         return this.id;

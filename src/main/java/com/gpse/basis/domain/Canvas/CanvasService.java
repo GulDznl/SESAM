@@ -5,5 +5,7 @@ import com.gpse.basis.domain.Building.Floor.Floor;
 
 public interface CanvasService {
 
-    public Canvas createCanvas(String jsonState, Floor floor);
+    public Canvas createCanvas(Canvas canvas);
+
+    Canvas getCanvasByFloorId(Long floorId);
 }

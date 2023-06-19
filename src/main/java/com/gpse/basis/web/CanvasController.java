@@ -33,13 +33,33 @@ public class CanvasController {
     public Canvas createCanvas(@RequestBody CanvasRequest canvasRequest) {
 
         // Save the received canvas to the database
-        Canvas canvas = this.canvasService.createCanvas(canvasRequest.getCanvas(), canvasRequest.getFloor());
+        Canvas canvas = this.canvasService.createCanvas(canvasRequest.getCanvas());
 
         return canvas;
     }
 
+    /**
+     * This method returns all existing buildings.
+     * @return all existing buildings.
+     */
     @GetMapping("/buildings")
     public List<Building> getAllBuildings() {
         return buildingService.getBuildingList();
     }
+
+
+    /**
+     * This method return the floorplan of a given floor.
+     * @param floorId The ID of the floor to fetch the floorplan for.
+     * @return The floorplan of the floor.
+     */
+    @GetMapping("/state/{id:\\d+}")
+    public Canvas getCanvasState(@PathVariable("id") final Long floorId) {
+
+        // Fetch the saved canvas state from the database
+        Canvas canvas = this.canvasService.getCanvasByFloorId(floorId);
+
+        return canvas;
+    }
+
 }

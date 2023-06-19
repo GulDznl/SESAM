@@ -24,18 +24,19 @@
             style="width: 250px;"
         />
       </div>
+      <q-btn label="Laden" @click="fetchCanvasState" color="primary" :disabled="!selectedFloor"/>
+      </div>
     </div>
 
     <canvas ref="canvasElement"></canvas>
 
     <div class="q-pa-md row justify-center q-gutter-md">
       <div class="flex">
-        <q-btn label="Raum hinzufügen" @click="addRoom" color="primary" :disabled="!selectedBuilding || !selectedFloor"/>
-        <q-btn label="Öffentlichen Raum hinzufügen" @click="addOpenRoom" color="primary" :disabled="!selectedBuilding || !selectedFloor"/>
-        <q-btn label="Speichern" @click="saveCanvasState" color="primary" :disabled="!selectedBuilding || !selectedFloor"/>
+        <q-btn label="Raum hinzufügen" @click="addRoom" color="primary" :disabled="!this.canvasObject"/>
+        <q-btn label="Öffentlichen Raum hinzufügen" @click="addOpenRoom" color="primary" :disabled="!this.canvasObject"/>
+        <q-btn label="Speichern" @click="saveCanvasState" color="primary" :disabled="!this.canvasObject"/>
       </div>
     </div>
-  </div>
 </template>
 
 
@@ -55,6 +56,7 @@ export default {
       floors: [],
       selectedFloor: null,
       canvas: null,
+      canvasObject: null,
     };
   },
   mounted() {
@@ -107,13 +109,7 @@ export default {
     },
     fetchFloors() {
       if (this.selectedBuilding) {
-        axios.get('/api/buildings/' + this.selectedBuilding.id + '/floors')
-            .then(response => {
-              this.floors = response.data;
-            })
-            .catch(error => {
-              console.error('Could not fetch floors: ', error);
-            });
+        this.floors = this.selectedBuilding.floorList
       } else {
         this.floors = [];
       }
@@ -154,16 +150,46 @@ export default {
 
       this.canvas.add(rect);
     },
+    async fetchCanvasState() {
+      const response = await fetch('/api/canvas/state/' + this.selectedFloor.id, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+
+        this.canvasObject = data;
+
+        // Clear current canvas
+        this.canvas.clear();
+
+        if(this.canvasObject.jsonState != null) {
+          // Load the saved canvas state
+          this.canvas.loadFromJSON(this.canvasObject.jsonState, this.canvas.renderAll.bind(this.canvas));
+        } else {
+
+          alert('Es existiert kein Raumplan für diese Etage. Bitte erstellen Sie einen.');
+        }
+      } else {
+        alert('Loading the floor plan failed!');
+      }
+    },
+
     // Save canvas state to database
     async saveCanvasState() {
+
+      //const jsonString = this.canvas.toString()
+      const jsonString = JSON.stringify(this.canvas);;
+
+      this.canvasObject.jsonState = jsonString;
 
 
       const canvasRequest = {
 
-        canvas: this.canvas.toJSON().toString(),
-
-        floor: this.selectedFloor
-
+        canvas: this.canvasObject
       };
 
       const response = await fetch('/api/canvas/state', {
@@ -181,6 +207,9 @@ export default {
       });
 
       if (response.ok) {
+
+        // Clear current canvas
+        this.canvas.clear();
 
         alert('Der Raumplan wurde erfolgreich gespeichert.');
 
