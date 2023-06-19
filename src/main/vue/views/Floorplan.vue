@@ -299,6 +299,36 @@
                 </q-card-section>
               </q-card>
             </q-item>
+
+            <q-item v-for="mapping in credentialMappingStore.credentialMappings">
+              <q-card style="width: 32vw">
+                <q-card-section>
+                  <div style="display: flex; justify-content: space-between;">
+                    <div style="display: flex; align-items: center;">
+
+                      {{ mapping.name }}
+                      {{ mapping.id }}
+
+
+                    </div>
+                    <div style="text-align: right; display: flex">
+
+                      <q-btn
+                          @click="addMapping(mapping)"
+                          :disabled="credentialLast"
+                          round color="primary"
+                          style="margin-left: 5px"
+                          icon="add_circle">
+                        <q-tooltip>
+                          Der Tür dieses Credential-Mapping hinzufügen
+                        </q-tooltip>
+                      </q-btn>
+
+                    </div>
+                  </div>
+                </q-card-section>
+              </q-card>
+            </q-item>
           </q-list>
         </q-scroll-area>
         <label>Durch ODER wird das Credential der aktuellen Klammer hinzugefügt, durch UND wird eine neue Klammer geöffnet</label>
@@ -489,6 +519,7 @@
 
 <script>
 import {useCredentialStore} from "../stores/credentials";
+import {useCredentialMappingStore} from "../stores/credentialMappings";
 import { useQuasar } from 'quasar'
 import api from "@/main/vue/api";
 import {ref} from "vue";
@@ -532,9 +563,12 @@ export default {
     const credentialStore = useCredentialStore()
     credentialStore.requestCredentials()
 
+    const credentialMappingStore = useCredentialMappingStore()
+    credentialMappingStore.requestCredentialMappings()
+
     const userStore = useUserStore()
 
-    return {credentialStore,
+    return {credentialStore, credentialMappingStore,
       userStore}
   },
   data () {
@@ -550,6 +584,7 @@ export default {
       selectedDeleteDoors: [],
       selectedCredential: "",
       selectedCredentialAttribute: "",
+      selectedMapping: "",
       selectedPredicate: ">=",
       inputData: [],
       dateType: "Aktueller_Tag",
@@ -617,7 +652,7 @@ export default {
       }
       this.configInputIndex = -1;
       return false;
-    }
+    },
   },
   methods: {
     enableStandardView() {
@@ -657,6 +692,15 @@ export default {
       this.selectedCredential = cred;
       this.view = "doorCredential";
     },
+    addMapping(mapping) {
+      if (mapping.credentials.length > 0) {
+        this.selectedMapping = mapping;
+        this.selectedCredential = mapping.credentials[0];
+        this.view = "doorCredential";
+      } else {
+        alert("Das gewählte Mapping ist leer!");
+      }
+    },
     addCredentialAttribute() {
       if (this.emptyAttributes && !this.addPredicates) {
         this.configuration = " ( )";
@@ -682,21 +726,50 @@ export default {
       let hiddenAdded;
       let index = this.configInputIndex;
 
-      if (this.selectedCredential.credentialAttributes[index].dataType === 'LocalDate' && this.addPredicates) {
-        added = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].clientRepresentation + this.selectedPredicate + this.inputData[index];
-        hiddenAdded = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].name + this.selectedPredicate + this.inputData[index];
-      } else {
-        added = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].clientRepresentation + "=" + this.inputData[index];
-        hiddenAdded = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].name + "=" + this.inputData[index];
-      }
-      this.currentAttribute = this.selectedCredential.credentialAttributes[index].clientRepresentation;
-      this.currentValue = this.inputData[index];
-      this.configuration = this.configuration + ' ' + added + ' )';
-      this.hiddenConfiguration = this.hiddenConfiguration + ' ' + hiddenAdded + ' )';
-      if (!this.credentialList.some(c => c.name === this.selectedCredential.name)) {
+      if (this.selectedMapping === "") {
+        if (this.selectedCredential.credentialAttributes[index].dataType === 'LocalDate' && this.addPredicates) {
+          added = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].clientRepresentation + this.selectedPredicate + this.inputData[index];
+          hiddenAdded = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].name + this.selectedPredicate + this.inputData[index];
+        } else {
+          added = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].clientRepresentation + "=" + this.inputData[index];
+          hiddenAdded = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].name + "=" + this.inputData[index];
+        }
+        this.currentAttribute = this.selectedCredential.credentialAttributes[index].clientRepresentation;
+        this.currentValue = this.inputData[index];
+        this.configuration = this.configuration + ' ' + added + ' )';
+        this.hiddenConfiguration = this.hiddenConfiguration + ' ' + hiddenAdded + ' )';
+        if (!this.credentialList.some(c => c.name === this.selectedCredential.name)) {
           this.credentialList.push(this.selectedCredential)
+        }
+      } else {
+        for (let i = 0; i < this.selectedMapping.credentials.length; i++) {
+          const credential = this.selectedMapping.credentials[i];
+          if (this.selectedCredential.credentialAttributes[index].dataType === 'LocalDate' && this.addPredicates) {
+            hiddenAdded = credential.name + "." + credential.credentialAttributes[index].name + this.selectedPredicate + this.inputData[index];
+          } else {
+            hiddenAdded = credential.name + "." + credential.credentialAttributes[index].name + "=" + this.inputData[index];
+          }
+          if (i+1 === this.selectedMapping.credentials.length) {
+            this.hiddenConfiguration = this.hiddenConfiguration + ' ' + hiddenAdded + ' )';
+          } else {
+            this.hiddenConfiguration = this.hiddenConfiguration + ' ' + hiddenAdded + ' ODER';
+          }
+          if (!this.credentialList.some(c => c.name === credential.name)) {
+            this.credentialList.push(credential)
+          }
+        }
+        if (this.selectedCredential.credentialAttributes[index].dataType === 'LocalDate' && this.addPredicates) {
+          added = this.selectedMapping.name + "." + this.selectedCredential.credentialAttributes[index].clientRepresentation + this.selectedPredicate + this.inputData[index];
+        } else {
+          added = this.selectedMapping.name + "." + this.selectedCredential.credentialAttributes[index].clientRepresentation + "=" + this.inputData[index];
+        }
+        this.currentAttribute = this.selectedCredential.credentialAttributes[index].clientRepresentation;
+        this.currentValue = this.inputData[index];
+        this.configuration = this.configuration + ' ' + added + ' )';
       }
+
       this.selectedCredential = "";
+      this.selectedMapping = "";
       this.inputData = [];
       this.toggleLastStatus();
       this.view = "door";
