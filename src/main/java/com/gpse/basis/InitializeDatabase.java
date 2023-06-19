@@ -166,9 +166,9 @@ public class InitializeDatabase implements InitializingBean {
 
                 (long) 38991,
 
-                false,
-
                 true,
+
+                false,
 
                 false,
 

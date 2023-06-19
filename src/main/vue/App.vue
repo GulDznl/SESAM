@@ -26,7 +26,7 @@
       </q-toolbar>
 
       <q-tabs align="left">
-        <q-route-tab to="/" label="START"/>
+        <q-route-tab v-if="userAdmin" to="/" label="START"/>
         <q-route-tab to="/floorplan" label="RAUMPLAN"/>
         <q-route-tab to="/credentials" label="CREDENTIALS"/>
         <q-route-tab v-if="userStore.authenticated && userStore.admin" to="/credentialSchemes" label="SCHEMAS"/>

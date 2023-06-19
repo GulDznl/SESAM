@@ -31,7 +31,8 @@
 
 <!-- Admin to-do list -->
   <div v-if="userStore.authenticated">
-    <admin-start-page/>
+    <admin-start-page v-if="userAdmin"/>
+    <StartPage v-else/>
     </div>
 
 </template>
@@ -43,25 +44,57 @@ import {useUserStore} from "@/main/vue/stores/users";
 import {useRouter} from "vue-router";
 import router from "@/main/vue/router";
 import adminStartPage from "./adminStartPage/AdminStartPage.vue";
+
+import StartPage from "./StartPage.vue";
+import axios from "axios";
 export default {
   name: "Start",
   components: {
     adminStartPage,
+    StartPage,
+
   },
-  methods: {
-    router() {
-      return router
+
+    data() {
+      return {
+        fullName: this.loadUsername(),
+        userAdmin: false,
+        userIssuer: false,
+        userEditor: false,
+      }
     },
-
-
-  },
-
-  data() {
-    return {
-
-    }
-  },
-
+    methods: {
+      router() {
+        return router
+      },
+      loadUsername() {
+        const $q = useQuasar()
+        axios.get('/api/getUsername').then(res => {
+          this.loadUserAttributes(res.data);
+        }).catch(() => {
+          $q.notify({
+            type: 'negative',
+            message: 'Laden fehlgeschlagen',
+            caption: 'Benutzername konnten nicht geladen werden'
+          })
+        })
+      },
+      loadUserAttributes(username) {
+        const $q = useQuasar()
+        axios.get('api/users/' + username).then(res => {
+          this.fullName = res.data.firstname + " " + res.data.lastname;
+          this.userAdmin = res.data.admin;
+          this.userIssuer = res.data.issuer;
+          this.userEditor = res.data.editor;
+        }).catch(() => {
+          $q.notify({
+            type: 'negative',
+            message: 'Laden fehlgeschlagen',
+            caption: 'Attribute des Benutzers konnte nicht geladen werden'
+          })
+        })
+      }
+    },
 
   setup() {
     const $q = useQuasar()
