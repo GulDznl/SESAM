@@ -44,8 +44,8 @@
                         :rules="[ val => this.password === val || 'Die Passwörter sind nicht identisch']"
                     />
                     <div style="flex-direction: column; display:flex; align-items: center; height: 100%; width: 100%;">
-                        <q-btn class="fixed-bottom-right" style="margin-bottom: 20px; margin-right: 40px" label="Bestätigen" type="submit" color="primary"/>
-                        <q-btn class="fixed-bottom-left" style="margin-bottom: 20px; margin-left: 40px;" label="Zurück"  @click="$router.push('/')" color="primary"/>
+                        <q-btn class="fixed-bottom-right" style="margin-bottom: 20px; margin-right: 30px;"  label="Abbrechen" @click="$router.push('/')"  color="primary"/>
+                        <q-btn class="fixed-bottom-left" style="margin-bottom: 20px;margin-left: 30px" label="Bestätigen" type="submit"   color="primary"/>
                     </div>
                 </q-form>
             </div>
@@ -60,12 +60,7 @@
                 <q-btn  label="Zurück"  @click="$router.push('/')" color="primary"/>
             </div>
         </div>
-
-
-
-
     </div>
-
 </template>
 
 <script>
@@ -75,7 +70,7 @@ import {ref} from "vue";
 
 
 export default {
-    name: "Passwort_Zuruecksetzem",
+    name: "Passwort_Zuruecksetzen",
 
     setup () {
         const $q = useQuasar()

@@ -6,11 +6,10 @@ import Page4View from '../views/Imprint.vue'
 import Page5View from '../views/schemeAdministration/CredentialSchemes.vue'
 import Page6View from '../views/Publisher.vue'
 import Register from '../views/Register.vue'
-import Page7View from "../views/Forgot.vue"
-import Page8View from "../views/ResetPassword.vue"
+import Passwort_Vergessen from "../views/Forgot.vue"
+import Passwort_Zuruecksetzen from "../views/ResetPassword.vue"
 import NoAccess from "../views/NoAccess.vue"
-import Page9View from "../views/Profile.vue"
-
+import Profile from "../views/Profile.vue"
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -59,12 +58,12 @@ const router = createRouter({
     {
       path: '/forgot_password',
       name: 'Passwort_Vergessen',
-      component: Page7View
+      component: Passwort_Vergessen
     },
     {
       path: '/reset_password',
       name: 'Passwort_Zuruecksetzen',
-      component: Page8View
+      component: Passwort_Zuruecksetzen
     },
     {
       path: '/no_access',
@@ -72,9 +71,9 @@ const router = createRouter({
       component: NoAccess
     },
     {
-      path: '/profile',
-      name: 'Profil',
-      component: Page9View
+      path: '/Profile',
+      name: 'Profile',
+      component: Profile
     }
   ]
 })

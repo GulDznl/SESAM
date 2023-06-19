@@ -487,7 +487,7 @@ import {useUserStore} from "@/main/vue/stores/users";
 import credential from "@/main/vue/api/credential";
 import axios from "axios";
 
-async function syncBuildings() {
+export async function syncBuildings() {
     const buildings = []
     const buildingResponse = await api.floorplan.getBuildings()
     const buildingLength = await buildingResponse.data.length;
