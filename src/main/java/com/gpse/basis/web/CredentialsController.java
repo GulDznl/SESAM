@@ -107,4 +107,15 @@ public class CredentialsController {
 
         return service.createNewCredential(credentialCmd.getName(), "", attListNew);
     }
+
+    @GetMapping("/credentials/{id:\\d+}/requirements")
+    @Secured({"ISSUER", "ADMIN"})
+    public ResponseEntity<List<String>> getCredentialRequirements(@PathVariable("id") final Long id)
+            throws CredentialNotFoundException {
+        if (service.getCredentialById(id).isPresent()) {
+            return ResponseEntity.ok(service.getCredentialById(id).get().getRequirements());
+        } else {
+            throw new BadRequestException();
+        }
+    }
 }

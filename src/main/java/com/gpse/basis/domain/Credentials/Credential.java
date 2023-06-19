@@ -53,6 +53,9 @@ public class Credential {
     @OneToMany(fetch = FetchType.EAGER)
     List<CredentialAttribute> credentialAttributes = new ArrayList<>();
 
+    @ElementCollection(fetch = FetchType.EAGER)
+    List<String> requirements = new ArrayList<>();
+
     protected Credential() {
 
     }
@@ -140,4 +143,19 @@ public class Credential {
         this.credentialAttributes = credentialAttributes;
     }
 
+    public List<String> getRequirements() {
+        return requirements;
+    }
+
+    public void setRequirements(List<String> requirements) {
+        this.requirements = requirements;
+    }
+
+    public void addRequirement(String requirement) {
+        this.requirements.add(requirement);
+    }
+
+    public void removeRequirement(String requirement) {
+        this.requirements.remove(requirement);
+    }
 }
