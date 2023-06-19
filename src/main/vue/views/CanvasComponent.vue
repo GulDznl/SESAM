@@ -30,9 +30,9 @@
 
     <div class="q-pa-md row justify-center q-gutter-md">
       <div class="flex">
-        <q-btn label="Raum hinzufügen" @click="addRoom" color="primary"/>
-        <q-btn label="Öffentlichen Raum hinzufügen" @click="addOpenRoom" color="primary"/>
-        <q-btn label="Speichern" @click="saveCanvasState" color="primary"/>
+        <q-btn label="Raum hinzufügen" @click="addRoom" color="primary" :disabled="!selectedBuilding || !selectedFloor"/>
+        <q-btn label="Öffentlichen Raum hinzufügen" @click="addOpenRoom" color="primary" :disabled="!selectedBuilding || !selectedFloor"/>
+        <q-btn label="Speichern" @click="saveCanvasState" color="primary" :disabled="!selectedBuilding || !selectedFloor"/>
       </div>
     </div>
   </div>
