@@ -1,4 +1,24 @@
 <template>
+
+    <q-dialog persistent square v-model="roomDeletePopup" >
+        <q-card>
+            <q-toolbar class="bg-primary text-white">
+                <q-toolbar-title style="text-align: center; font-weight: bold; font-size: 33px">
+                    Raum löschen
+                </q-toolbar-title>
+                <q-btn flat round icon="close" v-close-popup @click="selectedDoors = null; newDoorFlag = true" ></q-btn>
+            </q-toolbar>
+            <q-card-section style="font-weight: bold; font-size: 22px">
+                Wollen Sie Raum: {{selectedRoom.name}} wirklich löschen?
+            </q-card-section>
+            <div style="margin-bottom:  20px; margin-left: 20px">
+                <q-btn label="Löschen" v-close-popup @click="deleteRoom(this.selectedRoom)" color="primary"/>
+                <q-btn style="margin-left: 10px" label="Abbrechen" v-close-popup @click="this.selectedRoom = ''"  color="primary"/>
+            </div>
+        </q-card>
+    </q-dialog>
+
+
   <!-- Ansicht zur Detailansicht eines Raumes -->
 
     <q-dialog persistent square v-model="detailPopup" >
@@ -18,7 +38,7 @@
                               <div>
                                   <q-select
                                           v-model="selectedDoors"
-                                          :options="doors"
+                                          :options="unusedDoors"
                                           option-label="doorName"
                                           map-options
                                           label="Tür"
@@ -70,7 +90,7 @@
                                                   @click="deleteDoorFromRoom(selectedRoom,door)"
                                                   round color="primary"
                                                   style="margin-left: 5px"
-                                                  icon="delete">
+                                                  icon="close">
                                               <q-tooltip>
                                                   Diese Tür entfernen
                                               </q-tooltip>
@@ -105,14 +125,14 @@
                                       style="width: 57vh;font-weight: bold; font-size: 22px"
                                       icon="key"
                                       :label="credential['name']"
-                                      :key="credential" @click="createIssuerList(credential['name'])" clickable
+                                      :key="credential" @click="" clickable
                               >
                                       <div class="q-pa-md" style="font-weight: normal; font-size: 18px">
                                           <q-item>{{credential["description"]}}</q-item>
                                           <q-table
                                                   :columns="columns"
-                                                  row-key="name"
-                                                  :rows="issuerList"
+                                                  row-key="username"
+                                                  :rows="issuerList.find(x => x.credentialName === credential['name']).issuer"
                                           />
                                       </div>
 
@@ -137,6 +157,8 @@
           <div> der</div>
           <div> Gebäudeplan</div>
         </div>
+
+        <!-- Raumliste -->
         <div class="col-9" v-else>
           <q-scroll-area style="height: 60vh; width: 50vw">
             <q-list v-if="selectedBuilding && selectedFloor">
@@ -152,12 +174,21 @@
                       </div>
                         <div style="text-align: right; display: flex" v-on:click.stop>
                             <q-btn
-                                    @click=""
+                                    @click="this.selectedRoom = room; enableChangeRoomView()"
                                     round color="primary"
                                     style="margin-left: 5px"
                                     icon="edit">
                                 <q-tooltip>
                                     Diesen Raum bearbeiten
+                                </q-tooltip>
+                            </q-btn>
+                            <q-btn
+                                    @click="this.selectedRoom = room; roomDeletePopup = true"
+                                    round color="primary"
+                                    style="margin-left: 5px"
+                                    icon="delete">
+                                <q-tooltip>
+                                    Diesen Raum löschen
                                 </q-tooltip>
                             </q-btn>
                         </div>
@@ -170,8 +201,8 @@
         </div>
         <div class="col-3">
           <div class="row-1">
-            <q-select v-model="selectedBuilding" :options=buildings @update:model-value="selectedFloor = ''"  @click="syncBuildings" label="Gebäude"  option-label="name" option-value="floorList"  style="width: 300px" map-options/>
-            <q-select v-model="selectedFloor" :options="selectedBuilding['floorList']" label="Etage"  option-label="number" style="width: 80px" map-options />
+            <q-select v-model="selectedBuilding" :options=buildings @update:model-value="selectedFloor = ''; syncBuildings" label="Gebäude"  option-label="name" option-value="floorList"  style="width: 300px" map-options/>
+            <q-select v-model="selectedFloor" :options="selectedBuilding['floorList']" label="Etage" @update:model-value="sortRoomList"  option-label="number" style="width: 80px" map-options />
           </div>
           <div class="row-1">
             <div class="row" v-if="roomview">
@@ -186,19 +217,42 @@
           </div>
           <div class="row-10"
             v-if="userStore.editor">
-            <q-btn
-                v-if="roomview"
-                label="Tür hinzufügen"
-                @click="enableDoorView"
-            />
-            <q-btn v-else label="Tür hinzufügen" />
-            <!-- TODO: Buttons nur für eingeloggte Bearbeiter sichtbar machen -->
-            <q-btn
-                v-if="roomview"
-                label="Raum hinzufügen"
-                @click="enableRoomView"
-            />
-            <q-btn v-else label="Raum hinzufügen" />
+
+            <div class="column">
+                <div class="col">
+                  <q-btn
+                      v-if="roomview"
+                      label="Tür hinzufügen"
+                      @click="enableDoorView"
+                  />
+                  <q-btn v-else label="Tür hinzufügen" />
+                  <!-- TODO: Buttons nur für eingeloggte Bearbeiter sichtbar machen -->
+                    <q-btn
+                            v-if="roomview"
+                            label="Raum hinzufügen"
+                            @click="enableRoomView"
+                    />
+                    <q-btn v-else label="Raum hinzufügen" />
+                </div>
+                <div class="col">
+                    <q-btn
+                            v-if="roomview"
+                            style="width: 155px;"
+                            label="Tür löschen"
+                            color="primary"
+                            @click="enableDeleteDoorView"
+                    />
+                    <q-btn
+                            style="width: 155px"
+                            v-else
+                            label="Tür löschen"
+                            color="primary"
+                            @click=""
+                    />
+
+                </div>
+
+            </div>
           </div>
         </div>
 
@@ -317,33 +371,109 @@
       </div>
 
       <!-- Ansicht zum hinzufügen eines neuen Raumes -->
-      <div class="col" v-else-if="view === 'room'">
-        Bitte Rauminformationen eingeben:
-        <q-form
-            @submit="onSubmitRoom"
-            class="q-gutter-md"
-        >
-          <q-input
-              filled
-              v-model="roomName"
-              label="Raumname"
-              lazy-rules
-              :rules="[ val => val && val.length > 0 || 'Der Raumname darf nicht leer sein']"
-          />
-          <q-select v-model="newRoomFloor"
-                    :options="selectedBuilding['floorList']"
-                    label="Etage"
-                    option-label="number"
-                    style="width: 80px"
-                    map-options
-                    :rules="[ val => val['number'] && val['number'] != null || 'Die Etage darf nicht leer sein']"
-          />
-          <div>
-            <q-btn label="Raum speichern" type="submit" color="primary"/>
-            <q-btn label="Raum verwerfen" @click="onDiscardRoom"/>
-          </div>
-        </q-form>
-      </div>
+        <div  class="fixed-center" v-else-if="view === 'room'" style="border-radius: 10px; width: 400px; height: 430px; background-color: #f0f0f0; padding: 10px;">
+            <div  style="height:40px; width: 280px; border-bottom-color: black;border-bottom-width: 1px; border-bottom-style: solid; padding: 1px">
+                <p class="text-weight-bold text-left" style="font-size: 18px">Raum hinzufügen</p>
+            </div>
+            <div  style="height:40px; width: 280px; padding: 1px">
+                <p  style="margin-top: 10px; margin-bottom: 30px; font-size: 13px">Bitte Rauminformationen eingeben:</p>
+                <q-form
+                        @submit="onSubmitRoom"
+                        class="q-gutter-md"
+                >
+                <q-input
+                        filled
+                        v-model="roomName"
+                        label="Raumname"
+                        lazy-rules
+                        :rules="[ val => val && val.length > 0 || 'Der Raumname darf nicht leer sein']"
+                />
+                    <q-select v-model="newRoomFloor"
+                              :options="selectedBuilding['floorList']"
+                              label="Etage"
+                              option-label="number"
+                              style="width: 80px"
+                              map-options
+                              :rules="[ val => val['number'] && val['number'] != null || 'Die Etage darf nicht leer sein']"
+                    />
+                    <div>
+                        <q-btn class="fixed-bottom-right" style="margin-bottom: 20px; margin-right: 40px;" label="Abbrechen" @click="onDiscardRoom"/>
+                        <q-btn class="fixed-bottom-left" style="margin-bottom: 20px; margin-left: 40px;" label="Raum speichern" type="submit" color="primary"/>
+                    </div>
+                </q-form>
+            </div>
+        </div>
+
+        <!-- Ansicht zum ändern eines bestehenden Raumes -->
+        <div  class="fixed-center" v-else-if="view === 'changeRoom'" style="border-radius: 10px; width: 400px; height: 430px; background-color: #f0f0f0; padding: 10px;">
+            <div  style="height:40px; width: 280px; border-bottom-color: black;border-bottom-width: 1px; border-bottom-style: solid; padding: 1px">
+                <p class="text-weight-bold text-left" style="font-size: 18px">Raum verändern</p>
+            </div>
+            <div  style="height:40px; width: 280px; padding: 1px">
+                <p  style="margin-top: 10px; margin-bottom: 30px; font-size: 13px">Bitte Rauminformationen ändern oder die alten beibehalten:</p>
+                <q-form
+                        @submit="onSubmitChangeRoom"
+                        class="q-gutter-md"
+                >
+                    <q-input
+                            filled
+                            v-model="roomName"
+                            label="Raumname"
+                            lazy-rules
+                            :rules="[ val => val && val.length > 0 || 'Der Raumname darf nicht leer sein']"
+                    />
+
+                    <q-select v-model="newRoomBuilding" :options=buildings @update:model-value="newRoomFloor = ''"  @click="syncBuildings" label="Gebäude"  option-label="name" option-value="floorList"  style="width: 300px" map-options/>
+
+                    <q-select v-model="newRoomFloor"
+                              :options="newRoomBuilding['floorList']"
+                              label="Etage"
+                              option-label="number"
+                              style="width: 80px"
+                              map-options
+                              :rules="[ val => val['number'] && val['number'] != null || 'Die Etage darf nicht leer sein']"
+                    />
+
+                    <div>
+                        <q-btn class="fixed-bottom-right" style="margin-bottom: 20px; margin-right: 40px;" label="Abbrechen" @click="cancelChangeRoom"/>
+                        <q-btn class="fixed-bottom-left" style="margin-bottom: 20px; margin-left: 40px;" label="Raum speichern" type="submit" color="primary"/>
+                    </div>
+                </q-form>
+            </div>
+        </div>
+
+        <!-- Ansicht zum Löschen einer Tür -->
+        <div  class="fixed-center" v-else-if="view === 'deleteDoor'" style="border-radius: 10px; width: 300px; height: 300px; background-color: #f0f0f0; padding: 10px;">
+            <div  style="height:40px; width: 280px; border-bottom-color: black;border-bottom-width: 1px; border-bottom-style: solid; padding: 1px">
+                <p class="text-weight-bold text-left" style="font-size: 18px">Türen Löschen</p>
+            </div>
+            <div  style="height:40px; width: 280px; padding: 1px">
+                <p  style="margin-top: 10px; margin-bottom: 30px; font-size: 13px">Bitte wählen Sie eine oder mehr Türen aus.</p>
+                <q-form
+                        @submit="onSubmitDeleteDoor(selectedDeleteDoors)"
+                        class="q-gutter-md"
+                        style="margin-left: -18px"
+
+                >
+                    <q-select
+                            v-model="selectedDeleteDoors"
+                            :options="doors"
+                            option-label="doorName"
+                            map-options
+                            label="Tür"
+                            style="width: 200px"
+                            use-chips
+                            multiple
+                            lazy-rules
+                    />
+                    <div>
+                        <q-btn class="fixed-bottom-right" style="margin-bottom: 20px; margin-right: 40px;" label="Abbrechen" @click="cancelDeleteDoor"  color="primary"/>
+                        <q-btn class="fixed-bottom-left" style="margin-bottom: 20px; margin-left: 40px;" label="Löschen" type="submit" color="primary"/>
+                    </div>
+                </q-form>
+            </div>
+
+        </div>
     </div>
   </div>
 </template>
@@ -366,7 +496,6 @@ async function syncBuildings() {
         buildings.push(buildingResponse.data[i])
     }
     this.buildings = buildings
-    console.log(this.buildings)
 }
 
 export default {
@@ -377,9 +506,17 @@ export default {
   async mounted() {
     //const response = await fetch('/api/doors');
     //this.doors = await response.json();
-      const response = await api.floorplan.getDoorList()
-      this.doors = response["data"].filter(x => x.used === false)
-
+      await this.syncDoors()
+      this.existingCredentials = (await api.credential.list()).data
+      const arrayLength = this.existingCredentials.length
+      // erstellt die issuerListen der credentials wenn die seite geöffnet wird
+      for (let i = 0; i < arrayLength; i++) {
+          const issuerElement = {
+              "credentialName": this.existingCredentials[i].name,
+              "issuer": await this.createIssuerList(this.existingCredentials[i].name)
+          }
+          this.issuerList.push(issuerElement)
+      }
   },
   setup() {
     const $q = useQuasar();
@@ -394,12 +531,14 @@ export default {
   data () {
     return {
       doors: [],
+      unusedDoors: [],
       rooms: [],
       buildings: [],
       selectedBuilding: [],
       selectedFloor: "",
       selectedRoom: "",
       selectedDoors: [],
+      selectedDeleteDoors: [],
       selectedCredential: "",
       selectedCredentialAttribute: "",
       selectedPredicate: ">=",
@@ -409,6 +548,7 @@ export default {
       predicates: ['>', '>=', '<', '<='],
       currentAttribute: '',
       newRoomFloor: "",
+      newRoomBuilding: "",
       roomview: false,
       view: 'standard',
       addPredicates: false,
@@ -426,6 +566,7 @@ export default {
       roomName: '',
       floorNumber: '',
       detailPopup: false,
+      roomDeletePopup: false,
       addDoorPopup: false,
       showDoorDetails: false,
       selectedDoor: "",
@@ -434,6 +575,7 @@ export default {
       newDoorFlag: true,
       issuerList: [],
       $q : useQuasar(),
+      existingCredentials: [],
       label: "change Me",
         columns: [ // array of Objects
                    // column Object definition
@@ -482,6 +624,15 @@ export default {
     },
     enableDoorView() {
       this.view = 'door';
+    },
+    enableDeleteDoorView() {
+        this.view = 'deleteDoor';
+    },
+    enableChangeRoomView() {
+          this.view = 'changeRoom';
+          this.roomName = this.selectedRoom.name;
+          this.newRoomFloor = this.selectedFloor;
+          this.newRoomBuilding = this.selectedBuilding;
     },
     enableRoomView() {
         if(this.selectedBuilding.length !== 0) {
@@ -666,7 +817,7 @@ export default {
                     "credentialList": this.credentialList,
                     "used": false
                 }
-                this.doors.push(newDoor)
+                this.unusedDoors.push(newDoor)
 
                 //WEnn eine tür bearbeitet wird !!!!!!!!!!!!
 
@@ -700,9 +851,8 @@ export default {
           const newDoor = {
               "doorName": this.doorIdentifier,
               "credentialList": this.credentialList,
-              "used": false
+              "used": true
           }
-          this.doors.push(newDoor)
           this.selectedDoor["credentialList"] = this.credentialList
         }
         this.resetAddDoor();
@@ -711,24 +861,20 @@ export default {
             this.goBackToDetails();
         }
         this.enableStandardView();
-        this.selectedDoor
         this.selectedDoor = ""
         this.credentialList = []
         await this.syncDoors()
     },
     async syncDoors() {
-      //const response = await fetch('/api/doors');
-      //this.doors = await response.json();
         const response = await api.floorplan.getDoorList()
+        this.unusedDoors = response["data"].filter(x => x.used === false)
         this.doors = response["data"]
-
     },
     syncBuildings,
     async onSubmitRoom() {
-      this.enableStandardView();
       const room = {
         "roomName": this.roomName,
-        "floor": this.newRoomFloor["number"],
+        "floor": this.newRoomFloor["id"],
         "doorList": []
       }
       try {
@@ -739,9 +885,15 @@ export default {
       delete room["roomName"]
       await this.syncBuildings();
       this.selectedFloor["roomList"].push(room);
-      alert("Raum gespeichert mit Raumnummer " + this.roomName + " und Etage " + this.newRoomFloor["number"]);
-      this.roomName = '';
-      this.floorNumber = '';
+      this.$q.notify({
+        position: "center",
+        color: 'green',
+        textColor: 'white',
+        icon: 'check',
+        message: "Raum gespeichert mit Raumnummer " + this.roomName + " und Etage " + this.newRoomFloor["number"]
+      })
+      this.sortRoomList();
+      this.enableStandardView();
       } catch {
           this.$q.notify({
               position: "center",
@@ -751,10 +903,18 @@ export default {
               message: "Raum " + this.roomName.toUpperCase() + " existiert bereits."
           })
       }
+      this.roomName = '';
+      this.floorNumber = '';
     },
     onDiscardRoom() {
       this.enableStandardView();
-      alert("Raum verworfen!");
+        this.$q.notify({
+            position: "center",
+            color: 'red',
+            textColor: 'white',
+            icon: '',
+            message: "Raum verworfen!"
+        })
       this.roomName = '';
       this.floorNumber = '';
     },
@@ -762,10 +922,10 @@ export default {
         this.newDoorFlag = false
         this.detailPopup = true
         this.selectedRoom = details
+        this.sortDoorList()
     },
     async addDoorToRoom(room, doors) {
         // Das Feld für die Raumnummer muss geändert werden damit Http request geht
-        console.log(this.selectedDoors)
         const arrayLength = doors.length;
         for (let i = 0; i < arrayLength; i++) {
             const door = {
@@ -779,9 +939,9 @@ export default {
             "roomName" : room["name"],
             "doorList" : room["doorList"]
         }
+        this.sortDoorList()
         await api.floorplan.addDoorToRoom(roomApi)
-        const response = await api.floorplan.getDoorList()
-        this.doors = response["data"].filter(x => x.used === false)
+        await this.syncDoors()
         this.selectedDoors = []
     },
     allAvailableDoors(building) {
@@ -802,24 +962,111 @@ export default {
 
           }
           await api.floorplan.deleteDoorFromRoom(roomApi)
-          const response = await api.floorplan.getDoorList()
-          this.doors = response["data"].filter(x => x.used === false)
+          await this.syncDoors()
       },
-      async createIssuerList(credentialName) {
-          // IssuerListe wird generiert
-          const issuerList = []
-          const response = await axios.get('/api/userList')
-          const userListLength = response.data.length
-          for (let i = 0; i < userListLength; i++) {
-              const credentialListLength = response.data[i].issuerCredentials.length
-              for (let j = 0; j < credentialListLength; j++) {
-                  if (response.data[i].issuerCredentials[j].name === credentialName) {
-                      response.data[i]["fullname"] = response.data[i].firstname + " " + response.data[i].lastname
-                      issuerList.push(response.data[i])
-                  }
+       async createIssuerList(credentialName) {
+           // IssuerListe wird generiert
+           const issuerList = []
+           const response = await axios.get('/api/userList')
+               const userListLength = response.data.length
+               for (let i = 0; i < userListLength; i++) {
+                   const credentialListLength = response.data[i].issuerCredentials.length
+                   for (let j = 0; j < credentialListLength; j++) {
+                       if (response.data[i].issuerCredentials[j].name === credentialName) {
+                           response.data[i]["fullname"] = response.data[i].firstname + " " + response.data[i].lastname
+                           issuerList.push(response.data[i])
+                       }
+                   }
+               }
+           return(issuerList)
+       },
+      async onSubmitDeleteDoor(doors) {
+          // Das Feld für die Raumnummer muss geändert werden damit Http request geht
+          const arrayLength = doors.length;
+          for (let i = 0; i < arrayLength; i++) {
+              const door = {
+                  "credentialList": doors[i]["credentialList"],
+                  "doorName": doors[i]["doorName"]
               }
+              await api.floorplan.deleteDoor(door)
           }
-          this.issuerList = issuerList
+          await this.syncDoors()
+          this.selectedDeleteDoors = []
+      },
+      cancelDeleteDoor() {
+          this.selectedDeleteDoors = []
+          this.enableStandardView();
+      },
+      async onSubmitChangeRoom() {
+        const room = {
+            "roomName": this.selectedRoom.name,
+            "newName": this.roomName,
+            "doorList": this.selectedRoom.doorList,
+            "floor": this.newRoomFloor.id,
+        }
+
+        const response = await fetch('/api/changeRoom', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(room)
+        });
+        if (response.status !== 403) {
+          await this.syncBuildings()
+          // Das feld im floorplan heißt anders als das Feld im Raum
+          room["oldName"] = room["roomName"]
+          room["name"] = room["newName"]
+          delete room["roomName"]
+          await this.syncBuildings();
+          this.selectedFloor.roomList = this.selectedFloor.roomList.filter(x => x.name !== room.oldName)
+          //aktualisiert die Etage in der der Raum hinzugefügt wird
+          const index = this.selectedBuilding.floorList.findIndex(e => e.id === this.newRoomFloor.id)
+          this.selectedBuilding.floorList[index].roomList.push(room)
+          this.roomName = "";
+          this.newRoomBuilding = "";
+          this.newRoomFloor = "";
+          this.selectedRoom = "";
+          this.enableStandardView();
+        } else {
+          this.$q.notify({
+            position: "center",
+            color: 'red',
+            textColor: 'white',
+            icon: 'error',
+            message: "Raum " + this.roomName.toUpperCase() + " existiert bereits."
+          })
+        }
+
+
+      },
+      cancelChangeRoom() {
+          this.roomName = "";
+          this.newRoomBuilding = "";
+          this.newRoomFloor = "";
+          this.selectedRoom = "";
+          this.enableStandardView();
+      },
+      async deleteRoom(room) {
+          await api.floorplan.deleteRoom(room)
+          // Das feld im floorplan heißt anders als das Feld im Raum
+          room["name"] = room["roomName"]
+          delete room["roomName"]
+          await this.syncBuildings();
+          this.selectedFloor.roomList = this.selectedFloor.roomList.filter(x => x.name !== room.name)
+          this.selectedRoom = "";
+      },
+      sortRoomList() {
+        //sortiert die List der Räume
+        const floorListLength = this.selectedBuilding.floorList.length
+        for (let i = 0; i < floorListLength; i++) {
+          this.selectedBuilding.floorList[i].roomList = this.selectedBuilding.floorList[i].roomList.sort((a,b) => (a.name > b.name) ? 1 : ((b.name > a.name) ? -1 : 0))
+        }
+      },
+      sortDoorList() {
+        //sortiert die List der Räume
+        const floorListLength = this.selectedBuilding.floorList.length
+        for (let i = 0; i < floorListLength; i++) {
+          this.selectedRoom.doorList = this.selectedRoom.doorList.sort((a,b) => (a.doorName > b.doorName) ? 1 : ((b.doorName > a.doorName) ? -1 : 0))
+        }
       }
   },
 }

@@ -9,6 +9,8 @@ import java.util.List;
  */
 public class RoomCmd {
     private String roomName;
+
+    private String newName;
     private String floor;
 
     private Door deletedDoor;
@@ -21,6 +23,14 @@ public class RoomCmd {
 
     public void setDeletedDoor(Door deletedDoor) {
         this.deletedDoor = deletedDoor;
+    }
+
+    public String getNewName() {
+        return newName;
+    }
+
+    public void setNewName(String newName) {
+        this.newName = newName;
     }
 
     public String getRoomName() {

@@ -4,12 +4,15 @@ import com.gpse.basis.domain.Credentials.Credential;
 import com.gpse.basis.domain.Credentials.CredentialService;
 import com.gpse.basis.domain.Users.UserAlreadyExistsException;
 import com.gpse.basis.domain.Users.Users;
+import com.gpse.basis.domain.Users.UsersNotFoundException;
 import com.gpse.basis.domain.Users.UsersService;
 import com.gpse.basis.web.cmd.UsersCmd;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -18,6 +21,7 @@ import java.security.Principal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * Controller für die User Klasse.
@@ -117,6 +121,20 @@ public class UsersController {
         return ResponseEntity.ok((Users) usersService.loadUserByUsername(username));
     }
 
+    @PutMapping("/users/unlock/{username}")
+    @Secured("ADMIN")
+    public ResponseEntity<String> unlockAccount(@PathVariable ("username") final String username) {
+        try {
+            usersService.loadUserByUsername(username);
+        }
+        catch(UsernameNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+        }
+        usersService.unlockAccount(username);
+        return ResponseEntity.ok(username+" unlocked successfully");
+
+    }
+
     /**
      * Gibt eine Liste aller User in der Datenbank zurück.
      * @return Liste aller User
@@ -125,6 +143,23 @@ public class UsersController {
     public List<Users> getUserList() {
         List<Users> users = usersService.getUserList();
         return users;
+    }
+
+    @PostMapping("/updateProfile")
+    public void updateProfile(@RequestBody UsersCmd userCmd) throws UsersNotFoundException {
+        System.out.println(userCmd.getUsername());
+        Optional<Users> user = usersService.getUserByUsername(userCmd.getUsername());
+        if (user.isEmpty()) {
+            return;
+        }
+        user.get().setFirstname(userCmd.getFirstname());
+        user.get().setLastname(userCmd.getLastname());
+        user.get().setEmail(userCmd.getEmail());
+        user.get().setResetPasswordToken(String.valueOf(userCmd.getPhoneNumber()));
+        user.get().setIssuerBuilding(userCmd.getIssuerBuilding());
+        user.get().setIssuerFloor(userCmd.getIssuerFloor());
+        user.get().setIssuerRoomNumber(userCmd.getIssuerRoomNumber());
+        usersService.updateUser(user.get());
     }
 
 

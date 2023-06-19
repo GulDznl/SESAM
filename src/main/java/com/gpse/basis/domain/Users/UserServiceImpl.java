@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Implementiert die Methoden von UsersService.
@@ -45,7 +46,7 @@ public class UserServiceImpl implements UsersService {
     public Users createUser(final String username, final String firstname,
                             final String lastname, final int birthday,
                             final String password, final String email,
-                            final int phoneNumber, final boolean isAdmin,
+                            final Long phoneNumber, final boolean isAdmin,
                             final boolean isIssuer, final boolean isEditor,
                             final String... roles) {
         final Users user = new Users(username, firstname, lastname, birthday,
@@ -59,7 +60,7 @@ public class UserServiceImpl implements UsersService {
     public Users createUserWithLocation(final String username, final String firstname,
                             final String lastname, final int birthday,
                             final String password, final String email,
-                            final int phoneNumber, final boolean isAdmin,
+                            final Long phoneNumber, final boolean isAdmin,
                             final boolean isIssuer, final boolean isEditor,
                             final String issuerBuilding, final String issuerFloor,
                                         final String issuerRoomNumber, String... roles) {
@@ -90,6 +91,21 @@ public class UserServiceImpl implements UsersService {
             usersRepository.save(users);
         } else {
             throw new UsersNotFoundException("Could not find any customer with the email " + email);
+        }
+    }
+
+    @Override
+    public void updateUser(Users newUser) {
+        usersRepository.save(newUser);
+    }
+
+    @Override
+    public Optional<Users> getUserByUsername(String username) throws UsersNotFoundException {
+        Optional<Users> users = usersRepository.findById(username);
+        if (users.isPresent()) {
+            return users;
+        } else {
+            throw new UsersNotFoundException("Es konnte der Benutzer nich gefunden werden: " + username);
         }
     }
 
@@ -142,4 +158,9 @@ public class UserServiceImpl implements UsersService {
     }
 
 
+
+    @Override
+    public void unlockAccount(String username) {
+        System.out.println("Unlocking "+username); //TODO
+    }
 }

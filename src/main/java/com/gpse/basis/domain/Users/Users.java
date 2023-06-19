@@ -54,7 +54,7 @@ public class Users implements UserDetails {
 
     @Column
     /* phoneNumber des Users. */
-    private int phoneNumber;
+    private Long phoneNumber;
 
     @Column
     /* Gibt an, ob User Admin ist. */
@@ -112,7 +112,7 @@ public class Users implements UserDetails {
                  final int birthday,
                  final String password,
                  final String email,
-                 final int phoneNumber,
+                 final Long phoneNumber,
                  final boolean isAdmin,
                  final boolean isIssuer,
                  final boolean isEditor) {
@@ -155,7 +155,7 @@ public class Users implements UserDetails {
                  final int birthday,
                  final String password,
                  final String email,
-                 final int phoneNumber,
+                 final Long phoneNumber,
                  final boolean isAdmin,
                  final boolean isIssuer,
                  final boolean isEditor,
@@ -234,11 +234,11 @@ public class Users implements UserDetails {
         this.email = email;
     }
 
-    public int getPhoneNumber() {
+    public Long getPhoneNumber() {
         return phoneNumber;
     }
 
-    public void setPhoneNumber(int phoneNumber) {
+    public void setPhoneNumber(Long phoneNumber) {
         this.phoneNumber = phoneNumber;
     }
 

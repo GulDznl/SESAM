@@ -27,6 +27,13 @@
 
     </div>
   </div>
+
+
+<!-- Admin to-do list -->
+  <div v-if="userStore.authenticated">
+    <admin-start-page/>
+    </div>
+
 </template>
 
 <script>
@@ -35,17 +42,23 @@ import {ref} from "vue";
 import {useUserStore} from "@/main/vue/stores/users";
 import {useRouter} from "vue-router";
 import router from "@/main/vue/router";
-
+import adminStartPage from "./adminStartPage/AdminStartPage.vue";
 export default {
   name: "Start",
+  components: {
+    adminStartPage,
+  },
   methods: {
     router() {
       return router
-    }
+    },
+
+
   },
 
   data() {
     return {
+
     }
   },
 

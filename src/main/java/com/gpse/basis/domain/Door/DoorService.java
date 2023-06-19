@@ -31,6 +31,8 @@ public interface DoorService {
      */
     List<Door> getDoorList();
 
+    void deleteDoor(Door door);
+
     /**
      * Gibt die Tür mit dem angegebenen Namen zurück.
      * @param doorName

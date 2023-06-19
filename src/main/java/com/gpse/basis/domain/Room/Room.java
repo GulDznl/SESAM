@@ -49,10 +49,6 @@ public class Room {
         this.doorList.add(door);
     }
 
-    public String getRoomName() {
-        return roomName;
-    }
-
     public void setRoomName(String roomName) {
         this.roomName = roomName;
     }
@@ -66,10 +62,6 @@ public class Room {
 
     public String getName() {
         return roomName;
-    }
-
-    public void setNumber(String roomName) {
-        this.roomName = roomName;
     }
 
 

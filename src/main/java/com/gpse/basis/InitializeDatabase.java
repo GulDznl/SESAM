@@ -15,6 +15,7 @@ import com.gpse.basis.domain.Credentials.CredentialAttributeService;
 import com.gpse.basis.domain.Credentials.CredentialService;
 import com.gpse.basis.domain.Door.DoorService;
 import com.gpse.basis.domain.Room.RoomService;
+import com.gpse.basis.domain.TodoItem.TodoItemService;
 import com.gpse.basis.domain.Users.Users;
 import com.gpse.basis.domain.Users.UsersService;
 import com.gpse.basis.web.RoomExistException;
@@ -53,6 +54,8 @@ public class InitializeDatabase implements InitializingBean {
 
     private final UsersService usersService;
 
+    private final TodoItemService todoService;
+
 
     @Autowired
     public InitializeDatabase(final CredentialService credentialService,
@@ -64,7 +67,8 @@ public class InitializeDatabase implements InitializingBean {
                               final RoomService roomService,
                               final BuildingService buildingService,
                               final FloorService floorService,
-                              final DoorService doorService) {
+                              final DoorService doorService,
+                              final TodoItemService todoService) {
 
         this.credentialService = credentialService;
         this.roomService = roomService;
@@ -81,6 +85,7 @@ public class InitializeDatabase implements InitializingBean {
         this.credentialMappingService = credentialMappingService;
 
         this.credentialAttributeService = credentialAttributeService;
+        this.todoService = todoService;
 
     }
 
@@ -142,8 +147,67 @@ public class InitializeDatabase implements InitializingBean {
             credentialMappingService.createCredentialMap("Erste Hilfe");
         }
 
+        long todoId = 1;
 
+        todoService.createNewUnlockUserTodo(todoId,"jana");
 
+        todoId ++;
+
+        todoService.createNewUnlockUserTodo(todoId ,"user2");
+
+        todoId ++;
+
+        todoService.createNewUnlockUserTodo(todoId ,"user3");
+
+        final Users user2 = usersService.createUser("user2",
+
+                "Thomas",
+
+                "Müller",
+
+                28382726,
+
+                "password",
+
+                "thm@gmail.com",
+
+                (long) 38991,
+
+                false,
+
+                true,
+
+                false,
+
+                "ADMIN"
+
+        );
+
+        final Users user3 = usersService.createUser("user3",
+
+                "Dieter",
+
+                "Meier",
+
+                92929,
+
+                "hallo1",
+
+                "dm@gmail.com",
+
+                (long) 22222,
+
+                false,
+
+                false,
+
+                true,
+
+                "ADMIN"
+
+        );
+
+        usersService.createUser(user3);
 
 
         try {
@@ -163,7 +227,7 @@ public class InitializeDatabase implements InitializingBean {
                         123456789,
                         "password",
                         "jana@gmail.com",
-                        12345,
+                        12345L,
                         false,
                         true,
                         true,

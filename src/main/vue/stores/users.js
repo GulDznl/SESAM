@@ -9,6 +9,7 @@ import {useCredentialStore} from "@/main/vue/stores/credentials";
 export const useUserStore = defineStore('users', () => {
     const authenticated = ref(null)
 
+    const profildata = ref(null)
     const admin = ref(null)
     const issuer = ref(null)
     const editor = ref(null)
@@ -52,11 +53,25 @@ export const useUserStore = defineStore('users', () => {
         const $q = useQuasar()
         axios.get('/api/getUsername').then(res => {
             loadUserRoles(res.data);
+            loadUser(res.data);
         }).catch(() => {
             $q.notify({
                 type: 'negative',
                 message: 'Laden fehlgeschlagen',
                 caption: 'Benutzername konnten nicht geladen werden'
+            })
+        })
+    }
+
+    function loadUser(username){
+        const $q = useQuasar()
+        axios.get('api/users/' + username).then(res => {
+            profildata.value = res.data
+        }).catch(() => {
+            $q.notify({
+                type: 'negative',
+                message: 'Laden fehlgeschlagen',
+                caption: 'Daten des Benutzers konnten nicht geladen werden'
             })
         })
     }
@@ -84,7 +99,23 @@ export const useUserStore = defineStore('users', () => {
         })
     }
 
-    return {authenticated, authenticate, requestToken, logout, admin, issuer, editor}
+    function updateUser(user) {
+        const $q = useQuasar()
+        console.log(user)
+        axios.post('api/updateProfile', user).then(res => {
+            profildata.value = user
+        }).catch(() => {
+            $q.notify({
+                type: 'negative',
+                message: 'Aktualisierung fehlgeschlagen',
+                caption: 'Benutzers konnte nicht aktualisiert werden.'
+            })
+        })
+    }
+
+
+
+    return {authenticated, updateUser, authenticate, requestToken, logout, admin, issuer, editor, profildata}
 })
 
 axios.defaults.headers['Authorization'] = localStorage.getItem('token') //<3>

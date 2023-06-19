@@ -4,6 +4,7 @@ import com.gpse.basis.domain.Credentials.Credential;
 import org.springframework.security.core.userdetails.UserDetailsService;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Service für die User.
@@ -35,7 +36,7 @@ public interface UsersService extends UserDetailsService {
     Users createUser(String username, String firstname,
                      String lastname, int birthday,
                      String password, String email,
-                     int phoneNumber, boolean isAdmin,
+                     Long phoneNumber, boolean isAdmin,
                      boolean isIssuer, boolean isEditor,
                      String... roles);
 
@@ -60,7 +61,7 @@ public interface UsersService extends UserDetailsService {
     Users createUserWithLocation(String username, String firstname,
                      String lastname, int birthday,
                      String password, String email,
-                     int phoneNumber, boolean isAdmin,
+                     Long phoneNumber, boolean isAdmin,
                      boolean isIssuer, boolean isEditor,
                       String issuerBuilding, String issuerFloor, String issuerRoomNumber, String... roles);
 
@@ -72,6 +73,10 @@ public interface UsersService extends UserDetailsService {
      * @throws UsersNotFoundException
      */
     public void updateResetPasswordToken(String token, String email) throws UsersNotFoundException;
+
+    void updateUser(Users newUser);
+
+    Optional<Users> getUserByUsername(String username) throws UsersNotFoundException;
 
     /**
      * Gibt den User mit dem angegebenen PasswordToken zurück.
@@ -86,6 +91,8 @@ public interface UsersService extends UserDetailsService {
      * @param newPassword
      */
     public void updatePassword(Users user, String newPassword);
+
+    public void unlockAccount(String username);
 
     /**
      * Überprüft, ob der User schon in der Datenbank existiert.
