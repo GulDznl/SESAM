@@ -5,6 +5,7 @@ import auth from "./auth";
 import forgotPassword from "./forgotPassword"
 import todo from "./todo"
 import users from "./users"
+import roomGroup from "./roomGroup"
 import floorplan from "@/main/vue/api/floorplan";
 
 export default {
@@ -15,5 +16,6 @@ export default {
     forgotPassword,
     todo,
     users,
-    floorplan
+    floorplan,
+    roomGroup
 }

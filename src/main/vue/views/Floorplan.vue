@@ -161,6 +161,25 @@
         <!-- Raumliste -->
         <div class="col-9" v-else>
           <q-scroll-area style="height: 60vh; width: 50vw">
+            <q-list v-if="selectedBuilding && selectedGroup">
+              <q-item :key="room.number" @click="openRoomDetails(room)"  clickable v-for="room in selectedGroup['roomList']">
+                <q-card class="full-width" >
+                  <q-card-section>
+                    <div style="display: flex; justify-content: space-between;">
+                      <div style="display: flex; align-items: center;">
+
+                        {{"Raum: " + room.number }}
+
+                      </div>
+                      <div style="text-align: right; display: flex">
+                      </div>
+                    </div>
+                  </q-card-section>
+                </q-card>
+              </q-item>
+            </q-list>
+            <q-list v-if="selectedBuilding && selectedFloor&& !selectedGroup">
+              <q-item :key="room.number" @click="openRoomDetails(room)"  clickable v-for="room in selectedFloor['roomList']">
             <q-list v-if="selectedBuilding && selectedFloor">
                 <q-item style="font-size: 40px; font-weight: bold">Raumplan</q-item>
               <q-item :key="room.name" @click="openRoomDetails(room)"  clickable v-for="room in selectedFloor['roomList']">
@@ -233,6 +252,11 @@
                             @click="enableRoomView"
                     />
                     <q-btn v-else label="Raum hinzufügen" />
+
+                  <q-btn
+                      label="Gruppierungen bearbeiten"
+                      @click="openRoomgroupPage"
+                  />
                 </div>
                 <div class="col">
                     <q-btn
@@ -253,6 +277,24 @@
                 </div>
 
             </div>
+          </div>
+          <div> Gruppierungen:</div>
+          <div>
+            <q-scroll-area style="height: 85vh; width: 25vw">
+              <div class="q-pa-md" style="max-width: 250px">
+                <q-list>
+                  <q-item v-for="group in selectedBuilding.groupList"
+                          active-class="my-menu-link"
+                          v-ripple
+                          :active="selectedGroup === group"
+                          clickable
+                          @click=" handleGroupClick(group)"
+                  >
+                    <q-item-section>{{ group.name }}</q-item-section>
+                  </q-item>
+                </q-list>
+              </div>
+            </q-scroll-area>
           </div>
         </div>
 
@@ -481,7 +523,9 @@
 <script>
 import {useCredentialStore} from "../stores/credentials";
 import { useQuasar } from 'quasar'
+import {useRouter} from 'vue-router'
 import api from "@/main/vue/api";
+
 import {ref} from "vue";
 import {useUserStore} from "@/main/vue/stores/users";
 import credential from "@/main/vue/api/credential";
@@ -520,13 +564,12 @@ export default {
   },
   setup() {
     const $q = useQuasar();
+    const router = useRouter();
+    const userStore = useUserStore();
     const credentialStore = useCredentialStore()
     credentialStore.requestCredentials()
 
-    const userStore = useUserStore()
-
-    return {credentialStore,
-      userStore}
+    return {credentialStore,router,userStore}
   },
   data () {
     return {
@@ -536,6 +579,7 @@ export default {
       buildings: [],
       selectedBuilding: [],
       selectedFloor: "",
+      selectedGroup: "",
       selectedRoom: "",
       selectedDoors: [],
       selectedDeleteDoors: [],
@@ -954,6 +998,17 @@ export default {
         this.detailPopup = false;
         this.showDoorDetails = true;
     },
+    openRoomgroupPage(){
+      this.router.push({ name: 'Raum-Gruppierungen',params:{id:this.selectedBuilding.id}})
+    },
+    handleGroupClick(group) {
+      if (this.selectedGroup === group) {
+        this.selectedGroup = ""; // Setze Zuweisung zurück
+      } else {
+        this.selectedGroup = group; // Weise Zu
+      }
+    }
+    },
       async deleteDoorFromRoom(room, door) {
           this.selectedRoom["doorList"] = room["doorList"].filter(x => x.doorName !== door["doorName"])
           const roomApi = {
@@ -1101,6 +1156,11 @@ export default {
   flex-direction: column;
 
 }
+.my-menu-link{
+  color: white;
+  background: lightgray;
+}
+
 
 .add-credential-to-door-container {
 

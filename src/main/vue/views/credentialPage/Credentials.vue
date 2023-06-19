@@ -26,8 +26,8 @@
               <q-item v-for="credentialM in credentialMappingStore.credentialMappings"
                       clickable
                       v-ripple
-                      :active="link === credentialM.name"
-                      @click="link = credentialM.name ,credentialMappingStore.setSelectedMapping(credentialM)"
+                      :active="link === credentialM.id"
+                      @click="link = credentialM.id ,credentialMappingStore.setSelectedMapping(credentialM)"
                       active-class="my-menu-link"
               >
 
@@ -266,7 +266,9 @@ export default {
 
 </script>
 
-<style scoped>
-
+<style lang="sass">
+.my-menu-link
+  color: white
+  background: lightgray
 </style>
 
