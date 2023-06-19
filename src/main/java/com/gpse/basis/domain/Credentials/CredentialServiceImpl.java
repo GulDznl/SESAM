@@ -1,6 +1,7 @@
 package com.gpse.basis.domain.Credentials;
 
 import com.gpse.basis.domain.Users.Users;
+import com.gpse.basis.web.BadRequestException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import javax.security.auth.login.CredentialNotFoundException;
@@ -62,12 +63,22 @@ public class CredentialServiceImpl implements CredentialService {
         return credentialRepository.save(credential);
     }
 
+    @Override
     public Credential addRequirement(final Credential credential, final String requirement) {
         credential.addRequirement(requirement);
         return credentialRepository.save(credential);
     }
 
-    public Credential removeRequirement(final Credential credential, final String requirement){
+    @Override
+    public Credential addRequirementList(final Credential credential, final List<String> requirements) {
+        for (String requirement: requirements) {
+            credential.addRequirement(requirement);
+        }
+        return credentialRepository.save(credential);
+    }
+
+    @Override
+    public Credential removeRequirement(final Credential credential, final String requirement) {
         credential.removeRequirement(requirement);
         return credentialRepository.save(credential);
     }

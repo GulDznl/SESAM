@@ -152,7 +152,9 @@ public class Credential {
     }
 
     public void addRequirement(String requirement) {
-        this.requirements.add(requirement);
+        if (!this.requirements.contains(requirement)) {
+            this.requirements.add(requirement);
+        }
     }
 
     public void removeRequirement(String requirement) {

@@ -10,7 +10,8 @@
 
         <option value="">Wähle eine Credential Definition ID</option>
 
-        <option v-for="credential in credentialStore.issuableCredentials" :value="credential">{{credential.name}}</option>
+        <option v-for="credential in credentialStore.issuableCredentials" :value="credential">{{ credential.name }}
+        </option>
 
       </select>
 
@@ -22,17 +23,17 @@
 
             <div v-if="attribute.dataType === 'LocalDate'">
 
-              <label :for="attribute">{{attribute.clientRepresentation}}</label>
+              <label :for="attribute">{{ attribute.clientRepresentation }}</label>
 
-              <input :id="attribute.id" v-model="attribute.credentialAttributeValue" type="date" disabled />
+              <input :id="attribute.id" v-model="attribute.credentialAttributeValue" type="date" disabled/>
 
             </div>
 
             <div v-else>
 
-              <label :for="attribute">{{attribute.clientRepresentation}}</label>
+              <label :for="attribute">{{ attribute.clientRepresentation }}</label>
 
-              <input :id="attribute.id" v-model="attribute.credentialAttributeValue" type="text" disabled />
+              <input :id="attribute.id" v-model="attribute.credentialAttributeValue" type="text" disabled/>
 
             </div>
 
@@ -42,7 +43,7 @@
 
             <div v-if="attribute.dataType === 'LocalDate'">
 
-              <label :for="attribute">{{attribute.clientRepresentation}}</label>
+              <label :for="attribute">{{ attribute.clientRepresentation }}</label>
 
               <input :id="attribute.id" v-model="inputData[index]" type="date"/>
 
@@ -50,15 +51,21 @@
 
             <div v-else>
 
-              <label :for="attribute">{{attribute.clientRepresentation}}</label>
+              <label :for="attribute">{{ attribute.clientRepresentation }}</label>
 
-              <input :id="attribute.id" v-model="inputData[index]" type="text" />
+              <input :id="attribute.id" v-model="inputData[index]" type="text"/>
 
             </div>
 
           </div>
 
         </div>
+
+        <q-scroll-area style="height: 70px;">
+          <div v-for="(requirement, index) in selectedCredential.requirements" :key="index">
+            <q-checkbox v-model="checkedRequirements[index]" :label="requirement" color="green"/>
+          </div>
+        </q-scroll-area>
 
         <button @click="createCredential">Credential ausstellen</button>
 
@@ -72,7 +79,7 @@
 
 <script>
 
-import { useCredentialStore } from "../stores/credentials";
+import {useCredentialStore} from "../stores/credentials";
 
 import {createApp, ref} from "vue";
 
@@ -93,7 +100,9 @@ export default {
 
       selectedCredential: null,
 
-      inputData: []
+      inputData: [],
+
+      checkedRequirements: []
 
     };
 
@@ -101,12 +110,12 @@ export default {
 
   mounted() {
     this.credentialStore.requestCredentials().then(
-
-        () => {this.selectedCredential = ref(
-            this.credentialStore.getCredentialById(this.selectedCredentialID)
-        )
+        () => {
+          this.selectedCredential = ref(
+              this.credentialStore.getCredentialById(this.selectedCredentialID)
+          )
+          this.checkedRequirements = Array(this.selectedCredential.requirements.length).fill(false);
         }
-
     )
 
   },
@@ -117,6 +126,11 @@ export default {
   methods: {
 
     async createCredential() {
+
+      if(this.checkedRequirements.includes(false)){
+        alert('Bitte überprüfen Sie alle Anforderungen an das Credential.');
+        return;
+      }
 
       const attributes = [];
 
@@ -164,7 +178,7 @@ export default {
 
         this.inputData = [];
 
-        const app = createApp(QRCodeWindow, { credentialString });
+        const app = createApp(QRCodeWindow, {credentialString});
 
         app.mount(document.createElement('div'));
 
@@ -191,12 +205,12 @@ export default {
     credentialStore.setIssuableCreds()
 
 
-    return { credentialStore, userStore};
+    return {credentialStore, userStore};
 
   },
 
   created() {
-    if(!this.userStore.issuer){
+    if (!this.userStore.issuer) {
       router.push("/no_access");
     }
   }

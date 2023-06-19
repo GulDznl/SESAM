@@ -52,4 +52,10 @@ public interface CredentialService {
      * @return Das bearbeitete Credential
      */
     Credential addIssuerList(Credential credential, List<Users> users);
+
+    Credential addRequirement(Credential credential, String requirement);
+
+    Credential addRequirementList(Credential credential, List<String> requirements);
+
+    Credential removeRequirement(Credential credential, String requirement);
 }

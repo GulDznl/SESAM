@@ -25,10 +25,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 import javax.security.auth.login.CredentialNotFoundException;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Objects;
-import java.util.List;
+import java.util.*;
 
 /**
  * Initialisiert die Datenbank mit Standardwerten.
@@ -218,6 +215,9 @@ public class InitializeDatabase implements InitializingBean {
             credentialService.createNewCredential("T-Erste-Hilfe", "Sie müssen einen Erste-Hilfe Kurs absolviert haben", credentialAttributes3);
             credentialService.createNewCredential("T-MEMBER", "Sie müssen ein Mitarbeiter der Telekom sein", credentialAttributes1);
             Credential uMember = credentialService.createNewCredential("U-MEMBER", "Sie müssen ein Mitarbeiter der Universität Bielefeld sein", credentialAttributes2);
+            List<String> requirements = new ArrayList<>();
+            requirements.add("Sie müssen Mitarbeiter der Uni sein.");
+            credentialService.addRequirementList(uMember, requirements);
             try {
                 usersService.loadUserByUsername("jana");
             } catch (UsernameNotFoundException exception) {
