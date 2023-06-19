@@ -30,10 +30,10 @@ public class CanvasController {
      * @return the created canvas.
      */
     @PostMapping("/state")
-    public Canvas createCanvas(@RequestBody String canvasString) {
+    public Canvas createCanvas(@RequestBody CanvasRequest canvasRequest) {
 
         // Save the received canvas to the database
-        Canvas canvas = this.canvasService.createCanvas(canvasString);
+        Canvas canvas = this.canvasService.createCanvas(canvasRequest.getCanvas(), canvasRequest.getFloor());
 
         return canvas;
     }

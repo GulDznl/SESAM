@@ -44,6 +44,8 @@
 <script>
 import { fabric } from 'fabric';
 import axios from 'axios';
+import {createApp} from "vue";
+import QRCodeWindow from "@/main/vue/views/schemeAdministration/QRCodeWindow.vue";
 
 export default {
   data() {
@@ -153,15 +155,57 @@ export default {
       this.canvas.add(rect);
     },
     // Save canvas state to database
-    saveCanvasState() {
-      const canvasState = this.canvas.toJSON();
+    async saveCanvasState() {
+
+      /**
       axios.post('/api/canvas/state', canvasState)
           .then(response => {
             console.log('Canvas state saved');
           })
           .catch(error => {
             console.error('Could not save canvas state: ', error);
-          });
+          }); **/
+
+
+      const canvasRequest = {
+
+        canvas: this.canvas.toJSON().toString(),
+
+        floor: this.selectedFloor
+
+      };
+
+      const response = await fetch('/api/canvas/state', {
+
+        method: 'POST',
+
+        headers: {
+
+          'Content-Type': 'application/json'
+
+        },
+
+        body: JSON.stringify(canvasRequest)
+
+      });
+
+      if (response.ok) {
+
+        alert('Der Raumplan wurde erfolgreich gespeichert.');
+
+      } else {
+
+        alert('Das Speichern des Raumplans ist fehlgeschlagen!');
+
+      }
+  /**
+      axios.post('/api/canvas/state', canvasRequest)
+          .then(response => {
+            console.log('Canvas state saved');
+          })
+          .catch(error => {
+            console.error('Could not save canvas state: ', error);
+          });**/
     },
   },
 };

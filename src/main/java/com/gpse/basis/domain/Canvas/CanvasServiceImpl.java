@@ -1,5 +1,7 @@
 package com.gpse.basis.domain.Canvas;
 
+import com.gpse.basis.domain.Building.Building;
+import com.gpse.basis.domain.Building.Floor.Floor;
 import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -14,8 +16,8 @@ public class CanvasServiceImpl implements CanvasService {
     }
 
     @Override
-    public Canvas createCanvas(String jsonState) {
-        Canvas canvas = new Canvas(jsonState, null);
+    public Canvas createCanvas(String jsonState, Floor floor) {
+        Canvas canvas = new Canvas(jsonState, floor);
         return repository.save(canvas);
     }
 }
