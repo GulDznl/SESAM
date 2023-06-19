@@ -157,15 +157,6 @@ export default {
     // Save canvas state to database
     async saveCanvasState() {
 
-      /**
-      axios.post('/api/canvas/state', canvasState)
-          .then(response => {
-            console.log('Canvas state saved');
-          })
-          .catch(error => {
-            console.error('Could not save canvas state: ', error);
-          }); **/
-
 
       const canvasRequest = {
 
@@ -198,14 +189,6 @@ export default {
         alert('Das Speichern des Raumplans ist fehlgeschlagen!');
 
       }
-  /**
-      axios.post('/api/canvas/state', canvasRequest)
-          .then(response => {
-            console.log('Canvas state saved');
-          })
-          .catch(error => {
-            console.error('Could not save canvas state: ', error);
-          });**/
     },
   },
 };
