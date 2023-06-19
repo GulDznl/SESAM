@@ -41,7 +41,7 @@
                 </q-card-section>
               </q-card-section>
               <q-scroll-area style="height: 30vh; width: 30vh">
-                  <q-list v-if="selectedBuilding && selectedFloor">
+                  <q-list v-if="selectedBuilding && selectedFloor ">
                       <q-item :key="door" @click="openDoorDetails(door)" clickable v-for="door in selectedRoom['doorList']">
                           <q-card class="full-width">
                               <q-card-section>
@@ -120,7 +120,24 @@
         </div>
         <div class="col-9" v-else>
           <q-scroll-area style="height: 60vh; width: 50vw">
-            <q-list v-if="selectedBuilding && selectedFloor">
+            <q-list v-if="selectedBuilding && selectedGroup">
+              <q-item :key="room.number" @click="openRoomDetails(room)"  clickable v-for="room in selectedGroup['roomList']">
+                <q-card class="full-width" >
+                  <q-card-section>
+                    <div style="display: flex; justify-content: space-between;">
+                      <div style="display: flex; align-items: center;">
+
+                        {{"Raum: " + room.number }}
+
+                      </div>
+                      <div style="text-align: right; display: flex">
+                      </div>
+                    </div>
+                  </q-card-section>
+                </q-card>
+              </q-item>
+            </q-list>
+            <q-list v-if="selectedBuilding && selectedFloor&& !selectedGroup">
               <q-item :key="room.number" @click="openRoomDetails(room)"  clickable v-for="room in selectedFloor['roomList']">
                 <q-card class="full-width" >
                   <q-card-section>
@@ -175,6 +192,24 @@
                 label="Gruppierungen bearbeiten"
                 @click="openRoomgroupPage"
             />
+          </div>
+          <div> Gruppierungen:</div>
+          <div>
+            <q-scroll-area style="height: 85vh; width: 25vw">
+              <div class="q-pa-md" style="max-width: 250px">
+                <q-list>
+                  <q-item v-for="group in selectedBuilding.groupList"
+                          active-class="my-menu-link"
+                          v-ripple
+                          :active="selectedGroup === group"
+                          clickable
+                          @click=" handleGroupClick(group)"
+                  >
+                    <q-item-section>{{ group.name }}</q-item-section>
+                  </q-item>
+                </q-list>
+              </div>
+            </q-scroll-area>
           </div>
         </div>
 
@@ -354,6 +389,7 @@ export default {
       buildings: [],
       selectedBuilding: [],
       selectedFloor: "",
+      selectedGroup: "",
       selectedRoom: "",
       selectedDoors: [],
       selectedCredential: "",
@@ -623,12 +659,21 @@ export default {
     },
     openRoomgroupPage(){
       this.router.push({ name: 'Raum-Gruppierungen',params:{id:this.selectedBuilding.id}})
+    },
+    handleGroupClick(group) {
+      if (this.selectedGroup === group) {
+        this.selectedGroup = ""; // Setze Zuweisung zurück
+      } else {
+        this.selectedGroup = group; // Weise Zu
+      }
     }
   },
 }
 
 </script>
 
-<style scoped>
-
+<style lang="sass">
+.my-menu-link
+  color: white
+  background: lightgray
 </style>
