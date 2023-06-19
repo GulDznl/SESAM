@@ -43,6 +43,10 @@ public class BuildingServiceImpl implements BuildingService {
     public List<Building> getBuildingList() {
         final List<Building> buildings = new ArrayList<>();
         buildingRepository.findAll().forEach(buildings::add);
+        System.out.println("\n\n\n\n\n\n\n");
+        System.out.println(buildings.get(0).getFloorList());
+        System.out.println(buildings.get(1).getFloorList());
+        System.out.println("\n\n\n\n\n\n\n");
         return buildings;
     }
 }

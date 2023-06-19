@@ -1,5 +1,7 @@
 package com.gpse.basis.domain.Canvas;
 
+import com.gpse.basis.domain.Building.Building;
+import com.gpse.basis.domain.Building.Floor.Floor;
 import jakarta.persistence.*;
 
 /**
@@ -16,13 +18,18 @@ public class Canvas {
     @Lob // Lob annotation is used for handling large data types
     private String jsonState;
 
-    public Canvas(java.lang.String jsonState) {
+    @OneToOne(fetch=FetchType.LAZY,cascade = CascadeType.REMOVE)
+    private Floor floor;
+
+    public Canvas(java.lang.String jsonState, Floor floor) {
         this.jsonState = jsonState;
     }
 
     public Canvas() {
 
     }
+
+
 
     public java.lang.Long getId() {
         return this.id;

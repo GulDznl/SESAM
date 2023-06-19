@@ -1,11 +1,45 @@
 <template>
-  <div>
+  <div class="flex flex-center">
+    <div class="q-pa-md row justify-center items-start q-gutter-md">
+      <div>
+        <q-select
+            filled
+            v-model="selectedBuilding"
+            :options="buildings"
+            option-value="id"
+            option-label="name"
+            label="Gebäude"
+            style="width: 250px;"
+        />
+      </div>
+
+      <div v-if="selectedBuilding">
+        <q-select
+            filled
+            v-model="selectedFloor"
+            :options="selectedBuilding.floorList"
+            option-value="id"
+            option-label="number"
+            label="Etage"
+            style="width: 250px;"
+        />
+      </div>
+    </div>
+
     <canvas ref="canvasElement"></canvas>
-    <button @click="addRoom">Raum hinzufügen</button>
-    <button @click="addOpenRoom">Öffentlichen Raum hinzufügen</button>
-    <button @click="saveCanvasState">Speichern</button>
+
+    <div class="q-pa-md row justify-center q-gutter-md">
+      <div class="flex">
+        <q-btn label="Raum hinzufügen" @click="addRoom" color="primary"/>
+        <q-btn label="Öffentlichen Raum hinzufügen" @click="addOpenRoom" color="primary"/>
+        <q-btn label="Speichern" @click="saveCanvasState" color="primary"/>
+      </div>
+    </div>
   </div>
 </template>
+
+
+
 
 <script>
 import { fabric } from 'fabric';
@@ -14,13 +48,21 @@ import axios from 'axios';
 export default {
   data() {
     return {
+      buildings: [],
+      selectedBuilding: null,
+      floors: [],
+      selectedFloor: null,
       canvas: null,
     };
   },
   mounted() {
+
+    // Fetch buildings when the component is created
+    this.fetchBuildings();
+
     // create canvas
     this.canvas = new fabric.Canvas(this.$refs.canvasElement, {
-      height: 550,
+      height: 450,
       width: 1350,
     });
 
@@ -52,6 +94,28 @@ export default {
     this.canvas.dispose();
   },
   methods: {
+    fetchBuildings() {
+      axios.get('/api/buildings')
+          .then(response => {
+            this.buildings = response.data;
+          })
+          .catch(error => {
+            console.error('Could not fetch buildings: ', error);
+          });
+    },
+    fetchFloors() {
+      if (this.selectedBuilding) {
+        axios.get('/api/buildings/' + this.selectedBuilding.id + '/floors')
+            .then(response => {
+              this.floors = response.data;
+            })
+            .catch(error => {
+              console.error('Could not fetch floors: ', error);
+            });
+      } else {
+        this.floors = [];
+      }
+    },
     // this method adds an open Room to the canvas
     addOpenRoom() {
       const rect = new fabric.Rect({

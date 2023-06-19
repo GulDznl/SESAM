@@ -15,7 +15,7 @@ public class CanvasServiceImpl implements CanvasService {
 
     @Override
     public Canvas createCanvas(String jsonState) {
-        Canvas canvas = new Canvas(jsonState);
+        Canvas canvas = new Canvas(jsonState, null);
         return repository.save(canvas);
     }
 }

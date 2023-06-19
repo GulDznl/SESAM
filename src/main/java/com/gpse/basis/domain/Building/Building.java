@@ -21,7 +21,7 @@ public class Building {
 
     @Column(name="BUILDING_OWNER")
     private String owner;
-    @OneToMany(mappedBy="building",fetch=FetchType.LAZY,cascade = CascadeType.PERSIST)
+    @OneToMany(mappedBy="building",cascade = CascadeType.PERSIST)
     private List<Floor> floorList = new ArrayList<>();
 
     protected Building() {
