@@ -682,7 +682,7 @@ export default {
       let hiddenAdded;
       let index = this.configInputIndex;
 
-      if (this.selectedCredential.credentialAttributes[index].dataType === 'LocalDate') {
+      if (this.selectedCredential.credentialAttributes[index].dataType === 'LocalDate' && this.addPredicates) {
         added = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].clientRepresentation + this.selectedPredicate + this.inputData[index];
         hiddenAdded = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].name + this.selectedPredicate + this.inputData[index];
       } else {
