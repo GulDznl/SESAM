@@ -144,7 +144,7 @@ export default {
       const rect = new fabric.Rect({
         left: 50,
         top: 50,
-        fill: 'lightgrey', // Light grey fill
+        fill: 'white', // white fill
         stroke: 'black', // Black border
         strokeWidth: 1, // Border width
         width: 60,
