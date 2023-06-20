@@ -61,12 +61,12 @@ Optional<Building> building = buildingService.getBuildingById(cmd.getBuildingID(
     }
 
     @PutMapping("/groups/{id:\\d+}")
-    public RoomGroup updateRoomList(@PathVariable("id") String id, @RequestBody ArrayList<Long> newRoomIDs) {
+    public RoomGroup updateRoomList(@PathVariable("id") String id, @RequestBody ArrayList<String> newRoomIDs) {
 
         int length = newRoomIDs.size();
         List<Room> credList = new ArrayList<>();
-        for (int i = 0; i < length; i++) {
-            credList.add(roomService.getRoomById(newRoomIDs.get(i)).orElseThrow(BadRequestException::new));
+        for (String newRoomID : newRoomIDs) {
+            credList.add(roomService.getRoomByRoomName(newRoomID).orElseThrow(BadRequestException::new));
         }
 
         return roomGroupService.changeRoomList(id, credList);

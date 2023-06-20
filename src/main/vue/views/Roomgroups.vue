@@ -33,7 +33,7 @@
                 clickable
                 @click=""
         >
-          <q-item-section>{{ room.number }}</q-item-section>
+          <q-item-section>{{ room.name }}</q-item-section>
         </q-item>
       </q-list>
     </div>
@@ -58,7 +58,7 @@
                 <div style="display: flex; justify-content: space-between;">
                   <div>
                     <q-checkbox v-model="room.bool" color="primary"/>
-                    {{ room.number}}
+                    {{ room.name}}
 
 
                   </div>
@@ -141,7 +141,7 @@ export default {
       let length = this.roomsForGroup.length
       for (let i = 0; i < length; i++) {
         if (this.roomsForGroup[i].bool === true) {
-          indexArray.push(this.roomsForGroup[i].number)
+          indexArray.push(this.roomsForGroup[i].name)
         }
       }
       console.log(indexArray);
@@ -150,14 +150,14 @@ export default {
      },
     editRoomsPrompt() {
       this.roomsForGroup = this.groupStore.rooms.map(function (x) {
-        return {number: x.number, bool: false}
+        return {name: x.name, bool: false}
       })
 
       let length = this.groupStore.selectedGroup.roomList.length
       console.log(length)
       for (let i = 0; i < length; i++) {
         console.log(this.roomsForGroup[i])
-       this.roomsForGroup.find(r => r.number === this.groupStore.selectedGroup.roomList[i].number).bool = true
+       this.roomsForGroup.find(r => r.name === this.groupStore.selectedGroup.roomList[i].name).bool = true
       }
       this.showEditGroup = true
     },
