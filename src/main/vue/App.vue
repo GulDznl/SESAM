@@ -53,14 +53,11 @@
 </template>
 
 <script>
-import {RouterView} from 'vue-router'
 
 import {useQuasar} from "quasar";
-import {ref} from "vue";
 import {useUserStore} from "@/main/vue/stores/users";
 import {useRouter} from "vue-router";
 import axios from "axios";
-import router from "@/main/vue/router";
 export default {
   data() {
     return {

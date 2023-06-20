@@ -19,4 +19,7 @@ app.use(Quasar, quasarUserOptions)
 
 // app.use(store)
 
-app.mount('#app')
+// app.mount('#app')
+router.isReady().then(() => {
+    app.mount('#app')
+})

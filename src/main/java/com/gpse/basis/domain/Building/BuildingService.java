@@ -1,6 +1,9 @@
 package com.gpse.basis.domain.Building;
 
 import com.gpse.basis.domain.Building.Floor.Floor;
+import com.gpse.basis.domain.Room.Room;
+import com.gpse.basis.domain.RoomGroup.RoomGroup;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -30,13 +33,7 @@ public interface BuildingService {
      */
     public Optional<Building> getBuildingByName(String name) throws BuildingNameNotFoundException;
 
-    /**
-     * Fügt ein neues Gebäude in der Datenbank hinzu.
-     * @param name
-     * @param address
-     * @param owner
-     * @return Das erstellte Gebäude
-     */
+    //Fügt eine neue Etage in der Datenbank hinzu
     Building createNewBuilding(String name, String address, String owner);
 
     /**
@@ -44,4 +41,12 @@ public interface BuildingService {
      * @return Gebäudeliste
      */
     List<Building> getBuildingList();
+
+    Optional<List<Room>> getRoomsInBuilding(Long id);
+
+    Optional<List<RoomGroup>> getGroupsInBuilding(Long id);
+
+    void addGroupToBuilding(Long id, RoomGroup group);
+
+
 }

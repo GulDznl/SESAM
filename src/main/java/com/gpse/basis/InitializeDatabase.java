@@ -15,6 +15,7 @@ import com.gpse.basis.domain.Credentials.CredentialAttributeService;
 import com.gpse.basis.domain.Credentials.CredentialService;
 import com.gpse.basis.domain.Door.DoorService;
 import com.gpse.basis.domain.Room.RoomService;
+import com.gpse.basis.domain.RoomGroup.RoomGroupService;
 import com.gpse.basis.domain.TodoItem.TodoItemService;
 import com.gpse.basis.domain.Users.Users;
 import com.gpse.basis.domain.Users.UsersService;
@@ -56,6 +57,8 @@ public class InitializeDatabase implements InitializingBean {
 
     private final TodoItemService todoService;
 
+    private final RoomGroupService roomGroupService;
+
 
     @Autowired
     public InitializeDatabase(final CredentialService credentialService,
@@ -68,13 +71,14 @@ public class InitializeDatabase implements InitializingBean {
                               final BuildingService buildingService,
                               final FloorService floorService,
                               final DoorService doorService,
-                              final TodoItemService todoService) {
+                              final TodoItemService todoService,
+                              final RoomGroupService roomGroupService) {
 
         this.credentialService = credentialService;
         this.roomService = roomService;
         this.buildingService = buildingService;
         this.floorService = floorService;
-
+this.roomGroupService = roomGroupService;
         this.doorService = doorService;
 
         this.credentialSchemeService = credentialSchemeService;
@@ -286,6 +290,8 @@ public class InitializeDatabase implements InitializingBean {
             List<Credential> list = Arrays.asList(credentialService.getCredentialById(3L).get());
 
             doorService.createNewDoor("T.100", list);
+
+            roomGroupService.createNewGroup("Labore",buildingService.getBuildingByName("Citec").get());
         }
     }
 }
