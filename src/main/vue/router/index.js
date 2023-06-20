@@ -71,7 +71,7 @@ const router = createRouter({
       component: NoAccess
     },
     {
-      path: '/Profile',
+      path: '/profile',
       name: 'Profile',
       component: Profile
     }

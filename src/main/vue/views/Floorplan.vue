@@ -890,7 +890,7 @@ export default {
         color: 'green',
         textColor: 'white',
         icon: 'check',
-        message: "Raum gespeichert mit Raumnummer " + this.roomName + " und Etage " + this.newRoomFloor["number"]
+        message: "Raum gespeichert mit Raumname " + this.roomName + " und Etage " + this.newRoomFloor["number"]
       })
       this.sortRoomList();
       this.enableStandardView();
