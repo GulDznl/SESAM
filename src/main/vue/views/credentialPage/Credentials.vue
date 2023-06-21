@@ -78,6 +78,7 @@
                 </q-card>
 
               </q-item>
+
               <q-page-sticky>
                 <q-btn fab icon="add" color="primary" @click="prepareAddCredToMapList"/>
               </q-page-sticky>
@@ -166,6 +167,7 @@ import {useQuasar} from 'quasar'
 import {ref} from "vue";
 import CredentialQCardContent from "./CredentialQCardContent.vue";
 import IssueCredentialButton from "./IssueCredentialButton.vue";
+import {getUserRoles} from "../../util/userdata"
 
 export default {
   name: "Credentials",
@@ -180,12 +182,19 @@ export default {
   data() {
     return {
       //  selectedCredentialMapping: ref(null),
-      credentialsForMapping: []
+      credentialsForMapping: [],
+      userRoles: null
 
     }
   },
-  setup() {
+  async created() {
+    this.userRoles = await getUserRoles()
+  },
+  mounted() {
+    //console.log("Roles="+this.userRoles)
 
+  },
+  setup() {
     const $q = useQuasar();
     const credentialStore = useCredentialStore();
     const credentialMappingStore = useCredentialMappingStore()
