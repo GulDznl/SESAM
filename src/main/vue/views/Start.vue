@@ -53,8 +53,8 @@ export default {
   setup() {
     const $q = useQuasar()
     const router = useRouter()
-    const username = ref('')
-    const password = ref('')
+    const username = ref('jana')
+    const password = ref('password')
 
     const userStore = useUserStore()
 

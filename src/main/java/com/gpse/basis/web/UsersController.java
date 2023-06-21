@@ -110,7 +110,6 @@ public class UsersController {
 
     @PostMapping("/updateProfile")
     public void updateProfile(@RequestBody UsersCmd userCmd) throws UsersNotFoundException {
-        System.out.println(userCmd.getUsername());
         Optional<Users> user = usersService.getUserByUsername(userCmd.getUsername());
         if (user.isEmpty()) {
             return;

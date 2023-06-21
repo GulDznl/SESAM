@@ -93,7 +93,6 @@ export const useUserStore = defineStore('users', () => {
 
     function updateUser(user) {
         const $q = useQuasar()
-        console.log(user)
         axios.post('api/updateProfile', user).then(res => {
             profildata.value = user
         }).catch(() => {
