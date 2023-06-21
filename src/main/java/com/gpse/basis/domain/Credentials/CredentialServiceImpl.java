@@ -63,9 +63,13 @@ public class CredentialServiceImpl implements CredentialService {
         return credentialRepository.save(credential);
     }
 
+
+
     @Override
     public Credential addRequirement(final Credential credential, final String requirement) {
-        credential.addRequirement(requirement);
+        if (!credential.getRequirements().contains(requirement)) {
+            credential.addRequirement(requirement);
+        }
         return credentialRepository.save(credential);
     }
 

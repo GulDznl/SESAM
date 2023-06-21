@@ -2,7 +2,7 @@
 
   <div class="publisher-container">
 
-    <h2>Herausgeber-Seite</h2>
+    <h4>Herausgeber-Seite</h4>
 
     <div class="publisher-content">
 
@@ -60,13 +60,13 @@
           </div>
 
         </div>
-
-        <q-scroll-area style="height: 70px;">
-          <div v-for="(requirement, index) in selectedCredential.requirements" :key="index">
+        <div style="margin-top: 20px;">
+        <q-scroll-area style="height: 80px;">
+          <div v-for="(requirement, index) in credentialRequirements" :key="index">
             <q-checkbox v-model="checkedRequirements[index]" :label="requirement" color="green"/>
           </div>
         </q-scroll-area>
-
+        </div>
         <button @click="createCredential">Credential ausstellen</button>
 
       </div>
@@ -114,10 +114,23 @@ export default {
           this.selectedCredential = ref(
               this.credentialStore.getCredentialById(this.selectedCredentialID)
           )
-          this.checkedRequirements = Array(this.selectedCredential.requirements.length).fill(false);
         }
     )
+    this.$watch('selectedCredential', () => {
+      if (this.selectedCredential) {
+        this.checkedRequirements = Array(this.selectedCredential.requirements.length).fill(false);
+      }
+    });
 
+  },
+
+  computed: {
+    credentialRequirements() {
+      if (!this.selectedCredential) {
+        return [];
+      }
+      return Array.from(new Set(this.selectedCredential.requirements));
+    }
   },
 
 
