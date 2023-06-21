@@ -140,23 +140,58 @@ export default {
       }
     },
     // this method adds an open Room to the canvas
-    addOpenRoom() {
-      const rect = new fabric.Rect({
-        left: 50,
-        top: 50,
-        fill: 'white', // white fill
-        stroke: 'black', // Black border
-        strokeWidth: 1, // Border width
-        width: 60,
-        height: 70,
-        selectable: true,
-        hasBorders: true,
-        hasControls: true,
-        lockUniScaling: false,
-      });
+    async addOpenRoom() {
+      // the user has to give a name
+      this.$q.dialog({
+        title: 'Namensgebung',
+        message: 'Bitte geben Sie dem neuen öffentlichen Raum einen Namen.',
+        prompt: {
+          model: '', // the initial value of the input
+          type: 'text' // the type of input
+        },
+        cancel: true,
+        persistent: true
+      }).onOk(data => {
 
-      this.canvas.add(rect);
+        const rect = new fabric.Rect({
+          left: 50,
+          top: 50,
+          fill: 'white', // white fill
+          stroke: 'black', // Black border
+          strokeWidth: 1, // Border width
+          width: 60,
+          height: 70,
+          selectable: true,
+          hasBorders: true,
+          hasControls: true,
+          lockUniScaling: false,
+        });
+
+        const text = new fabric.Text(data, {
+          left: rect.left + rect.width / 2, // sets the position to the center of the rectangle
+          top: rect.top + rect.height / 2,
+          fontSize: 14,
+          textAlign: 'center',
+          originX: 'center',
+          originY: 'center'
+        });
+
+        const group = new fabric.Group([rect, text], {
+          left: 50,
+          top: 50,
+          visible: true,
+        });
+
+        this.canvas.add(group);
+
+      // if the user cancel or dismisses the dialog, there will be no romm created
+      }).onCancel(() => {
+        console.log('Cancel pressed');
+      }).onDismiss(() => {
+        console.log('Dialog dismissed');
+      })
     },
+
     // this method adds a Room to the canvas
     addRoom() {
       const rect = new fabric.Rect({
