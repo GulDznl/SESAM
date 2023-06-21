@@ -110,7 +110,7 @@ export default {
       //workaround - selecting all objects to enable object controls
 
       let objects = this.canvas.getObjects();
-      var selection = new fabric.ActiveSelection(objects, {
+      const selection = new fabric.ActiveSelection(objects, {
         canvas: this.canvas,
       });
       this.canvas.setActiveObject(selection);   //selecting all objects...
@@ -147,36 +147,45 @@ export default {
       try {
         await api.floorplan.addRoom(room);
 
-        const rect = new fabric.Rect({
-          left: 50,
-          top: 50,
-          fill: 'lightgrey', // Light grey fill
-          stroke: 'black', // Black border
-          strokeWidth: 1, // Border width
-          width: 60,
-          height: 70,
-          selectable: true,
-          hasBorders: true,
-          hasControls: true,
-          lockUniScaling: false,
+        fabric.Object.prototype.originX = fabric.Object.prototype.originY = 'center';
+
+        // This code has the following purpose:
+        // Per default, when scaling the rect, the text will be scaled to.
+        // This code resizes the text to the original settings after every scaling.
+        this.canvas.on({
+          'object:scaling': function(p){
+            console.log('p',p.target.scaleX )
+            if (p.target.scaleX < 1)
+              p.target._objects[1].scaleX = 1 + (1 -p.target.scaleX )
+            else
+              p.target._objects[1].scaleX = 1 / (p.target.scaleX)
+            if (p.target.scaleY < 1)
+              p.target._objects[1].scaleY = 1 + (1 -p.target.scaleY)
+            else
+              p.target._objects[1].scaleY = 1 / (p.target.scaleY)
+          },
         });
 
-        const text = new fabric.Text(roomName, {
-          left: rect.left + rect.width / 2, // sets the position to the center of the rectangle
-          top: rect.top + rect.height / 2,
-          fontSize: 14,
-          textAlign: 'center',
-          originX: 'center',
-          originY: 'center'
-        });
+        const rect = new fabric.Rect({top: 110,
+          left:110,
+          height: 100,
+          width: 100,
+          fill: 'rgba(30, 30, 30, 0.3)', // dark grey color
+          stroke: 'grey', // grey border
+          strokeWidth: 1 // border width
+        })
 
-        const group = new fabric.Group([rect, text], {
-          left: 50,
-          top: 50,
-          visible: true,
-        });
+        const text = new fabric.IText(roomName, {text: roomName,
+          top: 110,
+          left:110,
+          height: 100,
+          width: 100,
+          fill:'#000',
+          fontSize: 16})
 
-        this.canvas.add(group);
+        const group = new fabric.Group([rect,text])
+
+        this.canvas.add(group)
 
         await this.saveCanvasState(false);
 
@@ -194,7 +203,7 @@ export default {
           color: 'red',
           textColor: 'white',
           icon: 'error',
-          message: "Raum " + roomName.toUpperCase() + " existiert bereits."
+          message: "Das Erstellen von Raum " + roomName.toUpperCase() + " ist fehlgeschlagen."
         })
       }
     },
@@ -232,40 +241,63 @@ export default {
         },
         cancel: true,
         persistent: true
-      }).onOk(data => {
+      }).onOk(async data => {
+
+        fabric.Object.prototype.originX = fabric.Object.prototype.originY = 'center';
+
+        // This code has the following purpose:
+        // Per default, when scaling the rect, the text will be scaled to.
+        // This code resizes the text to the original settings after every scaling.
+        this.canvas.on({
+          'object:scaling': function (p) {
+            console.log('p', p.target.scaleX)
+            if (p.target.scaleX < 1)
+              p.target._objects[1].scaleX = 1 + (1 - p.target.scaleX)
+            else
+              p.target._objects[1].scaleX = 1 / (p.target.scaleX)
+            if (p.target.scaleY < 1)
+              p.target._objects[1].scaleY = 1 + (1 - p.target.scaleY)
+            else
+              p.target._objects[1].scaleY = 1 / (p.target.scaleY)
+          },
+        });
+
 
         const rect = new fabric.Rect({
-          left: 50,
-          top: 50,
-          fill: 'white', // white fill
-          stroke: 'black', // Black border
-          strokeWidth: 1, // Border width
-          width: 60,
-          height: 70,
-          selectable: true,
-          hasBorders: true,
-          hasControls: true,
-          lockUniScaling: false,
-        });
+          top: 110,
+          left: 110,
+          height: 100,
+          width: 100,
+          fill: 'rgba(211, 211, 211, 0.3)', // light grey color
+          stroke: 'grey', // grey border
+          strokeWidth: 1 // border width
+        })
 
-        const text = new fabric.Text(data, {
-          left: rect.left + rect.width / 2, // sets the position to the center of the rectangle
-          top: rect.top + rect.height / 2,
-          fontSize: 14,
-          textAlign: 'center',
-          originX: 'center',
-          originY: 'center'
-        });
+        const text = new fabric.IText(data, {
+          text: data,
+          top: 110,
+          left: 110,
+          height: 100,
+          width: 100,
+          fill: '#000',
+          fontSize: 16
+        })
 
-        const group = new fabric.Group([rect, text], {
-          left: 50,
-          top: 50,
-          visible: true,
-        });
+        const group = new fabric.Group([rect, text])
 
-        this.canvas.add(group);
+        this.canvas.add(group)
 
-      // if the user cancel or dismisses the dialog, there will be no romm created
+        await this.saveCanvasState(false);
+
+        this.$q.notify({
+          position: "center",
+          color: 'white',
+          textColor: 'black',
+          icon: 'info',
+          message: "Raum " + data.toUpperCase() + " wurde erstellt und der Raumplan gespeichert."
+        })
+
+        // if the user cancel or dismisses the dialog, there will be no room created
       }).onCancel(() => {
         console.log('Cancel pressed');
       }).onDismiss(() => {
@@ -315,7 +347,7 @@ export default {
     async saveCanvasState(clearCanvas) {
 
       //const jsonString = this.canvas.toString()
-      const jsonString = JSON.stringify(this.canvas);;
+      const jsonString = JSON.stringify(this.canvas);
 
       this.canvasObject.jsonState = jsonString;
 
