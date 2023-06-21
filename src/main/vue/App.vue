@@ -12,13 +12,13 @@
             color="white"
             text-color="primary"
             style="width: auto; font-size: 15px"
-            :label=fullName
+            :label=userStore.fullName
         >
           <div class="column" style="text-align: center">
             <div class="text-h7 q-mb-md"><q-item class="items-center" @click="this.$router.push('/profile')" clickable><q-icon class="absolute-center" name="account_circle"   color=primary size="3em"></q-icon></q-item></div>
-            <div v-if="userAdmin" class="text-h7 q-mb-md" style="font-weight: bold; color: #ea0a8e">Admin</div>
-            <div v-if="userIssuer" class="text-h7 q-mb-md" style="font-weight: bold; color: #ea0a8e">Herausgeber</div>
-            <div v-if="userEditor" class="text-h7 q-mb-md" style="font-weight: bold; color: #ea0a8e">Bearbeiter</div>
+            <div v-if="userStore.admin" class="text-h7 q-mb-md" style="font-weight: bold; color: #ea0a8e">Admin</div>
+            <div v-if="userStore.issuer" class="text-h7 q-mb-md" style="font-weight: bold; color: #ea0a8e">Herausgeber</div>
+            <div v-if="userStore.editor" class="text-h7 q-mb-md" style="font-weight: bold; color: #ea0a8e">Bearbeiter</div>
             <q-btn color="red" text-color="white" @click="logout()" label="Abmelden"></q-btn>
           </div>
         </q-btn-dropdown>
@@ -54,6 +54,7 @@
 
 <script>
 import {RouterView} from 'vue-router'
+import { nextTick} from 'vue';
 
 import {useQuasar} from "quasar";
 import {ref} from "vue";
@@ -67,13 +68,14 @@ export default {
       fullName: this.loadUsername(),
       userAdmin: false,
       userIssuer: false,
-      userEditor: false,
+      userEditor: false
     }
   },
   methods: {
     loadUsername() {
       const $q = useQuasar()
         axios.get('/api/getUsername').then(res => {
+          console.log("Zwei: " + res.data);
           this.loadUserAttributes(res.data);
         }).catch(() => {
           $q.notify({
@@ -110,6 +112,7 @@ export default {
   setup() {
     const router = useRouter()
     const userStore = useUserStore()
+
     function logout(){
       userStore.logout()
       router.push('/')
@@ -118,7 +121,7 @@ export default {
     return {userStore, logout}
   },
 
-  created() {
+  mounted() {
     if(this.userStore.authenticated){
       this.loadUsername();
     }

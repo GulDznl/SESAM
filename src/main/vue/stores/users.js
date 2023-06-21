@@ -10,9 +10,10 @@ export const useUserStore = defineStore('users', () => {
     const authenticated = ref(null)
 
     const profildata = ref(null)
-    const admin = ref(null)
-    const issuer = ref(null)
-    const editor = ref(null)
+    const admin = ref(false)
+    const issuer = ref(false)
+    const editor = ref(false)
+    const fullName = ref(null)
 
     const credentialStore = useCredentialStore()
 
@@ -47,11 +48,13 @@ export const useUserStore = defineStore('users', () => {
         admin.value = false;
         issuer.value = false;
         editor.value = false;
+        profildata.value = null;
     }
 
     function loadUsername() {
         const $q = useQuasar()
         axios.get('/api/getUsername').then(res => {
+            console.log(res.data);
             loadUserRoles(res.data);
             loadUser(res.data);
         }).catch(() => {
@@ -67,6 +70,7 @@ export const useUserStore = defineStore('users', () => {
         const $q = useQuasar()
         axios.get('api/users/' + username).then(res => {
             profildata.value = res.data
+            fullName.value = res.data.firstname + " " + res.data.lastname
         }).catch(() => {
             $q.notify({
                 type: 'negative',
@@ -115,7 +119,7 @@ export const useUserStore = defineStore('users', () => {
 
 
 
-    return {authenticated, updateUser, authenticate, requestToken, logout, admin, issuer, editor, profildata}
+    return {authenticated, updateUser, authenticate, requestToken, logout, admin, issuer, editor, profildata, fullName}
 })
 
 axios.defaults.headers['Authorization'] = localStorage.getItem('token') //<3>
