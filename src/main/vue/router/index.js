@@ -10,6 +10,7 @@ import Page7View from "../views/Forgot.vue"
 import Page8View from "../views/ResetPassword.vue"
 import NoAccess from "../views/NoAccess.vue"
 import Page9View from "../views/Profile.vue"
+import Page10View from "../views/Roomgroups.vue"
 
 
 const router = createRouter({
@@ -75,6 +76,12 @@ const router = createRouter({
       path: '/profile',
       name: 'Profil',
       component: Page9View
+    },
+    {
+      path: '/room_groups/:id',
+      name: 'Raum-Gruppierungen',
+      component: Page10View,
+      props:true
     }
   ]
 })

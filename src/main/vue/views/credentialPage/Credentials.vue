@@ -26,8 +26,8 @@
               <q-item v-for="credentialM in credentialMappingStore.credentialMappings"
                       clickable
                       v-ripple
-                      :active="link === credentialM.name"
-                      @click="link = credentialM.name ,credentialMappingStore.setSelectedMapping(credentialM)"
+                      :active="link === credentialM.id"
+                      @click="link = credentialM.id ,credentialMappingStore.setSelectedMapping(credentialM)"
                       active-class="my-menu-link"
               >
 
@@ -35,7 +35,7 @@
 
               </q-item>
 
-              <q-page-sticky>
+              <q-page-sticky v-if="userRoles&&userRoles.isAdmin">
 
                 <q-btn v-if="userStore.admin" fab icon="add" color="primary" @click="addMappingPrompt" />
 
@@ -74,6 +74,7 @@
             <q-list>
               <q-item v-for="credential in credentialMappingStore.selectedMapping.credentials">
                 <q-card class="full-width">
+
                   <q-card-section>
 
                     <div style="display: flex; justify-content: space-between;">
@@ -107,9 +108,11 @@
                 </q-card>
 
               </q-item>
-              <q-page-sticky>
+              <q-page-sticky v-if="userRoles&&userRoles.isAdmin">
                 <q-btn v-if="userStore.admin" fab icon="add" color="primary" @click="prepareAddCredToMapList"/>
               </q-page-sticky>
+                  <CredentialQCardContent :credential="credential" :store="credentialStore" :show-issuer-button="credentialStore.isIssuable(credential.id)"/>
+
             </q-list>
 
           </q-scroll-area>
@@ -195,7 +198,11 @@ import {useQuasar} from 'quasar'
 import {ref} from "vue";
 import CredentialQCardContent from "./CredentialQCardContent.vue";
 import IssueCredentialButton from "./IssueCredentialButton.vue";
+
 import {useUserStore} from "@/main/vue/stores/users";
+
+import {getUserRoles} from "../../util/userdata"
+
 
 export default {
   name: "Credentials",
@@ -210,12 +217,16 @@ export default {
   data() {
     return {
       //  selectedCredentialMapping: ref(null),
-      credentialsForMapping: []
+      credentialsForMapping: [],
+      userRoles: null
 
     }
   },
-  setup() {
+  async created() {
+    this.userRoles = await getUserRoles()
+  },
 
+  setup() {
     const $q = useQuasar();
     const userStore = useUserStore();
     const credentialStore = useCredentialStore();
@@ -269,7 +280,9 @@ export default {
 
 </script>
 
-<style scoped>
-
+<style lang="sass">
+.my-menu-link
+  color: white
+  background: lightgray
 </style>
 

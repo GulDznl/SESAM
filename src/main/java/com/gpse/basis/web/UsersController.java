@@ -171,7 +171,7 @@ public class UsersController {
      * @return Liste von Credential Ids
      */
     @GetMapping("/users/getCredentialIds")
-    @Secured("ISSUER")
+    @Secured({"ISSUER","ADMIN"})
     public List<Long> getCredentialIds(Principal principal) {
         Users user = (Users) ((UsernamePasswordAuthenticationToken) principal).getPrincipal();
         List<Long> credentialIds = new ArrayList<>();
