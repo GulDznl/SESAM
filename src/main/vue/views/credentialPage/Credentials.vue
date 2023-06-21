@@ -74,45 +74,13 @@
             <q-list>
               <q-item v-for="credential in credentialMappingStore.selectedMapping.credentials">
                 <q-card class="full-width">
-
-                  <q-card-section>
-
-                    <div style="display: flex; justify-content: space-between;">
-
-                      <div
-
-                          style="display: flex; align-items: center;">
-
-                        {{ credential.name }}
-                      </div>
-
-                      <div style="text-align: right; display: flex">
-
-                        <!-- TODO hide this button for users without permission -->
-
-                        <q-btn v-if="credentialStore.isIssuable(credential.id)" round color="primary" style="margin-left: 5px" icon="person_add_alt">
-
-                          <q-tooltip>
-
-                            Dieses Credential ausstellen
-
-                          </q-tooltip>
-
-                        </q-btn>
-
-                        <q-btn round color="primary" style="margin-left: 5px" icon="info"/>
-
-                      </div>
-                    </div>
-                  </q-card-section>
+                  <CredentialQCardContent :credential="credential" :store="credentialStore" :show-issuer-button="credentialStore.isIssuable(credential.id)"/>
                 </q-card>
 
               </q-item>
               <q-page-sticky v-if="userRoles&&userRoles.isAdmin">
                 <q-btn v-if="userStore.admin" fab icon="add" color="primary" @click="prepareAddCredToMapList"/>
               </q-page-sticky>
-                  <CredentialQCardContent :credential="credential" :store="credentialStore" :show-issuer-button="credentialStore.isIssuable(credential.id)"/>
-
             </q-list>
 
           </q-scroll-area>
