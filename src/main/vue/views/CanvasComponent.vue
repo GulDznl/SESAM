@@ -34,7 +34,7 @@
       <div class="flex">
         <q-btn label="Raum hinzufügen" @click="addRoom" color="primary" :disabled="!this.canvasObject"/>
         <q-btn label="Öffentlichen Raum hinzufügen" @click="addOpenRoom" color="primary" :disabled="!this.canvasObject"/>
-        <q-btn label="Speichern" @click="saveCanvasState" color="primary" :disabled="!this.canvasObject"/>
+        <q-btn label="Speichern" @click="saveCanvasState(true)" color="primary" :disabled="!this.canvasObject"/>
       </div>
     </div>
 </template>
@@ -147,8 +147,6 @@ export default {
       try {
         await api.floorplan.addRoom(room);
 
-        alert("Raum gespeichert mit Raumnummer " + roomName + " und Etage " + this.selectedFloor.number);
-
         const rect = new fabric.Rect({
           left: 50,
           top: 50,
@@ -179,6 +177,17 @@ export default {
         });
 
         this.canvas.add(group);
+
+        await this.saveCanvasState(false);
+
+        this.$q.notify({
+          position: "center",
+          color: 'white',
+          textColor: 'black',
+          icon: 'info',
+          message: "Raum " + roomName.toUpperCase() + " wurde erstellt und der Raumplan gespeichert."
+        })
+
       } catch {
         this.$q.notify({
           position: "center",
@@ -283,16 +292,27 @@ export default {
           // Load the saved canvas state
           this.canvas.loadFromJSON(this.canvasObject.jsonState, this.canvas.renderAll.bind(this.canvas));
         } else {
-
-          alert('Es existiert kein Raumplan für diese Etage. Bitte erstellen Sie einen.');
+          this.$q.notify({
+            position: "center",
+            color: 'white',
+            textColor: 'black',
+            icon: 'info',
+            message: 'Es existiert kein Raumplan für diese Etage. Bitte erstellen Sie einen.'
+          })
         }
       } else {
-        alert('Loading the floor plan failed!');
+        this.$q.notify({
+          position: "center",
+          color: 'red',
+          textColor: 'white',
+          icon: 'info',
+          message: "Das Laden des Raumplans ist fehlgeschlagen."
+        })
       }
     },
 
     // Save canvas state to database
-    async saveCanvasState() {
+    async saveCanvasState(clearCanvas) {
 
       //const jsonString = this.canvas.toString()
       const jsonString = JSON.stringify(this.canvas);;
@@ -321,14 +341,26 @@ export default {
 
       if (response.ok) {
 
+        if (clearCanvas) {
         // Clear current canvas
         this.canvas.clear();
-
-        alert('Der Raumplan wurde erfolgreich gespeichert.');
+          this.$q.notify({
+            position: "center",
+            color: 'white',
+            textColor: 'black',
+            icon: 'info',
+            message: "Der Raumplan wurde erfolgreich gespeichert."
+          })
+      }
 
       } else {
-
-        alert('Das Speichern des Raumplans ist fehlgeschlagen!');
+        this.$q.notify({
+          position: "center",
+          color: 'red',
+          textColor: 'white',
+          icon: 'info',
+          message: "Das Speichern des Raumplans ist fehlgeschlagen!"
+        })
 
       }
     },
