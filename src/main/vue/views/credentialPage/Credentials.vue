@@ -37,7 +37,7 @@
 
               <q-page-sticky>
 
-                <q-btn fab icon="add" color="primary" @click="addMappingPrompt" />
+                <q-btn v-if="userStore.admin" fab icon="add" color="primary" @click="addMappingPrompt" />
 
               </q-page-sticky>
 
@@ -89,7 +89,7 @@
 
                         <!-- TODO hide this button for users without permission -->
 
-                        <q-btn round color="primary" style="margin-left: 5px" icon="person_add_alt">
+                        <q-btn v-if="credentialStore.isIssuable(credential.id)" round color="primary" style="margin-left: 5px" icon="person_add_alt">
 
                           <q-tooltip>
 
@@ -108,7 +108,7 @@
 
               </q-item>
               <q-page-sticky>
-                <q-btn fab icon="add" color="primary" @click="prepareAddCredToMapList"/>
+                <q-btn v-if="userStore.admin" fab icon="add" color="primary" @click="prepareAddCredToMapList"/>
               </q-page-sticky>
             </q-list>
 
@@ -195,6 +195,7 @@ import {useQuasar} from 'quasar'
 import {ref} from "vue";
 import CredentialQCardContent from "./CredentialQCardContent.vue";
 import IssueCredentialButton from "./IssueCredentialButton.vue";
+import {useUserStore} from "@/main/vue/stores/users";
 
 export default {
   name: "Credentials",
@@ -216,12 +217,14 @@ export default {
   setup() {
 
     const $q = useQuasar();
+    const userStore = useUserStore();
     const credentialStore = useCredentialStore();
     const credentialMappingStore = useCredentialMappingStore()
     credentialStore.requestCredentials();
     credentialMappingStore.requestCredentialMappings()
 
-    return {credentialStore, credentialMappingStore, $q, showCredAddMapping: ref(false), link: ref('all')}
+    return {credentialStore, credentialMappingStore, $q, showCredAddMapping: ref(false), link: ref('all'),
+    userStore}
   },
   methods: {
     addMappingPrompt() {
