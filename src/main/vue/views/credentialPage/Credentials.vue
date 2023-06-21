@@ -35,7 +35,7 @@
 
               </q-item>
 
-              <q-page-sticky>
+              <q-page-sticky v-if="userRoles&&userRoles.isAdmin">
 
                 <q-btn fab icon="add" color="primary" @click="addMappingPrompt" />
 
@@ -79,7 +79,7 @@
 
               </q-item>
 
-              <q-page-sticky>
+              <q-page-sticky v-if="userRoles&&userRoles.isAdmin">
                 <q-btn fab icon="add" color="primary" @click="prepareAddCredToMapList"/>
               </q-page-sticky>
             </q-list>
@@ -190,10 +190,7 @@ export default {
   async created() {
     this.userRoles = await getUserRoles()
   },
-  mounted() {
-    //console.log("Roles="+this.userRoles)
 
-  },
   setup() {
     const $q = useQuasar();
     const credentialStore = useCredentialStore();
