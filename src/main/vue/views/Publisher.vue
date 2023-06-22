@@ -86,7 +86,6 @@ import {createApp, ref} from "vue";
 import QRCodeWindow from "@/main/vue/views/schemeAdministration/QRCodeWindow.vue";
 import {useQuasar} from "quasar";
 import axios from "axios";
-import router from "@/main/vue/router";
 import {useRouter} from "vue-router";
 import {useUserStore} from "@/main/vue/stores/users";
 
@@ -218,13 +217,13 @@ export default {
     credentialStore.setIssuableCreds()
 
 
-    return {credentialStore, userStore};
+    return {credentialStore, userStore, router};
 
   },
 
   created() {
     if (!this.userStore.issuer) {
-      router.push("/no_access");
+      this.router.push("/no_access");
     }
   }
 

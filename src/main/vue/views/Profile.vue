@@ -3,8 +3,6 @@
 import {useQuasar} from "quasar";
 import {ref} from "vue";
 import {useUserStore} from "@/main/vue/stores/users";
-import {useRouter} from "vue-router";
-import router from "@/main/vue/router";
 import credentials from "@/main/vue/views/credentialPage/Credentials.vue";
 import {useCredentialStore} from "@/main/vue/stores/credentials";
 import {useCredentialMappingStore} from "@/main/vue/stores/credentialMappings";
@@ -17,9 +15,6 @@ export default {
     }
   },
   methods: {
-    router() {
-      return router
-    },
     onDiscardProfileData() {
       // setzt die Änderungen zurück
       for (const attr in this.oldProfilData) {
@@ -65,7 +60,6 @@ export default {
 
   setup() {
     const $q = useQuasar()
-    const router = useRouter()
 
     const userStore = useUserStore()
     const credentialStore = useCredentialStore();

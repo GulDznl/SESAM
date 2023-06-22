@@ -71,6 +71,7 @@ export const useUserStore = defineStore('users', () => {
         axios.get('api/users/' + username).then(res => {
             profildata.value = res.data
             fullName.value = res.data.firstname + " " + res.data.lastname
+            console.log("users.js: "+this.fullName);
         }).catch(() => {
             $q.notify({
                 type: 'negative',

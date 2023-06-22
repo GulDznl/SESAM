@@ -15,13 +15,13 @@
       <div class="forgot-password-link">
         <q-btn style="width: 140px; padding-inline: 0" no-caps flat
                label="Passwort vergessen?" color="primary"
-               @click="$router.push('forgot_password')">
+               @click="router.push('forgot_password')">
         </q-btn>
       </div>
       <div>
         <q-btn style="width: 130px; padding-inline: 0" no-caps flat
                label="Registrieren" color="primary"
-               @click="$router.push('register')">
+               @click="router.push('register')">
         </q-btn>
       </div>
 
@@ -42,9 +42,7 @@ import {useQuasar} from "quasar";
 import {ref} from "vue";
 import {useUserStore} from "@/main/vue/stores/users";
 import {useRouter} from "vue-router";
-import router from "@/main/vue/router";
 import adminStartPage from "./adminStartPage/AdminStartPage.vue";
-
 import StartPage from "./StartPage.vue";
 import axios from "axios";
 export default {
@@ -64,9 +62,6 @@ export default {
       }
     },
     methods: {
-      router() {
-        return router
-      },
       loadUsername() {
         const $q = useQuasar()
         axios.get('/api/getUsername').then(res => {
@@ -122,7 +117,7 @@ export default {
     }
 
 
-    return {username, password, login, userStore}
+    return {username, password, login, userStore, router}
 
 
   }
