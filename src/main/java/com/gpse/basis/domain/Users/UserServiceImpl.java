@@ -12,9 +12,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import java.util.ArrayList;
-import java.util.List;
-
 /**
  * Service-Klasse fuer User..
  */
@@ -99,6 +96,7 @@ public class UserServiceImpl implements UsersService {
         usersRepository.deleteById(username);
     }
 
+
     /**
      * Method für die Aktualisierung des Users.
      * @param username : username des Users.
@@ -115,18 +113,18 @@ public class UserServiceImpl implements UsersService {
      */
     @Override
     public void updateUser(final String username,
-                            final String firstname,
-                            final String lastname,
-                            final int birthday,
-                            final String password,
-                            final String email,
-                            final int phoneNumber,
-                            final boolean isAdmin,
-                            final boolean isIssuer,
-                            final boolean isEditor,
-                            final String roleAdmin,
-                            final String roleIssuer,
-                            final String roleEditor) throws BadRequestException {
+                           final String firstname,
+                           final String lastname,
+                           final int birthday,
+                           final String password,
+                           final String email,
+                           final Long phoneNumber,
+                           final boolean isAdmin,
+                           final boolean isIssuer,
+                           final boolean isEditor,
+                           final String roleAdmin,
+                           final String roleIssuer,
+                           final String roleEditor) throws BadRequestException {
 
         Users user = usersRepository.findById(username)
                 .orElseThrow(BadRequestException::new);
@@ -221,7 +219,7 @@ public class UserServiceImpl implements UsersService {
     }
 
     @Override
-    public void updateUser(Users newUser) {
+    public void updateUserProfile(Users newUser) {
         usersRepository.save(newUser);
     }
 

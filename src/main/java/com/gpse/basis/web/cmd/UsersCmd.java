@@ -95,6 +95,7 @@ public class UsersCmd {
 
     /**
      * Get-Method für Issuer.
+     *
      * @return : True & False
      */
     public String getIsIssuer() {

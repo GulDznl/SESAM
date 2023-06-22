@@ -48,12 +48,12 @@ public class UserServiceImplTest {
 
         // Mock des vorhandenen Benutzers
         Users existingUser = new Users(username, "Old Firstname", "Old Lastname", 123456,
-                "oldpassword", "oldemail@example.com", 987654,
+                "oldpassword", "oldemail@example.com", 987654L,
                 true, true, true);
         when(usersRepository.findById(username)).thenReturn(java.util.Optional.of(existingUser));
 
         // Aufruf der updateUser-Methode
-        usersService.updateUser(username, firstname, lastname, birthday, password, email, phoneNumber,
+        usersService.updateUser(username, firstname, lastname, birthday, password, email, (long) phoneNumber,
                 isAdmin, isIssuer, isEditor, roleAdmin, roleIssuer, roleEditor);
 
         // Überprüfung der Methodenaufrufe und Änderungen

@@ -1,6 +1,7 @@
 package com.gpse.basis.domain.Users;
 
 import com.gpse.basis.domain.Credentials.Credential;
+import com.gpse.basis.web.BadRequestException;
 import org.springframework.security.core.userdetails.UserDetailsService;
 
 import java.util.List;
@@ -36,7 +37,7 @@ public interface UsersService extends UserDetailsService {
 
     public void updateResetPasswordToken(String token, String email) throws UsersNotFoundException;
 
-    void updateUser(Users newUser);
+    void updateUserProfile(Users newUser);
 
     Optional<Users> getUserByUsername(String username) throws UsersNotFoundException;
 
@@ -75,12 +76,20 @@ public interface UsersService extends UserDetailsService {
      * @param roleIssuer : roleIssuer des Users
      * @param roleEditor : roleEditor des Users
      */
-    void updateUser(String username, String firstname,
-                     String lastname, int birthday,
-                     String password, String email,
-                     int phoneNumber, boolean isAdmin,
-                     boolean isIssuer, boolean isEditor,
-                    String roleAdmin, String roleIssuer, String roleEditor);
+
+    void updateUser(String username,
+                    String firstname,
+                    String lastname,
+                    int birthday,
+                    String password,
+                    String email,
+                    Long phoneNumber,
+                    boolean isAdmin,
+                    boolean isIssuer,
+                    boolean isEditor,
+                    String roleAdmin,
+                    String roleIssuer,
+                    String roleEditor) throws BadRequestException;
 
     /**
      * Method um de ausgewählten User freizuschalten.

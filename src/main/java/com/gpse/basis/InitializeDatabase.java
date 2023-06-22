@@ -203,8 +203,7 @@ public class InitializeDatabase implements InitializingBean {
                         "Hauptgebäude",
                         "1",
                         "V-233",
-                        "ISSUER",
-                        "EDITOR");
+                        "ISSUER ?", "EDITOR ?");
 
                 usersService.addCredential(user, uMember);
                 credentialService.addIssuer(uMember, user);

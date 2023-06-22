@@ -107,10 +107,12 @@ public class UsersController {
         Users user = (Users) ((UsernamePasswordAuthenticationToken) principal).getPrincipal();
         return user.getUsername();
     }
+
+    /*
     @GetMapping("/users/{username}")
     public ResponseEntity<Users> showUser(@PathVariable("username") final String username) {
         return ResponseEntity.ok((Users) usersService.loadUserByUsername(username));
-    }
+    }*/
 
     @GetMapping("/userList")
     public List<Users> getUserList() {
@@ -131,9 +133,21 @@ public class UsersController {
         user.get().setIssuerBuilding(userCmd.getIssuerBuilding());
         user.get().setIssuerFloor(userCmd.getIssuerFloor());
         user.get().setIssuerRoomNumber(userCmd.getIssuerRoomNumber());
-        usersService.updateUser(user.get());
+        usersService.updateUserProfile(user.get());
     }
 
+    @PostMapping("/profile/requestRole")
+    public void requestRole(@RequestBody UsersCmd userCmd) throws UsersNotFoundException {
+        Optional<Users> user = usersService.getUserByUsername(userCmd.getUsername());
+        if (user.isEmpty()) {
+            return;
+        }
+        user.get().setIssuer(Boolean.valueOf(userCmd.getIsIssuer()));
+        user.get().setAdmin(Boolean.valueOf(userCmd.getIsAdmin()));
+        user.get().setEditor(Boolean.valueOf(userCmd.getIsEditor()));
+        user.get().setRoles(userCmd.getRoles());
+        usersService.updateUserProfile(user.get());
+    }
 
     /**
      *
