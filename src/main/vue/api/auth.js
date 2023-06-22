@@ -6,5 +6,25 @@ export default {
         credentials.append('username', username);
         credentials.append('password', password);
         return axios.post('/api/authenticate', credentials); //<2>
+    },
+    // Macht GET-Aufruf auf /api/users und gibt das Ergebnis zurück.
+    list() {
+        return axios.get('/api/users');
+    },
+    // Macht GET-Aufruf auf /api/admins und gibt das Ergebnis zurück.
+    adminList() {
+        return axios.get('/api/admins');
+    },
+    // Macht GET-Aufruf auf /api/issuers und gibt das Ergebnis zurück.
+    issuerList() {
+        return axios.get('/api/issuers');
+    },
+    // Macht GET-Aufruf auf /api/editors und gibt das Ergebnis zurück.
+    editorList() {
+        return axios.get('/api/editors');
+    },
+    // Macht DELETE-Aufruf auf /api/users/username und gibt das Ergebnis zurück.
+    deleteUser(username) {
+        return axios.delete(`/api/users/${username}`);
     }
 }

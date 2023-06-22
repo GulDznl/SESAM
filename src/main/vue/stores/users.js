@@ -1,5 +1,5 @@
 import {defineStore} from 'pinia'
-import {ref} from 'vue'
+import {computed, ref} from 'vue'
 import axios from "axios";
 import api from "../api";
 import {useQuasar} from "quasar";
@@ -8,6 +8,9 @@ import {useCredentialStore} from "@/main/vue/stores/credentials";
 
 export const useUserStore = defineStore('users', () => {
     const authenticated = ref(null)
+    const users = ref([])
+    const user = ref(null)
+
 
     const profildata = ref(null)
     const admin = ref(null)
@@ -91,6 +94,118 @@ export const useUserStore = defineStore('users', () => {
         })
     }
 
+    /**
+     * Method zum Auflisten der Users.
+     * @returns {Promise<unknown>}: Liste aller Users.
+     */
+    function requestUsers() {
+        return new Promise((resolve, reject) => {
+            api.auth.list().then(res => {
+                users.value = res.data
+                resolve()
+            }).catch(() => {
+                users.value = []
+                reject()
+            })
+        })
+    }
+
+    /**
+     * Method zum Auflisten der Admins.
+     * @returns {Promise<unknown>}: Liste aller Admins.
+     */
+    function requestAdmins() {
+        return new Promise((resolve, reject) => {
+            api.auth.adminList().then(res => {
+                users.value = res.data
+                resolve()
+            }).catch(() => {
+                users.value = []
+                reject()
+            })
+        })
+    }
+
+    /**
+     * Method zum Auflisten der Issuers.
+     * @returns {Promise<unknown>}: Liste aller Issuers.
+     */
+    function requestIssuers() {
+        return new Promise((resolve, reject) => {
+            api.auth.issuerList().then(res => {
+                users.value = res.data
+                resolve()
+            }).catch(() => {
+                users.value = []
+                reject()
+            })
+        })
+    }
+
+    /**
+     * Method zum Auflisten der Editors.
+     * @returns {Promise<unknown>}: Liste aller Editors.
+     */
+    function requestEditors() {
+        return new Promise((resolve, reject) => {
+            api.auth.editorList().then(res => {
+                users.value = res.data
+                resolve()
+            }).catch(() => {
+                users.value = []
+                reject()
+            })
+        })
+    }
+
+    /**
+     * Method zum Löschen des gewünschten Users.
+     * @param username : Username des Users, der gelöscht werden will.
+     * @returns {Promise<unknown>} : resolve oder reject des Promises.
+     */
+    function deleteUser(username) {
+        return new Promise((resolve, reject) => {
+            api.auth.deleteUser(username)
+                .then(() => {
+                    // Promise wird resolved, wenn das Löschen erfolgreich ist
+                    resolve();
+                })
+                .catch((error) => {
+                    // Promise wird rejected, wenn einen Fehler auftritt.
+                    reject(error);
+                });
+        });
+    }
+
+    /**
+     * Spalten des Users in der User-Tabelle.
+     * @type {ComputedRef<{birthday: *, editor: *, firstname: *,
+     * phoneNumber: *, admin: *, email: *, issuer: *, username: *, lastname: *}[]>}
+     */
+    const adminsOverview = ref(computed(() => users.value.map(({username,
+                                                                       firstname,
+                                                                       lastname,
+                                                                       birthday,
+                                                                       email,
+                                                                       phoneNumber,
+                                                                       admin,
+                                                                       issuer,
+                                                                       editor}) => {
+        return {
+            username,
+            firstname,
+            lastname,
+            birthday,
+            email,
+            phoneNumber,
+            admin,
+            issuer,
+            editor
+        }
+    })))
+
+    return {authenticated, authenticate, requestToken, logout,
+        users, requestUsers, requestAdmins, requestIssuers, requestEditors, adminsOverview, deleteUser}
     function updateUser(user) {
         const $q = useQuasar()
         axios.post('api/updateProfile', user).then(res => {

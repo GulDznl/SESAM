@@ -5,6 +5,7 @@ import Page3View from '../views/credentialPage/Credentials.vue'
 import Page4View from '../views/Imprint.vue'
 import Page5View from '../views/schemeAdministration/CredentialSchemes.vue'
 import Page6View from '../views/Publisher.vue'
+import Page7View from '../views/Admin.vue'
 import Register from '../views/Register.vue'
 import Passwort_Vergessen from "../views/Forgot.vue"
 import Passwort_Zuruecksetzen from "../views/ResetPassword.vue"
@@ -44,6 +45,11 @@ const router = createRouter({
       name: 'issue-credential-id',
       component: Page6View,
       props: true
+    },
+    {
+      path: '/admin',
+      name: 'Admin-Seite',
+      component: Page7View
     },
     {
         path: '/publisher',

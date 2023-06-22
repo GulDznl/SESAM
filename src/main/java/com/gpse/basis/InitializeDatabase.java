@@ -122,7 +122,7 @@ public class InitializeDatabase implements InitializingBean {
             if (Objects.equals(att.getName(), "type_of_training")) {
                 credentialAttributes3.add(this.credentialAttributeService.create(att.getName(), "Erste Hilfe", att.getDataType(), att.getClientRepresentation()));
 
-            } else{
+            } else {
                 credentialAttributes3.add(this.credentialAttributeService.create(att.getName(), null, att.getDataType(), att.getClientRepresentation()));
         }
     }

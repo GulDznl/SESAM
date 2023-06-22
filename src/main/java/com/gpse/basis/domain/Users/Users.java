@@ -9,7 +9,9 @@ import org.springframework.security.core.userdetails.UserDetails;
 
 import java.util.*;
 
-/** Entität User. */
+/**
+ * Entitaet des Users.
+ */
 @Entity
 public class Users implements UserDetails {
 
@@ -83,6 +85,15 @@ public class Users implements UserDetails {
     private boolean isEditor;
 
     @Column
+    private String roleAdmin;
+
+    @Column
+    private String roleIssuer;
+
+    @Column
+    private String roleEditor;
+
+    @Column
     // Token um Passwort über Link zurückzusetzen.
     private String resetPasswordToken;
 
@@ -127,8 +138,11 @@ public class Users implements UserDetails {
         this.isAdmin = isAdmin;
         this.isIssuer = isIssuer;
         this.isEditor = isEditor;
+        this.roleAdmin = String.valueOf(isAdmin);
+        this.roleEditor = String.valueOf(isEditor);
+        this.roleIssuer = String.valueOf(isIssuer);
 
-        if(isIssuer){
+        if(isIssuer) {
             this.issuerCredentials = new ArrayList<>();
         }
     }
@@ -183,7 +197,10 @@ public class Users implements UserDetails {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return AuthorityUtils.createAuthorityList(roles.toArray(new String[0]));
+        if (isAdmin()) {
+            return AuthorityUtils.createAuthorityList("Admin");
+        }
+        return AuthorityUtils.createAuthorityList();
     }
 
     public String getFirstname() {
@@ -250,6 +267,30 @@ public class Users implements UserDetails {
         isEditor = editor;
     }
 
+    public String getRoleAdmin() {
+        return roleAdmin;
+    }
+
+    public void setRoleAdmin(String roleAdmin) {
+        this.roleAdmin = roleAdmin;
+    }
+
+    public String getRoleIssuer() {
+        return roleIssuer;
+    }
+
+    public void setRoleIssuer(String roleIssuer) {
+        this.roleIssuer = roleIssuer;
+    }
+
+    public String getRoleEditor() {
+        return roleEditor;
+    }
+
+    public void setRoleEditor(String roleEditor) {
+        this.roleEditor = roleEditor;
+    }
+
     @Override
     public String getPassword() {
         return password;
@@ -288,11 +329,19 @@ public class Users implements UserDetails {
         return this.resetPasswordToken;
     }
 
+    /**
+     * Method, um dem User eine Rolle zu geben.
+     * @param role : Roles-Liste
+     */
     public void addRole(String role) {
         if (roles == null) {
             this.roles = new ArrayList<>();
         }
         this.roles.add(role);
+    }
+
+    public List<String> getRoles() {
+        return roles;
     }
 
     public List<Credential> getIssuerCredentials() {
@@ -336,10 +385,6 @@ public class Users implements UserDetails {
 
     public void setIssuerBuilding(String issuerBuilding) {
         this.issuerBuilding = issuerBuilding;
-    }
-
-    public List<String> getRoles() {
-        return roles;
     }
 
     public void setRoles(List<String> roles) {

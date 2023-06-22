@@ -31,6 +31,9 @@
         <q-route-tab to="/credentials" label="CREDENTIALS"/>
         <q-route-tab v-if="userStore.authenticated && userStore.admin" to="/credentialSchemes" label="SCHEMAS"/>
         <q-route-tab v-if="userStore.authenticated && userStore.issuer" to="/publisher" label="Herausgeber-Seite"/>
+        <q-route-tab to="/credentialSchemes" label="SCHEMAS"/>
+        <q-route-tab to="/admin" label="Admin-Seite"/>
+        <q-route-tab to="/publisher" label="Herausgeber-Seite"/>
         <q-route-tab to="/imprint" label="Impressum"/>
       </q-tabs>
     </q-header>

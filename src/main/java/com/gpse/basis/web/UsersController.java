@@ -22,7 +22,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.ArrayList;
+import java.util.List;
 
+/**
+ * Controller-Klasse fuer User.
+ */
 @RestController
 @CrossOrigin
 @RequestMapping("/api")
@@ -39,7 +44,11 @@ public class UsersController {
         this.credentialService = credentialService;
     }
 
-
+    /**
+     * Methode zum Erstellen des neuen Users.
+     * @param usersCmd : UserDetails vom Frontend.
+     * @return : neuer User.
+     */
     @PostMapping("/users")
     public ResponseEntity<Users> createUser(@RequestBody final UsersCmd usersCmd) {
         final String mail = usersCmd.getEmail();
@@ -143,5 +152,90 @@ public class UsersController {
             }
         }
         return credentialIds;
+    }
+    /**
+     * Method zum Aufrufen aller Users.
+     * @return : alle Users.
+     */
+    @GetMapping("/users")
+    //@Secured("Admin")
+    public List<Users> showUsersList() {
+        List<Users> users = usersService.getUserList();
+        return users;
+    }
+
+    /**
+     * Method zum Aufrufen aller Admins.
+     * @return : alle Admins.
+     */
+    @GetMapping("/admins")
+    //@Secured("Admin")
+    public List<Users> showAdminList() {
+        List<Users> admins = new ArrayList<>();
+
+        for (int i = 0; i < usersService.getUserList().size(); i++) {
+            if (usersService.getUserList().get(i).isAdmin()) {
+                admins.add(usersService.getUserList().get(i));
+            }
+        }
+        return admins;
+    }
+
+    /**
+     * Method zum Aufrufen aller Issuers.
+     * @return : alle Issuers.
+     */
+    @GetMapping("/issuers")
+    //@Secured("Admin")
+    public List<Users> showIssuerList() {
+        List<Users> issuers = new ArrayList<>();
+
+        for (int i = 0; i < usersService.getUserList().size(); i++) {
+            if (usersService.getUserList().get(i).isIssuer()) {
+                issuers.add(usersService.getUserList().get(i));
+            }
+        }
+        return issuers;
+    }
+
+    /**
+     * Method zum Aufrufen aller Editors.
+     * @return : alle Editors.
+     */
+    @GetMapping("/editors")
+    //@Secured("Admin")
+    public List<Users> showEditorList() {
+        List<Users> editors = new ArrayList<>();
+
+        for (int i = 0; i < usersService.getUserList().size(); i++) {
+            if (usersService.getUserList().get(i).isEditor()) {
+                editors.add(usersService.getUserList().get(i));
+            }
+        }
+        return editors;
+    }
+
+    /**
+     * Method zum Aufrufen des gewuenschten Users.
+     * @param username : Username des Users.
+     * @return : der gewuenschte User.
+     */
+    @GetMapping("/users/{username}")
+    public Users showUser(@PathVariable("username") final String username) {
+        for (int i = 0; i < usersService.getUserList().size(); i++) {
+            if (usersService.getUserList().get(i).getUsername().equals(username)) {
+                return usersService.getUserList().get(i);
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Method zum Löschen des gewuenschten Users.
+     * @param username : Username des Users.
+     */
+    @DeleteMapping("/users/{username}")
+    public void deleteUser(@PathVariable String username) {
+        usersService.deleteUserByUsername(username);
     }
 }

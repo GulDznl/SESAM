@@ -11,6 +11,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import java.util.List;
+
+/**
+ * Service-Klasse fuer User..
+ */
 @Service
 public class UserServiceImpl implements UsersService {
 
@@ -24,7 +29,6 @@ public class UserServiceImpl implements UsersService {
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        //System.out.println(username);
         return usersRepository.findById(username)
                 .orElseThrow(() -> new UsernameNotFoundException("ExampleUser name " + username + " not found."));
     }
@@ -75,7 +79,22 @@ public class UserServiceImpl implements UsersService {
         }
         final Users saved = usersRepository.save(user);
         return saved;
+    }
+    /**
+     * Method für die Liste aller Users.
+     * @return : Liste aller Users
+     */
+    @Override
+    public List<Users> getUserList() {
+        return usersRepository.findAll();
+    }
 
+    /**
+     * Method zum Löschen des Users.
+     * @param username : User ID.
+     */
+    public void deleteUserByUsername(String username) {
+        usersRepository.deleteById(username);
     }
 
     @Override
@@ -142,15 +161,5 @@ public class UserServiceImpl implements UsersService {
         user.removeCredential(credential);
         return usersRepository.save(user);
     }
-
-    @Override
-    public List<Users> getUserList() {
-        final List<Users> userList = new ArrayList<>();
-
-        usersRepository.findAll().forEach(userList::add);
-
-        return userList;
-    }
-
 
 }
