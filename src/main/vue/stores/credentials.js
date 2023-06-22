@@ -88,15 +88,16 @@ export const useCredentialStore = defineStore('credentials', () => {
 
     function getIssuerPermissions() {
         if(userStore.authenticated) {
-            const $q = useQuasar()
+            //const $q = useQuasar()
             axios.get('api/users/getCredentials').then(res => {
                 credentialIds = res.data
             }).catch(() => {
+                /*
                 $q.notify({
                     type: 'negative',
                     message: 'Laden fehlgeschlagen',
                     caption: 'CredentialIDs konnten nicht geladen werden'
-                })
+                })*/
             })
         } else{
             credentialIds = []

@@ -34,13 +34,12 @@ import {useQuasar} from "quasar";
 import {ref} from "vue";
 import {useUserStore} from "@/main/vue/stores/users";
 import {useRouter} from "vue-router";
-import router from "@/main/vue/router";
 
 export default {
-  name: "Start",
+  name: "StartView",
   methods: {
     router() {
-      return router
+      return this.router
     }
   },
 
@@ -75,8 +74,7 @@ export default {
 
     }
 
-
-    return {username, password, login, userStore}
+    return {username, router, password, login, userStore}
 
 
   }

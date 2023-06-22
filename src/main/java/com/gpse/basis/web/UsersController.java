@@ -141,11 +141,11 @@ public class UsersController {
      */
     @GetMapping("/users/getCredentials")
     @Secured("ISSUER")
-    public List<Long> getCredentialIds(Principal principal){
+    public List<Long> getCredentialIds(Principal principal) {
         Users user = (Users) ((UsernamePasswordAuthenticationToken) principal).getPrincipal();
         List<Long> credentialIds = new ArrayList<>();
         if(user.isIssuer()) {
-            for(Credential credential: user.getIssuerCredentials()){
+            for(Credential credential: user.getIssuerCredentials()) {
                 if(!credentialIds.contains(credential.getId())) {
                     credentialIds.add(credential.getId());
                 }
@@ -215,20 +215,6 @@ public class UsersController {
         return editors;
     }
 
-    /**
-     * Method zum Aufrufen des gewuenschten Users.
-     * @param username : Username des Users.
-     * @return : der gewuenschte User.
-     */
-    @GetMapping("/users/{username}")
-    public Users showUser(@PathVariable("username") final String username) {
-        for (int i = 0; i < usersService.getUserList().size(); i++) {
-            if (usersService.getUserList().get(i).getUsername().equals(username)) {
-                return usersService.getUserList().get(i);
-            }
-        }
-        return null;
-    }
 
     /**
      * Method zum Löschen des gewuenschten Users.

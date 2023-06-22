@@ -32,7 +32,7 @@
               <q-card-section>
                 <q-card style="width: auto;">
                   <q-card-section>
-                    <span style="padding-left: 5px; font-weight: bold">Benutzername: </span>{{currentProfilData.username}}
+                    <span style="padding-left: 5px; font-weight: bold">Benutzernme: </span>{{currentProfilData.username}}
                   </q-card-section>
                 </q-card>
                 <q-card style="width: auto; cursor: pointer">
@@ -282,12 +282,9 @@
 import {useQuasar} from "quasar";
 import {ref} from "vue";
 import {useUserStore} from "@/main/vue/stores/users";
-import {useRouter} from "vue-router";
-import router from "@/main/vue/router";
 import credentials from "@/main/vue/views/credentialPage/Credentials.vue";
 import {useCredentialStore} from "@/main/vue/stores/credentials";
 import {syncBuildings} from "./Floorplan.vue"
-import {useCredentialMappingStore} from "@/main/vue/stores/credentialMappings";
 
 export default {
   name: "Profile",
@@ -303,9 +300,6 @@ export default {
     this.selectedRoom = this.currentProfilData.issuerRoomNumber;
   },
   methods: {
-    router() {
-      return router
-    },
     isValidAlphabetic (val) {
       const alpha = (/^[A-Za-z]+$/);
       return alpha.test(val);
@@ -410,7 +404,6 @@ export default {
 
   setup() {
     const $q = useQuasar()
-    const router = useRouter()
 
     const userStore = useUserStore()
     const credentialStore = useCredentialStore();

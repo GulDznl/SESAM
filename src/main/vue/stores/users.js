@@ -2,7 +2,7 @@ import {defineStore} from 'pinia'
 import {computed, ref} from 'vue'
 import axios from "axios";
 import api from "../api";
-import {useQuasar} from "quasar";
+//import {useQuasar} from "quasar";
 import router from "@/main/vue/router";
 import {useCredentialStore} from "@/main/vue/stores/credentials";
 
@@ -53,21 +53,21 @@ export const useUserStore = defineStore('users', () => {
     }
 
     function loadUsername() {
-        const $q = useQuasar()
+        //const $q = useQuasar()
         axios.get('/api/getUsername').then(res => {
             loadUserRoles(res.data);
-            loadUser(res.data);
+            loadUser(res.data)
         }).catch(() => {
-            $q.notify({
+            /*$q.notify({
                 type: 'negative',
                 message: 'Laden fehlgeschlagen',
                 caption: 'Benutzername konnten nicht geladen werden'
-            })
+            })*/
         })
     }
 
     function loadUser(username){
-        const $q = useQuasar()
+        //const $q = useQuasar()
         axios.get('api/users/' + username).then(res => {
             profildata.value = res.data
         }).catch(() => {
@@ -80,7 +80,7 @@ export const useUserStore = defineStore('users', () => {
     }
 
     function loadUserRoles(username) {
-        const $q = useQuasar()
+        //const $q = useQuasar()
         axios.get('api/users/' + username).then(res => {
             admin.value = res.data.admin;
             issuer.value = res.data.issuer;
@@ -204,24 +204,22 @@ export const useUserStore = defineStore('users', () => {
         }
     })))
 
-    return {authenticated, authenticate, requestToken, logout,
-        users, requestUsers, requestAdmins, requestIssuers, requestEditors, adminsOverview, deleteUser}
+
     function updateUser(user) {
-        const $q = useQuasar()
-        axios.post('api/updateProfile', user).then(res => {
+        //const $q = useQuasar()
+        axios.post( 'api/updateProfile', user).then(res => {
             profildata.value = user
         }).catch(() => {
-            $q.notify({
+            /*$q.notify({
                 type: 'negative',
                 message: 'Aktualisierung fehlgeschlagen',
                 caption: 'Benutzers konnte nicht aktualisiert werden.'
-            })
+            })*/
         })
     }
 
-
-
-    return {authenticated, updateUser, authenticate, requestToken, logout, admin, issuer, editor, profildata}
+    return {authenticated,updateUser, authenticate, requestToken, logout,
+        users, requestUsers, requestAdmins, requestIssuers, requestEditors, admin, issuer, editor, profildata, adminsOverview, deleteUser}
 })
 
 axios.defaults.headers['Authorization'] = localStorage.getItem('token') //<3>

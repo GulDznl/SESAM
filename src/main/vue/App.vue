@@ -75,30 +75,30 @@ export default {
   },
   methods: {
     loadUsername() {
-      const $q = useQuasar()
+      //const $q = useQuasar()
         axios.get('/api/getUsername').then(res => {
           this.loadUserAttributes(res.data);
         }).catch(() => {
-          $q.notify({
+          /*$q.notify({
             type: 'negative',
             message: 'Laden fehlgeschlagen',
             caption: 'Benutzername konnten nicht geladen werden'
-          })
+          })*/
         })
     },
     loadUserAttributes(username) {
-      const $q = useQuasar()
+      //const $q = useQuasar()
       axios.get('api/users/' + username).then(res => {
         this.fullName = res.data.firstname + " " + res.data.lastname;
         this.userAdmin = res.data.admin;
         this.userIssuer = res.data.issuer;
         this.userEditor = res.data.editor;
       }).catch(() => {
-        $q.notify({
+        /*$q.notify({
           type: 'negative',
           message: 'Laden fehlgeschlagen',
           caption: 'Attribute des Benutzers konnte nicht geladen werden'
-        })
+        })*/
       })
     }
   },

@@ -197,10 +197,7 @@ public class Users implements UserDetails {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        if (isAdmin()) {
-            return AuthorityUtils.createAuthorityList("Admin");
-        }
-        return AuthorityUtils.createAuthorityList();
+        return AuthorityUtils.createAuthorityList(roles.toArray(new String[0]));
     }
 
     public String getFirstname() {
