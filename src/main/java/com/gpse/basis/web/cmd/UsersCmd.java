@@ -75,6 +75,8 @@ public class UsersCmd {
 
     private String issuerRoomNumber;
 
+    private String requestedRole;
+
 
     /**
      * Get-Method isEditor.
@@ -91,6 +93,15 @@ public class UsersCmd {
      */
     public void setIsEditor(String isEditor) {
         this.isEditor = isEditor;
+    }
+
+
+    public String getRequestedRole() {
+        return requestedRole;
+    }
+
+    public void setRequestedRole(String requestedRole) {
+        this.requestedRole = requestedRole;
     }
 
     /**

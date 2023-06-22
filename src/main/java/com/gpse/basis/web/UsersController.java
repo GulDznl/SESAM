@@ -138,14 +138,30 @@ public class UsersController {
 
     @PostMapping("/profile/requestRole")
     public void requestRole(@RequestBody UsersCmd userCmd) throws UsersNotFoundException {
+        String rolename = userCmd.getRequestedRole();
+        System.out.println(rolename);
         Optional<Users> user = usersService.getUserByUsername(userCmd.getUsername());
         if (user.isEmpty()) {
             return;
         }
-        user.get().setIssuer(Boolean.valueOf(userCmd.getIsIssuer()));
-        user.get().setAdmin(Boolean.valueOf(userCmd.getIsAdmin()));
-        user.get().setEditor(Boolean.valueOf(userCmd.getIsEditor()));
-        user.get().setRoles(userCmd.getRoles());
+
+        switch (rolename) {
+            case "Admin" -> {
+                user.get().setRoleAdmin("true ?");
+                user.get().setAdmin(true);
+            }
+            case "Issuer" -> {
+                user.get().setRoleIssuer("true ?");
+                user.get().setIssuer(true);
+            }
+            case "Editor" -> {
+                user.get().setRoleEditor("true ?");
+                user.get().setEditor(true);
+            }
+            default -> {
+                return;
+            }
+        }
         usersService.updateUserProfile(user.get());
     }
 
