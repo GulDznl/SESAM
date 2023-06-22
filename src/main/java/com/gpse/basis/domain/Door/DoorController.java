@@ -153,7 +153,7 @@ public class DoorController {
 
     private String buildConfig(String[] descriptions, ArrayList<String> attributes, ArrayList<String> predicates) {
         String config = "";
-        config = config.concat("{\"description\": \"please provide the following credentials: ");
+        config = config.concat("{\"description\": \"Bitte geben Sie die folgenden Credentials an: ");
         if (descriptions[0].equals("")) {
             config = config.concat(descriptions[1]);
         } else if (descriptions[1].equals("")) {

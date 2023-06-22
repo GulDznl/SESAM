@@ -728,10 +728,10 @@ export default {
 
       if (this.selectedMapping === "") {
         if (this.selectedCredential.credentialAttributes[index].dataType === 'LocalDate' && this.addPredicates) {
-          added = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].clientRepresentation + this.selectedPredicate + this.inputData[index];
+          added = this.selectedCredential.credentialAttributes[index].clientRepresentation + " von " + this.selectedCredential.name + " " + this.selectedPredicate + " " + this.inputData[index];
           hiddenAdded = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].name + this.selectedPredicate + this.inputData[index];
         } else {
-          added = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].clientRepresentation + "=" + this.inputData[index];
+          added = this.selectedCredential.credentialAttributes[index].clientRepresentation + " von " + this.selectedCredential.name + " = " + this.inputData[index];
           hiddenAdded = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].name + "=" + this.inputData[index];
         }
         this.currentAttribute = this.selectedCredential.credentialAttributes[index].clientRepresentation;
@@ -759,9 +759,9 @@ export default {
           }
         }
         if (this.selectedCredential.credentialAttributes[index].dataType === 'LocalDate' && this.addPredicates) {
-          added = this.selectedMapping.name + "." + this.selectedCredential.credentialAttributes[index].clientRepresentation + this.selectedPredicate + this.inputData[index];
+          added = this.selectedCredential.credentialAttributes[index].clientRepresentation + " von " + this.selectedMapping.name + " " + this.selectedPredicate + " " + this.inputData[index];
         } else {
-          added = this.selectedMapping.name + "." + this.selectedCredential.credentialAttributes[index].clientRepresentation + "=" + this.inputData[index];
+          added = this.selectedCredential.credentialAttributes[index].clientRepresentation + " von " + this.selectedMapping.name + " = " + this.inputData[index];
         }
         this.currentAttribute = this.selectedCredential.credentialAttributes[index].clientRepresentation;
         this.currentValue = this.inputData[index];
