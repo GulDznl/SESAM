@@ -32,7 +32,7 @@
               <q-card-section>
                 <q-card style="width: auto;">
                   <q-card-section>
-                    <span style="padding-left: 5px; font-weight: bold">Benutzernme: </span>{{currentProfilData.username}}
+                    <span style="padding-left: 5px; font-weight: bold">Benutzername: </span>{{currentProfilData.username}}
                   </q-card-section>
                 </q-card>
                 <q-card style="width: auto; cursor: pointer">

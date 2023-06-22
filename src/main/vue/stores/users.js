@@ -3,7 +3,6 @@ import {computed, ref} from 'vue'
 import axios from "axios";
 import api from "../api";
 //import {useQuasar} from "quasar";
-import router from "@/main/vue/router";
 import {useCredentialStore} from "@/main/vue/stores/credentials";
 
 export const useUserStore = defineStore('users', () => {
