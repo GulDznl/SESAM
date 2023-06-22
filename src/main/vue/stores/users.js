@@ -8,7 +8,6 @@ import {useCredentialStore} from "@/main/vue/stores/credentials";
 export const useUserStore = defineStore('users', () => {
     const authenticated = ref(null)
     const users = ref([])
-    const user = ref(null)
 
 
     const profildata = ref(null)
@@ -170,7 +169,45 @@ export const useUserStore = defineStore('users', () => {
                     resolve();
                 })
                 .catch((error) => {
-                    // Promise wird rejected, wenn einen Fehler auftritt.
+                    // Fehler bei dem Löschen des Users
+                    reject(error);
+                });
+        });
+    }
+
+    /**
+     * Method zum Editieren des Users.
+     * @param user : der ausgewählte User
+     * @returns {Promise<unknown>} : resolve oder reject des Promises.
+     */
+    function updateUser(user) {
+        return new Promise((resolve, reject) => {
+            api.auth.updateUser(user)
+                .then(res => {
+                    // Promise wird resolved, wenn die Aktualisierung erfolgreich ist
+                    resolve(res.data);
+                })
+                .catch(error => {
+                    // Fehler bei der Benutzeraktualisierung
+                    reject(error);
+                });
+        });
+    }
+
+    /**
+     * Funktion zum Freischalten des Users.
+     * @param user : der ausgewählte User
+     * @returns {Promise<unknown>} : resolve oder reject des Promises.
+     */
+    function activateUser(username) {
+        return new Promise((resolve, reject) => {
+            api.auth.activateUser(username)
+                .then(() => {
+                    // Promise wird resolved, wenn das Freischalten erfolgreich ist
+                    resolve();
+                })
+                .catch((error) => {
+                    // Fehler bei dem Freischalten des Users
                     reject(error);
                 });
         });
@@ -187,9 +224,9 @@ export const useUserStore = defineStore('users', () => {
                                                                        birthday,
                                                                        email,
                                                                        phoneNumber,
-                                                                       admin,
-                                                                       issuer,
-                                                                       editor}) => {
+                                                                       roleAdmin,
+                                                                       roleIssuer,
+                                                                       roleEditor}) => {
         return {
             username,
             firstname,
@@ -197,9 +234,9 @@ export const useUserStore = defineStore('users', () => {
             birthday,
             email,
             phoneNumber,
-            admin,
-            issuer,
-            editor
+            roleAdmin,
+            roleIssuer,
+            roleEditor
         }
     })))
 
@@ -217,8 +254,9 @@ export const useUserStore = defineStore('users', () => {
         })
     }
 
-    return {authenticated,updateUser, authenticate, requestToken, logout,
-        users, requestUsers, requestAdmins, requestIssuers, requestEditors, admin, issuer, editor, profildata, adminsOverview, deleteUser}
+    return {authenticated, updateUser, authenticate, requestToken, logout,
+        users, requestUsers, requestAdmins, requestIssuers, requestEditors, admin, issuer,
+        editor, profildata, adminsOverview, deleteUser, activateUser}
 })
 
 axios.defaults.headers['Authorization'] = localStorage.getItem('token') //<3>

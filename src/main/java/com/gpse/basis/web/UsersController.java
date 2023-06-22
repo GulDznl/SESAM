@@ -13,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -215,13 +216,58 @@ public class UsersController {
         return editors;
     }
 
+    /**
+     * Method zum Aufrufen des gewuenschten Users.
+     * @param username : Username des Users.
+     * @return : der gewuenschte User.
+     */
+    @GetMapping("/users/{username}")
+    //@Secured("Admin")
+    public Users showUser(@PathVariable("username") final String username) {
+        for (int i = 0; i < usersService.getUserList().size(); i++) {
+            if (usersService.getUserList().get(i).getUsername().equals(username)) {
+                return usersService.getUserList().get(i);
+            }
+        }
+        return null;
+    }
 
     /**
      * Method zum Löschen des gewuenschten Users.
      * @param username : Username des Users.
      */
     @DeleteMapping("/users/{username}")
+    //@Secured("ADMIN")
     public void deleteUser(@PathVariable String username) {
         usersService.deleteUserByUsername(username);
+    }
+
+    /**
+    /**
+     * Method zum Editieren des Users.
+     * @param username : username des Users
+     * @param usersCmd : Daten vom Frontend
+
+    @PutMapping("/users/{username}")
+    public void update(@PathVariable("username") String username, @RequestBody UsersCmd usersCmd) {
+        usersService.updateUser(username, usersCmd.getFirstname(), usersCmd.getLastname(),
+                usersCmd.getBirthday(), usersCmd.getPassword(), usersCmd.getEmail(),
+                Long.valueOf(usersCmd.getPhoneNumber()), usersCmd.getIsAdmin(), usersCmd.getIsIssuer(), usersCmd.getUser().isEditor(),
+                usersCmd.getRoleAdmin(), usersCmd.getRoleIssuer(), usersCmd.getRoleEditor());
+
+        System.out.println("usersService isAdmin: " + usersCmd.getRoleAdmin());
+        System.out.println("usersService isIssuer: " + usersCmd.getRoleIssuer());
+        System.out.println("usersService isEditor: " + usersCmd.getRoleEditor());
+    }
+    */
+
+
+    /**
+     * Method zum Freischalten des Users.
+     * @param username : username des Users
+     */
+    @PutMapping("/users/{username}/activate")
+    public void activate(@PathVariable String username) {
+        usersService.activateUser(username);
     }
 }

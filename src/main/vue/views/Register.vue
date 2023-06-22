@@ -147,16 +147,16 @@ export default {
 
             for(let i = 0; i < group.value.length; i++){
                 if(group.value[i] === 'op1'){
-                    newUser.isEditor = "true";
-                    newUser.roles.push("EDITOR");
+                    newUser.isEditor = true;
+                    newUser.roles.push("EDITOR ?");
                 }
                 if(group.value[i] === 'op2'){
-                    newUser.isIssuer = "true";
-                    newUser.roles.push("ISSUER");
+                    newUser.isIssuer = true;
+                    newUser.roles.push("ISSUER ?");
                 }
                 if(group.value[i] === 'op3'){
-                    newUser.isAdmin = "true";
-                    newUser.roles.push("ADMIN");
+                    newUser.isAdmin = true;
+                    newUser.roles.push("ADMIN ?");
                 }
             }
 
