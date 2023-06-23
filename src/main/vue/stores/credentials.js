@@ -3,14 +3,11 @@ import {defineStore} from 'pinia'
 import {reactive, ref} from 'vue'
 
 import api from '../api'
-import {useQuasar} from "quasar";
 import axios from "axios";
-import {useUserStore} from "@/main/vue/stores/users";
 
 export const useCredentialStore = defineStore('credentials', () => {
     const credentials = ref([])
     let selectedCredential = ref(null)
-    const userStore = useUserStore()
 
     let credentialIds = []
     const issuableCredentials = ref([])
@@ -101,38 +98,19 @@ export const useCredentialStore = defineStore('credentials', () => {
     // get IDs of credentials that the user can issue
 
     function getIssuerPermissions() {
-        if(userStore.authenticated) {
-            const $q = useQuasar()
             axios.get('api/users/getCredentialIds').then(res => {
                 credentialIds = res.data
             }).catch(() => {
-                $q.notify({
-                    type: 'negative',
-                    message: 'Laden fehlgeschlagen',
-                    caption: 'CredentialIDs konnten nicht geladen werden'
-                })
+                credentialIds = []
             })
-        } else{
-            credentialIds = []
-        }
     }
 
     function setIssuableCreds(){
-        if(userStore.authenticated) {
-            const $q = useQuasar()
             axios.get('api/users/getCredentials').then(res => {
                 issuableCredentials.value = res.data
             }).catch(() => {
-                $q.notify({
-                    type: 'negative',
-                    message: 'Laden fehlgeschlagen',
-                    caption: 'Credentials konnten nicht geladen werden'
-                })
                 issuableCredentials.value = []
             })
-        } else{
-            issuableCredentials.value = []
-        }
     }
 
 

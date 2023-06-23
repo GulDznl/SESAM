@@ -2,9 +2,6 @@ import {defineStore} from 'pinia'
 import {ref} from 'vue'
 import axios from "axios";
 import api from "../api";
-import {useQuasar} from "quasar";
-import router from "@/main/vue/router";
-import {useCredentialStore} from "@/main/vue/stores/credentials";
 
 export const useUserStore = defineStore('users', () => {
     const authenticated = ref(null)
@@ -14,8 +11,6 @@ export const useUserStore = defineStore('users', () => {
     const issuer = ref(false)
     const editor = ref(false)
     const fullName = ref(null)
-
-    const credentialStore = useCredentialStore()
 
     function authenticate(token) { //<1>
         if (token !== null) {
@@ -52,37 +47,29 @@ export const useUserStore = defineStore('users', () => {
     }
 
     function loadUsername() {
-        const $q = useQuasar()
         axios.get('/api/getUsername').then(res => {
-            console.log(res.data);
             loadUserRoles(res.data);
             loadUser(res.data);
         }).catch(() => {
-            $q.notify({
-                type: 'negative',
-                message: 'Laden fehlgeschlagen',
-                caption: 'Benutzername konnten nicht geladen werden'
-            })
+            admin.value = false;
+            issuer.value = false;
+            editor.value = false;
+            fullName.value = null;
+            profildata.value = null;
         })
     }
 
     function loadUser(username){
-        const $q = useQuasar()
         axios.get('api/users/' + username).then(res => {
             profildata.value = res.data
             fullName.value = res.data.firstname + " " + res.data.lastname
-            console.log("users.js: "+this.fullName);
         }).catch(() => {
-            $q.notify({
-                type: 'negative',
-                message: 'Laden fehlgeschlagen',
-                caption: 'Daten des Benutzers konnten nicht geladen werden'
-            })
+            profildata.value = null;
+            fullName.value = null;
         })
     }
 
     function loadUserRoles(username) {
-        const $q = useQuasar()
         axios.get('api/users/' + username).then(res => {
             for(let i = 0; i < res.data.authorities.length; i++){
                 if(res.data.authorities[i].authority === "ADMIN"){
@@ -96,25 +83,17 @@ export const useUserStore = defineStore('users', () => {
                 }
             }
         }).catch(() => {
-            $q.notify({
-                type: 'negative',
-                message: 'Laden fehlgeschlagen',
-                caption: 'Rollen des Benutzers konnte nicht geladen werden'
-            })
+            admin.value = false;
+            issuer.value = false;
+            editor.value = false;
         })
     }
 
     function updateUser(user) {
-        const $q = useQuasar()
-        console.log(user)
         axios.post('api/updateProfile', user).then(res => {
             profildata.value = user
         }).catch(() => {
-            $q.notify({
-                type: 'negative',
-                message: 'Aktualisierung fehlgeschlagen',
-                caption: 'Benutzers konnte nicht aktualisiert werden.'
-            })
+            profildata.value = null;
         })
     }
 

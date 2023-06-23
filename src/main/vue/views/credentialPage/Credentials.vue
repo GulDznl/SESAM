@@ -57,11 +57,11 @@
                     v-if="credentialStore.selectedCredential != null && credentialStore.selectedCredential.id === credential.id"
                     class="full-width" style="background-color: #e5e5e5; height: 70px"
                     @click="credentialStore.credentialClickedHandler(credential.id)">
-                  <CredentialQCardContent :credential="credential" :store="credentialStore" :show-issuer-button="credentialStore.isIssuable(credential.id)"/>
+                  <CredentialQCardContent :credential="credential" :store="credentialStore" :show-issuer-button="userStore.authenticated && credentialStore.isIssuable(credential.id)"/>
                 </q-card>
                 <q-card v-else class="full-width" style="height: 70px"
                         @click="credentialStore.credentialClickedHandler(credential.id)">
-                  <CredentialQCardContent :credential="credential" :store="credentialStore" :show-issuer-button="credentialStore.isIssuable(credential.id)"/>
+                  <CredentialQCardContent :credential="credential" :store="credentialStore" :show-issuer-button="userStore.authenticated && credentialStore.isIssuable(credential.id)"/>
                 </q-card>
               </q-item>
             </q-list>
@@ -74,7 +74,7 @@
             <q-list>
               <q-item v-for="credential in credentialMappingStore.selectedMapping.credentials">
                 <q-card class="full-width">
-                  <CredentialQCardContent :credential="credential" :store="credentialStore" :show-issuer-button="credentialStore.isIssuable(credential.id)"/>
+                  <CredentialQCardContent :credential="credential" :store="credentialStore" :show-issuer-button="userStore.authenticated && credentialStore.isIssuable(credential.id)"/>
                 </q-card>
 
               </q-item>
@@ -140,8 +140,8 @@
             <q-separator dark/>
 
             <q-card-actions>
-              <q-btn v-if="credentialStore.isIssuable(credentialStore.selectedCredential.id) " flat>Ausstellen</q-btn>
-              <div v-else-if="credentialStore.isIssuer()" style="text-align: center; color: darkred">
+              <q-btn v-if="userStore.authenticated && credentialStore.isIssuable(credentialStore.selectedCredential.id) " flat>Ausstellen</q-btn>
+              <div v-else-if="userStore.authenticated && credentialStore.isIssuer()" style="text-align: center; color: darkred">
                 Sie haben keine Ausstellberechtigung für dieses Credential
               </div>
 
