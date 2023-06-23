@@ -224,7 +224,7 @@
                     <div style="text-align: right; display: flex" v-on:click.stop>
                       <q-btn
                           v-if="statusAdmin !== 'angefragt' && statusAdmin !== 'freigeschaltet'"
-                          @click="statusAdmin = 'angefragt'; sendRoleRequest('Admin')"
+                          @click="this.currentProfilData.roleAdmin = 'true ?';statusAdmin = 'angefragt'; sendRoleRequest('Admin')"
                           size="sm"
                           round color="primary"
                           style="margin-left: 5px"
@@ -251,7 +251,7 @@
                     <div style="text-align: right; display: flex" v-on:click.stop>
                       <q-btn
                           v-if="statusIssuer !== 'angefragt' && statusIssuer !== 'freigeschaltet'"
-                          @click="statusIssuer = 'angefragt';sendRoleRequest('Issuer')"
+                          @click="this.currentProfilData.roleIssuer = 'true ?';statusIssuer = 'angefragt';sendRoleRequest('Issuer')"
                           size="sm"
                           round color="primary"
                           style="margin-left: 5px"
@@ -278,7 +278,7 @@
                     <div style="text-align: right; display: flex" v-on:click.stop>
                       <q-btn
                           v-if="statusEditor !== 'angefragt' && statusEditor !== 'freigeschaltet'"
-                          @click="statusEditor = 'angefragt';sendRoleRequest('Editor')"
+                          @click="this.currentProfilData.roleIssuer = 'true ?';statusEditor = 'angefragt';sendRoleRequest('Editor')"
                           size="sm"
                           round color="primary"
                           style="margin-left: 5px"
@@ -454,7 +454,8 @@ export default {
   beforeRouteLeave (to, from, next) {
     let isNotEqual = false
     for (const attr in this.oldProfilData) {
-      if (this.currentProfilData[attr] !== this.oldProfilData[attr] && attr !== "issuerCredentials"  && attr !== "authorities") {
+      if (this.currentProfilData[attr] !== this.oldProfilData[attr] && attr !== "issuerCredentials"  && attr !== "authorities"
+          && attr !== "requestedRole" && attr !== "roleAdmin" && attr !== "roleIssuer" && attr !== "roleEditor") {
         isNotEqual = true
       }
     }
