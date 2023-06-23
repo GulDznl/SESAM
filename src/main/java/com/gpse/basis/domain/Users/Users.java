@@ -147,6 +147,22 @@ public class Users implements UserDetails {
         }
     }
 
+    /**
+     * Konstrukter für den Nutzer.
+     * @param username
+     * @param firstname
+     * @param lastname
+     * @param birthday
+     * @param password
+     * @param email
+     * @param phoneNumber
+     * @param isAdmin
+     * @param isIssuer
+     * @param isEditor
+     * @param issuerBuilding
+     * @param issuerFloor
+     * @param issuerRoomNumber
+     */
     public Users(final String username,
                  final String firstname,
                  final String lastname,
@@ -340,10 +356,6 @@ public class Users implements UserDetails {
         this.roles.add(role);
     }
 
-    public List<String> getRoles() {
-        return roles;
-    }
-
     public List<Credential> getIssuerCredentials() {
         return issuerCredentials;
     }
@@ -352,13 +364,17 @@ public class Users implements UserDetails {
         this.issuerCredentials = issuerCredentials;
     }
 
-    public void addCredential(Credential credential){
+    public void addCredential(Credential credential) {
         this.issuerCredentials.add(credential);
     }
 
-    public void removeCredential(Credential credential){
-        for(Credential cred: this.issuerCredentials){
-            if(Objects.equals(credential.getId(), cred.getId())){
+    /**
+     * Nimmt dem Nutzer die Berechtigung das angegebene Credential auszustellen.
+     * @param credential
+     */
+    public void removeCredential(Credential credential) {
+        for (Credential cred: this.issuerCredentials) {
+            if (Objects.equals(credential.getId(), cred.getId())) {
                 this.issuerCredentials.remove(credential);
             }
         }
@@ -385,6 +401,10 @@ public class Users implements UserDetails {
 
     public void setIssuerBuilding(String issuerBuilding) {
         this.issuerBuilding = issuerBuilding;
+    }
+
+    public List<String> getRoles() {
+        return roles;
     }
 
     public void setRoles(List<String> roles) {

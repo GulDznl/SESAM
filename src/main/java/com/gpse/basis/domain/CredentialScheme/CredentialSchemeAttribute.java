@@ -2,6 +2,9 @@ package com.gpse.basis.domain.CredentialScheme;
 
 import jakarta.persistence.*;
 
+/**
+ * CredentialSchemeAttribute Klasse repräsentiert die Atrribute eines Credential Schemas.
+ */
 @Entity
 public class CredentialSchemeAttribute {
 
@@ -18,6 +21,12 @@ public class CredentialSchemeAttribute {
     @Column
     private String clientRepresentation;
 
+    /**
+     * Konstrukter für CredentialSchemeAttribute.
+     * @param name
+     * @param dataType
+     * @param clientRepresentation
+     */
     public CredentialSchemeAttribute(String name, String dataType, String clientRepresentation) {
         this.name = name;
         this.dataType = dataType;

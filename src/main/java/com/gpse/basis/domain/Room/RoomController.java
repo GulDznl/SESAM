@@ -11,11 +11,15 @@ import com.gpse.basis.web.RoomExistException;
 import com.gpse.basis.web.cmd.DoorCmd;
 import com.gpse.basis.web.cmd.RoomCmd;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Controller für die Räume.
+ */
 @RestController
 @CrossOrigin
 @RequestMapping("/api")
@@ -25,14 +29,18 @@ public class RoomController {
 
     private DoorService doorService;
 
+    /**
+     * Konstrukter für den Controller.
+     * @param roomService
+     * @param floorService
+     * @param doorService
+     */
     @Autowired
     public RoomController(RoomService roomService, FloorService floorService, DoorService doorService) {
         this.roomService = roomService;
         this.floorService = floorService;
         this.doorService = doorService;
     }
-
-
 
     @PostMapping("/changeRoom")
     public void changeRoom(@RequestBody RoomCmd roomCmd) throws RoomExistException {
@@ -63,7 +71,14 @@ public class RoomController {
         }
     }
 
+    /**
+     * Fügt einem Stockwerk einen Raum hinzu.
+     * @param roomCmd
+     * @return Der erstellte Raum
+     * @throws RoomExistException
+     */
     @PostMapping("/addRoom")
+    @Secured("EDITOR")
     public Room addRoom(@RequestBody RoomCmd roomCmd) throws RoomExistException {
         String name = roomCmd.getRoomName().toUpperCase();
         Floor floor = floorService.getFloorById(Long.valueOf(roomCmd.getFloor())).get();
@@ -83,7 +98,12 @@ public class RoomController {
         roomService.deleteRoom(room);
     }
 
+    /**
+     * Fügt einem Raum eine Tür hinzu.
+     * @param roomCmd
+     */
     @PostMapping("/addDoorToRoom")
+    @Secured("EDITOR")
     public void addDoorToRoom(@RequestBody RoomCmd roomCmd) {
         List<Door> doorList = roomCmd.getDoorList();
         String roomName = roomCmd.getRoomName();
@@ -98,7 +118,12 @@ public class RoomController {
         }
     }
 
+    /**
+     * Entfernt eine Tür eines Raumes.
+     * @param roomCmd
+     */
     @PostMapping("/deleteDoorFromRoom")
+    @Secured("EDITOR")
     public void deleteDoorFromRoom(@RequestBody RoomCmd roomCmd) {
         List<Door> doorList = roomCmd.getDoorList();
         String roomName = roomCmd.getRoomName();
@@ -111,3 +136,4 @@ public class RoomController {
         doorService.updateDoor(Optional.of(newDoor));
     }
 }
+

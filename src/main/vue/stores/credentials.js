@@ -13,6 +13,7 @@ export const useCredentialStore = defineStore('credentials', () => {
     const userStore = useUserStore()
 
     let credentialIds = []
+    const issuableCredentials = ref([])
 
     function requestSaveCredential(credential, attribute) {
         return new Promise((resolve, reject) => {
@@ -44,6 +45,7 @@ export const useCredentialStore = defineStore('credentials', () => {
                 resolve()
             }).catch(() => {
                 credentials.value = []
+                issuableCredentials.value = []
                 reject()
             })
         })
@@ -70,6 +72,18 @@ export const useCredentialStore = defineStore('credentials', () => {
         credentials.value = [].concat(issuableCreds.value, credentials.value)
 
     }
+
+    /**
+    function setIssuableCreds(){
+        issuableCredentials.value = []
+        for (let credential of credentials.value) {
+            console.log(credential.id);
+            if (isIssuable(credential.id)) {
+                issuableCredentials.value.push(credential)
+            }
+        }
+    }
+     */
     function isIssuable(id) {
         getIssuerPermissions();
         return credentialIds.includes(id)
@@ -104,7 +118,23 @@ export const useCredentialStore = defineStore('credentials', () => {
         }
     }
 
-
+    function setIssuableCreds(){
+        if(userStore.authenticated) {
+            const $q = useQuasar()
+            axios.get('api/users/getCredentials').then(res => {
+                issuableCredentials.value = res.data
+            }).catch(() => {
+                $q.notify({
+                    type: 'negative',
+                    message: 'Laden fehlgeschlagen',
+                    caption: 'Credentials konnten nicht geladen werden'
+                })
+                issuableCredentials.value = []
+            })
+        } else{
+            issuableCredentials.value = []
+        }
+    }
 
 
 
@@ -149,9 +179,10 @@ export const useCredentialStore = defineStore('credentials', () => {
         isIssuable,
         isIssuer,
         sortCredentials,
-        credentialIds
+        credentialIds,
+        issuableCredentials,
+        setIssuableCreds
     }
 
-    // returns whether this user can issue the credential with id
 
 })

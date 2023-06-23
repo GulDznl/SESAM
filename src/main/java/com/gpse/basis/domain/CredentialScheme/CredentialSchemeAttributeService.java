@@ -1,18 +1,31 @@
 package com.gpse.basis.domain.CredentialScheme;
-
-import com.gpse.basis.domain.Credentials.CredentialAttribute;
-
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Service für Credential Schema Attribute.
+ */
 public interface CredentialSchemeAttributeService {
 
-    // Returns a list of all credential scheme attributes in the database //
+    /**
+     * Gibt eine Liste aller Credential Schema Attribute in der Datenbank zurück.
+     * @return Liste aller Credential Schema Attribute
+     */
     List<CredentialSchemeAttribute> getList();
 
-    // Returns a single credential scheme attribute by its id //
+    /**
+     * Gibt das Credential Schema Attribut mit der angegebenen id zurück.
+     * @param id
+     * @return Das gesuchte Credential Schema Attribut
+     */
     Optional<CredentialSchemeAttribute> getById(Long id);
 
-    // Inserts a new credential scheme attribute into the database //
+    /**
+     * Erstellt ein neues Credential Schema Attribut.
+     * @param name
+     * @param datatype
+     * @param clientRepresentation
+     * @return Das erstellte Credential Schema Attribut
+     */
     CredentialSchemeAttribute create(String name, String datatype, String clientRepresentation);
 }

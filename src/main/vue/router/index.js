@@ -11,6 +11,8 @@ import Passwort_Vergessen from "../views/Forgot.vue"
 import Passwort_Zuruecksetzen from "../views/ResetPassword.vue"
 import NoAccess from "../views/NoAccess.vue"
 import Profile from "../views/Profile.vue"
+import Page10View from "../views/Roomgroups.vue"
+
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -80,6 +82,12 @@ const router = createRouter({
       path: '/profile',
       name: 'Profile',
       component: Profile
+    },
+    {
+      path: '/room_groups/:id',
+      name: 'Raum-Gruppierungen',
+      component: Page10View,
+      props:true
     }
   ]
 })

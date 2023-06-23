@@ -4,13 +4,13 @@ import com.gpse.basis.domain.Credentials.Credential;
 import com.gpse.basis.web.BadRequestException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
-import javax.security.auth.login.CredentialNotFoundException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-
+/**
+ * Implemenitert die Methoden von CredentialMappingService.
+ */
 @Service
 public class CredentialMappingServiceImpl implements CredentialMappingService {
 
@@ -23,7 +23,8 @@ public class CredentialMappingServiceImpl implements CredentialMappingService {
 
     @Override
     public Optional<List<Credential>> getMappingListById(Long id) throws CredentialMappingNotFoundException {
-        Optional<CredentialMapping> mapping = Optional.ofNullable(mappingRepository.findById(id).orElseThrow(() -> new CredentialMappingNotFoundException("CredentialMapping with id " + id + " not found.")));
+        Optional<CredentialMapping> mapping = Optional.ofNullable(mappingRepository.findById(id).orElseThrow(
+                () -> new CredentialMappingNotFoundException("CredentialMapping with id " + id + " not found.")));
         return Optional.ofNullable(mapping.get().credentials);
     }
 
@@ -47,5 +48,4 @@ public class CredentialMappingServiceImpl implements CredentialMappingService {
         mapping.setCredentials(credentials);
         return mappingRepository.save(mapping);
     }
-
 }

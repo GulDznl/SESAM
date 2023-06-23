@@ -11,9 +11,10 @@ export const useUserStore = defineStore('users', () => {
 
 
     const profildata = ref(null)
-    const admin = ref(null)
-    const issuer = ref(null)
-    const editor = ref(null)
+    const admin = ref(false)
+    const issuer = ref(false)
+    const editor = ref(false)
+    const fullName = ref(null)
 
     const credentialStore = useCredentialStore()
 
@@ -48,6 +49,7 @@ export const useUserStore = defineStore('users', () => {
         admin.value = false;
         issuer.value = false;
         editor.value = false;
+        profildata.value = null;
     }
 
     function loadUsername() {
@@ -68,6 +70,8 @@ export const useUserStore = defineStore('users', () => {
         //const $q = useQuasar()
         axios.get('api/users/' + username).then(res => {
             profildata.value = res.data
+            fullName.value = res.data.firstname + " " + res.data.lastname
+            console.log("users.js: "+this.fullName);
         }).catch(() => {
             $q.notify({
                 type: 'negative',
@@ -80,9 +84,17 @@ export const useUserStore = defineStore('users', () => {
     function loadUserRoles(username) {
         //const $q = useQuasar()
         axios.get('api/users/' + username).then(res => {
-            admin.value = res.data.admin;
-            issuer.value = res.data.issuer;
-            editor.value = res.data.editor;
+            for(let i = 0; i < res.data.authorities.length; i++){
+                if(res.data.authorities[i].authority === "ADMIN"){
+                    admin.value = true;
+                }
+                if(res.data.authorities[i].authority === "ISSUER"){
+                    issuer.value = true;
+                }
+                if(res.data.authorities[i].authority === "EDITOR"){
+                    editor.value = true;
+                }
+            }
         }).catch(() => {
             $q.notify({
                 type: 'negative',
@@ -256,7 +268,7 @@ export const useUserStore = defineStore('users', () => {
 
     return {authenticated, updateUser, authenticate, requestToken, logout,
         users, requestUsers, requestAdmins, requestIssuers, requestEditors, admin, issuer,
-        editor, profildata, adminsOverview, deleteUser, activateUser}
+        editor, profildata, adminsOverview, deleteUser, activateUser, fullName}
 })
 
 axios.defaults.headers['Authorization'] = localStorage.getItem('token') //<3>

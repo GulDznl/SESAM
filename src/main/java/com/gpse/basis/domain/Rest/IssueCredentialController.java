@@ -11,8 +11,16 @@ import java.util.List;
 
 import static org.springframework.web.reactive.function.client.ExchangeFilterFunctions.basicAuthentication;
 
+/**
+ * Controller für die Herausgabe von Credentials.
+ */
 public class IssueCredentialController {
 
+    /**
+     * Stellt das angefragte Credential aus.
+     * @param request
+     * @return Credential
+     */
     public String issueCredential(CredentialRequest request) {
 
 
@@ -34,6 +42,11 @@ public class IssueCredentialController {
         return resultPost;
     }
 
+    /**
+     * Erstellt den Inhalt für die Herausgabe des Credentials.
+     * @param request
+     * @return Inhalt
+     */
     private String buildContent(CredentialRequest request) {
 
         List<Pair<CredentialAttribute, Object>> attributes = new ArrayList<>();
@@ -56,13 +69,15 @@ public class IssueCredentialController {
         }
 
         String content = "";
-        // {"agent":"tlabs","credential":{"credentialDefinitionId":"$T-MEMBER","attributes":[{"name":"id","value":"1"},{"name":"first_name","value":"Alice"},{"name":"last_name","value":"Ananas"},{"name":"birth_date","value":"19880101"},{"name":"expiration_date","value":"20241010"}]}}'
+        // {"agent":"tlabs","credential":{"credentialDefinitionId":"$T-MEMBER","attributes":[{"name":"id","value":"1"},
+        // {"name":"first_name","value":"Alice"},{"name":"last_name","value":"Ananas"},
+        // {"name":"birth_date","value":"19880101"},{"name":"expiration_date","value":"20241010"}]}}'
         // content = content.concat("{\"agent\":\"university\",\"credential\":{\"credentialDefinitionId\":\"$");
 
         String credentialName = request.getCredential().getName();
         String agentName = "university";
 
-        if(credentialName.startsWith("T")){
+        if (credentialName.startsWith("T")) {
             agentName = "tlabs";
         }
 
@@ -85,14 +100,14 @@ public class IssueCredentialController {
             String value = "";
 
 
-            if(dataType.equals("String")) {
+            if (dataType.equals("String")) {
                 value = (String) objectValue;
             } else if (dataType.equals("LocalDate")) {
                 String stringValue = (String) objectValue;
                 value = stringValue.replace("-", (""));
             }
 
-            if(counter==1) {
+            if (counter == 1) {
                 content = content.concat("{\"name\":\"");
             } else {
                 content = content.concat(",{\"name\":\"");
