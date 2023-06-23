@@ -18,5 +18,6 @@ public interface UsersRepository extends CrudRepository<Users, String> {
     @Query("SELECT u from Users u WHERE u.email = ?1")
     Optional<Users> findByMail(String mail);
 
+    @Override
     List<Users> findAll();
 }

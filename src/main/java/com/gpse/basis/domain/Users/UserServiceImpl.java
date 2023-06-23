@@ -94,6 +94,7 @@ public class UserServiceImpl implements UsersService {
      * Method zum Löschen des Users.
      * @param username : User ID.
      */
+    @Override
     public void deleteUserByUsername(String username) {
         usersRepository.deleteById(username);
     }
@@ -273,18 +274,6 @@ public class UserServiceImpl implements UsersService {
         user.removeCredential(credential);
         return usersRepository.save(user);
     }
-
-    @Override
-    public List<Users> getUserList() {
-        final List<Users> userList = new ArrayList<>();
-
-        usersRepository.findAll().forEach(userList::add);
-
-        return userList;
-    }
-
-
-
     @Override
     public void unlockAccount(String username) {
         System.out.println("Unlocking "+username); //TODO
