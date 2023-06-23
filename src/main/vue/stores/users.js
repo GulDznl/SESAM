@@ -47,46 +47,76 @@ export const useUserStore = defineStore('users', () => {
     }
 
     function loadUsername() {
-        axios.get('/api/getUsername').then(res => {
-            loadUserRoles(res.data);
-            loadUser(res.data);
-        }).catch(() => {
-            admin.value = false;
-            issuer.value = false;
-            editor.value = false;
-            fullName.value = null;
-            profildata.value = null;
-        })
+        return new Promise((resolve, reject) => {
+            axios
+                .get('/api/getUsername')
+                .then((res) => {
+                    Promise.all([loadUserRoles(res.data), loadUser(res.data)])
+                        .then(() => {
+                            resolve();
+                        })
+                        .catch(() => {
+                            reject();
+                        });
+                })
+                .catch(() => {
+                    admin.value = false;
+                    issuer.value = false;
+                    editor.value = false;
+                    fullName.value = null;
+                    profildata.value = null;
+                    reject();
+                });
+        });
     }
 
-    function loadUser(username){
-        axios.get('api/users/' + username).then(res => {
-            profildata.value = res.data
-            fullName.value = res.data.firstname + " " + res.data.lastname
-        }).catch(() => {
-            profildata.value = null;
-            fullName.value = null;
-        })
+    function loadUser(username) {
+        return new Promise((resolve, reject) => {
+            axios
+                .get('api/users/' + username)
+                .then((res) => {
+                    profildata.value = res.data;
+                    fullName.value = res.data.firstname + ' ' + res.data.lastname;
+                    resolve();
+                })
+                .catch(() => {
+                    profildata.value = null;
+                    fullName.value = null;
+                    reject();
+                });
+        });
     }
 
     function loadUserRoles(username) {
-        axios.get('api/users/' + username).then(res => {
-            for(let i = 0; i < res.data.authorities.length; i++){
-                if(res.data.authorities[i].authority === "ADMIN"){
-                    admin.value = true;
-                }
-                if(res.data.authorities[i].authority === "ISSUER"){
-                    issuer.value = true;
-                }
-                if(res.data.authorities[i].authority === "EDITOR"){
-                    editor.value = true;
-                }
-            }
-        }).catch(() => {
-            admin.value = false;
-            issuer.value = false;
-            editor.value = false;
-        })
+        return new Promise((resolve, reject) => {
+            axios
+                .get('api/users/' + username)
+                .then((res) => {
+                    admin.value = false;
+                    issuer.value = false;
+                    editor.value = false;
+                    for (let i = 0; i < res.data.authorities.length; i++) {
+                        const authority = res.data.authorities[i].authority;
+
+                        if (authority === 'ADMIN') {
+                            admin.value = true;
+                        }
+                        if (authority === 'ISSUER') {
+                            issuer.value = true;
+                        }
+                        if (authority === 'EDITOR') {
+                            editor.value = true;
+                        }
+                    }
+                    resolve();
+                })
+                .catch(() => {
+                    admin.value = false;
+                    issuer.value = false;
+                    editor.value = false;
+                    reject();
+                });
+        });
     }
 
     function updateUser(user) {
