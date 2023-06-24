@@ -105,6 +105,7 @@ export default {
         username: username.value,
         password: password.value
       }).then(() => {
+        userStore.loadUsername();
         router.push('/')
       }).catch(() => {
         $q.notify({

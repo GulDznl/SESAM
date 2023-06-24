@@ -15,7 +15,6 @@ export const useUserStore = defineStore('users', () => {
     function authenticate(token) { //<1>
         if (token !== null) {
             authenticated.value = true
-            loadUsername();
             localStorage.setItem('token', token);
             axios.defaults.headers['Authorization'] = token
         } else {
@@ -129,7 +128,8 @@ export const useUserStore = defineStore('users', () => {
 
 
 
-    return {authenticated, updateUser, authenticate, requestToken, logout, admin, issuer, editor, profildata, fullName}
+    return {authenticated, updateUser, authenticate, requestToken, logout, admin, issuer, editor, profildata, fullName,
+    loadUsername, loadUser, loadUserRoles}
 })
 
 axios.defaults.headers['Authorization'] = localStorage.getItem('token') //<3>
