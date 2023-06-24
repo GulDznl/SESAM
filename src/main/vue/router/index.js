@@ -5,11 +5,12 @@ import Page3View from '../views/credentialPage/Credentials.vue'
 import Page4View from '../views/Imprint.vue'
 import Page5View from '../views/schemeAdministration/CredentialSchemes.vue'
 import Page6View from '../views/Publisher.vue'
+import Page7View from '../views/Admin.vue'
 import Register from '../views/Register.vue'
-import Page7View from "../views/Forgot.vue"
-import Page8View from "../views/ResetPassword.vue"
+import Passwort_Vergessen from "../views/Forgot.vue"
+import Passwort_Zuruecksetzen from "../views/ResetPassword.vue"
 import NoAccess from "../views/NoAccess.vue"
-import Page9View from "../views/Profile.vue"
+import Profile from "../views/Profile.vue"
 import Page10View from "../views/Roomgroups.vue"
 
 
@@ -48,6 +49,11 @@ const router = createRouter({
       props: true
     },
     {
+      path: '/admin',
+      name: 'Admin-Seite',
+      component: Page7View
+    },
+    {
         path: '/publisher',
         name: 'Herausgeber-Seite',
         component: Page6View
@@ -60,12 +66,12 @@ const router = createRouter({
     {
       path: '/forgot_password',
       name: 'Passwort_Vergessen',
-      component: Page7View
+      component: Passwort_Vergessen
     },
     {
       path: '/reset_password',
       name: 'Passwort_Zuruecksetzen',
-      component: Page8View
+      component: Passwort_Zuruecksetzen
     },
     {
       path: '/no_access',
@@ -74,8 +80,8 @@ const router = createRouter({
     },
     {
       path: '/profile',
-      name: 'Profil',
-      component: Page9View
+      name: 'Profile',
+      component: Profile
     },
     {
       path: '/room_groups/:id',

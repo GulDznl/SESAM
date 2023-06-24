@@ -98,11 +98,11 @@ export const useCredentialStore = defineStore('credentials', () => {
     // get IDs of credentials that the user can issue
 
     function getIssuerPermissions() {
-            axios.get('api/users/getCredentialIds').then(res => {
-                credentialIds = res.data
-            }).catch(() => {
-                credentialIds = []
-            })
+        axios.get('api/users/getCredentialIds').then(res => {
+            credentialIds = res.data
+        }).catch(() => {
+            credentialIds = []
+        })
     }
 
     function setIssuableCreds(){

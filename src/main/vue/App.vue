@@ -31,6 +31,7 @@
         <q-route-tab to="/credentials" label="CREDENTIALS"/>
         <q-route-tab v-if="userStore.authenticated && userStore.admin" to="/credentialSchemes" label="SCHEMAS"/>
         <q-route-tab v-if="userStore.authenticated && userStore.issuer" to="/publisher" label="Herausgeber-Seite"/>
+        <q-route-tab to="/admin" label="Admin-Seite"/>
         <q-route-tab to="/imprint" label="Impressum"/>
       </q-tabs>
     </q-header>
@@ -71,20 +72,20 @@ export default {
   },
   methods: {
     loadUsername() {
-      const $q = useQuasar()
+      //const $q = useQuasar()
         axios.get('/api/getUsername').then(res => {
           console.log("Zwei: " + res.data);
           this.loadUserAttributes(res.data);
         }).catch(() => {
-          $q.notify({
+          /*$q.notify({
             type: 'negative',
             message: 'Laden fehlgeschlagen',
             caption: 'Benutzername konnten nicht geladen werden'
-          })
+          })*/
         })
     },
     loadUserAttributes(username) {
-      const $q = useQuasar()
+      //const $q = useQuasar()
       axios.get('api/users/' + username).then(res => {
         this.fullName = res.data.firstname + " " + res.data.lastname;
         for(let i = 0; i < res.data.authorities.length; i++){
@@ -99,11 +100,11 @@ export default {
           }
         }
       }).catch(() => {
-        $q.notify({
+        /*$q.notify({
           type: 'negative',
           message: 'Laden fehlgeschlagen',
           caption: 'Attribute des Benutzers konnte nicht geladen werden'
-        })
+        })*/
       })
     }
   },

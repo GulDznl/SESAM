@@ -209,10 +209,49 @@ this.roomGroupService = roomGroupService;
         );
 
         usersService.createUser(user3);
+        final Users user01 = usersService.createUser("user01",
+                "Max01",
+                "Mustermann",
+                123456789,
+                "$2a$10$WoG5Z4YN9Z37EWyNCkltyeFr6PtrSXSLMeFWOeDUwcanht5CIJgPa",
+                "example@gmail.com",
+                12345L,
+                true,
+                true,
+                true,
+                "ADMIN ?", "ISSUER ?", "EDITOR ?"
+                );
+        usersService.createUser(user01);
 
+        final Users user02 = usersService.createUser("user02",
+                "Max02",
+                "Mustermann",
+                123456789,
+                "$2a$10$WoG5Z4YN9Z37EWyNCkltyeFr6PtrSXSLMeFWOeDUwcanht5CIJgPa",
+                "example@gmail.com",
+                12345L,
+                true,
+                false,
+                false,
+                "ADMIN ?"
+        );
+        usersService.createUser(user02);
 
         try {
             credentialService.getCredentialById(1L);
+        final Users user03 = usersService.createUser("user03",
+                "Max03",
+                "Mustermann",
+                123456789,
+                "$2a$10$WoG5Z4YN9Z37EWyNCkltyeFr6PtrSXSLMeFWOeDUwcanht5CIJgPa",
+                "example@gmail.com",
+                12345L,
+                true,
+                false,
+                true,
+                "ADMIN ?", "EDITOR ?"
+        );
+        usersService.createUser(user03);
 
 
         } catch (CredentialNotFoundException e) {
@@ -236,8 +275,7 @@ this.roomGroupService = roomGroupService;
                         "Hauptgebäude",
                         "1",
                         "V-233",
-                        "ISSUER",
-                        "EDITOR");
+                        "ISSUER", "EDITOR");
 
                 usersService.addCredential(user, uMember);
                 credentialService.addIssuer(uMember, user);
@@ -291,5 +329,32 @@ this.roomGroupService = roomGroupService;
 
             roomGroupService.createNewGroup("Labore",buildingService.getBuildingByName("Citec").get());
         }
+        final Users user04 = usersService.createUser("user04",
+                "Max04",
+                "Mustermann",
+                123456789,
+                "$2a$10$WoG5Z4YN9Z37EWyNCkltyeFr6PtrSXSLMeFWOeDUwcanht5CIJgPa",
+                "example@gmail.com",
+                12345L,
+                true,
+                true,
+                false,
+                "ADMIN ?", "ISSUER ?"
+        );
+        usersService.createUser(user04);
+
+        final Users user05 = usersService.createUser("user05",
+                "Max05",
+                "Mustermann",
+                123456789,
+                "$2a$10$WoG5Z4YN9Z37EWyNCkltyeFr6PtrSXSLMeFWOeDUwcanht5CIJgPa",
+                "example@gmail.com",
+                12345L,
+                true,
+                true,
+                true,
+                "ADMIN ?", "ISSUER ?", "EDITOR ?"
+        );
+        usersService.createUser(user05);
     }
 }

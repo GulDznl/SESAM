@@ -12,8 +12,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -24,9 +22,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
- * Controller für die User Klasse.
+ * Controller-Klasse fuer User.
  */
 @RestController
 @CrossOrigin
@@ -113,15 +113,16 @@ public class UsersController {
         return user.getUsername();
     }
 
+    /*
+
     /**
      * Gibt den User mit dem angegebenen Usernamen zurück.
      * @param username
      * @return ResponseEntity mit dem gesuchten User
-     */
     @GetMapping("/users/{username}")
     public ResponseEntity<Users> showUser(@PathVariable("username") final String username) {
         return ResponseEntity.ok((Users) usersService.loadUserByUsername(username));
-    }
+    }*/
 
     @PutMapping("/users/unlock/{username}")
     @Secured("ADMIN")
@@ -149,7 +150,6 @@ public class UsersController {
 
     @PostMapping("/updateProfile")
     public void updateProfile(@RequestBody UsersCmd userCmd) throws UsersNotFoundException {
-        System.out.println(userCmd.getUsername());
         Optional<Users> user = usersService.getUserByUsername(userCmd.getUsername());
         if (user.isEmpty()) {
             return;
@@ -161,9 +161,37 @@ public class UsersController {
         user.get().setIssuerBuilding(userCmd.getIssuerBuilding());
         user.get().setIssuerFloor(userCmd.getIssuerFloor());
         user.get().setIssuerRoomNumber(userCmd.getIssuerRoomNumber());
-        usersService.updateUser(user.get());
+        usersService.updateUserProfile(user.get());
     }
 
+    @PostMapping("/profile/requestRole")
+    public void requestRole(@RequestBody UsersCmd userCmd) throws UsersNotFoundException {
+        String rolename = userCmd.getRequestedRole();
+        System.out.println(rolename);
+        Optional<Users> user = usersService.getUserByUsername(userCmd.getUsername());
+        if (user.isEmpty()) {
+            return;
+        }
+
+        switch (rolename) {
+            case "Admin" -> {
+                user.get().setRoleAdmin("true ?");
+                user.get().setAdmin(true);
+            }
+            case "Issuer" -> {
+                user.get().setRoleIssuer("true ?");
+                user.get().setIssuer(true);
+            }
+            case "Editor" -> {
+                user.get().setRoleEditor("true ?");
+                user.get().setEditor(true);
+            }
+            default -> {
+                return;
+            }
+        }
+        usersService.updateUserProfile(user.get());
+    }
 
     /**
      * Eine Liste aller Credential Ids, die der eingeloggte User(Issuer) ausstellen darf.
@@ -193,5 +221,121 @@ public class UsersController {
     public List<Credential> getCredentials(Principal principal) {
         Users user = (Users) ((UsernamePasswordAuthenticationToken) principal).getPrincipal();
         return new ArrayList<>(user.getIssuerCredentials());
+    }
+    /**
+     * Method zum Aufrufen aller Users.
+     * @return : alle Users.
+     */
+    @GetMapping("/users")
+    //@Secured("Admin")
+    public List<Users> showUsersList() {
+        List<Users> users = usersService.getUserList();
+        return users;
+    }
+
+    /**
+     * Method zum Aufrufen aller Admins.
+     * @return : alle Admins.
+     */
+    @GetMapping("/admins")
+    //@Secured("Admin")
+    public List<Users> showAdminList() {
+        List<Users> admins = new ArrayList<>();
+
+        for (int i = 0; i < usersService.getUserList().size(); i++) {
+            if (usersService.getUserList().get(i).isAdmin()) {
+                admins.add(usersService.getUserList().get(i));
+            }
+        }
+        return admins;
+    }
+
+    /**
+     * Method zum Aufrufen aller Issuers.
+     * @return : alle Issuers.
+     */
+    @GetMapping("/issuers")
+    //@Secured("Admin")
+    public List<Users> showIssuerList() {
+        List<Users> issuers = new ArrayList<>();
+
+        for (int i = 0; i < usersService.getUserList().size(); i++) {
+            if (usersService.getUserList().get(i).isIssuer()) {
+                issuers.add(usersService.getUserList().get(i));
+            }
+        }
+        return issuers;
+    }
+
+    /**
+     * Method zum Aufrufen aller Editors.
+     * @return : alle Editors.
+     */
+    @GetMapping("/editors")
+    //@Secured("Admin")
+    public List<Users> showEditorList() {
+        List<Users> editors = new ArrayList<>();
+
+        for (int i = 0; i < usersService.getUserList().size(); i++) {
+            if (usersService.getUserList().get(i).isEditor()) {
+                editors.add(usersService.getUserList().get(i));
+            }
+        }
+        return editors;
+    }
+
+    /**
+     * Method zum Aufrufen des gewuenschten Users.
+     * @param username : Username des Users.
+     * @return : der gewuenschte User.
+     */
+    @GetMapping("/users/{username}")
+    //@Secured("Admin")
+    public Users showUser(@PathVariable("username") final String username) {
+        for (int i = 0; i < usersService.getUserList().size(); i++) {
+            if (usersService.getUserList().get(i).getUsername().equals(username)) {
+                return usersService.getUserList().get(i);
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Method zum Löschen des gewuenschten Users.
+     * @param username : Username des Users.
+     */
+    @DeleteMapping("/users/{username}")
+    //@Secured("ADMIN")
+    public void deleteUser(@PathVariable String username) {
+        usersService.deleteUserByUsername(username);
+    }
+
+    /**
+    /**
+     * Method zum Editieren des Users.
+     * @param username : username des Users
+     * @param usersCmd : Daten vom Frontend
+
+    @PutMapping("/users/{username}")
+    public void update(@PathVariable("username") String username, @RequestBody UsersCmd usersCmd) {
+        usersService.updateUser(username, usersCmd.getFirstname(), usersCmd.getLastname(),
+                usersCmd.getBirthday(), usersCmd.getPassword(), usersCmd.getEmail(),
+                Long.valueOf(usersCmd.getPhoneNumber()), usersCmd.getIsAdmin(), usersCmd.getIsIssuer(), usersCmd.getUser().isEditor(),
+                usersCmd.getRoleAdmin(), usersCmd.getRoleIssuer(), usersCmd.getRoleEditor());
+
+        System.out.println("usersService isAdmin: " + usersCmd.getRoleAdmin());
+        System.out.println("usersService isIssuer: " + usersCmd.getRoleIssuer());
+        System.out.println("usersService isEditor: " + usersCmd.getRoleEditor());
+    }
+    */
+
+
+    /**
+     * Method zum Freischalten des Users.
+     * @param username : username des Users
+     */
+    @PutMapping("/users/{username}/activate")
+    public void activate(@PathVariable String username) {
+        usersService.activateUser(username);
     }
 }
