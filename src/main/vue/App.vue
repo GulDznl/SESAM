@@ -26,12 +26,12 @@
       </q-toolbar>
 
       <q-tabs align="left">
-        <q-route-tab v-if="userAdmin" to="/" label="START"/>
+        <q-route-tab to="/" label="START"/>
         <q-route-tab to="/floorplan" label="RAUMPLAN"/>
         <q-route-tab to="/credentials" label="CREDENTIALS"/>
         <q-route-tab v-if="userStore.authenticated && userStore.admin" to="/credentialSchemes" label="SCHEMAS"/>
         <q-route-tab v-if="userStore.authenticated && userStore.issuer" to="/publisher" label="Herausgeber-Seite"/>
-        <q-route-tab to="/admin" label="Admin-Seite"/>
+        <q-route-tab v-if="userStore.authenticated && userStore.admin" to="/admin" label="Admin-Seite"/>
         <q-route-tab to="/imprint" label="Impressum"/>
       </q-tabs>
     </q-header>
@@ -54,59 +54,16 @@
 </template>
 
 <script>
-import {RouterView} from 'vue-router'
-import { nextTick} from 'vue';
-
-import {useQuasar} from "quasar";
 import {useUserStore} from "@/main/vue/stores/users";
 import {useRouter} from "vue-router";
-import axios from "axios";
+
 export default {
   data() {
     return {
-      fullName: this.loadUsername(),
-      userAdmin: false,
-      userIssuer: false,
-      userEditor: false
+
     }
   },
   methods: {
-    loadUsername() {
-      //const $q = useQuasar()
-        axios.get('/api/getUsername').then(res => {
-          console.log("Zwei: " + res.data);
-          this.loadUserAttributes(res.data);
-        }).catch(() => {
-          /*$q.notify({
-            type: 'negative',
-            message: 'Laden fehlgeschlagen',
-            caption: 'Benutzername konnten nicht geladen werden'
-          })*/
-        })
-    },
-    loadUserAttributes(username) {
-      //const $q = useQuasar()
-      axios.get('api/users/' + username).then(res => {
-        this.fullName = res.data.firstname + " " + res.data.lastname;
-        for(let i = 0; i < res.data.authorities.length; i++){
-          if(res.data.authorities[i].authority === "ADMIN"){
-            this.userAdmin = true;
-          }
-          if(res.data.authorities[i].authority === "ISSUER"){
-            this.userIssuer = true;
-          }
-          if(res.data.authorities[i].authority === "EDITOR"){
-            this.userEditor = true;
-          }
-        }
-      }).catch(() => {
-        /*$q.notify({
-          type: 'negative',
-          message: 'Laden fehlgeschlagen',
-          caption: 'Attribute des Benutzers konnte nicht geladen werden'
-        })*/
-      })
-    }
   },
   setup() {
     const router = useRouter()
@@ -121,9 +78,7 @@ export default {
   },
 
   mounted() {
-    if(this.userStore.authenticated){
-      this.loadUsername();
-    }
+
   }
 }
 
