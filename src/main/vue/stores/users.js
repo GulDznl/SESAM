@@ -2,8 +2,6 @@ import {defineStore} from 'pinia'
 import {computed, ref} from 'vue'
 import axios from "axios";
 import api from "../api";
-//import {useQuasar} from "quasar";
-import {useCredentialStore} from "@/main/vue/stores/credentials";
 
 export const useUserStore = defineStore('users', () => {
     const authenticated = ref(null)
@@ -16,12 +14,9 @@ export const useUserStore = defineStore('users', () => {
     const editor = ref(false)
     const fullName = ref(null)
 
-    const credentialStore = useCredentialStore()
-
     function authenticate(token) { //<1>
         if (token !== null) {
             authenticated.value = true
-            loadUsername();
             localStorage.setItem('token', token);
             axios.defaults.headers['Authorization'] = token
         } else {
@@ -53,55 +48,76 @@ export const useUserStore = defineStore('users', () => {
     }
 
     function loadUsername() {
-        //const $q = useQuasar()
-        axios.get('/api/getUsername').then(res => {
-            loadUserRoles(res.data);
-            loadUser(res.data)
-        }).catch(() => {
-            /*$q.notify({
-                type: 'negative',
-                message: 'Laden fehlgeschlagen',
-                caption: 'Benutzername konnten nicht geladen werden'
-            })*/
-        })
+        return new Promise((resolve, reject) => {
+            axios
+                .get('/api/getUsername')
+                .then((res) => {
+                    Promise.all([loadUserRoles(res.data), loadUser(res.data)])
+                        .then(() => {
+                            resolve();
+                        })
+                        .catch(() => {
+                            reject();
+                        });
+                })
+                .catch(() => {
+                    admin.value = false;
+                    issuer.value = false;
+                    editor.value = false;
+                    fullName.value = null;
+                    profildata.value = null;
+                    reject();
+                });
+        });
     }
 
-    function loadUser(username){
-        //const $q = useQuasar()
-        axios.get('api/users/' + username).then(res => {
-            profildata.value = res.data
-            fullName.value = res.data.firstname + " " + res.data.lastname
-            console.log("users.js: "+this.fullName);
-        }).catch(() => {
-            $q.notify({
-                type: 'negative',
-                message: 'Laden fehlgeschlagen',
-                caption: 'Daten des Benutzers konnten nicht geladen werden'
-            })
-        })
+    function loadUser(username) {
+        return new Promise((resolve, reject) => {
+            axios
+                .get('api/users/' + username)
+                .then((res) => {
+                    profildata.value = res.data;
+                    fullName.value = res.data.firstname + ' ' + res.data.lastname;
+                    resolve();
+                })
+                .catch(() => {
+                    profildata.value = null;
+                    fullName.value = null;
+                    reject();
+                });
+        });
     }
 
     function loadUserRoles(username) {
-        //const $q = useQuasar()
-        axios.get('api/users/' + username).then(res => {
-            for(let i = 0; i < res.data.authorities.length; i++){
-                if(res.data.authorities[i].authority === "ADMIN"){
-                    admin.value = true;
-                }
-                if(res.data.authorities[i].authority === "ISSUER"){
-                    issuer.value = true;
-                }
-                if(res.data.authorities[i].authority === "EDITOR"){
-                    editor.value = true;
-                }
-            }
-        }).catch(() => {
-            $q.notify({
-                type: 'negative',
-                message: 'Laden fehlgeschlagen',
-                caption: 'Rollen des Benutzers konnte nicht geladen werden'
-            })
-        })
+        return new Promise((resolve, reject) => {
+            axios
+                .get('api/users/' + username)
+                .then((res) => {
+                    admin.value = false;
+                    issuer.value = false;
+                    editor.value = false;
+                    for (let i = 0; i < res.data.authorities.length; i++) {
+                        const authority = res.data.authorities[i].authority;
+
+                        if (authority === 'ADMIN') {
+                            admin.value = true;
+                        }
+                        if (authority === 'ISSUER') {
+                            issuer.value = true;
+                        }
+                        if (authority === 'EDITOR') {
+                            editor.value = true;
+                        }
+                    }
+                    resolve();
+                })
+                .catch(() => {
+                    admin.value = false;
+                    issuer.value = false;
+                    editor.value = false;
+                    reject();
+                });
+        });
     }
 
     /**
@@ -253,22 +269,10 @@ export const useUserStore = defineStore('users', () => {
     })))
 
 
-    function updateUser(user) {
-        //const $q = useQuasar()
-        axios.post( 'api/updateProfile', user).then(res => {
-            profildata.value = user
-        }).catch(() => {
-            /*$q.notify({
-                type: 'negative',
-                message: 'Aktualisierung fehlgeschlagen',
-                caption: 'Benutzers konnte nicht aktualisiert werden.'
-            })*/
-        })
-    }
+    return {authenticated, updateUser, authenticate, requestToken, logout, admin, issuer, editor, profildata, fullName,
+    loadUsername, loadUser, loadUserRoles, adminsOverview, deleteUser, activateUser, requestUsers, requestAdmins,
+        requestIssuers, requestEditors, users}
 
-    return {authenticated, updateUser, authenticate, requestToken, logout,
-        users, requestUsers, requestAdmins, requestIssuers, requestEditors, admin, issuer,
-        editor, profildata, adminsOverview, deleteUser, activateUser, fullName}
 })
 
 axios.defaults.headers['Authorization'] = localStorage.getItem('token') //<3>
