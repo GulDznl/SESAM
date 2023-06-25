@@ -18,7 +18,6 @@
       </div>
     </div>
   </div>
-
   <div class="q-pa-md">
     <q-table
         class="red-font"
@@ -34,17 +33,13 @@
         selection="multiple"
         v-model:selected="selected"
         :filter="filter"
-
     >
-
       <template v-slot:header-selection="scope">
         <q-toggle v-model="scope.selected" />
       </template>
-
       <template v-slot:body-selection="scope">
         <q-toggle v-model="scope.selected" />
       </template>
-
       <template v-slot:top-right>
         <q-input borderless dense debounce="300" v-model="filter" placeholder="Search">
           <template v-slot:append>
@@ -52,7 +47,6 @@
           </template>
         </q-input>
       </template>
-
       <template v-slot:body-cell-edit="{ row }">
         <q-btn
             color="primary"
@@ -61,14 +55,11 @@
             glossy flat dense icon="edit"
         />
       </template>
-
     </q-table>
-
     <div class="q-mt-md">
       Selected: {{ JSON.stringify(selected) }}
     </div>
   </div>
-
   <q-dialog v-model="editDialogVisible" persistent>
     <q-card>
       <q-card-section>
@@ -81,9 +72,9 @@
             <q-input v-model="editedUser.phoneNumber" label="Phone Number" />
           </div>
           <div class="q-gutter-md">
-            <q-checkbox v-model="editedUser.roleAdmin" :true-value="'true'" :false-value="'false'" label="Admin" />
-            <q-checkbox v-model="editedUser.roleIssuer" :true-value="'true'" :false-value="'false'" label="Issuer" />
-            <q-checkbox v-model="editedUser.roleEditor" :true-value="'true'" :false-value="'false'" label="Editor" />
+            <q-checkbox v-model="editedUser.roleAdmin" :true-value="'Ja'" :false-value="'Nein'" label="Admin" />
+            <q-checkbox v-model="editedUser.roleIssuer" :true-value="'Ja'" :false-value="'Nein'" label="Issuer" />
+            <q-checkbox v-model="editedUser.roleEditor" :true-value="'Ja'" :false-value="'Nein'" label="Editor" />
           </div>
           <div class="q-gutter-md">
             <q-btn type="submit" color="primary" label="Save" />
@@ -93,15 +84,11 @@
       </q-card-section>
     </q-card>
   </q-dialog>
-
-
 </template>
-
 <script>
 import {useUserStore} from "../stores/users"
 import {computed, reactive, ref} from "vue";
 import axios from "axios";
-
 export default {
   data() {
     return {
@@ -113,21 +100,20 @@ export default {
         { value: 'editors', label: 'Editors' },
       ],
       columns: [
-      { name: 'username', align: 'center', label: 'USERNAME', field: 'username', sortable: true },
-      { name: 'firstname', align: 'center', label: 'FIRSTNAME', field: 'firstname', sortable: true },
-      { name: 'lastname', align: 'center', label: 'LASTNAME', field: 'lastname', sortable: true },
-      { name: 'birthday', align: 'center', label: 'BIRTHDAY', field: 'birthday', sortable: true },
-      { name: 'email', align: 'center', label: 'EMAIL', field: 'email', sortable: true },
-      { name: 'phoneNumber', align: 'center', label: 'PHONENUMBER', field: 'phoneNumber', sortable: true },
-      { name: 'roleAdmin', align: 'center', label: 'ADMIN', field: 'roleAdmin', sortable: true },
-      { name: 'roleIssuer', align: 'center', label: 'ISSUER', field: 'roleIssuer', sortable: true },
-      { name: 'roleEditor', align: 'center', label: 'EDITOR', field: 'roleEditor', sortable: true },
-      { name: 'edit', align: 'center', label: 'EDIT', field: 'username', sortable: false },
-    ],
+        { name: 'username', align: 'center', label: 'USERNAME', field: 'username', sortable: true },
+        { name: 'firstname', align: 'center', label: 'FIRSTNAME', field: 'firstname', sortable: true },
+        { name: 'lastname', align: 'center', label: 'LASTNAME', field: 'lastname', sortable: true },
+        { name: 'birthday', align: 'center', label: 'BIRTHDAY', field: 'birthday', sortable: true },
+        { name: 'email', align: 'center', label: 'EMAIL', field: 'email', sortable: true },
+        { name: 'phoneNumber', align: 'center', label: 'PHONENUMBER', field: 'phoneNumber', sortable: true },
+        { name: 'roleAdmin', align: 'center', label: 'ADMIN', field: 'roleAdmin', sortable: true },
+        { name: 'roleIssuer', align: 'center', label: 'ISSUER', field: 'roleIssuer', sortable: true },
+        { name: 'roleEditor', align: 'center', label: 'EDITOR', field: 'roleEditor', sortable: true },
+        { name: 'edit', align: 'center', label: 'EDIT', field: 'username', sortable: false },
+      ],
       data: [useUserStore().requestUsers()]
     };
   },
-
   // Änderungen von 'selectedTable' überwachen
   watch: {
     selectedTable(newValue) {
@@ -142,7 +128,6 @@ export default {
       }
     },
   },
-
   methods: {
     allUsers() {
       this.data = [useUserStore().requestUsers()]
@@ -161,12 +146,10 @@ export default {
       this.editDialogVisible = true;
     },
   },
-
   setup() {
     const usersStore = useUserStore()
     usersStore.requestUsers()
     const selected = ref([])
-
     const editDialogVisible = ref(false);
     const editedUser = ref({
       firstname: "",
@@ -178,7 +161,6 @@ export default {
       roleIssuer: true,
       roleEditor: true,
     });
-
     function updateUser() {
       console.log("updateUser called");
       const user = {
@@ -187,7 +169,6 @@ export default {
         roleIssuer: editedUser.value.roleIssuer,
         roleEditor: editedUser.value.roleEditor
       };
-
       usersStore
           .updateUser(user)
           .then(() => {
@@ -203,19 +184,14 @@ export default {
             console.error("Error updating user:", error);
           });
     }
-
     function closeEditDialog() {
       editDialogVisible.value = false;
     }
-
-
     function deleteUser() {
       const selectedUsers = selected.value;
-
       if (selectedUsers.length === 0) {
         return;
       }
-
       // Promise, dass alle Users erfolgreich gelöscht werden, bevor man die Seite neu lädt
       const deletionPromises = selectedUsers.map((user) => {
         return usersStore.deleteUser(user.username)
@@ -226,23 +202,18 @@ export default {
               console.error(`Error deleting user ${user.username}:`, error);
             });
       });
-
       Promise.all(deletionPromises)
           .then(() => {
             // Die Seite nach dem Löschen neu laden
             location.reload();
           });
-
       selected.value = [];
     }
-
     function activateUser() {
       const selectedUsers = selected.value;
-
       if (selectedUsers.length === 0) {
         return;
       }
-
       // Promise, dass alle Users erfolgreich freigescahltet werden, bevor man die Seite neu lädt
       const activationPromises = selectedUsers.map((user) => {
         return usersStore.activateUser(user.username)
@@ -253,57 +224,44 @@ export default {
               console.error(`Error activing user ${user.username}:`, error);
             });
       });
-
       Promise.all(activationPromises)
           .then(() => {
             // Die Seite nach dem Freischalten neu laden
             location.reload();
           });
-
       selected.value = [];
     }
-
     return {
       usersStore,
       selected,
-
       getSelectedString () {
         return selected.value.length === 0 ? '' : `${selected.value.length} user${selected.value.length > 1 ? 's' : ''}
         selected of ${usersStore.users.length}`
       },
-
       deleteUser,
       activateUser,
-
       editDialogVisible,
       editedUser,
       closeEditDialog,
       updateUser,
-
       filter: ref('')
     }
   }
 }
-
 </script>
-
 <style>
 .button-group {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
-
 .left-buttons {
   display: flex;
   gap: 10px;
 }
-
 .right-buttons {
   display: flex;
   gap: 10px;
   margin-right: auto;
 }
-
-
 </style>

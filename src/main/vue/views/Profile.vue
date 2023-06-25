@@ -369,7 +369,7 @@ export default {
         }
       }
       if (!empty) {
-        this.userStore.updateUser(userData)
+        this.userStore.updateProfile(userData)
       }
     }
   },

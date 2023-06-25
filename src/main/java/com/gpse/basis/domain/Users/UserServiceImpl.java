@@ -174,31 +174,22 @@ public class UserServiceImpl implements UsersService {
 
         List<String> roles = new ArrayList<>();
 
-        if(user.getRoleAdmin().equals("true ?")) {
+        if(user.getRoleAdmin().equals("Angefragt")) {
             user.setAdmin(true);
-            user.setRoleAdmin("true");
+            user.setRoleAdmin("Ja");
             roles.add("ADMIN");
-        } else if (user.getRoleAdmin().equals("false ?")){
-            user.setAdmin(false);
-            user.setRoleAdmin("false");
         }
 
-        if(user.getRoleIssuer().equals("true ?")) {
+        if(user.getRoleIssuer().equals("Angefragt")) {
             user.setIssuer(true);
-            user.setRoleIssuer("true");
+            user.setRoleIssuer("Ja");
             roles.add("ISSUER");
-        } else if (user.getRoleIssuer().equals("false ?")){
-            user.setIssuer(false);
-            user.setRoleIssuer("false");
         }
 
-        if(user.getRoleEditor().equals("true ?")) {
+        if(user.getRoleEditor().equals("Angefragt")) {
             user.setEditor(true);
-            user.setRoleEditor("true");
+            user.setRoleEditor("Ja");
             roles.add("EDITOR");
-        } else if (user.getRoleEditor().equals("false ?")) {
-            user.setEditor(false);
-            user.setRoleEditor("false");
         }
 
         user.setRoles(roles);
@@ -229,7 +220,7 @@ public class UserServiceImpl implements UsersService {
         if (users.isPresent()) {
             return users;
         } else {
-            throw new UsersNotFoundException("Es konnte der Benutzer nich gefunden werden: " + username);
+            throw new UsersNotFoundException("Es konnte der Benutzer nicht gefunden werden: " + username);
         }
     }
 

@@ -241,7 +241,7 @@ export const useUserStore = defineStore('users', () => {
     })))
 
 
-    function updateUser(user) {
+    function updateProfile(user) {
         //const $q = useQuasar()
         axios.post( 'api/updateProfile', user).then(res => {
             profildata.value = user
@@ -254,9 +254,9 @@ export const useUserStore = defineStore('users', () => {
         })
     }
 
-    return {authenticated, updateUser, authenticate, requestToken, logout,
+    return {authenticated, updateProfile, authenticate, requestToken, logout,
         users, requestUsers, requestAdmins, requestIssuers, requestEditors, admin, issuer,
-        editor, profildata, adminsOverview, deleteUser, activateUser}
+        editor, profildata, adminsOverview, deleteUser, activateUser, updateUser}
 })
 
 axios.defaults.headers['Authorization'] = localStorage.getItem('token') //<3>

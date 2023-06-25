@@ -138,12 +138,24 @@ public class Users implements UserDetails {
         this.isAdmin = isAdmin;
         this.isIssuer = isIssuer;
         this.isEditor = isEditor;
-        this.roleAdmin = String.valueOf(isAdmin) + " ?";
-        this.roleEditor = String.valueOf(isEditor) + " ?";
-        this.roleIssuer = String.valueOf(isIssuer) + " ?";
+
+        if(isAdmin) {
+            this.roleAdmin = "Angefragt";
+        } else {
+            this.roleAdmin = "Nein";
+        }
 
         if(isIssuer) {
+            this.roleIssuer = "Angefragt";
             this.issuerCredentials = new ArrayList<>();
+        } else {
+            this.roleIssuer = "Nein";
+        }
+
+        if(isEditor) {
+            this.roleEditor = "Angefragt";
+        } else {
+            this.roleEditor = "Nein";
         }
     }
 
@@ -174,12 +186,24 @@ public class Users implements UserDetails {
         this.issuerBuilding = issuerBuilding;
         this.issuerFloor = issuerFloor;
         this.issuerRoomNumber = issuerRoomNumber;
-        this.roleAdmin = String.valueOf(isAdmin) + " ?";
-        this.roleEditor = String.valueOf(isEditor) + " ?";
-        this.roleIssuer = String.valueOf(isIssuer) + " ?";
 
-        if (isIssuer) {
+        if(isAdmin) {
+            this.roleAdmin = "Angefragt";
+        } else {
+            this.roleAdmin = "Nein";
+        }
+
+        if(isIssuer) {
+            this.roleIssuer = "Angefragt";
             this.issuerCredentials = new ArrayList<>();
+        } else {
+            this.roleIssuer = "Nein";
+        }
+
+        if(isEditor) {
+            this.roleEditor = "Angefragt";
+        } else {
+            this.roleEditor = "Nein";
         }
     }
 

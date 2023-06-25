@@ -2,7 +2,6 @@ package com.gpse.basis.web;
 
 import com.gpse.basis.domain.Credentials.Credential;
 import com.gpse.basis.domain.Credentials.CredentialService;
-import com.gpse.basis.domain.Door.Door;
 import com.gpse.basis.domain.Users.UserAlreadyExistsException;
 import com.gpse.basis.domain.Users.Users;
 import com.gpse.basis.domain.Users.UsersNotFoundException;
@@ -11,9 +10,7 @@ import com.gpse.basis.web.cmd.UsersCmd;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -21,10 +18,7 @@ import java.net.URI;
 import java.security.Principal;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Controller-Klasse fuer User.
@@ -53,19 +47,6 @@ public class UsersController {
     @PostMapping("/users")
     public ResponseEntity<Users> createUser(@RequestBody final UsersCmd usersCmd) {
         final String mail = usersCmd.getEmail();
-        boolean isAdmin = false;
-        boolean isIssuer = false;
-        boolean isEditor = false;
-
-        if (Objects.equals(usersCmd.getIsAdmin(), "true")) {
-            isAdmin = true;
-        }
-        if (Objects.equals(usersCmd.getIsIssuer(), "true")) {
-            isIssuer = true;
-        }
-        if (Objects.equals(usersCmd.getIsEditor(), "true")) {
-            isEditor = true;
-        }
 
         final Users user = new Users(usersCmd.getUsername(),
                 usersCmd.getFirstname(),
@@ -74,18 +55,29 @@ public class UsersController {
                 usersCmd.getPassword(),
                 usersCmd.getEmail(),
                 usersCmd.getPhoneNumber(),
-                isAdmin,
-                isIssuer,
-                isEditor);
+                usersCmd.isAdmin(),
+                usersCmd.isIssuer(),
+                usersCmd.isEditor());
 
-        if(isAdmin){
-            user.addRole("ADMIN");
+        if(usersCmd.isAdmin()){
+            user.addRole("ADMIN ?");
+            user.setRoleAdmin("Angefragt");
+        } else {
+            user.setRoleAdmin("Nein");
         }
-        if(isIssuer){
-            user.addRole("ISSUER");
+
+        if(usersCmd.isIssuer()){
+            user.addRole("ISSUER ?");
+            user.setRoleIssuer("Angefragt");
+        } else {
+            user.setRoleAdmin("Nein");
         }
-        if(isEditor){
-            user.addRole("EDITOR");
+
+        if(usersCmd.isEditor()){
+            user.addRole("EDITOR ?");
+            user.setRoleEditor("Anfegragt");
+        } else {
+            user.setRoleAdmin("Nein");
         }
 
         if(usersService.isDuplicate(mail)){
@@ -142,9 +134,9 @@ public class UsersController {
         if (user.isEmpty()) {
             return;
         }
-        user.get().setIssuer(Boolean.valueOf(userCmd.getIsIssuer()));
-        user.get().setAdmin(Boolean.valueOf(userCmd.getIsAdmin()));
-        user.get().setEditor(Boolean.valueOf(userCmd.getIsEditor()));
+        user.get().setIssuer(userCmd.isIssuer());
+        user.get().setAdmin(userCmd.isAdmin());
+        user.get().setEditor(userCmd.isEditor());
         user.get().setRoles(userCmd.getRoles());
         usersService.updateUserProfile(user.get());
     }
@@ -274,7 +266,16 @@ public class UsersController {
         System.out.println("usersService isEditor: " + usersCmd.getRoleEditor());
     }
     */
-
+    @PutMapping("/users/{username}")
+    public void update(@PathVariable("username") String username, @RequestBody UsersCmd usersCmd) {
+        usersService.updateUser(username, usersCmd.getFirstname(), usersCmd.getLastname(),
+                usersCmd.getBirthday(), usersCmd.getPassword(), usersCmd.getEmail(),
+                usersCmd.getPhoneNumber(), usersCmd.isAdmin(), usersCmd.isIssuer(), usersCmd.isEditor(),
+                usersCmd.getRoleAdmin(), usersCmd.getRoleIssuer(), usersCmd.getRoleEditor());
+        System.out.println("usersService isAdmin: " + usersCmd.getRoleAdmin());
+        System.out.println("usersService isIssuer: " + usersCmd.getRoleIssuer());
+        System.out.println("usersService isEditor: " + usersCmd.getRoleEditor());
+    }
 
     /**
      * Method zum Freischalten des Users.

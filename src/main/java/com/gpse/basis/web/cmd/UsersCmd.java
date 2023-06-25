@@ -52,17 +52,15 @@ public class UsersCmd {
     /**
      * Boolean Variable für Admin.
      */
-
+    private boolean isAdmin;
     /**
      * Boolean Variable für Issuer.
      */
-
+    private boolean isIssuer;
     /**
      * Boolean Variable für Editor.
      */
-    private String isAdmin;
-    private String isIssuer;
-    private String isEditor;
+    private boolean isEditor;
 
     /**
      * Liste für roles.
@@ -75,84 +73,6 @@ public class UsersCmd {
 
     private String issuerRoomNumber;
 
-
-    /**
-     * Get-Method isEditor.
-     * @return : Editor Wert.
-     */
-
-    public String getIsEditor() {
-        return isEditor;
-    }
-
-    /**
-     * Set-Method isEditor.
-     * @param isEditor : True & False
-     */
-    public void setIsEditor(String isEditor) {
-        this.isEditor = isEditor;
-    }
-
-    /**
-     * Get-Method für Issuer.
-     *
-     * @return : True & False
-     */
-    public String getIsIssuer() {
-        return isIssuer;
-    }
-
-    public String getIssuerRoomNumber() {
-        return issuerRoomNumber;
-    }
-
-
-
-
-
-    public void setIssuerRoomNumber(String issuerRoomNumber) {
-        this.issuerRoomNumber = issuerRoomNumber;
-    }
-
-    public String getIssuerFloor() {
-        return issuerFloor;
-    }
-
-    public void setIssuerFloor(String issuerFloor) {
-        this.issuerFloor = issuerFloor;
-    }
-
-    public String getIssuerBuilding() {
-        return issuerBuilding;
-    }
-
-    public void setIssuerBuilding(String issuerBuilding) {
-        this.issuerBuilding = issuerBuilding;
-    }
-
-    /**
-     * Set-Method für Issuer.
-     * @param isIssuer : True & False
-     */
-    public void setIsIssuer(String isIssuer) {
-        this.isIssuer = isIssuer;
-    }
-
-    /**
-     * Get-Method für Admin.
-     * @return : True & False
-     */
-    public String getIsAdmin() {
-        return isAdmin;
-    }
-
-    /**
-     * Set-Method für Admin.
-     * @param isAdmin : True & False
-     */
-    public void setIsAdmin(String isAdmin) {
-        this.isAdmin = isAdmin;
-    }
     /**
      * Liste für roles.
      */
@@ -172,6 +92,54 @@ public class UsersCmd {
     private String roleEditor;
 
 
+    /**
+     * Get-Method isEditor.
+     * @return : Editor Wert.
+     */
+
+    public boolean isEditor() {
+        return isEditor;
+    }
+
+    /**
+     * Set-Method isEditor.
+     * @param isEditor : True & False
+     */
+    public void setIsEditor(boolean isEditor) {
+        this.isEditor = isEditor;
+    }
+
+    /**
+     * Get-Method für Issuer.
+     * @return : True & False
+     */
+    public boolean isIssuer() {
+        return isIssuer;
+    }
+
+    /**
+     * Set-Method für Issuer.
+     * @param isIssuer : True & False
+     */
+    public void setIsIssuer(boolean isIssuer) {
+        this.isIssuer = isIssuer;
+    }
+
+    /**
+     * Get-Method für Admin.
+     * @return : True & False
+     */
+    public boolean isAdmin() {
+        return isAdmin;
+    }
+
+    /**
+     * Set-Method für Admin.
+     * @param isAdmin : True & False
+     */
+    public void setIsAdmin(boolean isAdmin) {
+        this.isAdmin = isAdmin;
+    }
 
     /**
      * Get-Method roleAdmin.
@@ -364,5 +332,29 @@ public class UsersCmd {
      */
     public void setUser(Users user) {
         this.user = user;
+    }
+
+    public String getIssuerRoomNumber() {
+        return issuerRoomNumber;
+    }
+
+    public void setIssuerRoomNumber(String issuerRoomNumber) {
+        this.issuerRoomNumber = issuerRoomNumber;
+    }
+
+    public String getIssuerFloor() {
+        return issuerFloor;
+    }
+
+    public void setIssuerFloor(String issuerFloor) {
+        this.issuerFloor = issuerFloor;
+    }
+
+    public String getIssuerBuilding() {
+        return issuerBuilding;
+    }
+
+    public void setIssuerBuilding(String issuerBuilding) {
+        this.issuerBuilding = issuerBuilding;
     }
 }
