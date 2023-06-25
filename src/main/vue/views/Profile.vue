@@ -484,9 +484,6 @@ export default {
     const statusIssuer = ref(null)
     const statusEditor = ref(null)
 
-    console.log(userStore.profildata.roleAdmin)
-
-
     if(userStore.profildata.roleAdmin === "true") {
       statusAdmin.value = "freigeschaltet"
     } else if (userStore.profildata.roleAdmin === "true ?") {
@@ -496,7 +493,7 @@ export default {
     }
 
     if(userStore.profildata.roleIssuer === "true") {
-      statusAdmin.value = "freigeschaltet"
+      statusIssuer.value = "freigeschaltet"
     } else if (userStore.profildata.roleIssuer === "true ?") {
       statusIssuer.value = "angefragt"
     } else {
@@ -504,7 +501,7 @@ export default {
     }
 
     if(userStore.profildata.roleEditor === "true") {
-      statusAdmin.value = "freigeschaltet"
+      statusEditor.value = "freigeschaltet"
     } else if (userStore.profildata.roleEditor === "true ?") {
       statusEditor.value = "angefragt"
     } else {

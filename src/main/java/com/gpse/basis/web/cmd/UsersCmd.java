@@ -51,15 +51,15 @@ public class UsersCmd {
     /**
      * Boolean Variable für Admin.
      */
-    private String isAdmin;
+    private Boolean isAdmin;
     /**
      * Boolean Variable für Issuer.
      */
-    private String isIssuer;
+    private Boolean isIssuer;
     /**
      * Boolean Variable für Editor.
      */
-    private String isEditor;
+    private Boolean isEditor;
     /**
      * Liste für roles.
      */
@@ -77,7 +77,7 @@ public class UsersCmd {
      * @return : Editor Wert.
      */
 
-    public String getIsEditor() {
+    public Boolean getIsEditor() {
         return isEditor;
     }
 
@@ -85,7 +85,7 @@ public class UsersCmd {
      * Set-Method isEditor.
      * @param isEditor : True & False
      */
-    public void setIsEditor(String isEditor) {
+    public void setIsEditor(Boolean isEditor) {
         this.isEditor = isEditor;
     }
 
@@ -103,7 +103,7 @@ public class UsersCmd {
      *
      * @return : True & False
      */
-    public String getIsIssuer() {
+    public Boolean getIsIssuer() {
         return isIssuer;
     }
 
@@ -139,7 +139,7 @@ public class UsersCmd {
      * Set-Method für Issuer.
      * @param isIssuer : True & False
      */
-    public void setIsIssuer(String isIssuer) {
+    public void setIsIssuer(Boolean isIssuer) {
         this.isIssuer = isIssuer;
     }
 
@@ -147,7 +147,7 @@ public class UsersCmd {
      * Get-Method für Admin.
      * @return : True & False
      */
-    public String getIsAdmin() {
+    public Boolean getIsAdmin() {
         return isAdmin;
     }
 
@@ -155,7 +155,7 @@ public class UsersCmd {
      * Set-Method für Admin.
      * @param isAdmin : True & False
      */
-    public void setIsAdmin(String isAdmin) {
+    public void setIsAdmin(Boolean isAdmin) {
         this.isAdmin = isAdmin;
     }
     /**
