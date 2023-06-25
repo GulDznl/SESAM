@@ -167,7 +167,6 @@ public class UsersController {
     @PostMapping("/profile/requestRole")
     public void requestRole(@RequestBody UsersCmd userCmd) throws UsersNotFoundException {
         String rolename = userCmd.getRequestedRole();
-        System.out.println(rolename);
         Optional<Users> user = usersService.getUserByUsername(userCmd.getUsername());
         if (user.isEmpty()) {
             return;
