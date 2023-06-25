@@ -42,12 +42,7 @@ const router = createRouter({
       name: 'SCHEMAS',
       component: Page5View
     },
-    {
-      path: '/publisher/:selectedCredentialID',
-      name: 'issue-credential-id',
-      component: Page6View,
-      props: true
-    },
+
     {
       path: '/admin',
       name: 'Admin-Seite',

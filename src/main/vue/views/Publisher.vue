@@ -86,7 +86,7 @@ import {createApp, ref} from "vue";
 import QRCodeWindow from "@/main/vue/views/schemeAdministration/QRCodeWindow.vue";
 import {useQuasar} from "quasar";
 import axios from "axios";
-import {useRouter} from "vue-router";
+import {useRoute, useRouter} from "vue-router";
 import {useUserStore} from "@/main/vue/stores/users";
 
 export default {
@@ -108,10 +108,11 @@ export default {
   },
 
   mounted() {
+    const selectedCredentialID = this.route.query.selectedCredentialID
     this.credentialStore.requestCredentials().then(
         () => {
           this.selectedCredential = ref(
-              this.credentialStore.getCredentialById(this.selectedCredentialID)
+              this.credentialStore.getCredentialById(selectedCredentialID)
           )
         }
     )
@@ -133,7 +134,6 @@ export default {
   },
 
 
-  props: ['selectedCredentialID'],
 
   methods: {
 
@@ -208,7 +208,7 @@ export default {
 
   setup() {
     const router = useRouter()
-
+    const route = useRoute()
     const userStore = useUserStore()
 
     const credentialStore = useCredentialStore();
@@ -217,7 +217,7 @@ export default {
     credentialStore.setIssuableCreds()
 
 
-    return {credentialStore, userStore, router};
+    return {credentialStore, userStore, router, route};
 
   },
 

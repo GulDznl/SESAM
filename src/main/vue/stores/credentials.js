@@ -106,8 +106,9 @@ export const useCredentialStore = defineStore('credentials', () => {
     }
 
     function setIssuableCreds(){
-            axios.get('api/users/getCredentials').then(res => {
+        axios.get('api/users/getCredentials').then(res => {
                 issuableCredentials.value = res.data
+                console.log(issuableCredentials.value)
             }).catch(() => {
                 issuableCredentials.value = []
             })
