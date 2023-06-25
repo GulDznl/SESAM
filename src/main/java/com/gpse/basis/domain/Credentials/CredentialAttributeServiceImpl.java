@@ -7,6 +7,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Implementiert die Methoden von CredentialAttributeService.
+ */
 @Service
 public class CredentialAttributeServiceImpl implements CredentialAttributeService {
 
@@ -14,8 +17,7 @@ public class CredentialAttributeServiceImpl implements CredentialAttributeServic
     private final CredentialAttributeRepository credentialAttributeRepository;
 
     @Autowired
-    public CredentialAttributeServiceImpl(final CredentialAttributeRepository credentialAttributeRepository)
-    {
+    public CredentialAttributeServiceImpl(final CredentialAttributeRepository credentialAttributeRepository) {
         this.credentialAttributeRepository = credentialAttributeRepository;
     }
 

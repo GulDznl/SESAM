@@ -2,17 +2,12 @@ package com.gpse.basis.domain.Credentials;
 
 import jakarta.persistence.*;
 
+/**
+ * CredentialAttribute Klasse repräsentiert die Attribute eines Credentials.
+ */
 @Entity
 @Table(name = "attributes_credential")
 public class CredentialAttribute {
-
-    public Credential getCredential() {
-        return credential;
-    }
-
-    public void setCredential(Credential credential) {
-        this.credential = credential;
-    }
 
     @ManyToOne
     private Credential credential;
@@ -31,15 +26,32 @@ public class CredentialAttribute {
 
     @Column
     private String dataType;
-    public  CredentialAttribute (String name, String credentialAttributeValue, String dataType, String clientRepresentation) {
+
+    /**
+     * Konstrukter für die CredentialAttributes.
+     * @param name
+     * @param credentialAttributeValue
+     * @param dataType
+     * @param clientRepresentation
+     */
+    public CredentialAttribute(String name, String credentialAttributeValue, String dataType,
+                                 String clientRepresentation) {
         this.name = name;
         this.credentialAttributeValue = credentialAttributeValue;
         this.dataType = dataType;
         this.clientRepresentation = clientRepresentation;
     }
 
-    public CredentialAttribute () {
+    public CredentialAttribute() {
 
+    }
+
+    public Credential getCredential() {
+        return credential;
+    }
+
+    public void setCredential(Credential credential) {
+        this.credential = credential;
     }
 
     public String getCredentialAttributeValue() {

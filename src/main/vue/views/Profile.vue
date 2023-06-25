@@ -22,7 +22,7 @@
     </q-dialog>
 
 
-    <q-card style="margin-top: 56px; width: 100%;">
+    <q-card class="fixed-center" style="margin-top: 48px; width: 96%;">
       <div class="row" style="padding: 10px">
         <!-- Profildaten -->
         <div class="col" style="padding-left: 2px;">
@@ -217,29 +217,91 @@
             <q-card-section style="font-size: 18px">
               <q-card style="width: auto">
                 <q-card-section>
-                  <span style="padding-left: 5px; font-weight: bold">Admin: </span>{{statusAdmin}}
+                  <div style="display: flex; justify-content: space-between;">
+                    <div>
+                      <span style="padding-left: 5px; font-weight: bold">Admin: </span>{{statusAdmin}}
+                    </div>
+                    <div style="text-align: right; display: flex" v-on:click.stop>
+                      <q-btn
+                          v-if="statusAdmin !== 'angefragt' && statusAdmin !== 'freigeschaltet'"
+                          @click="this.currentProfilData.roleAdmin = 'true ?';statusAdmin = 'angefragt'; sendRoleRequest('Admin')"
+                          size="sm"
+                          round color="primary"
+                          style="margin-left: 5px"
+                          icon="send">
+                        <q-tooltip>
+                          Admin Rolle Anfragen
+                        </q-tooltip>
+                        <q-popup-edit  title="Vorname" v-model="currentProfilData.firstname" auto-save v-slot="scope">
+                          <q-input type="text" v-model="scope.value" dense autofocus counter @keyup.enter="scope.set"
+                                   :rules="[val => isValidAlphabetic(val) || 'Bitte nur Buchstaben eingeben.']"
+                          />
+                        </q-popup-edit>
+                      </q-btn>
+                    </div>
+                  </div>
                 </q-card-section>
               </q-card>
               <q-card style="width: auto">
                 <q-card-section>
-                  <span style="padding-left: 5px; font-weight: bold">Herausgeber: </span>{{statusIssuer}}
+                  <div style="display: flex; justify-content: space-between;">
+                    <div>
+                      <span style="padding-left: 5px; font-weight: bold">Herausgeber: </span>{{statusIssuer}}
+                    </div>
+                    <div style="text-align: right; display: flex" v-on:click.stop>
+                      <q-btn
+                          v-if="statusIssuer !== 'angefragt' && statusIssuer !== 'freigeschaltet'"
+                          @click="this.currentProfilData.roleIssuer = 'true ?';statusIssuer = 'angefragt';sendRoleRequest('Issuer')"
+                          size="sm"
+                          round color="primary"
+                          style="margin-left: 5px"
+                          icon="send">
+                        <q-tooltip>
+                          Herausgeber Rolle Anfragen
+                        </q-tooltip>
+                        <q-popup-edit  title="Vorname" v-model="currentProfilData.firstname" auto-save v-slot="scope">
+                          <q-input type="text" v-model="scope.value" dense autofocus counter @keyup.enter="scope.set"
+                                   :rules="[val => isValidAlphabetic(val) || 'Bitte nur Buchstaben eingeben.']"
+                          />
+                        </q-popup-edit>
+                      </q-btn>
+                    </div>
+                  </div>
                 </q-card-section>
               </q-card>
               <q-card style="width: auto">
                 <q-card-section>
-                  <span style="padding-left: 5px; font-weight: bold">Bearbeiter: </span>{{statusEditor}}
+                  <div style="display: flex; justify-content: space-between;">
+                    <div>
+                      <span style="padding-left: 5px; font-weight: bold">Bearbeiter: </span>{{statusEditor}}
+                    </div>
+                    <div style="text-align: right; display: flex" v-on:click.stop>
+                      <q-btn
+                          v-if="statusEditor !== 'angefragt' && statusEditor !== 'freigeschaltet'"
+                          @click="this.currentProfilData.roleIssuer = 'true ?';statusEditor = 'angefragt';sendRoleRequest('Editor')"
+                          size="sm"
+                          round color="primary"
+                          style="margin-left: 5px"
+                          icon="send">
+                        <q-tooltip>
+                          Bearbeiter Rolle Anfragen
+                        </q-tooltip>
+                        <q-popup-edit  title="Vorname" v-model="currentProfilData.firstname" auto-save v-slot="scope">
+                          <q-input type="text" v-model="scope.value" dense autofocus counter @keyup.enter="scope.set"
+                                   :rules="[val => isValidAlphabetic(val) || 'Bitte nur Buchstaben eingeben.']"
+                          />
+                        </q-popup-edit>
+                      </q-btn>
+                    </div>
+                  </div>
                 </q-card-section>
               </q-card>
             </q-card-section>
           </q-card-section>
         </div>
-
-
-
         <div class="col" style="padding-left: 2px">
           <q-card-section>
             <div class="text-h5" style="font-weight: bolder">Credentials</div>
-
             <!-- Liste von credentials -->
             <q-scroll-area style="height: 66vh; width: auto; padding-top: 8px">
               <q-list>
@@ -248,7 +310,6 @@
                     <q-card-section>
                       <div style="display: flex; justify-content: space-between;">
                         <div style="display: flex; align-items: center; font-weight: bold; font-size: 18px">
-
                           {{ credential.name }}
                         </div>
                         <div style="text-align: right; display: flex" v-on:click.stop>
@@ -272,9 +333,7 @@
         </div>
       </div>
     </q-card>
-
   </div>
-
 </template>
 
 <script>
@@ -285,6 +344,7 @@ import {useUserStore} from "@/main/vue/stores/users";
 import credentials from "@/main/vue/views/credentialPage/Credentials.vue";
 import {useCredentialStore} from "@/main/vue/stores/credentials";
 import {syncBuildings} from "./Floorplan.vue"
+import axios from "axios";
 
 export default {
   name: "Profile",
@@ -303,6 +363,12 @@ export default {
     isValidAlphabetic (val) {
       const alpha = (/^[A-Za-z]+$/);
       return alpha.test(val);
+    },
+    sendRoleRequest(roleName) {
+      const config = { headers: {'Content-Type': 'application/json'} };
+      this.oldProfilData["requestedRole"] = roleName
+      axios.post("api/profile/requestRole", this.oldProfilData, config)
+
     },
     printing(building){
       console.log(building)
@@ -388,7 +454,8 @@ export default {
   beforeRouteLeave (to, from, next) {
     let isNotEqual = false
     for (const attr in this.oldProfilData) {
-      if (this.currentProfilData[attr] !== this.oldProfilData[attr] && attr !== "issuerCredentials"  && attr !== "authorities") {
+      if (this.currentProfilData[attr] !== this.oldProfilData[attr] && attr !== "issuerCredentials"  && attr !== "authorities"
+          && attr !== "requestedRole" && attr !== "roleAdmin" && attr !== "roleIssuer" && attr !== "roleEditor") {
         isNotEqual = true
       }
     }
@@ -417,24 +484,26 @@ export default {
     const statusIssuer = ref(null)
     const statusEditor = ref(null)
 
-    const test = ref(null)
-
-
-    if(userStore.profildata.admin === true) {
+    if(userStore.profildata.roleAdmin === "true") {
       statusAdmin.value = "freigeschaltet"
+    } else if (userStore.profildata.roleAdmin === "true ?") {
+      statusAdmin.value = "angefragt"
     } else {
       statusAdmin.value = "nicht freigeschaltet"
     }
 
-
-    if(userStore.profildata.issuer === true) {
+    if(userStore.profildata.roleIssuer === "true") {
       statusIssuer.value = "freigeschaltet"
+    } else if (userStore.profildata.roleIssuer === "true ?") {
+      statusIssuer.value = "angefragt"
     } else {
       statusIssuer.value = "nicht freigeschaltet"
     }
 
-    if(userStore.profildata.editor === true) {
+    if(userStore.profildata.roleEditor === "true") {
       statusEditor.value = "freigeschaltet"
+    } else if (userStore.profildata.roleEditor === "true ?") {
+      statusEditor.value = "angefragt"
     } else {
       statusEditor.value = "nicht freigeschaltet"
     }

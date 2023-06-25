@@ -1,5 +1,5 @@
 <template>
-  <router-link :to=" { name: 'issue-credential-id', params: { selectedCredentialID: credentialID} }">
+  <div @click="goToIssuerPage">
 
     <!-- text look -->
     <q-btn v-if="look == 'text'" flat color="black">Ausstellen</q-btn>
@@ -10,7 +10,7 @@
       Dieses Credential ausstellen
       </q-tooltip>
     </q-btn>
-  </router-link>
+  </div>
 
 
 </template>
@@ -30,6 +30,12 @@ export default {
     }
 
 
+
+  },
+  methods: {
+    goToIssuerPage() {
+      this.$router.push({ path: "/publisher", query: { selectedCredentialID: this.credentialID } });
+    }
   }
 }
 </script>

@@ -2,8 +2,6 @@ import {defineStore} from 'pinia'
 import {computed, ref} from 'vue'
 import axios from "axios";
 import api from "../api";
-//import {useQuasar} from "quasar";
-import {useCredentialStore} from "@/main/vue/stores/credentials";
 
 export const useUserStore = defineStore('users', () => {
     const authenticated = ref(null)
@@ -11,11 +9,10 @@ export const useUserStore = defineStore('users', () => {
 
 
     const profildata = ref(null)
-    const admin = ref(null)
-    const issuer = ref(null)
-    const editor = ref(null)
-
-    const credentialStore = useCredentialStore()
+    const admin = ref(false)
+    const issuer = ref(false)
+    const editor = ref(false)
+    const fullName = ref(null)
 
     function authenticate(token) { //<1>
         if (token !== null) {
@@ -48,48 +45,80 @@ export const useUserStore = defineStore('users', () => {
         admin.value = false;
         issuer.value = false;
         editor.value = false;
+        profildata.value = null;
     }
 
     function loadUsername() {
-        //const $q = useQuasar()
-        axios.get('/api/getUsername').then(res => {
-            loadUserRoles(res.data);
-            loadUser(res.data)
-        }).catch(() => {
-            /*$q.notify({
-                type: 'negative',
-                message: 'Laden fehlgeschlagen',
-                caption: 'Benutzername konnten nicht geladen werden'
-            })*/
-        })
+        return new Promise((resolve, reject) => {
+            axios
+                .get('/api/getUsername')
+                .then((res) => {
+                    Promise.all([loadUserRoles(res.data), loadUser(res.data)])
+                        .then(() => {
+                            resolve();
+                        })
+                        .catch(() => {
+                            reject();
+                        });
+                })
+                .catch(() => {
+                    admin.value = false;
+                    issuer.value = false;
+                    editor.value = false;
+                    fullName.value = null;
+                    profildata.value = null;
+                    reject();
+                });
+        });
     }
 
-    function loadUser(username){
-        //const $q = useQuasar()
-        axios.get('api/users/' + username).then(res => {
-            profildata.value = res.data
-        }).catch(() => {
-            $q.notify({
-                type: 'negative',
-                message: 'Laden fehlgeschlagen',
-                caption: 'Daten des Benutzers konnten nicht geladen werden'
-            })
-        })
+    function loadUser(username) {
+        return new Promise((resolve, reject) => {
+            axios
+                .get('api/users/' + username)
+                .then((res) => {
+                    profildata.value = res.data;
+                    fullName.value = res.data.firstname + ' ' + res.data.lastname;
+                    resolve();
+                })
+                .catch(() => {
+                    profildata.value = null;
+                    fullName.value = null;
+                    reject();
+                });
+        });
     }
 
     function loadUserRoles(username) {
-        //const $q = useQuasar()
-        axios.get('api/users/' + username).then(res => {
-            admin.value = res.data.admin;
-            issuer.value = res.data.issuer;
-            editor.value = res.data.editor;
-        }).catch(() => {
-            $q.notify({
-                type: 'negative',
-                message: 'Laden fehlgeschlagen',
-                caption: 'Rollen des Benutzers konnte nicht geladen werden'
-            })
-        })
+        return new Promise((resolve, reject) => {
+            axios
+                .get('api/users/' + username)
+                .then((res) => {
+                    admin.value = false;
+                    issuer.value = false;
+                    editor.value = false;
+                    for (let i = 0; i < res.data.authorities.length; i++) {
+                        const authority = res.data.authorities[i].authority;
+
+                        if (authority === 'ADMIN') {
+                            admin.value = true;
+                        }
+                        if (authority === 'ISSUER') {
+                            issuer.value = true;
+                        }
+                        if (authority === 'EDITOR') {
+                            editor.value = true;
+                        }
+                    }
+                    resolve();
+                })
+                .catch(() => {
+                    admin.value = false;
+                    issuer.value = false;
+                    editor.value = false;
+                    reject();
+                });
+        });
     }
 
     /**
@@ -239,7 +268,6 @@ export const useUserStore = defineStore('users', () => {
             roleEditor
         }
     })))
-
 
     function updateProfile(user) {
         //const $q = useQuasar()

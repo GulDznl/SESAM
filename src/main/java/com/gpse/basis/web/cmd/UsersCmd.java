@@ -5,7 +5,7 @@ import com.gpse.basis.domain.Users.Users;
 import java.util.List;
 
 /**
- * UsersCmd Klasse, um Daten von Frontend nach Backend zu übertragen.
+ * Klasse zum erstellen und editieren von Nutzern. {@link com.gpse.basis.domain.Users.Users}
  */
 public class UsersCmd {
 
@@ -72,6 +72,8 @@ public class UsersCmd {
     private String issuerFloor;
 
     private String issuerRoomNumber;
+
+    private String requestedRole;
 
     /**
      * Liste für roles.
@@ -356,5 +358,13 @@ public class UsersCmd {
 
     public void setIssuerBuilding(String issuerBuilding) {
         this.issuerBuilding = issuerBuilding;
+    }
+
+    public String getRequestedRole() {
+        return requestedRole;
+    }
+
+    public void setRequestedRole(String requestedRole) {
+        this.requestedRole = requestedRole;
     }
 }

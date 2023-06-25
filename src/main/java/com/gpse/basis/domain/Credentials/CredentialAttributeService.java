@@ -3,15 +3,32 @@ package com.gpse.basis.domain.Credentials;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Service für die CredentialAttributes.
+ */
 public interface CredentialAttributeService {
 
-    // Returns a list of all credential attributes in the database //
+    /**
+     * Gibt eine Liste aller CredentialAttributes in der Datenbank zurück.
+     * @return Liste aller CredentialAttributes
+     */
     List<CredentialAttribute> getList();
 
-    // Returns a single credential attribute by its id //
+    /**
+     * Gibt das CredentialAttribute mit der angegebenen id zurück.
+     * @param id
+     * @return Das gesuchte CredentialAttribute
+     */
     Optional<CredentialAttribute> getById(Long id);
 
-    // Inserts a new credential attribute into the database //
+    /**
+     * Erstellt ein neues CredentialAttribute.
+     * @param name
+     * @param value
+     * @param datatype
+     * @param clientRep
+     * @return Das erstellte CredentialAttribute
+     */
     CredentialAttribute create(String name, String value, String datatype, String clientRep);
 
 

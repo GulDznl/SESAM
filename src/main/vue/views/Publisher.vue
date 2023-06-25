@@ -2,7 +2,7 @@
 
   <div class="publisher-container">
 
-    <h2>Herausgeber-Seite</h2>
+    <h4>Herausgeber-Seite</h4>
 
     <div class="publisher-content">
 
@@ -10,7 +10,8 @@
 
         <option value="">Wähle eine Credential Definition ID</option>
 
-        <option v-for="credential in credentialStore.credentials" :value="credential">{{credential.name}}</option>
+        <option v-for="credential in credentialStore.issuableCredentials" :value="credential">{{ credential.name }}
+        </option>
 
       </select>
 
@@ -22,17 +23,17 @@
 
             <div v-if="attribute.dataType === 'LocalDate'">
 
-              <label :for="attribute">{{attribute.clientRepresentation}}</label>
+              <label :for="attribute">{{ attribute.clientRepresentation }}</label>
 
-              <input :id="attribute.id" v-model="attribute.credentialAttributeValue" type="date" disabled />
+              <input :id="attribute.id" v-model="attribute.credentialAttributeValue" type="date" disabled/>
 
             </div>
 
             <div v-else>
 
-              <label :for="attribute">{{attribute.clientRepresentation}}</label>
+              <label :for="attribute">{{ attribute.clientRepresentation }}</label>
 
-              <input :id="attribute.id" v-model="attribute.credentialAttributeValue" type="text" disabled />
+              <input :id="attribute.id" v-model="attribute.credentialAttributeValue" type="text" disabled/>
 
             </div>
 
@@ -42,7 +43,7 @@
 
             <div v-if="attribute.dataType === 'LocalDate'">
 
-              <label :for="attribute">{{attribute.clientRepresentation}}</label>
+              <label :for="attribute">{{ attribute.clientRepresentation }}</label>
 
               <input :id="attribute.id" v-model="inputData[index]" type="date"/>
 
@@ -50,16 +51,22 @@
 
             <div v-else>
 
-              <label :for="attribute">{{attribute.clientRepresentation}}</label>
+              <label :for="attribute">{{ attribute.clientRepresentation }}</label>
 
-              <input :id="attribute.id" v-model="inputData[index]" type="text" />
+              <input :id="attribute.id" v-model="inputData[index]" type="text"/>
 
             </div>
 
           </div>
 
         </div>
-
+        <div style="margin-top: 20px;">
+        <q-scroll-area style="height: 80px;">
+          <div v-for="(requirement, index) in credentialRequirements" :key="index">
+            <q-checkbox v-model="checkedRequirements[index]" :label="requirement" color="green"/>
+          </div>
+        </q-scroll-area>
+        </div>
         <button @click="createCredential">Credential ausstellen</button>
 
       </div>
@@ -72,15 +79,14 @@
 
 <script>
 
-import { useCredentialStore } from "../stores/credentials";
+import {useCredentialStore} from "../stores/credentials";
 
 import {createApp, ref} from "vue";
 
 import QRCodeWindow from "@/main/vue/views/schemeAdministration/QRCodeWindow.vue";
 import {useQuasar} from "quasar";
 import axios from "axios";
-import router from "@/main/vue/router";
-import {useRouter} from "vue-router";
+import {useRoute, useRouter} from "vue-router";
 import {useUserStore} from "@/main/vue/stores/users";
 
 export default {
@@ -93,31 +99,50 @@ export default {
 
       selectedCredential: null,
 
-      inputData: []
+      inputData: [],
+
+      checkedRequirements: []
 
     };
 
   },
 
   mounted() {
-
+    const selectedCredentialID = this.route.query.selectedCredentialID
     this.credentialStore.requestCredentials().then(
-
-        () => {this.selectedCredential = ref(
-            this.credentialStore.getCredentialById(this.selectedCredentialID)
-        )
+        () => {
+          this.selectedCredential = ref(
+              this.credentialStore.getCredentialById(selectedCredentialID)
+          )
         }
-
     )
+    this.$watch('selectedCredential', () => {
+      if (this.selectedCredential) {
+        this.checkedRequirements = Array(this.selectedCredential.requirements.length).fill(false);
+      }
+    });
 
   },
 
+  computed: {
+    credentialRequirements() {
+      if (!this.selectedCredential) {
+        return [];
+      }
+      return Array.from(new Set(this.selectedCredential.requirements));
+    }
+  },
 
-  props: ['selectedCredentialID'],
+
 
   methods: {
 
     async createCredential() {
+
+      if(this.checkedRequirements.includes(false)){
+        alert('Bitte überprüfen Sie alle Anforderungen an das Credential.');
+        return;
+      }
 
       const attributes = [];
 
@@ -165,7 +190,7 @@ export default {
 
         this.inputData = [];
 
-        const app = createApp(QRCodeWindow, { credentialString });
+        const app = createApp(QRCodeWindow, {credentialString});
 
         app.mount(document.createElement('div'));
 
@@ -183,20 +208,22 @@ export default {
 
   setup() {
     const router = useRouter()
-
+    const route = useRoute()
     const userStore = useUserStore()
 
     const credentialStore = useCredentialStore();
 
-    credentialStore.requestCredentials();
+    credentialStore.requestCredentials()
+    credentialStore.setIssuableCreds()
 
-    return { credentialStore, userStore};
+
+    return {credentialStore, userStore, router, route};
 
   },
 
   created() {
-    if(!this.userStore.issuer){
-      router.push("/no_access");
+    if (!this.userStore.issuer) {
+      this.router.push("/no_access");
     }
   }
 

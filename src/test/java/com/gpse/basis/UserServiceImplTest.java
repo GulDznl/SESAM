@@ -38,7 +38,7 @@ public class UserServiceImplTest {
         int birthday = 121314;
         String password = "password";
         String email = "gduezenli@hotmail.com";
-        int phoneNumber = 121314;
+        Long phoneNumber = 121314L;
         boolean isAdmin = true;
         boolean isIssuer = false;
         boolean isEditor = false;
@@ -89,7 +89,7 @@ public class UserServiceImplTest {
 
         // Mock des vorhandenen Benutzers
         Users existingUser = new Users(username, "Firstname", "Lastname", 123456,
-                "password", "email@example.com", 987654,
+                "password", "email@example.com", 987654L,
                 true, false, true);
         when(usersRepository.findById(username)).thenReturn(java.util.Optional.of(existingUser));
 

@@ -26,8 +26,8 @@
               <q-item v-for="credentialM in credentialMappingStore.credentialMappings"
                       clickable
                       v-ripple
-                      :active="link === credentialM.name"
-                      @click="link = credentialM.name ,credentialMappingStore.setSelectedMapping(credentialM)"
+                      :active="link === credentialM.id"
+                      @click="link = credentialM.id ,credentialMappingStore.setSelectedMapping(credentialM)"
                       active-class="my-menu-link"
               >
 
@@ -35,9 +35,9 @@
 
               </q-item>
 
-              <q-page-sticky>
+              <q-page-sticky v-if="userRoles&&userRoles.isAdmin">
 
-                <q-btn fab icon="add" color="primary" @click="addMappingPrompt" />
+                <q-btn v-if="userStore.admin" fab icon="add" color="primary" @click="addMappingPrompt" />
 
               </q-page-sticky>
 
@@ -57,11 +57,11 @@
                     v-if="credentialStore.selectedCredential != null && credentialStore.selectedCredential.id === credential.id"
                     class="full-width" style="background-color: #e5e5e5; height: 70px"
                     @click="credentialStore.credentialClickedHandler(credential.id)">
-                  <CredentialQCardContent :credential="credential" :store="credentialStore" :show-issuer-button="credentialStore.isIssuable(credential.id)"/>
+                  <CredentialQCardContent :credential="credential" :store="credentialStore" :show-issuer-button="userStore.authenticated && credentialStore.isIssuable(credential.id)"/>
                 </q-card>
                 <q-card v-else class="full-width" style="height: 70px"
                         @click="credentialStore.credentialClickedHandler(credential.id)">
-                  <CredentialQCardContent :credential="credential" :store="credentialStore" :show-issuer-button="credentialStore.isIssuable(credential.id)"/>
+                  <CredentialQCardContent :credential="credential" :store="credentialStore" :show-issuer-button="userStore.authenticated && credentialStore.isIssuable(credential.id)"/>
                 </q-card>
               </q-item>
             </q-list>
@@ -74,41 +74,12 @@
             <q-list>
               <q-item v-for="credential in credentialMappingStore.selectedMapping.credentials">
                 <q-card class="full-width">
-                  <q-card-section>
-
-                    <div style="display: flex; justify-content: space-between;">
-
-                      <div
-
-                          style="display: flex; align-items: center;">
-
-                        {{ credential.name }}
-                      </div>
-
-                      <div style="text-align: right; display: flex">
-
-                        <!-- TODO hide this button for users without permission -->
-
-                        <q-btn round color="primary" style="margin-left: 5px" icon="person_add_alt">
-
-                          <q-tooltip>
-
-                            Dieses Credential ausstellen
-
-                          </q-tooltip>
-
-                        </q-btn>
-
-                        <q-btn round color="primary" style="margin-left: 5px" icon="info"/>
-
-                      </div>
-                    </div>
-                  </q-card-section>
+                  <CredentialQCardContent :credential="credential" :store="credentialStore" :show-issuer-button="userStore.authenticated && credentialStore.isIssuable(credential.id)"/>
                 </q-card>
 
               </q-item>
-              <q-page-sticky>
-                <q-btn fab icon="add" color="primary" @click="prepareAddCredToMapList"/>
+              <q-page-sticky v-if="userRoles&&userRoles.isAdmin">
+                <q-btn v-if="userStore.admin" fab icon="add" color="primary" @click="prepareAddCredToMapList"/>
               </q-page-sticky>
             </q-list>
 
@@ -169,8 +140,11 @@
             <q-separator dark/>
 
             <q-card-actions>
-              <q-btn v-if="credentialStore.isIssuable(credentialStore.selectedCredential.id) " flat>Ausstellen</q-btn>
-              <div v-else-if="credentialStore.isIssuer()" style="text-align: center; color: darkred">
+              <IssueCredentialButton
+                  look = "text"
+                  :credential-i-d = "credentialStore.selectedCredential.id"
+                  v-if="userStore.authenticated && credentialStore.isIssuable(credentialStore.selectedCredential.id) "></IssueCredentialButton>
+              <div v-else-if="userStore.authenticated && credentialStore.isIssuer()" style="text-align: center; color: darkred">
                 Sie haben keine Ausstellberechtigung für dieses Credential
               </div>
 
@@ -196,6 +170,11 @@ import {ref} from "vue";
 import CredentialQCardContent from "./CredentialQCardContent.vue";
 import IssueCredentialButton from "./IssueCredentialButton.vue";
 
+import {useUserStore} from "@/main/vue/stores/users";
+
+import {getUserRoles} from "../../util/userdata"
+
+
 export default {
   name: "Credentials",
   components: {
@@ -206,22 +185,29 @@ export default {
 
   },
 
+
   data() {
     return {
       //  selectedCredentialMapping: ref(null),
-      credentialsForMapping: []
+      credentialsForMapping: [],
+      userRoles: null
 
     }
   },
-  setup() {
+  async created() {
+    this.userRoles = await getUserRoles()
+  },
 
+  setup() {
     const $q = useQuasar();
+    const userStore = useUserStore();
     const credentialStore = useCredentialStore();
     const credentialMappingStore = useCredentialMappingStore()
     credentialStore.requestCredentials();
     credentialMappingStore.requestCredentialMappings()
 
-    return {credentialStore, credentialMappingStore, $q, showCredAddMapping: ref(false), link: ref('all')}
+    return {credentialStore, credentialMappingStore, $q, showCredAddMapping: ref(false), link: ref('all'),
+    userStore}
   },
   methods: {
     addMappingPrompt() {
@@ -266,7 +252,9 @@ export default {
 
 </script>
 
-<style scoped>
-
+<style lang="sass">
+.my-menu-link
+  color: white
+  background: lightgray
 </style>
 

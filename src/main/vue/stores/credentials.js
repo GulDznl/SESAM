@@ -3,16 +3,14 @@ import {defineStore} from 'pinia'
 import {reactive, ref} from 'vue'
 
 import api from '../api'
-import {useQuasar} from "quasar";
 import axios from "axios";
-import {useUserStore} from "@/main/vue/stores/users";
 
 export const useCredentialStore = defineStore('credentials', () => {
     const credentials = ref([])
     let selectedCredential = ref(null)
-    const userStore = useUserStore()
 
     let credentialIds = []
+    const issuableCredentials = ref([])
 
     function requestSaveCredential(credential, attribute) {
         return new Promise((resolve, reject) => {
@@ -44,6 +42,7 @@ export const useCredentialStore = defineStore('credentials', () => {
                 resolve()
             }).catch(() => {
                 credentials.value = []
+                issuableCredentials.value = []
                 reject()
             })
         })
@@ -70,6 +69,18 @@ export const useCredentialStore = defineStore('credentials', () => {
         credentials.value = [].concat(issuableCreds.value, credentials.value)
 
     }
+
+    /**
+    function setIssuableCreds(){
+        issuableCredentials.value = []
+        for (let credential of credentials.value) {
+            console.log(credential.id);
+            if (isIssuable(credential.id)) {
+                issuableCredentials.value.push(credential)
+            }
+        }
+    }
+     */
     function isIssuable(id) {
         getIssuerPermissions();
         return credentialIds.includes(id)
@@ -87,24 +98,21 @@ export const useCredentialStore = defineStore('credentials', () => {
     // get IDs of credentials that the user can issue
 
     function getIssuerPermissions() {
-        if(userStore.authenticated) {
-            //const $q = useQuasar()
-            axios.get('api/users/getCredentials').then(res => {
-                credentialIds = res.data
-            }).catch(() => {
-                /*
-                $q.notify({
-                    type: 'negative',
-                    message: 'Laden fehlgeschlagen',
-                    caption: 'CredentialIDs konnten nicht geladen werden'
-                })*/
-            })
-        } else{
+        axios.get('api/users/getCredentialIds').then(res => {
+            credentialIds = res.data
+        }).catch(() => {
             credentialIds = []
-        }
+        })
     }
 
-
+    function setIssuableCreds(){
+        axios.get('api/users/getCredentials').then(res => {
+                issuableCredentials.value = res.data
+                console.log(issuableCredentials.value)
+            }).catch(() => {
+                issuableCredentials.value = []
+            })
+    }
 
 
 
@@ -149,9 +157,10 @@ export const useCredentialStore = defineStore('credentials', () => {
         isIssuable,
         isIssuer,
         sortCredentials,
-        credentialIds
+        credentialIds,
+        issuableCredentials,
+        setIssuableCreds
     }
 
-    // returns whether this user can issue the credential with id
 
 })

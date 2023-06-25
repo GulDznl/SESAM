@@ -2,6 +2,9 @@ package com.gpse.basis.web.cmd;
 
 import com.gpse.basis.domain.Building.Building;
 
+/**
+ * Klasse zum erstellen und editieren von Stockwerken. {@link com.gpse.basis.domain.Building.Floor.Floor}
+ */
 public class FloorCmd {
     private Long floorNumber;
     private Building building;
