@@ -133,8 +133,8 @@
             <q-card-section>
               {{ credentialStore.selectedCredential.description }}
             </q-card-section>
-            <q-card-section>
-              Herausgeber: (...) <!-- TODO -->
+            <q-card-section @click="test" >
+              {{credentialStore.credentialIssuers[3]}}
             </q-card-section>
 
             <q-separator dark/>
@@ -191,7 +191,6 @@ export default {
       //  selectedCredentialMapping: ref(null),
       credentialsForMapping: [],
       userRoles: null
-
     }
   },
   async created() {
@@ -205,11 +204,18 @@ export default {
     const credentialMappingStore = useCredentialMappingStore()
     credentialStore.requestCredentials();
     credentialMappingStore.requestCredentialMappings()
+    credentialStore.loadCredentialIssuers(3)
+
+
+
 
     return {credentialStore, credentialMappingStore, $q, showCredAddMapping: ref(false), link: ref('all'),
     userStore}
   },
   methods: {
+    test(){
+      console.log("issuers "+this.credentialStore.credentialIssuers[3])
+    } ,
     addMappingPrompt() {
       this.$q.dialog({
         title: 'Neue Gruppierung:',
