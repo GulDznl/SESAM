@@ -15,18 +15,26 @@
       <div class="forgot-password-link">
         <q-btn style="width: 140px; padding-inline: 0" no-caps flat
                label="Passwort vergessen?" color="primary"
-               @click="$router.push('forgot_password')">
+               @click="router.push('forgot_password')">
         </q-btn>
       </div>
       <div>
         <q-btn style="width: 130px; padding-inline: 0" no-caps flat
                label="Registrieren" color="primary"
-               @click="$router.push('register')">
+               @click="router.push('register')">
         </q-btn>
       </div>
 
     </div>
   </div>
+
+
+<!-- Admin to-do list -->
+  <div v-if="userStore.authenticated">
+    <admin-start-page v-if="userAdmin"/>
+    <StartPage v-else/>
+    </div>
+
 </template>
 
 <script>
@@ -34,21 +42,55 @@ import {useQuasar} from "quasar";
 import {ref} from "vue";
 import {useUserStore} from "@/main/vue/stores/users";
 import {useRouter} from "vue-router";
-import router from "@/main/vue/router";
 
+import adminStartPage from "./adminStartPage/AdminStartPage.vue";
+import StartPage from "./StartPage.vue";
+import axios from "axios";
 export default {
   name: "Start",
-  methods: {
-    router() {
-      return router
-    }
+  components: {
+    adminStartPage,
+    StartPage,
+
   },
 
-  data() {
-    return {
-    }
-  },
-
+    data() {
+      return {
+        fullName: this.loadUsername(),
+        userAdmin: false,
+        userIssuer: false,
+        userEditor: false,
+      }
+    },
+    methods: {
+      loadUsername() {
+        const $q = useQuasar()
+        axios.get('/api/getUsername').then(res => {
+          this.loadUserAttributes(res.data);
+        }).catch(() => {
+          $q.notify({
+            type: 'negative',
+            message: 'Laden fehlgeschlagen',
+            caption: 'Benutzername konnten nicht geladen werden'
+          })
+        })
+      },
+      loadUserAttributes(username) {
+        const $q = useQuasar()
+        axios.get('api/users/' + username).then(res => {
+          this.fullName = res.data.firstname + " " + res.data.lastname;
+          this.userAdmin = res.data.admin;
+          this.userIssuer = res.data.issuer;
+          this.userEditor = res.data.editor;
+        }).catch(() => {
+          $q.notify({
+            type: 'negative',
+            message: 'Laden fehlgeschlagen',
+            caption: 'Attribute des Benutzers konnte nicht geladen werden'
+          })
+        })
+      }
+    },
 
   setup() {
     const $q = useQuasar()
@@ -64,6 +106,7 @@ export default {
         username: username.value,
         password: password.value
       }).then(() => {
+        userStore.loadUsername();
         router.push('/')
       }).catch(() => {
         $q.notify({
@@ -76,7 +119,7 @@ export default {
     }
 
 
-    return {username, password, login, userStore}
+    return {username, password, login, userStore, router}
 
 
   }

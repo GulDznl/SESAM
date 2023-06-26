@@ -1,141 +1,373 @@
 package com.gpse.basis.web.cmd;
 
+import com.gpse.basis.domain.Users.Users;
+
 import java.util.List;
 
+/**
+ * Klasse zum erstellen und editieren von Nutzern. {@link com.gpse.basis.domain.Users.Users}
+ */
 public class UsersCmd {
 
-    private String username;
-    private String firstname;
-    private String lastname;
-    private int birthday;
-    private String password;
-    private String email;
-    private int phoneNumber;
     /**
-    private boolean isAdmin;
-    private boolean isIssuer;
-    private boolean isEditor;
+     * User Variable für User.
+     */
+    private Users user;
+
+    /**
+     * String Variable für Username.
+     */
+    private String username;
+
+    /**
+     * String Variable für firstname.
+     */
+    private String firstname;
+
+    /**
+     * String Variable für lastname.
+     */
+    private String lastname;
+
+    /**
+     * Integer Variable für birthday.
+     */
+    private int birthday;
+
+    /**
+     * String Variable für password.
+     */
+    private String password;
+
+    /**
+     * String Variable für email.
+     */
+    private String email;
+
+    /**
+     * Integer Variable für phoneNumber.
+     */
+    private Long phoneNumber;
+    /**
+     * Boolean Variable für Admin.
+     */
+    private Boolean isAdmin;
+    /**
+     * Boolean Variable für Issuer.
+     */
+    private Boolean isIssuer;
+    /**
+     * Boolean Variable für Editor.
+     */
+    private Boolean isEditor;
+    /**
+     * Liste für roles.
+     */
+    private List<String> roles;
+
+    private String issuerBuilding;
+    private String issuerFloor;
+    private String issuerRoomNumber;
+
+    private String requestedRole;
+
+
+    /**
+     * Get-Method isEditor.
+     * @return : Editor Wert.
      */
 
-    private String isAdmin;
-    private String isIssuer;
-    private String isEditor;
-
-    public String getIsEditor() {
+    public Boolean getIsEditor() {
         return isEditor;
     }
 
-    public void setIsEditor(String isEditor) {
+    /**
+     * Set-Method isEditor.
+     * @param isEditor : True & False
+     */
+    public void setIsEditor(Boolean isEditor) {
         this.isEditor = isEditor;
     }
 
-    public String getIsIssuer() {
+
+    public String getRequestedRole() {
+        return requestedRole;
+    }
+
+    public void setRequestedRole(String requestedRole) {
+        this.requestedRole = requestedRole;
+    }
+
+    /**
+     * Get-Method für Issuer.
+     *
+     * @return : True & False
+     */
+    public Boolean getIsIssuer() {
         return isIssuer;
     }
 
-    public void setIsIssuer(String isIssuer) {
+    public String getIssuerRoomNumber() {
+        return issuerRoomNumber;
+    }
+
+
+
+
+
+    public void setIssuerRoomNumber(String issuerRoomNumber) {
+        this.issuerRoomNumber = issuerRoomNumber;
+    }
+
+    public String getIssuerFloor() {
+        return issuerFloor;
+    }
+
+    public void setIssuerFloor(String issuerFloor) {
+        this.issuerFloor = issuerFloor;
+    }
+
+    public String getIssuerBuilding() {
+        return issuerBuilding;
+    }
+
+    public void setIssuerBuilding(String issuerBuilding) {
+        this.issuerBuilding = issuerBuilding;
+    }
+
+    /**
+     * Set-Method für Issuer.
+     * @param isIssuer : True & False
+     */
+    public void setIsIssuer(Boolean isIssuer) {
         this.isIssuer = isIssuer;
     }
 
-    public String getIsAdmin() {
+    /**
+     * Get-Method für Admin.
+     * @return : True & False
+     */
+    public Boolean getIsAdmin() {
         return isAdmin;
     }
-
-    public void setIsAdmin(String isAdmin) {
-        this.isAdmin = isAdmin;
-    }
-
-    private List<String> roles;
 
     /**
-
-    public boolean isEditor() {
-        return isEditor;
-    }
-
-    public void setEditor(boolean editor) {
-        isEditor = editor;
-    }
-
-    public boolean isIssuer() {
-        return isIssuer;
-    }
-
-    public void setIssuer(boolean issuer) {
-        isIssuer = issuer;
-    }
-
-    public boolean isAdmin() {
-        return isAdmin;
-    }
-
-    public void setAdmin(boolean admin) {
-        isAdmin = admin;
-    }
-
+     * Set-Method für Admin.
+     * @param isAdmin : True & False
      */
+    public void setIsAdmin(Boolean isAdmin) {
+        this.isAdmin = isAdmin;
+    }
+    /**
+     * Liste für roles.
+     */
+    /**
+     * String Variable von isAdmin.
+     */
+    private String roleAdmin;
 
+    /**
+     * String Variable von isIssuer.
+     */
+    private String roleIssuer;
+
+    /**
+     * String Variable von isEditor.
+     */
+    private String roleEditor;
+
+
+
+    /**
+     * Get-Method roleAdmin.
+     * @return : roleAdmin Wert.
+     */
+    public String getRoleAdmin() {
+        return roleAdmin;
+    }
+
+    /**
+     * Set-Method roleAdmin.
+     * @param roleAdmin : roleAdmin
+     */
+    public void setRoleAdmin(String roleAdmin) {
+        this.roleAdmin = roleAdmin;
+    }
+
+    /**
+     * Get-Method roleIssuer.
+     * @return : roleIssuer Wert.
+     */
+    public String getRoleIssuer() {
+        return roleIssuer;
+    }
+
+    /**
+     * Set-Method roleIssuer.
+     * @param roleIssuer : roleIssuer
+     */
+    public void setRoleIssuer(String roleIssuer) {
+        this.roleIssuer = roleIssuer;
+    }
+
+    /**
+     * Get-Method roleEditor.
+     * @return : roleEditor Wert.
+     */
+    public String getRoleEditor() {
+        return roleEditor;
+    }
+
+    /**
+     * Set-Method roleEditor.
+     * @param roleEditor : roleEditor
+     */
+    public void setRoleEditor(String roleEditor) {
+        this.roleEditor = roleEditor;
+    }
+
+
+    /**
+     * Get-Method für Roles-List.
+     * @return : Roles-List
+     */
     public List<String> getRoles() {
         return roles;
     }
 
+    /**
+     * Set-Method für Roles-List.
+     * @param roles : Roles-List
+     */
     public void setRoles(List<String> roles) {
         this.roles = roles;
     }
 
-    public int getPhoneNumber() {
+    /**
+     * Get-Method für PhoneNumber.
+     * @return : PhoneNumber
+     */
+    public Long getPhoneNumber() {
         return phoneNumber;
     }
 
-    public void setPhoneNumber(int phoneNumber) {
+    /**
+     * Set-Method für PhoneNumber.
+     * @param phoneNumber : integer.
+     */
+    public void setPhoneNumber(Long phoneNumber) {
         this.phoneNumber = phoneNumber;
     }
 
+    /**
+     * Get-Method für Email.
+     * @return : Email
+     */
     public String getEmail() {
         return email;
     }
 
+    /**
+     * Set-Method für Email.
+     * @param email : Email
+     */
     public void setEmail(String email) {
         this.email = email;
     }
 
+    /**
+     * Get-Method für Password.
+     * @return : Password
+     */
     public String getPassword() {
         return password;
     }
 
+    /**
+     * Set-Method für Password.
+     * @param password : Password
+     */
     public void setPassword(String password) {
         this.password = password;
     }
 
+    /**
+     * Get-Method für Birthday.
+     * @return : Birthday
+     */
     public int getBirthday() {
         return birthday;
     }
 
+    /**
+     * Set-Method für Birthday.
+     * @param birthday : Birthday
+     */
     public void setBirthday(int birthday) {
         this.birthday = birthday;
     }
 
+    /**
+     * Get-Method für Lastname.
+     * @return : Lastname
+     */
     public String getLastname() {
         return lastname;
     }
 
+    /**
+     * Set-Method für Lastname.
+     * @param lastname : Lastname
+     */
     public void setLastname(String lastname) {
         this.lastname = lastname;
     }
 
+    /**
+     * Get-Method für Firstname.
+     * @return : Firstname
+     */
     public String getFirstname() {
         return firstname;
     }
 
+    /**
+     * Set-Method für Firstname.
+     * @param firstname : Firstname
+     */
     public void setFirstname(String firstname) {
         this.firstname = firstname;
     }
 
+    /**
+     * Get-Method für Username.
+     * @return : Username
+     */
     public String getUsername() {
         return username;
     }
 
+    /**
+     * Set-Method für Username.
+     * @param username : Username
+     */
     public void setUsername(String username) {
         this.username = username;
+    }
+
+    /**
+     * Get-Method für User.
+     * @return : user
+     */
+    public Users getUser() {
+        return user;
+    }
+
+    /**
+     * Set-Method für User.
+     * @param user : user
+     */
+    public void setUser(Users user) {
+        this.user = user;
     }
 }

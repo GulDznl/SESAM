@@ -6,6 +6,9 @@ import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * CredentialMapping Klasse repräsentiert die Mappings.
+ */
 @Entity
 public class CredentialMapping {
 
@@ -14,6 +17,21 @@ public class CredentialMapping {
     @Column
     private int id;
 
+    @Column
+    private String name;
+
+    /**
+     * Die Credentials, die dieses Mapping trägt.
+     */
+    @ManyToMany
+    List<Credential> credentials = new ArrayList<>();
+
+    protected CredentialMapping() {
+    }
+
+    public CredentialMapping(String name) {
+        this.name = name;
+    }
 
     public int getId() {
         return id;
@@ -31,25 +49,11 @@ public class CredentialMapping {
         this.name = name;
     }
 
-    @Column
-    private String name;
-
-
-
-    @ManyToMany
-    List<Credential> credentials = new ArrayList<>();
-
-    protected CredentialMapping(){
-    }
-
-    public CredentialMapping(String name){
-        this.name = name;
-    }
-
     public List<Credential> getCredentials() {
         return credentials;
     }
 
-    public void setCredentials(List<Credential> credentials) {this.credentials=credentials;
+    public void setCredentials(List<Credential> credentials) {
+        this.credentials = credentials;
     }
 }

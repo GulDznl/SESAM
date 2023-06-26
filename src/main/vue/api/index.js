@@ -3,6 +3,9 @@ import credentialMapping from "./credentialMapping"
 import credentialScheme from "@/main/vue/api/credentialScheme";
 import auth from "./auth";
 import forgotPassword from "./forgotPassword"
+import todo from "./todo"
+import users from "./users"
+import roomGroup from "./roomGroup"
 import floorplan from "@/main/vue/api/floorplan";
 
 export default {
@@ -11,5 +14,8 @@ export default {
     credentialMapping,
     auth,
     forgotPassword,
-    floorplan
+    todo,
+    users,
+    floorplan,
+    roomGroup
 }

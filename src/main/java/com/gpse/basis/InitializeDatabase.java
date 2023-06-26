@@ -1,10 +1,7 @@
 package com.gpse.basis;
 
-import com.gpse.basis.*;
-import com.gpse.basis.domain.Building.Building;
 import com.gpse.basis.domain.Building.BuildingNameNotFoundException;
 import com.gpse.basis.domain.Building.BuildingService;
-import com.gpse.basis.domain.Building.Floor.Floor;
 import com.gpse.basis.domain.Building.Floor.FloorService;
 import com.gpse.basis.domain.CredentialMapping.CredentialMappingNotFoundException;
 import com.gpse.basis.domain.CredentialMapping.CredentialMappingService;
@@ -18,6 +15,8 @@ import com.gpse.basis.domain.Credentials.CredentialAttributeService;
 import com.gpse.basis.domain.Credentials.CredentialService;
 import com.gpse.basis.domain.Door.DoorService;
 import com.gpse.basis.domain.Room.RoomService;
+import com.gpse.basis.domain.RoomGroup.RoomGroupService;
+import com.gpse.basis.domain.TodoItem.TodoItemService;
 import com.gpse.basis.domain.Users.Users;
 import com.gpse.basis.domain.Users.UsersService;
 import com.gpse.basis.web.RoomExistException;
@@ -27,12 +26,11 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 import javax.security.auth.login.CredentialNotFoundException;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.List;
+import java.util.*;
 
+/**
+ * Initialisiert die Datenbank mit Standardwerten.
+ */
 @Service
 public class InitializeDatabase implements InitializingBean {
 
@@ -54,18 +52,30 @@ public class InitializeDatabase implements InitializingBean {
 
     private final UsersService usersService;
 
+    private final TodoItemService todoService;
+
+    private final RoomGroupService roomGroupService;
+
 
     @Autowired
-    public InitializeDatabase(final CredentialService credentialService,final CredentialSchemeService credentialSchemeService,
-                              final CredentialSchemeAttributeService credentialSchemeAttributeService, final CredentialMappingService credentialMappingService,
-                              final UsersService usersService, final CredentialAttributeService credentialAttributeService, final RoomService roomService,
-                              final BuildingService buildingService, final FloorService floorService, final DoorService doorService) {
+    public InitializeDatabase(final CredentialService credentialService,
+                              final CredentialSchemeService credentialSchemeService,
+                              final CredentialSchemeAttributeService credentialSchemeAttributeService,
+                              final CredentialMappingService credentialMappingService,
+                              final UsersService usersService,
+                              final CredentialAttributeService credentialAttributeService,
+                              final RoomService roomService,
+                              final BuildingService buildingService,
+                              final FloorService floorService,
+                              final DoorService doorService,
+                              final TodoItemService todoService,
+                              final RoomGroupService roomGroupService) {
 
         this.credentialService = credentialService;
         this.roomService = roomService;
         this.buildingService = buildingService;
         this.floorService = floorService;
-
+this.roomGroupService = roomGroupService;
         this.doorService = doorService;
 
         this.credentialSchemeService = credentialSchemeService;
@@ -76,11 +86,13 @@ public class InitializeDatabase implements InitializingBean {
         this.credentialMappingService = credentialMappingService;
 
         this.credentialAttributeService = credentialAttributeService;
+        this.todoService = todoService;
 
     }
 
     @Override
-    public void afterPropertiesSet() throws RoomExistException, BuildingNameNotFoundException, CredentialNotFoundException {
+    public void afterPropertiesSet() throws RoomExistException, BuildingNameNotFoundException,
+            CredentialNotFoundException {
         List<CredentialSchemeAttribute> credentialSchemeAttributes = new ArrayList<>();
 
         credentialSchemeAttributes.add(credentialSchemeAttributeService.create("id", "String", "ID"));
@@ -122,7 +134,7 @@ public class InitializeDatabase implements InitializingBean {
             if (Objects.equals(att.getName(), "type_of_training")) {
                 credentialAttributes3.add(this.credentialAttributeService.create(att.getName(), "Erste Hilfe", att.getDataType(), att.getClientRepresentation()));
 
-            } else{
+            } else {
                 credentialAttributes3.add(this.credentialAttributeService.create(att.getName(), null, att.getDataType(), att.getClientRepresentation()));
         }
     }
@@ -136,18 +148,117 @@ public class InitializeDatabase implements InitializingBean {
             credentialMappingService.createCredentialMap("Erste Hilfe");
         }
 
+        long todoId = 1;
 
+        todoService.createNewUnlockUserTodo(todoId,"jana");
 
+        todoId ++;
 
+        todoService.createNewUnlockUserTodo(todoId ,"user2");
+
+        todoId ++;
+
+        todoService.createNewUnlockUserTodo(todoId ,"user3");
+
+        final Users user2 = usersService.createUser("user2",
+
+                "Thomas",
+
+                "Müller",
+
+                28382726,
+
+                "password",
+
+                "thm@gmail.com",
+
+                (long) 38991,
+
+                true,
+
+                false,
+
+                false,
+
+                "ADMIN"
+
+        );
+
+        final Users user3 = usersService.createUser("user3",
+
+                "Dieter",
+
+                "Meier",
+
+                92929,
+
+                "hallo1",
+
+                "dm@gmail.com",
+
+                (long) 22222,
+
+                false,
+
+                false,
+
+                true,
+
+                "ADMIN"
+
+        );
+
+        usersService.createUser(user3);
+        final Users user01 = usersService.createUser("user01",
+                "Max01",
+                "Mustermann",
+                123456789,
+                "$2a$10$WoG5Z4YN9Z37EWyNCkltyeFr6PtrSXSLMeFWOeDUwcanht5CIJgPa",
+                "example@gmail.com",
+                12345L,
+                true,
+                true,
+                true,
+                "ADMIN ?", "ISSUER ?", "EDITOR ?"
+                );
+        usersService.createUser(user01);
+
+        final Users user02 = usersService.createUser("user02",
+                "Max02",
+                "Mustermann",
+                123456789,
+                "$2a$10$WoG5Z4YN9Z37EWyNCkltyeFr6PtrSXSLMeFWOeDUwcanht5CIJgPa",
+                "example@gmail.com",
+                12345L,
+                true,
+                false,
+                false,
+                "ADMIN ?"
+        );
+        usersService.createUser(user02);
 
         try {
             credentialService.getCredentialById(1L);
+        final Users user03 = usersService.createUser("user03",
+                "Max03",
+                "Mustermann",
+                123456789,
+                "$2a$10$WoG5Z4YN9Z37EWyNCkltyeFr6PtrSXSLMeFWOeDUwcanht5CIJgPa",
+                "example@gmail.com",
+                12345L,
+                true,
+                false,
+                true,
+                "ADMIN ?", "EDITOR ?"
+        );
+        usersService.createUser(user03);
 
 
         } catch (CredentialNotFoundException e) {
             credentialService.createNewCredential("T-Erste-Hilfe", "Sie müssen einen Erste-Hilfe Kurs absolviert haben", credentialAttributes3);
             credentialService.createNewCredential("T-MEMBER", "Sie müssen ein Mitarbeiter der Telekom sein", credentialAttributes1);
             Credential uMember = credentialService.createNewCredential("U-MEMBER", "Sie müssen ein Mitarbeiter der Universität Bielefeld sein", credentialAttributes2);
+            credentialService.addRequirement(uMember,"Sie müssen ein Mitarbeiter der Universität Bielefeld sein");
             try {
                 usersService.loadUserByUsername("jana");
             } catch (UsernameNotFoundException exception) {
@@ -157,15 +268,14 @@ public class InitializeDatabase implements InitializingBean {
                         123456789,
                         "password",
                         "jana@gmail.com",
-                        12345,
+                        12345L,
                         false,
                         true,
                         true,
                         "Hauptgebäude",
                         "1",
                         "V-233",
-                        "ISSUER",
-                        "EDITOR");
+                        "ISSUER", "EDITOR");
 
                 usersService.addCredential(user, uMember);
                 credentialService.addIssuer(uMember, user);
@@ -216,6 +326,35 @@ public class InitializeDatabase implements InitializingBean {
             List<Credential> list = Arrays.asList(credentialService.getCredentialById(3L).get());
 
             doorService.createNewDoor("T.100", list);
+
+            roomGroupService.createNewGroup("Labore",buildingService.getBuildingByName("Citec").get());
         }
+        final Users user04 = usersService.createUser("user04",
+                "Max04",
+                "Mustermann",
+                123456789,
+                "$2a$10$WoG5Z4YN9Z37EWyNCkltyeFr6PtrSXSLMeFWOeDUwcanht5CIJgPa",
+                "example@gmail.com",
+                12345L,
+                true,
+                true,
+                false,
+                "ADMIN ?", "ISSUER ?"
+        );
+        usersService.createUser(user04);
+
+        final Users user05 = usersService.createUser("user05",
+                "Max05",
+                "Mustermann",
+                123456789,
+                "$2a$10$WoG5Z4YN9Z37EWyNCkltyeFr6PtrSXSLMeFWOeDUwcanht5CIJgPa",
+                "example@gmail.com",
+                12345L,
+                true,
+                true,
+                true,
+                "ADMIN ?", "ISSUER ?", "EDITOR ?"
+        );
+        usersService.createUser(user05);
     }
 }

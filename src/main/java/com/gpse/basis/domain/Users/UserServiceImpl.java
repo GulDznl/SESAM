@@ -1,6 +1,7 @@
 package com.gpse.basis.domain.Users;
 
 import com.gpse.basis.domain.Credentials.Credential;
+import com.gpse.basis.web.BadRequestException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -9,7 +10,11 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
+/**
+ * Implementiert die Methoden von UsersService.
+ */
 @Service
 public class UserServiceImpl implements UsersService {
 
@@ -23,7 +28,6 @@ public class UserServiceImpl implements UsersService {
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        //System.out.println(username);
         return usersRepository.findById(username)
                 .orElseThrow(() -> new UsernameNotFoundException("ExampleUser name " + username + " not found."));
     }
@@ -42,7 +46,7 @@ public class UserServiceImpl implements UsersService {
     public Users createUser(final String username, final String firstname,
                             final String lastname, final int birthday,
                             final String password, final String email,
-                            final int phoneNumber, final boolean isAdmin,
+                            final Long phoneNumber, final boolean isAdmin,
                             final boolean isIssuer, final boolean isEditor,
                             final String... roles) {
         final Users user = new Users(username, firstname, lastname, birthday,
@@ -56,11 +60,13 @@ public class UserServiceImpl implements UsersService {
     public Users createUserWithLocation(final String username, final String firstname,
                             final String lastname, final int birthday,
                             final String password, final String email,
-                            final int phoneNumber, final boolean isAdmin,
+                            final Long phoneNumber, final boolean isAdmin,
                             final boolean isIssuer, final boolean isEditor,
-                            final String issuerBuilding, final String issuerFloor, final String issuerRoomNumber, String... roles) {
+                            final String issuerBuilding, final String issuerFloor,
+                                        final String issuerRoomNumber, String... roles) {
         final Users user = new Users(username, firstname, lastname, birthday,
-                password, email, phoneNumber, isAdmin, isIssuer, isEditor, issuerBuilding, issuerFloor, issuerRoomNumber);
+                password, email, phoneNumber, isAdmin, isIssuer, isEditor,
+                issuerBuilding, issuerFloor, issuerRoomNumber);
         return getUsers(user, roles);
 
     }
@@ -74,6 +80,133 @@ public class UserServiceImpl implements UsersService {
         }
         final Users saved = usersRepository.save(user);
         return saved;
+    }
+    /**
+     * Method für die Liste aller Users.
+     * @return : Liste aller Users
+     */
+    @Override
+    public List<Users> getUserList() {
+        return usersRepository.findAll();
+    }
+
+    /**
+     * Method zum Löschen des Users.
+     * @param username : User ID.
+     */
+    @Override
+    public void deleteUserByUsername(String username) {
+        usersRepository.deleteById(username);
+    }
+
+
+    /**
+     * Method für die Aktualisierung des Users.
+     * @param username : username des Users.
+     * @param firstname : firstname des Users.
+     * @param lastname : lastname des Users.
+     * @param birthday : birthday des Users.
+     * @param password : password des Users.
+     * @param email : email des Users.
+     * @param phoneNumber : phoneNumber des Users.
+     * @param isAdmin : isAdmin des Users.
+     * @param isIssuer : isIssuer des Users.
+     * @param isEditor : isEditor des Users.
+     * @throws BadRequestException : Fehlermeldung, falls der User nicht existiert.
+     */
+    @Override
+    public void updateUser(final String username,
+                           final String firstname,
+                           final String lastname,
+                           final int birthday,
+                           final String password,
+                           final String email,
+                           final Long phoneNumber,
+                           final boolean isAdmin,
+                           final boolean isIssuer,
+                           final boolean isEditor,
+                           final String roleAdmin,
+                           final String roleIssuer,
+                           final String roleEditor) throws BadRequestException {
+
+        Users user = usersRepository.findById(username)
+                .orElseThrow(BadRequestException::new);
+
+        user.setFirstname(firstname);
+        user.setLastname(lastname);
+        user.setBirthday(birthday);
+        user.setPassword(password);
+        user.setEmail(email);
+        user.setPhoneNumber(phoneNumber);
+        user.setAdmin(isAdmin);
+        user.setIssuer(isIssuer);
+        user.setEditor(isEditor);
+        user.setRoleAdmin(roleAdmin);
+        user.setRoleIssuer(roleIssuer);
+        user.setRoleEditor(roleEditor);
+
+        List<String> roles = new ArrayList<>();
+
+        if (isAdmin) {
+            roles.add("ADMIN");
+        }
+
+        if (isIssuer) {
+            roles.add("ISSUER");
+        }
+
+        if (isEditor) {
+            roles.add("EDITOR");
+        }
+
+        user.setRoles(roles);
+
+        usersRepository.save(user);
+
+    }
+
+    /**
+     * Method zum Freischalten des Users.
+     * @param username : username des Users
+     */
+    @Override
+    public void activateUser(final String username) {
+
+        Users user = usersRepository.findById(username)
+                .orElseThrow(BadRequestException::new);
+
+        List<String> roles = new ArrayList<>();
+
+        if(user.getRoleAdmin().equals("true ?")) {
+            user.setAdmin(true);
+            user.setRoleAdmin("true");
+            roles.add("ADMIN");
+        } else if (user.getRoleAdmin().equals("false ?")){
+            user.setAdmin(false);
+            user.setRoleAdmin("false");
+        }
+
+        if(user.getRoleIssuer().equals("true ?")) {
+            user.setIssuer(true);
+            user.setRoleIssuer("true");
+            roles.add("ISSUER");
+        } else if (user.getRoleIssuer().equals("false ?")){
+            user.setIssuer(false);
+            user.setRoleIssuer("false");
+        }
+
+        if(user.getRoleEditor().equals("true ?")) {
+            user.setEditor(true);
+            user.setRoleEditor("true");
+            roles.add("EDITOR");
+        } else if (user.getRoleEditor().equals("false ?")) {
+            user.setEditor(false);
+            user.setRoleEditor("false");
+        }
+
+        user.setRoles(roles);
+
+        usersRepository.save(user);
 
     }
 
@@ -85,6 +218,21 @@ public class UserServiceImpl implements UsersService {
             usersRepository.save(users);
         } else {
             throw new UsersNotFoundException("Could not find any customer with the email " + email);
+        }
+    }
+
+    @Override
+    public void updateUserProfile(Users newUser) {
+        usersRepository.save(newUser);
+    }
+
+    @Override
+    public Optional<Users> getUserByUsername(String username) throws UsersNotFoundException {
+        Optional<Users> users = usersRepository.findById(username);
+        if (users.isPresent()) {
+            return users;
+        } else {
+            throw new UsersNotFoundException("Es konnte der Benutzer nich gefunden werden: " + username);
         }
     }
 
@@ -108,33 +256,26 @@ public class UserServiceImpl implements UsersService {
     }
 
     @Override
-    public Users addCredential(final Users user, final Credential credential){
+    public Users addCredential(final Users user, final Credential credential) {
         user.addCredential(credential);
         return usersRepository.save(user);
     }
 
     @Override
-    public Users addCredentialList(final Users user, final List<Credential> credentials){
-        for(Credential credential: credentials){
+    public Users addCredentialList(final Users user, final List<Credential> credentials) {
+        for (Credential credential: credentials) {
             user.addCredential(credential);
         }
         return usersRepository.save(user);
     }
 
     @Override
-    public Users removeCredential (final Users user, final Credential credential){
+    public Users removeCredential(final Users user, final Credential credential) {
         user.removeCredential(credential);
         return usersRepository.save(user);
     }
-
     @Override
-    public List<Users> getUserList() {
-        final List<Users> userList = new ArrayList<>();
-
-        usersRepository.findAll().forEach(userList::add);
-
-        return userList;
+    public void unlockAccount(String username) {
+        System.out.println("Unlocking "+username); //TODO
     }
-
-
 }

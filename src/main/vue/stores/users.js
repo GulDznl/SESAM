@@ -1,24 +1,22 @@
 import {defineStore} from 'pinia'
-import {ref} from 'vue'
+import {computed, ref} from 'vue'
 import axios from "axios";
 import api from "../api";
-import {useQuasar} from "quasar";
-import router from "@/main/vue/router";
-import {useCredentialStore} from "@/main/vue/stores/credentials";
 
 export const useUserStore = defineStore('users', () => {
     const authenticated = ref(null)
+    const users = ref([])
 
-    const admin = ref(null)
-    const issuer = ref(null)
-    const editor = ref(null)
 
-    const credentialStore = useCredentialStore()
+    const profildata = ref(null)
+    const admin = ref(false)
+    const issuer = ref(false)
+    const editor = ref(false)
+    const fullName = ref(null)
 
     function authenticate(token) { //<1>
         if (token !== null) {
             authenticated.value = true
-            loadUsername();
             localStorage.setItem('token', token);
             axios.defaults.headers['Authorization'] = token
         } else {
@@ -46,37 +44,235 @@ export const useUserStore = defineStore('users', () => {
         admin.value = false;
         issuer.value = false;
         editor.value = false;
+        profildata.value = null;
     }
 
     function loadUsername() {
-        const $q = useQuasar()
-        axios.get('/api/getUsername').then(res => {
-            loadUserRoles(res.data);
-        }).catch(() => {
-            $q.notify({
-                type: 'negative',
-                message: 'Laden fehlgeschlagen',
-                caption: 'Benutzername konnten nicht geladen werden'
-            })
-        })
+        return new Promise((resolve, reject) => {
+            axios
+                .get('/api/getUsername')
+                .then((res) => {
+                    Promise.all([loadUserRoles(res.data), loadUser(res.data)])
+                        .then(() => {
+                            resolve();
+                        })
+                        .catch(() => {
+                            reject();
+                        });
+                })
+                .catch(() => {
+                    admin.value = false;
+                    issuer.value = false;
+                    editor.value = false;
+                    fullName.value = null;
+                    profildata.value = null;
+                    reject();
+                });
+        });
+    }
+
+    function loadUser(username) {
+        return new Promise((resolve, reject) => {
+            axios
+                .get('api/users/' + username)
+                .then((res) => {
+                    profildata.value = res.data;
+                    fullName.value = res.data.firstname + ' ' + res.data.lastname;
+                    resolve();
+                })
+                .catch(() => {
+                    profildata.value = null;
+                    fullName.value = null;
+                    reject();
+                });
+        });
     }
 
     function loadUserRoles(username) {
-        const $q = useQuasar()
-        axios.get('api/users/' + username).then(res => {
-            admin.value = res.data.admin;
-            issuer.value = res.data.issuer;
-            editor.value = res.data.editor;
-        }).catch(() => {
-            $q.notify({
-                type: 'negative',
-                message: 'Laden fehlgeschlagen',
-                caption: 'Rollen des Benutzers konnte nicht geladen werden'
+        return new Promise((resolve, reject) => {
+            axios
+                .get('api/users/' + username)
+                .then((res) => {
+                    admin.value = false;
+                    issuer.value = false;
+                    editor.value = false;
+                    for (let i = 0; i < res.data.authorities.length; i++) {
+                        const authority = res.data.authorities[i].authority;
+
+                        if (authority === 'ADMIN') {
+                            admin.value = true;
+                        }
+                        if (authority === 'ISSUER') {
+                            issuer.value = true;
+                        }
+                        if (authority === 'EDITOR') {
+                            editor.value = true;
+                        }
+                    }
+                    resolve();
+                })
+                .catch(() => {
+                    admin.value = false;
+                    issuer.value = false;
+                    editor.value = false;
+                    reject();
+                });
+        });
+    }
+
+    /**
+     * Method zum Auflisten der Users.
+     * @returns {Promise<unknown>}: Liste aller Users.
+     */
+    function requestUsers() {
+        return new Promise((resolve, reject) => {
+            api.auth.list().then(res => {
+                users.value = res.data
+                resolve()
+            }).catch(() => {
+                users.value = []
+                reject()
             })
         })
     }
 
-    return {authenticated, authenticate, requestToken, logout, admin, issuer, editor}
+    /**
+     * Method zum Auflisten der Admins.
+     * @returns {Promise<unknown>}: Liste aller Admins.
+     */
+    function requestAdmins() {
+        return new Promise((resolve, reject) => {
+            api.auth.adminList().then(res => {
+                users.value = res.data
+                resolve()
+            }).catch(() => {
+                users.value = []
+                reject()
+            })
+        })
+    }
+
+    /**
+     * Method zum Auflisten der Issuers.
+     * @returns {Promise<unknown>}: Liste aller Issuers.
+     */
+    function requestIssuers() {
+        return new Promise((resolve, reject) => {
+            api.auth.issuerList().then(res => {
+                users.value = res.data
+                resolve()
+            }).catch(() => {
+                users.value = []
+                reject()
+            })
+        })
+    }
+
+    /**
+     * Method zum Auflisten der Editors.
+     * @returns {Promise<unknown>}: Liste aller Editors.
+     */
+    function requestEditors() {
+        return new Promise((resolve, reject) => {
+            api.auth.editorList().then(res => {
+                users.value = res.data
+                resolve()
+            }).catch(() => {
+                users.value = []
+                reject()
+            })
+        })
+    }
+
+    /**
+     * Method zum Löschen des gewünschten Users.
+     * @param username : Username des Users, der gelöscht werden will.
+     * @returns {Promise<unknown>} : resolve oder reject des Promises.
+     */
+    function deleteUser(username) {
+        return new Promise((resolve, reject) => {
+            api.auth.deleteUser(username)
+                .then(() => {
+                    // Promise wird resolved, wenn das Löschen erfolgreich ist
+                    resolve();
+                })
+                .catch((error) => {
+                    // Fehler bei dem Löschen des Users
+                    reject(error);
+                });
+        });
+    }
+
+    /**
+     * Method zum Editieren des Users.
+     * @param user : der ausgewählte User
+     * @returns {Promise<unknown>} : resolve oder reject des Promises.
+     */
+    function updateUser(user) {
+        return new Promise((resolve, reject) => {
+            api.auth.updateUser(user)
+                .then(res => {
+                    // Promise wird resolved, wenn die Aktualisierung erfolgreich ist
+                    resolve(res.data);
+                })
+                .catch(error => {
+                    // Fehler bei der Benutzeraktualisierung
+                    reject(error);
+                });
+        });
+    }
+
+    /**
+     * Funktion zum Freischalten des Users.
+     * @param user : der ausgewählte User
+     * @returns {Promise<unknown>} : resolve oder reject des Promises.
+     */
+    function activateUser(username) {
+        return new Promise((resolve, reject) => {
+            api.auth.activateUser(username)
+                .then(() => {
+                    // Promise wird resolved, wenn das Freischalten erfolgreich ist
+                    resolve();
+                })
+                .catch((error) => {
+                    // Fehler bei dem Freischalten des Users
+                    reject(error);
+                });
+        });
+    }
+
+    /**
+     * Spalten des Users in der User-Tabelle.
+     * @type {ComputedRef<{birthday: *, editor: *, firstname: *,
+     * phoneNumber: *, admin: *, email: *, issuer: *, username: *, lastname: *}[]>}
+     */
+    const adminsOverview = ref(computed(() => users.value.map(({username,
+                                                                       firstname,
+                                                                       lastname,
+                                                                       birthday,
+                                                                       email,
+                                                                       phoneNumber,
+                                                                       roleAdmin,
+                                                                       roleIssuer,
+                                                                       roleEditor}) => {
+        return {
+            username,
+            firstname,
+            lastname,
+            birthday,
+            email,
+            phoneNumber,
+            roleAdmin,
+            roleIssuer,
+            roleEditor
+        }
+    })))
+
+
+    return {authenticated, updateUser, authenticate, requestToken, logout, admin, issuer, editor, profildata, fullName,
+    loadUsername, loadUser, loadUserRoles, adminsOverview, deleteUser, activateUser, requestUsers, requestAdmins,
+        requestIssuers, requestEditors, users}
+
 })
 
 axios.defaults.headers['Authorization'] = localStorage.getItem('token') //<3>

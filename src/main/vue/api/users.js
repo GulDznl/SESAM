@@ -1,0 +1,10 @@
+import axios from 'axios';
+
+export default {
+
+
+    unlock(username) {
+    let userCmd = {username: username};
+    return axios.put('/api/users/unlock/' + userCmd.username);
+}
+}

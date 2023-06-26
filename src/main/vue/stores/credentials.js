@@ -3,16 +3,14 @@ import {defineStore} from 'pinia'
 import {reactive, ref} from 'vue'
 
 import api from '../api'
-import {useQuasar} from "quasar";
 import axios from "axios";
-import {useUserStore} from "@/main/vue/stores/users";
 
 export const useCredentialStore = defineStore('credentials', () => {
     const credentials = ref([])
     let selectedCredential = ref(null)
-    const userStore = useUserStore()
-
+    const credentialIssuers = ref([])
     let credentialIds = []
+    const issuableCredentials = ref([])
 
     function requestSaveCredential(credential, attribute) {
         return new Promise((resolve, reject) => {
@@ -44,6 +42,19 @@ export const useCredentialStore = defineStore('credentials', () => {
                 resolve()
             }).catch(() => {
                 credentials.value = []
+                issuableCredentials.value = []
+                reject()
+            })
+        })
+    }
+
+    function loadCredentialIssuers(id) {
+        return new Promise((resolve, reject) => {
+            api.credential.getIssuers(id).then(res => {
+                credentialIssuers.value[id] = res.data
+                console.log(credentialIssuers[id])
+                resolve()
+            }).catch(() => {
                 reject()
             })
         })
@@ -70,9 +81,20 @@ export const useCredentialStore = defineStore('credentials', () => {
         credentials.value = [].concat(issuableCreds.value, credentials.value)
 
     }
+
+    /**
+    function setIssuableCreds(){
+        issuableCredentials.value = []
+        for (let credential of credentials.value) {
+            console.log(credential.id);
+            if (isIssuable(credential.id)) {
+                issuableCredentials.value.push(credential)
+            }
+        }
+    }
+     */
     function isIssuable(id) {
         getIssuerPermissions();
-        console.log(credentialIds)
         return credentialIds.includes(id)
 
     }
@@ -88,23 +110,21 @@ export const useCredentialStore = defineStore('credentials', () => {
     // get IDs of credentials that the user can issue
 
     function getIssuerPermissions() {
-        if(userStore.authenticated) {
-            const $q = useQuasar()
-            axios.get('api/users/getCredentials').then(res => {
-                credentialIds = res.data
-            }).catch(() => {
-                $q.notify({
-                    type: 'negative',
-                    message: 'Laden fehlgeschlagen',
-                    caption: 'CredentialIDs konnten nicht geladen werden'
-                })
-            })
-        } else{
+        axios.get('api/users/getCredentialIds').then(res => {
+            credentialIds = res.data
+        }).catch(() => {
             credentialIds = []
-        }
+        })
     }
 
-
+    function setIssuableCreds(){
+        axios.get('api/users/getCredentials').then(res => {
+                issuableCredentials.value = res.data
+                console.log(issuableCredentials.value)
+            }).catch(() => {
+                issuableCredentials.value = []
+            })
+    }
 
 
 
@@ -114,7 +134,7 @@ export const useCredentialStore = defineStore('credentials', () => {
 
     function credentialClickedHandler(id) {
         selectedCredential.value = getCredentialById(id)
-
+        loadCredentialIssuers(id).then()
         console.log("set selected credential to " + selectedCredential.value.name)
     }
 
@@ -149,9 +169,12 @@ export const useCredentialStore = defineStore('credentials', () => {
         isIssuable,
         isIssuer,
         sortCredentials,
-        credentialIds
+        credentialIds,
+        issuableCredentials,
+        setIssuableCreds,
+        loadCredentialIssuers,
+        credentialIssuers
     }
 
-    // returns whether this user can issue the credential with id
 
 })

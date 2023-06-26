@@ -9,7 +9,9 @@ import org.springframework.security.core.userdetails.UserDetails;
 
 import java.util.*;
 
-/** Entität User. */
+/**
+ * Entitaet des Users.
+ */
 @Entity
 public class Users implements UserDetails {
 
@@ -54,7 +56,7 @@ public class Users implements UserDetails {
 
     @Column
     /* phoneNumber des Users. */
-    private int phoneNumber;
+    private Long phoneNumber;
 
     @Column
     /* Gibt an, ob User Admin ist. */
@@ -81,6 +83,15 @@ public class Users implements UserDetails {
     @Column
     /* Gibt an, ob User Editor ist.*/
     private boolean isEditor;
+
+    @Column
+    private String roleAdmin;
+
+    @Column
+    private String roleIssuer;
+
+    @Column
+    private String roleEditor;
 
     @Column
     // Token um Passwort über Link zurückzusetzen.
@@ -112,7 +123,7 @@ public class Users implements UserDetails {
                  final int birthday,
                  final String password,
                  final String email,
-                 final int phoneNumber,
+                 final Long phoneNumber,
                  final boolean isAdmin,
                  final boolean isIssuer,
                  final boolean isEditor) {
@@ -127,19 +138,38 @@ public class Users implements UserDetails {
         this.isAdmin = isAdmin;
         this.isIssuer = isIssuer;
         this.isEditor = isEditor;
+        this.roleAdmin = String.valueOf(isAdmin) + " ?";
+        this.roleEditor = String.valueOf(isEditor) + " ?";
+        this.roleIssuer = String.valueOf(isIssuer) + " ?";
 
-        if(isIssuer){
+        if(isIssuer) {
             this.issuerCredentials = new ArrayList<>();
         }
     }
 
+    /**
+     * Konstrukter für den Nutzer.
+     * @param username
+     * @param firstname
+     * @param lastname
+     * @param birthday
+     * @param password
+     * @param email
+     * @param phoneNumber
+     * @param isAdmin
+     * @param isIssuer
+     * @param isEditor
+     * @param issuerBuilding
+     * @param issuerFloor
+     * @param issuerRoomNumber
+     */
     public Users(final String username,
                  final String firstname,
                  final String lastname,
                  final int birthday,
                  final String password,
                  final String email,
-                 final int phoneNumber,
+                 final Long phoneNumber,
                  final boolean isAdmin,
                  final boolean isIssuer,
                  final boolean isEditor,
@@ -160,6 +190,9 @@ public class Users implements UserDetails {
         this.issuerBuilding = issuerBuilding;
         this.issuerFloor = issuerFloor;
         this.issuerRoomNumber = issuerRoomNumber;
+        this.roleAdmin = String.valueOf(isAdmin) + " ?";
+        this.roleEditor = String.valueOf(isEditor) + " ?";
+        this.roleIssuer = String.valueOf(isIssuer) + " ?";
 
         if (isIssuer) {
             this.issuerCredentials = new ArrayList<>();
@@ -218,11 +251,11 @@ public class Users implements UserDetails {
         this.email = email;
     }
 
-    public int getPhoneNumber() {
+    public Long getPhoneNumber() {
         return phoneNumber;
     }
 
-    public void setPhoneNumber(int phoneNumber) {
+    public void setPhoneNumber(Long phoneNumber) {
         this.phoneNumber = phoneNumber;
     }
 
@@ -248,6 +281,30 @@ public class Users implements UserDetails {
 
     public void setEditor(boolean editor) {
         isEditor = editor;
+    }
+
+    public String getRoleAdmin() {
+        return roleAdmin;
+    }
+
+    public void setRoleAdmin(String roleAdmin) {
+        this.roleAdmin = roleAdmin;
+    }
+
+    public String getRoleIssuer() {
+        return roleIssuer;
+    }
+
+    public void setRoleIssuer(String roleIssuer) {
+        this.roleIssuer = roleIssuer;
+    }
+
+    public String getRoleEditor() {
+        return roleEditor;
+    }
+
+    public void setRoleEditor(String roleEditor) {
+        this.roleEditor = roleEditor;
     }
 
     @Override
@@ -288,6 +345,10 @@ public class Users implements UserDetails {
         return this.resetPasswordToken;
     }
 
+    /**
+     * Method, um dem User eine Rolle zu geben.
+     * @param role : Roles-Liste
+     */
     public void addRole(String role) {
         if (roles == null) {
             this.roles = new ArrayList<>();
@@ -303,13 +364,17 @@ public class Users implements UserDetails {
         this.issuerCredentials = issuerCredentials;
     }
 
-    public void addCredential(Credential credential){
+    public void addCredential(Credential credential) {
         this.issuerCredentials.add(credential);
     }
 
-    public void removeCredential(Credential credential){
-        for(Credential cred: this.issuerCredentials){
-            if(Objects.equals(credential.getId(), cred.getId())){
+    /**
+     * Nimmt dem Nutzer die Berechtigung das angegebene Credential auszustellen.
+     * @param credential
+     */
+    public void removeCredential(Credential credential) {
+        for (Credential cred: this.issuerCredentials) {
+            if (Objects.equals(credential.getId(), cred.getId())) {
                 this.issuerCredentials.remove(credential);
             }
         }
