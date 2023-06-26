@@ -177,4 +177,7 @@ public interface UsersService extends UserDetailsService {
      */
     void activateUser(String username);
 
+    Users addToDo(Users user, String toDo);
+
+    Users removeToDo(Users user, String toDo);
 }

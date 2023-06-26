@@ -278,4 +278,16 @@ public class UserServiceImpl implements UsersService {
     public void unlockAccount(String username) {
         System.out.println("Unlocking "+username); //TODO
     }
+
+    @Override
+    public Users addToDo(final Users user, final String toDo) {
+        user.addToDo(toDo);
+        return usersRepository.save(user);
+    }
+
+    @Override
+    public Users removeToDo(final Users user, final String toDo) {
+        user.removeToDo(toDo);
+        return usersRepository.save(user);
+    }
 }
