@@ -306,7 +306,20 @@
                           clickable
                           @click=" handleGroupClick(group)"
                   >
-                    <q-item-section>{{ group.name }}</q-item-section>
+                    <q-item-section>
+                      {{ group.name }}
+                      <div style="text-align: right">
+                        <q-btn
+                            @click="configureRoomGroup(group)"
+                            round color="primary"
+                            style="margin-left: 5px"
+                            icon="edit">
+                          <q-tooltip>
+                            Alle Türen dieser Gruppe geimeinsam konfigurieren
+                          </q-tooltip>
+                        </q-btn>
+                      </div>
+                    </q-item-section>
                   </q-item>
                 </q-list>
               </div>
@@ -318,7 +331,7 @@
 
       <!-- Ansicht zum hinzufügen einer Tür in der Listenansicht -->
       <div class="add-door-container" v-else-if="view === 'door'">
-        <q-input v-if="!addPredicates" v-model="doorIdentifier" style="width: 36vw" label="Türbezeichner (darf nicht leer sein)" :readonly="this.doorIdentifierProvided"/>
+        <q-input v-if="!addPredicates && this.groupToBeEdited === ''" v-model="doorIdentifier" style="width: 36vw" label="Türbezeichner (darf nicht leer sein)" :readonly="this.doorIdentifierProvided"/>
         <div class="small-space" />
         <div v-if="addPredicates">
           <label>Erforderliche Credential Prädikate wählen:</label>
@@ -409,9 +422,9 @@
 
         <div class="small-space" />
         <q-btn v-if="addPredicates"
-               @click="saveDoor"
+               @click="chooseSavingOption"
                :disabled="(connectionLast && !emptyPredicates) || (emptyAttributes && emptyPredicates)"
-               label="Tür speichern"
+               label="Türkonfiguration speichern"
                color="primary"
         />
         <q-btn v-else
@@ -641,6 +654,7 @@ export default {
       selectedBuilding: [],
       selectedFloor: "",
       selectedGroup: "",
+      groupToBeEdited: "",
       selectedRoom: "",
       selectedDoors: [],
       selectedDeleteDoors: [],
@@ -1005,15 +1019,17 @@ export default {
         }
         this.selectedDoor["credentialList"] = this.credentialList
       }
-      this.resetAddDoor();
-      if (this.doorIdentifierProvided) {
-        this.doorIdentifierProvided = false;
-        this.goBackToDetails();
+      if (this.groupToBeEdited === '') {
+        this.resetAddDoor();
+        if (this.doorIdentifierProvided) {
+          this.doorIdentifierProvided = false;
+          this.goBackToDetails();
+        }
+        this.enableStandardView();
+        this.selectedDoor = ""
+        this.credentialList = []
+        await this.syncDoors()
       }
-      this.enableStandardView();
-      this.selectedDoor = ""
-      this.credentialList = []
-      await this.syncDoors()
     },
     async syncDoors() {
       const response = await api.floorplan.getDoorList()
@@ -1227,6 +1243,32 @@ export default {
         for (let i = 0; i < floorListLength; i++) {
           this.selectedRoom.doorList = this.selectedRoom.doorList.sort((a,b) => (a.doorName > b.doorName) ? 1 : ((b.doorName > a.doorName) ? -1 : 0))
         }
+      },
+      configureRoomGroup(group) {
+        this.groupToBeEdited = group;
+        this.newDoorFlag = false;
+        this.doorIdentifier = "placeHolder";
+        this.view = 'door';
+      },
+      chooseSavingOption() {
+        if (this.groupToBeEdited === '') {
+          this.saveDoor()
+        } else {
+          this.saveRoomGroup()
+        }
+      },
+      async saveRoomGroup() {
+        this.groupToBeEdited.roomList.forEach((room) => {
+          room.doorList.forEach((door) => {
+            this.doorIdentifier = door.doorName;
+            this.saveDoor();
+          })
+        })
+        this.resetAddDoor();
+        this.enableStandardView();
+        this.selectedDoor = ""
+        this.credentialList = []
+        await this.syncDoors()
       }
   },
 }

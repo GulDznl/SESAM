@@ -59,7 +59,7 @@ public class DoorController {
      * @throws DoorExistException
      */
     @PostMapping("/addDoor")
-    @Secured("EDITOR")
+    //@Secured("EDITOR")
     public Door addDoor(@RequestBody DoorCmd description) throws DoorExistException {
         Door door;
         List<Credential> credentialList = description.getCredentialList();
@@ -106,7 +106,7 @@ public class DoorController {
      * @return Bearbeitete Tür
      */
     @PostMapping("/updateDoor")
-    @Secured("EDITOR")
+    //@Secured("EDITOR")
     public Door updateDoor(@RequestBody DoorCmd doorCmd) {
         String doorName = doorCmd.getDoorName();
         Door door = doorService.getDoor(doorCmd.getDoorName());
