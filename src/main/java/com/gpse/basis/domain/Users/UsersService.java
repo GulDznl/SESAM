@@ -179,5 +179,5 @@ public interface UsersService extends UserDetailsService {
 
     Users addToDo(Users user, String toDo);
 
-    Users removeToDo(Users user, String toDo);
+    Users removeToDo(Users user, int toDo);
 }

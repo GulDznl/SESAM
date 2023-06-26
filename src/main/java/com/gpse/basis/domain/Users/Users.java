@@ -430,9 +430,9 @@ public class Users implements UserDetails {
 
     /**
      * Entfernt eine Aufgabe aus der individuellen To-Do List des Users
-     * @param toDo
+     * @param index
      */
-    public void removeToDo(String toDo) {
-        this.toDos.removeIf(task -> task.equals(toDo));
+    public void removeToDo(int index) {
+        this.toDos.remove(index);
     }
 }

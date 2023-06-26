@@ -286,8 +286,8 @@ public class UserServiceImpl implements UsersService {
     }
 
     @Override
-    public Users removeToDo(final Users user, final String toDo) {
-        user.removeToDo(toDo);
+    public Users removeToDo(final Users user, final int index) {
+        user.removeToDo(index);
         return usersRepository.save(user);
     }
 }

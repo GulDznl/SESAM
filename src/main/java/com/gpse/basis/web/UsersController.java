@@ -348,8 +348,8 @@ public class UsersController {
 
     @DeleteMapping("/users/{username}/removeToDo")
     public void removeToDo(@PathVariable("username") final String username,
-                           @RequestParam(name = "toDo") String toDo) {
+                           @RequestParam(name = "index") int index) {
         final Users user = (Users) usersService.loadUserByUsername(username);
-        usersService.removeToDo(user, toDo);
+        usersService.removeToDo(user, index);
     }
 }
