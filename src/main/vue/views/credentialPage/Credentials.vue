@@ -140,7 +140,7 @@
             <q-card-section>
               {{ credentialStore.selectedCredential.description }}
             </q-card-section>
-            <q-card-section>
+            <q-card-section v-if="credentialStore.credentialIssuers[credentialStore.selectedCredential.id].length != 0">
               Herausgeber:
 
               <ul>
@@ -153,6 +153,9 @@
                 <a href="'tel:'+issuer.phoneNumber" style="color: black">{{ issuer.phoneNumber }}</a>
               </li>
               </ul>
+            </q-card-section>
+            <q-card-section v-else style="color: red">
+              Für dieses Credential ist noch kein Herausgeber angegeben.
             </q-card-section>
 
             <q-separator dark/>
