@@ -73,7 +73,14 @@
           <q-scroll-area style="height: 85vh; width: 25vw">
             <q-list>
               <q-item v-for="credential in credentialMappingStore.selectedMapping.credentials">
-                <q-card class="full-width">
+                <q-card
+                    v-if="credentialStore.selectedCredential != null && credentialStore.selectedCredential.id === credential.id"
+                    class="full-width" style="background-color: #e5e5e5; height: 70px"
+                    @click="credentialStore.credentialClickedHandler(credential.id)">
+                  <CredentialQCardContent :credential="credential" :store="credentialStore" :show-issuer-button="userStore.authenticated && credentialStore.isIssuable(credential.id)"/>
+                </q-card>
+                <q-card v-else class="full-width" style="height: 70px"
+                        @click="credentialStore.credentialClickedHandler(credential.id)">
                   <CredentialQCardContent :credential="credential" :store="credentialStore" :show-issuer-button="userStore.authenticated && credentialStore.isIssuable(credential.id)"/>
                 </q-card>
 
