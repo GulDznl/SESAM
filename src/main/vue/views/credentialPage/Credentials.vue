@@ -134,7 +134,18 @@
               {{ credentialStore.selectedCredential.description }}
             </q-card-section>
             <q-card-section>
-              Herausgeber: (...) <!-- TODO -->
+              Herausgeber:
+
+              <ul>
+              <li v-for="issuer in credentialStore.credentialIssuers[credentialStore.selectedCredential.id]" :key="issuer.username">
+                <b>{{ issuer.firstname + " " + issuer.lastname  }}</b>
+                <br>
+                {{issuer.issuerBuilding + ", Etage " + issuer.issuerFloor + ", Raum " + issuer.issuerRoomNumber}}
+                <br>
+                <q-icon name="call"></q-icon>
+                <a href="'tel:'+issuer.phoneNumber" style="color: black">{{ issuer.phoneNumber }}</a>
+              </li>
+              </ul>
             </q-card-section>
 
             <q-separator dark/>
@@ -191,7 +202,6 @@ export default {
       //  selectedCredentialMapping: ref(null),
       credentialsForMapping: [],
       userRoles: null
-
     }
   },
   async created() {
@@ -206,10 +216,14 @@ export default {
     credentialStore.requestCredentials();
     credentialMappingStore.requestCredentialMappings()
 
+
+
+
     return {credentialStore, credentialMappingStore, $q, showCredAddMapping: ref(false), link: ref('all'),
     userStore}
   },
   methods: {
+
     addMappingPrompt() {
       this.$q.dialog({
         title: 'Neue Gruppierung:',
