@@ -7,9 +7,46 @@
     <div style="margin-bottom: 20px">
       <q-icon name="waving_hand" size="100px" color="primary"></q-icon>
     </div>
-    <div>
-      <h5>{{"Willkommen, "+fullName}}</h5>
+    <div style="margin-bottom: 10px;">
+      <h5>{{ "Willkommen, " + fullName }}</h5>
     </div>
+
+    <h5 style="margin-top: 0; margin-bottom: 5px;">
+      <q-icon name="task_alt" color="green" size="40px"></q-icon>
+      ToDo's
+    </h5>
+    <div class="q-pa-md" style="margin-bottom: 10px;">
+      <q-input
+          outlined
+          v-model="newToDo"
+          @keyup.enter="addToDo"
+          label="ToDo hinzufügen"
+      ></q-input>
+      <q-scroll-area style="height: 300px; max-width: 400px;">
+        <q-list bordered>
+          <q-item
+              v-for="(toDo, index) in todos"
+              :key="index"
+          >
+            <q-item-section>
+              <q-item-label>
+                {{ toDo }}
+              </q-item-label>
+            </q-item-section>
+            <q-item-section side>
+              <q-btn
+                  dense
+                  flat
+                  color="positive"
+                  icon="check"
+                  @click.stop="removeToDo(index)"
+              ></q-btn>
+            </q-item-section>
+          </q-item>
+        </q-list>
+      </q-scroll-area>
+    </div>
+
   </div>
 
 </template>
@@ -28,6 +65,9 @@ export default {
       userAdmin: false,
       userIssuer: false,
       userEditor: false,
+
+      newToDo: "",
+      todos: []
     }
   },
   methods: {
@@ -50,7 +90,7 @@ export default {
       const $q = useQuasar()
       axios.get('api/users/' + username).then(res => {
         this.fullName = res.data.firstname + " " + res.data.lastname;
-        console.log("Julian: "+ this.fullName);
+        console.log("Julian: " + this.fullName);
         this.userAdmin = res.data.admin;
         this.userIssuer = res.data.issuer;
         this.userEditor = res.data.editor;
@@ -61,10 +101,19 @@ export default {
           caption: 'Attribute des Benutzers konnte nicht geladen werden'
         })
       })
+    },
+    addToDo() {
+      if (this.newToDo.trim() !== "") {
+        this.todos.push(this.newToDo);
+        this.newToDo = "";
+      }
+    },
+    removeToDo(index) {
+      this.todos.splice(index, 1);
     }
-  },
-
+  }
 }
+
 </script>
 
 <style scoped>
