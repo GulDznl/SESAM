@@ -861,7 +861,6 @@ export default {
           body: JSON.stringify(demoDoor2)
         });
 
-
         if (response.status !== 403) {
           this.resetAddDoor();
           if (this.doorIdentifierProvided) {
