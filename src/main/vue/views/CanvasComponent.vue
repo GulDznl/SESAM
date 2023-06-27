@@ -34,7 +34,7 @@
       <div class="flex">
         <q-btn label="Raum hinzufügen" @click="addRoom" color="primary" :disabled="!this.canvasObject"/>
         <q-btn label="Öffentlichen Raum hinzufügen" @click="addOpenRoom" color="primary" :disabled="!this.canvasObject"/>
-        <q-btn label="Speichern" @click="saveCanvasState(true)" color="primary" :disabled="!this.canvasObject"/>
+        <q-btn label="Speichern" @click="saveCanvasState()" color="primary" :disabled="!this.canvasObject"/>
       </div>
     </div>
 </template>
@@ -71,14 +71,14 @@ export default {
         } else {
           this.floors = [];
         }
-        this.canvas.clear();
+        this.clearCanvasStateAndObject();
       },
       immediate: true, // This ensures the handler is also run on initialization, not only on update
     },
     // If a new floor is selected the canvas has to be cleared.
     selectedFloor: {
       handler(newValue, oldValue) {
-        this.canvas.clear();
+        this.clearCanvasStateAndObject();
       },
       immediate: true, // This ensures the handler is also run on initialization, not only on update
     }
@@ -120,8 +120,13 @@ export default {
   },
   beforeDestroy() {
     this.canvas.dispose();
+    this.canvasObject = null;
   },
   methods: {
+    clearCanvasStateAndObject() {
+      this.canvas.clear();
+      this.canvasObject = null;
+    },
     fetchBuildings() {
       axios.get('/api/buildings')
           .then(response => {
@@ -187,14 +192,14 @@ export default {
 
         this.canvas.add(group)
 
-        await this.saveCanvasState(false);
+        await this.saveCanvasState();
 
         this.$q.notify({
           position: "center",
           color: 'white',
           textColor: 'black',
           icon: 'info',
-          message: "Raum " + roomName.toUpperCase() + " wurde erstellt und der Raumplan gespeichert."
+          message: "Raum " + roomName.toUpperCase() + " wurde erfolgreich erstellt."
         })
 
       } catch {
@@ -287,14 +292,14 @@ export default {
 
         this.canvas.add(group)
 
-        await this.saveCanvasState(false);
+        await this.saveCanvasState();
 
         this.$q.notify({
           position: "center",
           color: 'white',
           textColor: 'black',
           icon: 'info',
-          message: "Raum " + data.toUpperCase() + " wurde erstellt und der Raumplan gespeichert."
+          message: "Raum " + data.toUpperCase() + " wurde erfolgreich erstellt."
         })
 
         // if the user cancel or dismisses the dialog, there will be no room created
@@ -313,12 +318,12 @@ export default {
       });
 
       if (response.ok) {
+
+        this.clearCanvasStateAndObject();
+
         const data = await response.json();
 
         this.canvasObject = data;
-
-        // Clear current canvas
-        this.canvas.clear();
 
         if(this.canvasObject.jsonState != null) {
           // Load the saved canvas state
@@ -344,7 +349,7 @@ export default {
     },
 
     // Save canvas state to database
-    async saveCanvasState(clearCanvas) {
+    async saveCanvasState() {
 
       //const jsonString = this.canvas.toString()
       const jsonString = JSON.stringify(this.canvas);
@@ -372,10 +377,8 @@ export default {
       });
 
       if (response.ok) {
-
-        if (clearCanvas) {
-        // Clear current canvas
-        this.canvas.clear();
+          // Clear current canvas
+          this.clearCanvasStateAndObject();
           this.$q.notify({
             position: "center",
             color: 'white',
@@ -383,8 +386,6 @@ export default {
             icon: 'info',
             message: "Der Raumplan wurde erfolgreich gespeichert."
           })
-      }
-
       } else {
         this.$q.notify({
           position: "center",
