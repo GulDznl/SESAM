@@ -349,7 +349,6 @@
                     <div style="display: flex; align-items: center;">
 
                       {{ credential.name }}
-                      {{ credential.id }}
 
 
                     </div>
@@ -378,8 +377,7 @@
                   <div style="display: flex; justify-content: space-between;">
                     <div style="display: flex; align-items: center;">
 
-                      {{ mapping.name }}
-                      {{ mapping.id }}
+                      {{ "Credential mapping: " + mapping.name }}
 
 
                     </div>
