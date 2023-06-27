@@ -140,7 +140,7 @@
             <q-card-section>
               {{ credentialStore.selectedCredential.description }}
             </q-card-section>
-            <q-card-section v-if="credentialStore.credentialIssuers[credentialStore.selectedCredential.id].length != 0">
+            <q-card-section v-if="credentialStore.credentialIssuers[credentialStore.selectedCredential.id]!=undefined &&credentialStore.credentialIssuers[credentialStore.selectedCredential.id].length != 0">
               Herausgeber:
 
               <ul>
