@@ -454,6 +454,13 @@
                               map-options
                               :rules="[ val => val['number'] && val['number'] != null || 'Die Etage darf nicht leer sein']"
                     />
+                  <q-select v-model="newRoomGroups"
+                            :options="selectedBuilding['groupList']"
+                            multiple
+                            label="Gruppierungen"
+                            option-label="name"
+                            style="width: 150px"
+                  />
                     <div>
                         <q-btn class="fixed-bottom-right" style="margin-bottom: 20px; margin-right: 40px;" label="Abbrechen" @click="onDiscardRoom"/>
                         <q-btn class="fixed-bottom-left" style="margin-bottom: 20px; margin-left: 40px;" label="Raum speichern" type="submit" color="primary"/>
@@ -609,6 +616,7 @@ export default {
       currentAttribute: '',
       newRoomFloor: "",
       newRoomBuilding: "",
+      newRoomGroups: [],
       roomview: false,
       view: 'standard',
       addPredicates: false,
@@ -933,10 +941,12 @@ export default {
       const room = {
         "roomName": this.roomName,
         "floor": this.newRoomFloor["id"],
-        "doorList": []
+        "doorList": [],
+        "groupList": this.newRoomGroups
       }
       try {
         await api.floorplan.addRoom(room);
+        console.log("huhuuuu")
         // Das feld im floorplan heißt anders als das Feld im Raum
         room["name"] = room["roomName"].toUpperCase()
         delete room["floor"]
@@ -952,6 +962,7 @@ export default {
         })
         this.sortRoomList();
         this.enableStandardView();
+        this.newRoomGroups = [];
       } catch {
         this.$q.notify({
           position: "center",
