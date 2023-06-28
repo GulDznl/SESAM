@@ -169,15 +169,15 @@ public class UsersController {
         }
         switch (rolename) {
             case "Admin" -> {
-                user.get().setRoleAdmin("Ja");
+                user.get().setRoleAdmin("Angefragt");
                 user.get().setAdmin(true);
             }
             case "Issuer" -> {
-                user.get().setRoleIssuer("Ja");
+                user.get().setRoleIssuer("Angefragt");
                 user.get().setIssuer(true);
             }
             case "Editor" -> {
-                user.get().setRoleEditor("Ja");
+                user.get().setRoleEditor("Angefragt");
                 user.get().setEditor(true);
             }
             default -> {
