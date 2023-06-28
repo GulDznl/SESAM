@@ -96,7 +96,7 @@
       </div>
 
       <q-dialog v-model="showCredAddMapping">
-        <div class="col-sm">
+        <div class="row-sm">
           <div>
             <q-list>
               <q-item v-for="credential in credentialsForMapping">
@@ -122,8 +122,8 @@
         <div>
           <!--        </q-scroll-area>-->
           <q-card-actions align="right">
-            <q-btn flat label="Abbrechen" color="primary" v-close-popup/>
-            <q-btn flat label="Bestätigen" color="primary" @click="addCredentialToMapping" v-close-popup/>
+            <q-btn label="Abbrechen" color="primary" v-close-popup/>
+            <q-btn label="Bestätigen" color="primary" @click="addCredentialToMapping" v-close-popup/>
           </q-card-actions>
         </div>
       </q-dialog>
