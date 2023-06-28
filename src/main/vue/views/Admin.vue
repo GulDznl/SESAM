@@ -204,8 +204,9 @@ export default {
       });
       Promise.all(deletionPromises)
           .then(() => {
-            // Die Seite nach dem Löschen neu laden
-            location.reload();
+            // Benutzerdaten aktualisieren
+            useUserStore().requestUsers();
+            this.selected = [];
           });
       selected.value = [];
     }
@@ -226,8 +227,9 @@ export default {
       });
       Promise.all(activationPromises)
           .then(() => {
-            // Die Seite nach dem Freischalten neu laden
-            location.reload();
+            // Benutzerdaten aktualisieren
+            useUserStore().requestUsers();
+            this.selected = [];
           });
       selected.value = [];
     }
