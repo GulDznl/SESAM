@@ -111,7 +111,6 @@ export default {
   setup() {
     const router = useRouter()
     const userStore = useUserStore()
-
     function logout(){
       userStore.logout()
       router.push('/')

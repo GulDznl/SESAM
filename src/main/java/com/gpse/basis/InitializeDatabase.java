@@ -269,7 +269,7 @@ this.roomGroupService = roomGroupService;
                         "password",
                         "jana@gmail.com",
                         12345L,
-                        false,
+                        true,
                         true,
                         true,
                         "Hauptgebäude",
