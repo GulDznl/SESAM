@@ -4,7 +4,26 @@
     <q-header elevated class="bg-primary text-white" height-hint="98">
       <q-toolbar>
         <q-toolbar-title>
-          SESAM
+          <span v-if="!editTitle">{{ title }}</span>
+          <q-input
+              v-else-if="userStore.authenticated && userStore.admin" v-model="newTitle"
+              dense
+              filled
+              type="text"
+              size="20px"
+              @keydown.enter="saveTitle()"
+              @keydown.esc="cancelEdit()"
+              ref="input"
+              style="width: 120px"
+          />
+
+          <!-- Edit-Button für SESAM-Text -->
+          <q-icon v-if="!editTitle && userStore.authenticated && userStore.admin"
+                  name="edit"
+                  size="20px"
+                  class="cursor-pointer ml-2"
+                  @click="editTitle = true"></q-icon>
+
         </q-toolbar-title>
 
         <q-btn-dropdown
@@ -104,6 +123,9 @@ import axios from "axios";
 export default {
   data() {
     return {
+      editTitle: false,
+      title: "SESAM",
+      newTitle: "",
       fullName: this.loadUsername(),
       userAdmin: false,
       userIssuer: false,
@@ -118,6 +140,14 @@ export default {
   },
 
   methods: {
+    saveTitle() {
+      this.title = this.newTitle;
+      this.editTitle = false;
+      // Fügen Sie hier den Code ein, um den neuen Titel zu speichern
+    },
+    cancelEdit() {
+      this.editTitle = false;
+    },
     loadUsername() {
       //const $q = useQuasar()
         axios.get('/api/getUsername').then(res => {
