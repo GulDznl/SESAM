@@ -87,8 +87,8 @@
 </template>
 <script>
 import {useUserStore} from "../stores/users"
-import {computed, reactive, ref} from "vue";
-import axios from "axios";
+import {ref} from "vue";
+
 export default {
   data() {
     return {

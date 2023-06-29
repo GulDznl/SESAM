@@ -1,5 +1,5 @@
 <template>
-  <q-layout view="hHh lpR fFf">
+  <q-layout view="hHh lpR fFf" :style="{ color: fontColor, backgroundColor: selectedColor }">
 
     <q-header elevated class="bg-primary text-white" height-hint="98">
       <q-toolbar>
@@ -10,16 +10,25 @@
         <q-btn-dropdown
             v-if="userStore.authenticated"
             color="white"
-            text-color="primary"
+            :text-color="fontColor"
             style="width: auto; font-size: 15px"
-            :label=userStore.fullName
+            :label="userStore.fullName"
         >
-          <div class="column" style="text-align: center">
-            <div class="text-h7 q-mb-md"><q-item class="items-center" @click="this.$router.push('/profile')" clickable><q-icon class="absolute-center" name="account_circle"   color=primary size="3em"></q-icon></q-item></div>
-            <div v-if="userStore.admin" class="text-h7 q-mb-md" style="font-weight: bold; color: #ea0a8e">Admin</div>
-            <div v-if="userStore.issuer" class="text-h7 q-mb-md" style="font-weight: bold; color: #ea0a8e">Herausgeber</div>
-            <div v-if="userStore.editor" class="text-h7 q-mb-md" style="font-weight: bold; color: #ea0a8e">Bearbeiter</div>
-            <q-btn color="red" text-color="white" @click="logout()" label="Abmelden"></q-btn>
+          <div class="column" :style="{ textAlign: 'center', color: fontColor }" >
+            <div class="text-h7 q-mb-md">
+              <q-item class="items-center" @click="this.$router.push('/profile')" clickable>
+                <q-icon class="absolute-center" name="account_circle" :color="fontColor" size="3em"></q-icon>
+              </q-item>
+            </div>
+            <div v-if="userStore.admin" class="text-h7 q-mb-md" :style="{ fontWeight: 'bold', color: fontColor }">Admin</div>
+            <div v-if="userStore.issuer" class="text-h7 q-mb-md" :style="{ fontWeight: 'bold', color: fontColor }">Herausgeber</div>
+            <div v-if="userStore.editor" class="text-h7 q-mb-md" :style="{ fontWeight: 'bold', color: fontColor }">Bearbeiter</div>
+            <q-btn
+                text-color="white"
+                @click="logout()"
+                label="Abmelden"
+                :style="{ backgroundColor: fontColor }"
+            ></q-btn>
           </div>
         </q-btn-dropdown>
 
@@ -37,39 +46,77 @@
     </q-header>
 
     <q-page-container>
-      <router-view/>
+      <div class="row">
+        <div class="col">
+          <router-view/>
+        </div>
+        <div class="col-auto">
+          <q-footer elevated class="bg-grey-8 text-white">
+            <q-toolbar>
+              <q-toolbar-title>
+              </q-toolbar-title>
+              <q-btn-dropdown
+                  v-if="userStore.authenticated && userStore.admin"
+                  v-model="isDropdownOpen1"
+                  class="q-ma-md"
+                  round
+                  :style="{ backgroundColor: fontColor }"
+                  label="Schriftfarbe"
+              >
+                <div class="column" style="text-align: center;">
+                  <div v-show="showColorOptions1">
+                    <div class="q-pa-md">
+                      <q-color v-model="fontColor" />
+                    </div>
+                  </div>
+                </div>
+              </q-btn-dropdown>
+              <q-btn-dropdown
+                  v-if="userStore.authenticated && userStore.admin"
+                  v-model="isDropdownOpen2"
+                  class="q-ma-md"
+                  round
+                  :style="{ backgroundColor: selectedColor === '#ffffff' ? '#000000' : selectedColor }"
+                  label="Hintergrundfarbe"
+              >
+                <div class="column" style="text-align: center;">
+                  <div v-show="showColorOptions2">
+                    <div class="q-pa-md">
+                      <q-color v-model="selectedColor" />
+                    </div>
+                  </div>
+                </div>
+              </q-btn-dropdown>
+            </q-toolbar>
+          </q-footer>
+        </div>
+      </div>
     </q-page-container>
 
-    <q-footer elevated class="bg-grey-8 text-white">
-      <q-toolbar>
-        <q-toolbar-title>
-          <div></div>
-        </q-toolbar-title>
-      </q-toolbar>
-    </q-footer>
-
   </q-layout>
-
-
 </template>
 
 <script>
-import {RouterView} from 'vue-router'
-import { nextTick} from 'vue';
-
-import {useQuasar} from "quasar";
 import {useUserStore} from "@/main/vue/stores/users";
 import {useRouter} from "vue-router";
 import axios from "axios";
+
 export default {
   data() {
     return {
       fullName: this.loadUsername(),
       userAdmin: false,
       userIssuer: false,
-      userEditor: false
-    }
+      userEditor: false,
+      isDropdownOpen1: false,
+      isDropdownOpen2: false,
+      fontColor: "#000000", // Voreingestellte Farbe
+      selectedColor: "#ffffff", // Voreingestellte Farbe
+      showColorOptions1: true,
+      showColorOptions2: true,
+    };
   },
+
   methods: {
     loadUsername() {
       //const $q = useQuasar()
@@ -124,11 +171,15 @@ export default {
     if(this.userStore.authenticated){
       this.loadUsername();
     }
+    // CSS-Variablen festlegen
+    document.documentElement.style.setProperty('--primary', this.selectedColor);
+
   }
 }
 
 
 </script>
 
-<style scoped>
+<style >
+
 </style>
