@@ -441,7 +441,7 @@
       <div class="add-credential-to-door-container" v-else-if="view === 'doorCredential'">
         <label v-if="!addPredicates">Bitte zu prüfendes Attribut auswählen. Bei Veroderungen muss immer das gleiche Attribute geprüft werden.</label>
         <label v-if="this.attributesBroken">Bis das Hinzufügen von Attributen wieder richtig funktioniert, lassen sich nur Daten als Attribute auswählen.</label>
-        <label v-else>Bitte zu prüfendes Prädikat auswählen. Bei Veroderungen muss immer das gleiche Attribut mit dem gleichen Prädikattyp auf den gleichen Wert geprüft werden.</label>
+        <label v-if="addPredicates">Bitte zu prüfendes Prädikat auswählen. Bei Veroderungen muss immer das gleiche Attribut mit dem gleichen Prädikattyp auf den gleichen Wert geprüft werden.</label>
         <div class="small-space" />
         <div v-for="(attribute, index) in this.selectedCredential.credentialAttributes">
           <div v-if="attribute.dataType === 'LocalDate' && this.addPredicates">
