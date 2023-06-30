@@ -440,7 +440,7 @@
       <!-- Ansicht zum hinzufügen eines Credentials zur Tür-Konfiguration -->
       <div class="add-credential-to-door-container" v-else-if="view === 'doorCredential'">
         <label v-if="!addPredicates">Bitte zu prüfendes Attribut auswählen. Bei Veroderungen muss immer das gleiche Attribute geprüft werden.</label>
-        <label v-if="this.attributesBroken">Bis das Hinzufügen von Attributen wieder richtig funktioniert, lassen sich nur Daten als Attribute auswählen.</label>
+        <label v-if="attributesBroken && !addPredicates">Bis das Hinzufügen von Attributen wieder richtig funktioniert, lassen sich nur Daten als Attribute auswählen.</label>
         <label v-if="addPredicates">Bitte zu prüfendes Prädikat auswählen. Bei Veroderungen muss immer das gleiche Attribut mit dem gleichen Prädikattyp auf den gleichen Wert geprüft werden.</label>
         <div class="small-space" />
         <div v-for="(attribute, index) in this.selectedCredential.credentialAttributes">
@@ -818,13 +818,11 @@ export default {
           hiddenAdded = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].name + "=" + this.inputData[index];
           //Workaround solange Attributes nicht funktionieren
           if (this.attributesBroken) {
-            alert("Working around");
             if (this.workaroundAttributes.length !== 0) {
               this.workaroundAttributes = this.workaroundAttributes + " UND ";
             }
             this.greaterPredicate = this.greaterPredicate + this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].name + ">=" + this.inputData[index];
             this.lesserPredicate = this.lesserPredicate + this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].name + "<=" + this.inputData[index];
-            alert("<=: " + this.lesserPredicate + " | >=: " + this.greaterPredicate);
           }
         }
         this.currentAttribute = this.selectedCredential.credentialAttributes[index].clientRepresentation;
@@ -881,7 +879,7 @@ export default {
       }
     },
     addAnd() {
-      if (this.attributesBroken) {  //Workaround solange Attribute kaputt sind
+      if (this.attributesBroken && !this.addPredicates) {  //Workaround solange Attribute kaputt sind
         this.workaroundAttributes = this.workaroundAttributes + "( " + this.lesserPredicate + " ) UND ( " + this.greaterPredicate + " )";
         this.lesserPredicate = "";
         this.greaterPredicate = "";
@@ -963,9 +961,9 @@ export default {
 
       let additionalPredicates = "";
       if (this.attributesBroken) {
-        if (this.emptyPredicates) {
+        if (this.emptyPredicates && !this.emptyAttributes) {
           additionalPredicates = this.workaroundAttributes;
-        } else {
+        } else if (!this.emptyAttributes) {
           additionalPredicates = " UND " + this.workaroundAttributes;
         }
       }
