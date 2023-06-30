@@ -440,7 +440,7 @@
       <!-- Ansicht zum hinzufügen eines Credentials zur Tür-Konfiguration -->
       <div class="add-credential-to-door-container" v-else-if="view === 'doorCredential'">
         <label v-if="!addPredicates">Bitte zu prüfendes Attribut auswählen. Bei Veroderungen muss immer das gleiche Attribute geprüft werden.</label>
-        <label v-if="attributesBroken && !addPredicates">Bis das Hinzufügen von Attributen wieder richtig funktioniert, lassen sich nur Daten als Attribute auswählen.</label>
+        <label v-if="attributesBroken && !addPredicates">Bis das Hinzufügen von Attributen wieder richtig funktioniert, lassen sich nur Daten als Attribute auswählen.</label>  <!-- Weist auf Workaround hin, solange Attribute kaputt sind -->
         <label v-if="addPredicates">Bitte zu prüfendes Prädikat auswählen. Bei Veroderungen muss immer das gleiche Attribut mit dem gleichen Prädikattyp auf den gleichen Wert geprüft werden.</label>
         <div class="small-space" />
         <div v-for="(attribute, index) in this.selectedCredential.credentialAttributes">
@@ -454,7 +454,7 @@
             <input v-if="dateType === 'Aktueller_Tag'" v-model="inputData[index]" style="width: 10vw" type="text" readonly/>
             <div class="big-space" />
           </div>
-          <div v-else-if="attribute.dataType !== 'LocalDate' && !this.addPredicates && !this.attributesBroken">
+          <div v-else-if="attribute.dataType !== 'LocalDate' && !this.addPredicates && !this.attributesBroken"> <!-- Solange Attribute nicht Funktionieren, können nur Daten mittels Workaround auf Gleichheit geprüft werden -->
             Festlegen, dass
             <label :for="attribute">{{attribute.clientRepresentation}}</label>
             =
@@ -839,10 +839,21 @@ export default {
             hiddenAdded = credential.name + "." + credential.credentialAttributes[index].name + this.selectedPredicate + this.inputData[index];
           } else {
             hiddenAdded = credential.name + "." + credential.credentialAttributes[index].name + "=" + this.inputData[index];
+            if (this.attributesBroken) {  //Workaround solange Attribute kaputt sind
+              if (this.workaroundAttributes.length !== 0) {
+                this.workaroundAttributes = this.workaroundAttributes + " UND ";
+              }
+              this.greaterPredicate = this.greaterPredicate + credential.name + "." + credential.credentialAttributes[index].name + ">=" + this.inputData[index];
+              this.lesserPredicate = this.lesserPredicate + credential.name + "." + credential.credentialAttributes[index].name + "<=" + this.inputData[index];
+            }
           }
           if (i+1 === this.selectedMapping.credentials.length) {
             this.hiddenConfiguration = this.hiddenConfiguration + ' ' + hiddenAdded + ' )';
           } else {
+            if (this.attributesBroken) {  //Workaround solange Attribute kaputt sind
+              this.lesserPredicate = this.lesserPredicate + " ODER ";
+              this.greaterPredicate = this.greaterPredicate + " ODER ";
+            }
             this.hiddenConfiguration = this.hiddenConfiguration + ' ' + hiddenAdded + ' ODER';
           }
           if (!this.credentialList.some(c => c.name === credential.name)) {
@@ -960,7 +971,7 @@ export default {
     async saveDoor() {
 
       let additionalPredicates = "";
-      if (this.attributesBroken) {
+      if (this.attributesBroken) {  //Workaround solange Attribute kaputt sind
         if (this.emptyPredicates && !this.emptyAttributes) {
           additionalPredicates = this.workaroundAttributes;
         } else if (!this.emptyAttributes) {
