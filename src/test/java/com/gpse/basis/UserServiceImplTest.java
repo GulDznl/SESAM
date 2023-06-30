@@ -42,9 +42,9 @@ public class UserServiceImplTest {
         boolean isAdmin = true;
         boolean isIssuer = false;
         boolean isEditor = false;
-        String roleAdmin = "true";
-        String roleIssuer = "false";
-        String roleEditor = "false";
+        String roleAdmin = "Ja";
+        String roleIssuer = "Nein";
+        String roleEditor = "Nein";
 
         // Mock des vorhandenen Benutzers
         Users existingUser = new Users(username, "Old Firstname", "Old Lastname", 123456,
