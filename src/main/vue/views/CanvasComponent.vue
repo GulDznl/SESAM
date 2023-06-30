@@ -123,6 +123,9 @@ export default {
     this.canvasObject = null;
   },
   methods: {
+    addDoor(roomName) {
+      this.$router.push({ name: 'addDoor', params: { roomName: roomName }});
+    },
     clearCanvasStateAndObject() {
       this.canvas.clear();
       this.canvasObject = null;
@@ -201,6 +204,8 @@ export default {
           icon: 'info',
           message: "Raum " + roomName.toUpperCase() + " wurde erfolgreich erstellt."
         })
+
+        this.addDoor(roomName.toUpperCase());
 
       } catch {
         this.$q.notify({

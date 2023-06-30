@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import AddDoor from '../views/AddDoor.vue'
 import StartView from '../views/Start.vue'
 import Page2View from '../views/Floorplan.vue'
 import Page3View from '../views/credentialPage/Credentials.vue'
@@ -70,6 +71,11 @@ const router = createRouter({
       path: '/canvas',
       name: 'RaumplanAnsicht',
       component: Page9View
+    },
+    {
+      path: '/addDoor/:roomName',
+      name: 'addDoor',
+      component: AddDoor
     },
     {
       path: '/no_access',
