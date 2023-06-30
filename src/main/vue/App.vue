@@ -154,7 +154,7 @@ import axios from "axios";
 export default {
   data() {
     return {
-      imageSrc: 'src/main/resources/public/logo/telekomLogo.png',
+      imageSrc: 'src/main/resources/logo/telekomLogo.png',
       editTitle: false,
       title: "SESAM",
       newTitle: "",
