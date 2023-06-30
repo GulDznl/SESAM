@@ -82,6 +82,7 @@ export const useUserStore = defineStore('users', () => {
                     resolve();
                 })
                 .catch(() => {
+                    console.log("ERROR")
                     profildata.value = null;
                     fullName.value = null;
                     reject();
@@ -284,7 +285,7 @@ export const useUserStore = defineStore('users', () => {
 
     return {authenticated, updateProfile, authenticate, requestToken, logout,
         users, requestUsers, requestAdmins, requestIssuers, requestEditors, admin, issuer,
-        editor, profildata, adminsOverview, deleteUser, activateUser, updateUser}
+        editor, profildata, adminsOverview, deleteUser, activateUser, updateUser, loadUsername, fullName}
 })
 
 axios.defaults.headers['Authorization'] = localStorage.getItem('token') //<3>
