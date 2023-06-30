@@ -1,7 +1,7 @@
 <template>
 
 
-  <div class="q-pa-md example-row-equal-width fixed-center"  style="overflow: scroll; border-radius: 5px; width: 100%; height: 100%; background-color: #f0f0f0; padding: 20px;">
+  <div class="q-pa-md example-row-equal-width fixed-center"  style="overflow: scroll; border-radius: 5px; width: 100%; height: 100%; padding: 20px;">
 
     <!-- Verlassen Popup -->
     <q-dialog persistent square v-model="leavingPopup" >

@@ -3,6 +3,22 @@
 
     <q-header elevated class="bg-primary text-white" height-hint="98">
       <q-toolbar>
+        <!-- Wenn man Admin ist, kann man das Bild ändern -->
+        <img
+            v-if="userStore.authenticated && userStore.admin"
+            :src="imageSrc"
+            alt="Hochgeladenes Bild"
+            class="image-container"
+            @click="openImageUploader" />
+        <!-- Wenn nicht, dann das Bild nicht clickable -->
+        <img
+            v-else
+            :src="imageSrc"
+            class="image-container" />
+
+        <!-- Input für Bildupload (ausgeblendet) -->
+        <input type="file" accept="image/*" @change="handleImageUpload" style="display: none" ref="imageInput" />
+
         <q-toolbar-title>
           <span v-if="!editTitle">{{ title }}</span>
           <q-input
@@ -39,9 +55,24 @@
                 <q-icon class="absolute-center" name="account_circle" :color="fontColor" size="3em"></q-icon>
               </q-item>
             </div>
-            <div v-if="userStore.admin" class="text-h7 q-mb-md" :style="{ fontWeight: 'bold', color: fontColor }">Admin</div>
-            <div v-if="userStore.issuer" class="text-h7 q-mb-md" :style="{ fontWeight: 'bold', color: fontColor }">Herausgeber</div>
-            <div v-if="userStore.editor" class="text-h7 q-mb-md" :style="{ fontWeight: 'bold', color: fontColor }">Bearbeiter</div>
+            <div
+                v-if="userStore.admin"
+                class="text-h7 q-mb-md"
+                :style="{ fontWeight: 'bold', color: fontColor }"
+            >Admin
+            </div>
+            <div
+                v-if="userStore.issuer"
+                class="text-h7 q-mb-md"
+                :style="{ fontWeight: 'bold', color: fontColor }"
+            >Herausgeber
+            </div>
+            <div
+                v-if="userStore.editor"
+                class="text-h7 q-mb-md"
+                :style="{ fontWeight: 'bold', color: fontColor }"
+            >Bearbeiter
+            </div>
             <q-btn
                 text-color="white"
                 @click="logout()"
@@ -123,6 +154,7 @@ import axios from "axios";
 export default {
   data() {
     return {
+      imageSrc: 'src/main/resources/public/logo/telekomLogo.png',
       editTitle: false,
       title: "SESAM",
       newTitle: "",
@@ -140,6 +172,24 @@ export default {
   },
 
   methods: {
+    handleImageUpload(event) {
+      // Das ausgewählte Bild aus der Dateiauswahl erhalten
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const imageUrl = reader.result;
+          // Das Bild aktualisieren
+          this.imageSrc = imageUrl;
+        };
+        // Das Bild in eine Daten-URL umwandeln
+        reader.readAsDataURL(file);
+      }
+    },
+    openImageUploader() {
+      this.$refs.imageInput.click(); // Öffne den Dateiauswahldialog, wenn auf das Bild geklickt wird
+    },
+
     saveTitle() {
       this.title = this.newTitle;
       this.editTitle = false;
@@ -211,5 +261,17 @@ export default {
 </script>
 
 <style >
+.image-container {
+  width: 2cm;
+  height: 2cm;
+  object-fit: contain;
+  cursor: pointer;
+}
+
+
+
+
+
+
 
 </style>
