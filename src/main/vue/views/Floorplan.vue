@@ -439,8 +439,8 @@
       </div>
       <!-- Ansicht zum hinzufügen eines Credentials zur Tür-Konfiguration -->
       <div class="add-credential-to-door-container" v-else-if="view === 'doorCredential'">
-        <!-- <q-select v-model="selectedCredentialAttribute" :options="this.selectedCredential.credentailAttributes.clientRepresentation"  @click="credentailAttributeSelected" label="Zu prüfendes Attribut" style="width: 800px" map-options /> -->
         <label v-if="!addPredicates">Bitte zu prüfendes Attribut auswählen. Bei Veroderungen muss immer das gleiche Attribute geprüft werden.</label>
+        <label v-if="this.attributesBroken">Bis das Hinzufügen von Attributen wieder richtig funktioniert, lassen sich nur Daten als Attribute auswählen.</label>
         <label v-else>Bitte zu prüfendes Prädikat auswählen. Bei Veroderungen muss immer das gleiche Attribut mit dem gleichen Prädikattyp auf den gleichen Wert geprüft werden.</label>
         <div class="small-space" />
         <div v-for="(attribute, index) in this.selectedCredential.credentialAttributes">
@@ -452,10 +452,9 @@
             <q-btn @click="updateDateType(index)" label="Übernehmen" :disabled="currentAttribute.length !== 0 && attribute.clientRepresentation !== currentAttribute"/>
             <input v-if="dateType === 'Bestimmtes_Datum'" v-model="inputData[index]" style="width: 10vw" type="date" :disabled="isInputDisabled(index) || (currentAttribute.length !== 0 && attribute.clientRepresentation !== currentAttribute) || currentValue.length !== 0"/>
             <input v-if="dateType === 'Aktueller_Tag'" v-model="inputData[index]" style="width: 10vw" type="text" readonly/>
-            <!-- <input v-model="inputData[index]" style="width: 10vw" type="text" readonly/> -->
             <div class="big-space" />
           </div>
-          <div v-else-if="attribute.dataType !== 'LocalDate' && !this.addPredicates">
+          <div v-else-if="attribute.dataType !== 'LocalDate' && !this.addPredicates && !this.attributesBroken">
             Festlegen, dass
             <label :for="attribute">{{attribute.clientRepresentation}}</label>
             =
@@ -673,6 +672,11 @@ export default {
       addPredicates: false,
       configuration: '',
       hiddenConfiguration: '',
+      workaroundAttributes: "",
+      attributesBroken: true, //Diese Variable aktiviert einen Workaround wenn sie true ist, sodass wenigstens ein Teil
+      // der Funktionalität von Attributen gewährleistet wird solange sie nicht direkt funktionieren
+      greaterPredicate: "",
+      lesserPredicate: "",
       connectionLast: true,
       credentialLast: false,
       emptyAttributes: true,
@@ -733,8 +737,14 @@ export default {
       this.view = 'standard';
     },
     switchToPredicates() {
+      if (this.attributesBroken && !this.emptyAttributes) {  //Workaround solange Attribute kaputt sind
+        this.workaroundAttributes = this.workaroundAttributes + "( " + this.lesserPredicate + " ) UND ( " + this.greaterPredicate + " )";
+      }
       this.addPredicates = true;
       this.configuration = "Attribute: (" + this.configuration + ") UND Prädikate:";
+      if (this.attributesBroken) {  //Während Attribute nicht funktionieren, werden sie nicht in die Konfiguration mit aufgenommen
+        this.hiddenConfiguration = "";
+      }
       this.hiddenConfiguration = "Attribute: (" + this.hiddenConfiguration + ") UND Prädikate:";
       this.connectionLast = true;
       this.credentialLast = false;
@@ -806,6 +816,16 @@ export default {
         } else {
           added = this.selectedCredential.credentialAttributes[index].clientRepresentation + " von " + this.selectedCredential.name + " = " + this.inputData[index];
           hiddenAdded = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].name + "=" + this.inputData[index];
+          //Workaround solange Attributes nicht funktionieren
+          if (this.attributesBroken) {
+            alert("Working around");
+            if (this.workaroundAttributes.length !== 0) {
+              this.workaroundAttributes = this.workaroundAttributes + " UND ";
+            }
+            this.greaterPredicate = this.greaterPredicate + this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].name + ">=" + this.inputData[index];
+            this.lesserPredicate = this.lesserPredicate + this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].name + "<=" + this.inputData[index];
+            alert("<=: " + this.lesserPredicate + " | >=: " + this.greaterPredicate);
+          }
         }
         this.currentAttribute = this.selectedCredential.credentialAttributes[index].clientRepresentation;
         this.currentValue = this.inputData[index];
@@ -861,6 +881,11 @@ export default {
       }
     },
     addAnd() {
+      if (this.attributesBroken) {  //Workaround solange Attribute kaputt sind
+        this.workaroundAttributes = this.workaroundAttributes + "( " + this.lesserPredicate + " ) UND ( " + this.greaterPredicate + " )";
+        this.lesserPredicate = "";
+        this.greaterPredicate = "";
+      }
       this.configuration = this.configuration + ' UND';
       this.hiddenConfiguration = this.hiddenConfiguration + ' UND';
       this.blockEnded = true;
@@ -869,6 +894,10 @@ export default {
       this.toggleLastStatus();
     },
     addOr() {
+      if (this.attributesBroken) {  //Workaround solange Attribute kaputt sind
+        this.lesserPredicate = this.lesserPredicate + " ODER ";
+        this.greaterPredicate = this.greaterPredicate + " ODER ";
+      }
       //Das " )" am Ende entfernen, sodass das ODER mit in die Klammer geschrieben wird
       this.configuration = this.configuration.slice(0, -2);
       this.hiddenConfiguration = this.hiddenConfiguration.slice(0, -2);
@@ -899,6 +928,9 @@ export default {
       this.configInputMade = false;
       this.blockEnded = true;
       this.configInputIndex = -1;
+      this.workaroundAttributes = "";
+      this.lesserPredicate = "";
+      this.greaterPredicate = "";
     },
     cancelAddDoor() {
       this.resetAddDoor();
@@ -928,33 +960,19 @@ export default {
       this.detailPopup = true;
     },
     async saveDoor() {
-      //Demo config funktioniert (ist Beispiel von T.100)
-      const demoConfig =
-          {
-            "description": "please present a non-expired t-member or u-member credential for this demo room T.103",
-            "requestedPredicates": {
-              "expiration_date": {
-                "name": "expiration_date",
-                "predicateType": ">",
-                "predicateValue": "$TODAY-YYYYMMDD",
-                "restrictions": [
-                  {"credentialDefinitionId": "$T-MEMBER"},
-                  {"credentialDefinitionId": "$U-MEMBER"}
-                ]
-              }
-            }
-          };
 
-
-      const demoDoor = {
-        "doorName": "T.103",
-        "config": JSON.stringify(demoConfig),
-        "credentialList": []
+      let additionalPredicates = "";
+      if (this.attributesBroken) {
+        if (this.emptyPredicates) {
+          additionalPredicates = this.workaroundAttributes;
+        } else {
+          additionalPredicates = " UND " + this.workaroundAttributes;
+        }
       }
 
-      const demoDoor2 = {
+      const door = {
         "doorName": this.doorIdentifier,
-        "config": this.configuration + '|' + this.hiddenConfiguration,
+        "config": this.configuration + '|' + this.hiddenConfiguration + additionalPredicates,
         "credentialList": this.credentialList
       }
 
@@ -962,7 +980,7 @@ export default {
         const response = await fetch('/api/addDoor', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify(demoDoor2)
+          body: JSON.stringify(door)
         });
 
 
@@ -1007,7 +1025,7 @@ export default {
         const response = await fetch('/api/updateDoor', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify(demoDoor2)
+          body: JSON.stringify(door)
         });
         //hält das Frontend konsistent
         const newDoor = {

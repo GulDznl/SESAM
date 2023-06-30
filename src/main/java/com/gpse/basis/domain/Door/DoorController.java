@@ -229,7 +229,7 @@ public class DoorController {
     }
 
     /**
-     * Baut aus den attribute Tokens das requestedAttributes JSON Objekt. Tokens müssen dafür eintwerder ein "UND" sein,
+     * Baut aus den attribute Tokens das requestedAttributes JSON Objekt. Tokens müssen dafür eintweder ein "UND" sein,
      * oder eine Veroderung von Attributen
      * @param attributes die in Token vorliegenden Attribute
      * @return das fertig gebaute requestAttributes JSON Objekt
@@ -246,12 +246,7 @@ public class DoorController {
             processedAttributes = processedAttributes.concat("\"attribute" + i);
             processedAttributes = processedAttributes.concat("\": {\"name\": \"");
             String name;
-            if (proofAttributeInfos.get(i).contains("=")) {
-                name = getAttributeName(proofAttributeInfos.get(i));
-            } else {
-                //TODO: Lösung finden, wie der Name bei Nichtabfrage der Attribute sein muss
-                name = "first_name";
-            }
+            name = getAttributeName(proofAttributeInfos.get(i));
             processedAttributes = processedAttributes.concat(name);
             processedAttributes = processedAttributes.concat("\",\"restrictions\": [");
             String filter = buildAttributeFilter(proofAttributeInfos.get(i));
@@ -266,7 +261,7 @@ public class DoorController {
     }
 
     /**
-     * Gibt von einem Token in, welchem für ein bestimmtes Attribut Gleichheit gefordert wird,
+     * Gibt von einem Token in welchem für ein bestimmtes Attribut Gleichheit gefordert wird,
      * den Namen dieses Attributs zurück.
      * @param attribute das Token für welches der Name bestimmt werden soll.
      * @return den Namen des Attributs.
@@ -315,6 +310,12 @@ public class DoorController {
         return processedAttributeFilter;
     }
 
+    /**
+     * Baut aus den predicate Tokens das requestedPredicates JSON Objekt. Tokens müssen dafür eintwerder ein "UND" sein,
+     * oder eine Veroderung von Attributen
+     * @param predicates die in Token vorliegenden Prädikate
+     * @return das fertig gebaute requestPredicates JSON Objekt
+     */
     private String buildAllPredicates(ArrayList<String> predicates) {
         String processedPredicates = "";
         ArrayList<String> proofPredicateInfos;
