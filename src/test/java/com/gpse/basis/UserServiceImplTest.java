@@ -94,9 +94,9 @@ public class UserServiceImplTest {
         when(usersRepository.findById(username)).thenReturn(java.util.Optional.of(existingUser));
 
         // Überprüfung der ersten Werte
-        assertEquals("true ?", existingUser.getRoleAdmin());
-        assertEquals("false ?", existingUser.getRoleIssuer());
-        assertEquals("true ?", existingUser.getRoleEditor());
+        assertEquals("Angefragt", existingUser.getRoleAdmin());
+        assertEquals("Nein", existingUser.getRoleIssuer());
+        assertEquals("Angefragt", existingUser.getRoleEditor());
 
         // Aufruf der activateUser-Methode
         usersService.activateUser(username);
@@ -106,9 +106,9 @@ public class UserServiceImplTest {
         verify(usersRepository, times(1)).save(existingUser);
 
         // Überprüfung der Aktualisierung des Users
-        assertEquals("true", existingUser.getRoleAdmin());
-        assertEquals("false", existingUser.getRoleIssuer());
-        assertEquals("true", existingUser.getRoleEditor());
+        assertEquals("Ja", existingUser.getRoleAdmin());
+        assertEquals("Nein", existingUser.getRoleIssuer());
+        assertEquals("Ja", existingUser.getRoleEditor());
 
     }
 }
