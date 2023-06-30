@@ -149,7 +149,7 @@ export default {
     async onSubmitRoom(roomName) {
       const room = {
         "roomName": roomName,
-        "floor": this.selectedFloor.number,
+        "floor": this.selectedFloor.id,
         "doorList": []
       }
       try {
