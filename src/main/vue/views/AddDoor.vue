@@ -310,36 +310,9 @@ export default {
           //  ToDo When this view is used in the Canvas Component, go back to the canvas component.
           if(this.inCanvasComponent){
 
-            this.$q.notify({
-              position: "center",
-              color: 'white',
-              textColor: 'black',
-              icon: 'info',
-              message: "Hier 1"
-            })
-
-            //const door = await response.data;
-            //const door = await response.json();
-
-            this.$q.notify({
-              position: "center",
-              color: 'white',
-              textColor: 'black',
-              icon: 'info',
-              message: "Hier 2"
-            })
-
             const roomName = this.$route.params.roomName;
             //await this.addDoorToRoom(roomName, door)
             await this.addDoorToRoom(roomName, demoDoor2)
-
-            this.$q.notify({
-              position: "center",
-              color: 'white',
-              textColor: 'black',
-              icon: 'info',
-              message: "Hier 3"
-            })
 
             this.$router.push('/canvas');
           }
@@ -410,28 +383,11 @@ export default {
       await this.syncDoors()
     },
     async addDoorToRoom(roomName, door) {
-      // Das Feld für die Raumnummer muss geändert werden damit Http request geht
-
-      this.$q.notify({
-        position: "center",
-        color: 'white',
-        textColor: 'black',
-        icon: 'info',
-        message: "Hier 2.0"
-      })
-
 
       const roomApi = {
         "roomName" : roomName,
         "doorList" : [door]
       }
-      this.$q.notify({
-        position: "center",
-        color: 'white',
-        textColor: 'black',
-        icon: 'info',
-        message: "Hier 2.1"
-      })
 
       const response = await api.floorplan.addDoorToRoom(roomApi)
 
@@ -440,7 +396,7 @@ export default {
         color: 'white',
         textColor: 'black',
         icon: 'info',
-        message: door.doorName.toUpperCase() + " wurde erfolgreich erstellt und dem Raum " +
+        message: "Tür " + door.doorName.toUpperCase() + " wurde erfolgreich erstellt und dem Raum " +
             roomName.toUpperCase() + " hinzugefügt."
       })
     },
