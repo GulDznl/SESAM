@@ -127,8 +127,8 @@
   <div id="q-app">
     <div class="q-pa-sm">
       <div class="row" v-if="view === 'standard'">
-        <div class="col-9" v-if="!roomview">
-          <component :is="currentComponent" :some-prop="'parentData'"></component>
+        <div class="col-9" v-if="!roomview && this.selectedFloor">
+          <component :is="canvasComponent" :selectedFloorProp="this.selectedFloor.id"></component>
         </div>
         <div class="col-9" v-else>
           <q-scroll-area style="height: 60vh; width: 50vw">
@@ -390,7 +390,7 @@ export default {
   },
   data () {
     return {
-      currentComponent: 'CanvasComponentDisplay',
+      canvasComponent: 'CanvasComponentDisplay',
       doors: [],
       rooms: [],
       buildings: [],

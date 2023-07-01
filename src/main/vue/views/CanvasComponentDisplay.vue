@@ -1,13 +1,107 @@
 <template>
-  <p>{{ someProp }}</p>
+  <canvas ref="canvasElement"></canvas>
 </template>
 
 <script>
+import {fabric} from "fabric";
+
 export default {
   name: "CanvasComponentDisplay.vue",
-  props: ['someProp'],
+  // the props list, holds the properties from the parent component
+  props: ['selectedFloorProp'],
+  data() {
+    return {
+      selectedFloorId: null,
+      canvas: null,
+      canvasObject: null,
+    }
+  },
+  mounted() {
+    this.selectedFloorId = this.selectedFloorProp
+    this.canvas = new fabric.Canvas(this.$refs.canvasElement, {
+      height: 450,
+      width: 1350,
+    });
+    this.fetchCanvasState()
+  },
+  methods: {
+    clearCanvasStateAndObject() {
+      this.canvas.clear();
+      this.canvasObject = null;
+    },
+    // get and visualize the canvas
+    async fetchCanvasState() {
+      const response = await fetch('/api/canvas/state/' + this.selectedFloorId, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+      });
+
+      // if the canvas was retrieved from the database:
+      if (response.ok) {
+
+        this.clearCanvasStateAndObject();
+
+        const data = await response.json();
+
+        this.canvasObject = data;
+
+        if (this.canvasObject.jsonState != null) {
+          // Load the saved canvas state
+          this.canvas.loadFromJSON(this.canvasObject.jsonState, () => {
+            // set every object not editable but selectable for the user
+            this.canvas.forEachObject(function (object) {
+              object.set('selectable', true);
+              object.set('lockMovementX', true);
+              object.set('lockMovementY', true);
+              object.set('hasControls', false);
+            });
+
+            // set from the user created groups not editable
+            this.canvas.on('selection:created',function(ev){
+              ev.target.set({
+                lockScalingX: true,
+                lockScalingY: true,
+                hasControls: false
+              });
+            });
+
+            // set existing groups not editable
+            this.fabric.Group.prototype.hasControls = false
+            fabric.Group.prototype.lockScalingX = true;
+            fabric.Group.prototype.lockScalingY = true;
+
+            // show canvas
+            this.canvas.renderAll()
+          });
+        } else {
+          // if there exist no canvas, inform the user
+          this.$q.notify({
+            position: "center",
+            color: 'white',
+            textColor: 'black',
+            icon: 'info',
+            message: 'Es existiert aktuell kein Raumplan für diese Etage.'
+          })
+        }
+      } else {
+        // if something went wrong, inform the user
+        this.$q.notify({
+          position: "center",
+          color: 'red',
+          textColor: 'white',
+          icon: 'info',
+          message: "Das Laden des Raumplans ist fehlgeschlagen."
+        })
+      }
+    },
+
+  }
 }
 </script>
+
+
 
 <style scoped>
 
