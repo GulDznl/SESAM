@@ -56,6 +56,8 @@ export default {
               object.set('lockMovementX', true);
               object.set('lockMovementY', true);
               object.set('hasControls', false);
+              object.set('hoverCursor', 'pointer'); // Change the cursor when hovering over the object
+              object.set('moveCursor', 'pointer'); // Change the cursor when moving the object
             });
 
             // set from the user created groups not editable
@@ -71,6 +73,9 @@ export default {
             this.fabric.Group.prototype.hasControls = false
             fabric.Group.prototype.lockScalingX = true;
             fabric.Group.prototype.lockScalingY = true;
+
+            // set also the default cursor
+            this.canvas.defaultCursor = 'pointer';
 
             // show canvas
             this.canvas.renderAll()
