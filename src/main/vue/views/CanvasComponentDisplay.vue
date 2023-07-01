@@ -29,6 +29,22 @@ export default {
       this.canvas.clear();
       this.canvasObject = null;
     },
+    showDetails(objects) {
+      const texts = objects
+          .filter(object => object.type === 'i-text') // Select only i-text objects
+          .map(textObject => textObject.text); // Map to their text contents
+
+      alert(texts.join(', '));
+
+      // Display the notification
+      this.$q.notify({
+        position: "center",
+        color: 'white',
+        textColor: 'black',
+        icon: 'info',
+        message: texts.join(', ')
+      });
+    },
     // get and visualize the canvas
     async fetchCanvasState() {
       const response = await fetch('/api/canvas/state/' + this.selectedFloorId, {
@@ -51,17 +67,25 @@ export default {
           // Load the saved canvas state
           this.canvas.loadFromJSON(this.canvasObject.jsonState, () => {
             // set every object not editable but selectable for the user
-            this.canvas.forEachObject(function (object) {
+            this.canvas.forEachObject((object) => { // <-- Notice the arrow function here
               object.set('selectable', true);
               object.set('lockMovementX', true);
               object.set('lockMovementY', true);
               object.set('hasControls', false);
               object.set('hoverCursor', 'pointer'); // Change the cursor when hovering over the object
               object.set('moveCursor', 'pointer'); // Change the cursor when moving the object
-            });
 
+              // the rooms are clustered into groups
+              // when the user clicks on a room show the details of it
+              if (object.type === 'group') {
+                object.on('mousedown', () => {
+                  this.showDetails(object.getObjects());
+                });
+              }
+            });
+          });
             // set from the user created groups not editable
-            this.canvas.on('selection:created',function(ev){
+            this.canvas.on('selection:created', (ev) => {
               ev.target.set({
                 lockScalingX: true,
                 lockScalingY: true,
@@ -79,7 +103,7 @@ export default {
 
             // show canvas
             this.canvas.renderAll()
-          });
+
         } else {
           // if there exist no canvas, inform the user
           this.$q.notify({
@@ -101,7 +125,6 @@ export default {
         })
       }
     },
-
   }
 }
 </script>
