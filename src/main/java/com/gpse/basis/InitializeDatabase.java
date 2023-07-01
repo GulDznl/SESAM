@@ -148,17 +148,7 @@ this.roomGroupService = roomGroupService;
             credentialMappingService.createCredentialMap("Erste Hilfe");
         }
 
-        long todoId = 1;
 
-        todoService.createNewUnlockUserTodo(todoId,"jana");
-
-        todoId ++;
-
-        todoService.createNewUnlockUserTodo(todoId ,"user2");
-
-        todoId ++;
-
-        todoService.createNewUnlockUserTodo(todoId ,"user3");
 
         final Users user2 = usersService.createUser("user2",
 

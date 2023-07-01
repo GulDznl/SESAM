@@ -23,7 +23,7 @@ public class TodoItemServiceImpl implements TodoItemService {
     public List<TodoItem> getTodoList()
     {
         final List<TodoItem> todoList = new ArrayList<>();
-
+        TodoListUtils.updateTodoList(this);
         todoItemRepository.findAll().forEach(todoList::add);
 
         return todoList;
