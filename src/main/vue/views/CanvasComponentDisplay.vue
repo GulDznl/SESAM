@@ -1,5 +1,53 @@
 <template>
   <canvas ref="canvasElement"></canvas>
+  <q-dialog persistent square v-model="this.detailPopup">
+    <q-card class="full-width">
+      <q-toolbar class="bg-primary text-white">
+        <q-btn dense flat round icon="close" color="white" @click="closeDialog" />
+        <q-toolbar-title style="text-align: center; font-weight: bold; font-size: 33px">
+          {{selectedRoom.name}}
+        </q-toolbar-title>
+      </q-toolbar>
+      <q-card-section>
+        <q-item style="font-size: 22px; font-weight: bold">Etage: {{selectedRoom.floor.number}}</q-item>
+        <q-card-section>
+          <q-card-section>
+            <q-scroll-area style="height: 30vh; width: auto">
+              <!-- Türliste -->
+              <q-list > <!--v-if="selectedBuilding && selectedFloor"> -->
+                <q-item style="font-size: 20px; font-weight: bold">Türen:</q-item>
+                <q-item :key="door" v-for="door in selectedRoom.doorList">
+                  <q-card class="full-width">
+                    <q-card-section>
+                      <div style="display: flex; justify-content: space-between;">
+                        <div style="display: flex; align-items: center; font-weight: bold; font-size: 22px">
+                          {{door.doorName}}
+                        </div>
+                      </div>
+                    </q-card-section>
+                    <q-card-section>
+                      <q-item style="font-size: 20px; font-weight: bold">Credentials:</q-item>
+                      <q-item :key="credential" v-for="credential in door.credentialList">
+                        <q-card>
+                          <q-card-section>
+                            <div style="display: flex; align-items: center;">
+                              {{credential.name}}
+                            </div>
+                          </q-card-section>
+                        </q-card>
+                      </q-item>
+                    </q-card-section>
+                  </q-card>
+                </q-item>
+
+              </q-list>
+            </q-scroll-area>
+          </q-card-section>
+        </q-card-section>
+      </q-card-section>
+    </q-card>
+  </q-dialog>
+
 </template>
 
 <script>
@@ -14,6 +62,8 @@ export default {
       selectedFloorId: null,
       canvas: null,
       canvasObject: null,
+      selectedRoom: null,
+      detailPopup: false
     }
   },
   mounted() {
@@ -25,25 +75,61 @@ export default {
     this.fetchCanvasState()
   },
   methods: {
+    closeDialog() {
+      this.detailPopup = false;
+    },
     clearCanvasStateAndObject() {
       this.canvas.clear();
       this.canvasObject = null;
     },
-    showDetails(objects) {
-      const texts = objects
+    async showDetails(objects) {
+
+      const fill = objects
+          .filter(object => object.type === 'rect') // Select only i-text objects
+          .map(rectObject => rectObject.fill)[0]; // Map to their text contents
+
+      const text = objects
           .filter(object => object.type === 'i-text') // Select only i-text objects
-          .map(textObject => textObject.text); // Map to their text contents
+          .map(textObject => textObject.text)[0]; // Map to their text contents
 
-      alert(texts.join(', '));
+      if(fill == 'rgba(211, 211, 211, 0.3)'){
 
-      // Display the notification
-      this.$q.notify({
-        position: "center",
-        color: 'white',
-        textColor: 'black',
-        icon: 'info',
-        message: texts.join(', ')
-      });
+        this.$q.notify({
+          position: "center",
+          color: 'white',
+          textColor: 'black',
+          icon: 'info',
+          message: "Es handelt sich bei Raum " + text + " um einen öffentlichen Raum."
+        })
+      } else {
+
+        const response = await fetch(`/api/getRoom?name=${text}`, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+        });
+
+
+        if (response.ok) {
+
+          const data = await response.json();
+
+          this.selectedRoom = data;
+
+          // show Pop-Up with details of the Room
+          this.detailPopup = true;
+
+        } else {
+          this.$q.notify({
+            position: "center",
+            color: 'red',
+            textColor: 'white',
+            icon: 'info',
+            message: "Das Laden der Raum-Details ist fehlgeschlagen."
+          })
+        }
+      }
     },
     // get and visualize the canvas
     async fetchCanvasState() {
@@ -129,8 +215,5 @@ export default {
 }
 </script>
 
-
-
 <style scoped>
-
 </style>

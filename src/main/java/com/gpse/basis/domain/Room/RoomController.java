@@ -1,5 +1,6 @@
 package com.gpse.basis.domain.Room;
 
+import com.gpse.basis.domain.Building.Building;
 import com.gpse.basis.domain.Building.Floor.FloorService;
 import com.gpse.basis.domain.Building.Floor.Floor;
 import com.gpse.basis.domain.Door.Door;
@@ -62,4 +63,10 @@ public class RoomController {
         newDoor.setUsed(false);
         doorService.updateDoor(Optional.of(newDoor));
     }
+
+    @GetMapping("/getRoom")
+    public Room getRoomByName(@RequestParam String name) {
+        return this.roomService.getRoomByRoomName(name.toUpperCase()).get();
+    }
+
 }
