@@ -34,7 +34,7 @@
           <div v-for="(attribute, index) in selectedCredentialScheme.credentialSchemeAttributes">
             <div v-if="'LocalDate' == attribute.dataType">
               <q-input outlined rounded :id="attribute.id" v-model="inputData[index+1]" type="date">
-                <label>{{ attribute.clientRepresentation }}</label></q-input>
+                <label>{{ attribute.clientRepresentation }} </label></q-input>
             </div>
             <div v-else>
               <q-input outlined rounded :id="attribute.id" v-model="inputData[index+1]" type="text">

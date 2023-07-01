@@ -56,7 +56,6 @@ public class UsersController {
         boolean isAdmin = false;
         boolean isIssuer = false;
         boolean isEditor = false;
-
         if (Objects.equals(usersCmd.getIsAdmin(), "true")) {
             isAdmin = true;
         }
@@ -66,7 +65,6 @@ public class UsersController {
         if (Objects.equals(usersCmd.getIsEditor(), "true")) {
             isEditor = true;
         }
-
         final Users user = new Users(usersCmd.getUsername(),
                 usersCmd.getFirstname(),
                 usersCmd.getLastname(),
@@ -77,21 +75,18 @@ public class UsersController {
                 isAdmin,
                 isIssuer,
                 isEditor);
-
         if (isAdmin) {
-            user.addRole("ADMIN");
+            user.addRole("ADMIN ?");
         }
         if (isIssuer) {
-            user.addRole("ISSUER");
+            user.addRole("ISSUER ?");
         }
         if (isEditor) {
-            user.addRole("EDITOR");
+            user.addRole("EDITOR ?");
         }
-
         if (usersService.isDuplicate(mail)) {
             throw new UserAlreadyExistsException(mail);
         } else {
-
             final Users newUser = usersService.createUser(user);
             final URI uri = URI.create(
                     ServletUriComponentsBuilder
@@ -101,6 +96,7 @@ public class UsersController {
             return ResponseEntity.created(uri).body(newUser);
         }
     }
+
 
     /**
      * Gibt den Usernamen des eingeloggten Users zurück
@@ -171,18 +167,17 @@ public class UsersController {
         if (user.isEmpty()) {
             return;
         }
-
         switch (rolename) {
             case "Admin" -> {
-                user.get().setRoleAdmin("true ?");
+                user.get().setRoleAdmin("Angefragt");
                 user.get().setAdmin(true);
             }
             case "Issuer" -> {
-                user.get().setRoleIssuer("true ?");
+                user.get().setRoleIssuer("Angefragt");
                 user.get().setIssuer(true);
             }
             case "Editor" -> {
-                user.get().setRoleEditor("true ?");
+                user.get().setRoleEditor("Angefragt");
                 user.get().setEditor(true);
             }
             default -> {
@@ -314,19 +309,20 @@ public class UsersController {
      * Method zum Editieren des Users.
      * @param username : username des Users
      * @param usersCmd : Daten vom Frontend
-
+     */
     @PutMapping("/users/{username}")
     public void update(@PathVariable("username") String username, @RequestBody UsersCmd usersCmd) {
+        boolean isAdmin = Boolean.parseBoolean(usersCmd.getIsAdmin());
+        boolean isIssuer = Boolean.parseBoolean(usersCmd.getIsIssuer());
+        boolean isEditor = Boolean.parseBoolean(usersCmd.getIsEditor());
         usersService.updateUser(username, usersCmd.getFirstname(), usersCmd.getLastname(),
                 usersCmd.getBirthday(), usersCmd.getPassword(), usersCmd.getEmail(),
-                Long.valueOf(usersCmd.getPhoneNumber()), usersCmd.getIsAdmin(), usersCmd.getIsIssuer(), usersCmd.getUser().isEditor(),
+                usersCmd.getPhoneNumber(), isAdmin, isIssuer, isEditor,
                 usersCmd.getRoleAdmin(), usersCmd.getRoleIssuer(), usersCmd.getRoleEditor());
-
         System.out.println("usersService isAdmin: " + usersCmd.getRoleAdmin());
         System.out.println("usersService isIssuer: " + usersCmd.getRoleIssuer());
         System.out.println("usersService isEditor: " + usersCmd.getRoleEditor());
     }
-    */
 
 
     /**

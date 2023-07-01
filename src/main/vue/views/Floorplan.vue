@@ -698,7 +698,13 @@ export default {
       if (this.selectedBuilding.length !== 0) {
         this.view = 'room';
       } else {
-        alert("Wählen Sie erst ein Gebäude aus")
+        this.$q.notify({
+          position: "center",
+          color: 'red',
+          textColor: 'white',
+          icon: 'error',
+          message: "Wählen Sie erst ein Gebäude aus."
+        })
       }
     },
     addCredential(cred) {
@@ -861,7 +867,6 @@ export default {
           body: JSON.stringify(demoDoor2)
         });
 
-
         if (response.status !== 403) {
           this.resetAddDoor();
           if (this.doorIdentifierProvided) {
@@ -942,7 +947,7 @@ export default {
         delete room["floor"]
         delete room["roomName"]
         await this.syncBuildings();
-        this.selectedFloor["roomList"].push(room);
+        this.selectedBuilding.floorList.filter(x => x.id === this.newRoomFloor["id"])[0].roomList.push(room)
         this.$q.notify({
           position: "center",
           color: 'green',
@@ -963,6 +968,7 @@ export default {
       }
       this.roomName = '';
       this.floorNumber = '';
+      this.newRoomFloor = '';
     },
     onDiscardRoom() {
       this.enableStandardView();

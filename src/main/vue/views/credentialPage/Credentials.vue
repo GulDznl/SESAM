@@ -12,7 +12,7 @@
 
         <q-scroll-area style="height: 85vh; width: 25vw">
           <div class="q-pa-md" style="max-width: 25vw">
-            <q-list bordered padding class="rounded-borders text-primary">
+            <q-list bordered padding class="rounded-borders">
               <q-item
                   clickable
                   v-ripple
@@ -37,7 +37,7 @@
 
               <q-page-sticky v-if="userRoles&&userRoles.isAdmin">
 
-                <q-btn v-if="userStore.admin" fab icon="add" color="primary" @click="addMappingPrompt" />
+                <q-btn v-if="userStore.admin" fab icon="add" @click="addMappingPrompt" />
 
               </q-page-sticky>
 
