@@ -128,14 +128,7 @@
     <div class="q-pa-sm">
       <div class="row" v-if="view === 'standard'">
         <div class="col-9" v-if="!roomview">
-          <div> Gebäudeplan hier:</div>
-          <div> An</div>
-          <div> dieser</div>
-          <div> Stelle</div>
-          <div> steht</div>
-          <div> später</div>
-          <div> der</div>
-          <div> Gebäudeplan</div>
+          <component :is="currentComponent" :some-prop="'parentData'"></component>
         </div>
         <div class="col-9" v-else>
           <q-scroll-area style="height: 60vh; width: 50vw">
@@ -356,6 +349,7 @@ import {ref} from "vue";
 import {useUserStore} from "@/main/vue/stores/users";
 import credential from "@/main/vue/api/credential";
 import axios from "axios";
+import CanvasComponentDisplay from './CanvasComponentDisplay.vue';
 
 async function syncBuildings() {
     const buildings = []
@@ -371,6 +365,9 @@ async function syncBuildings() {
 
 export default {
   name: "Floorplan",
+  components: {
+    CanvasComponentDisplay
+  },
   async beforeMount(){
       await this.syncBuildings();
   },
@@ -393,6 +390,7 @@ export default {
   },
   data () {
     return {
+      currentComponent: 'CanvasComponentDisplay',
       doors: [],
       rooms: [],
       buildings: [],
