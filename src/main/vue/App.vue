@@ -88,7 +88,7 @@
         <q-route-tab to="/" label="START"/>
         <q-route-tab to="/floorplan" label="RAUMPLAN"/>
         <q-route-tab to="/credentials" label="CREDENTIALS"/>
-        <q-route-tab to="/canvas" label="RAUMPLAN ANSICHT"/>
+        <q-route-tab v-if="userStore.authenticated && userStore.editor" to="/canvas" label="BEARBEITER"/>
         <q-route-tab v-if="userStore.authenticated && userStore.admin" to="/credentialSchemes" label="SCHEMAS"/>
         <q-route-tab v-if="userStore.authenticated && userStore.issuer" to="/publisher" label="Herausgeber-Seite"/>
         <q-route-tab v-if="userStore.authenticated && userStore.admin" to="/admin" label="Admin-Seite"/>

@@ -1,5 +1,6 @@
 package com.gpse.basis.domain.Room;
 
+import com.gpse.basis.domain.Building.Building;
 import com.gpse.basis.domain.Building.Floor.FloorService;
 import com.gpse.basis.domain.Building.Floor.Floor;
 import com.gpse.basis.domain.Door.Door;
@@ -135,5 +136,40 @@ public class RoomController {
         newDoor.setUsed(false);
         doorService.updateDoor(Optional.of(newDoor));
     }
+
+    @GetMapping("/getRoom")
+    public Room getRoomByName(@RequestParam String name) {
+        return this.roomService.getRoomByRoomName(name.toUpperCase()).get();
+    }
+
+    /**
+     * This method return all rooms, that have doors configured with a credential
+     * holding the given credential name.
+     *
+     * @param floorId The floor to search the rooms for.
+     * @param credentialName The name of the credential to search.
+     * @return the rooms, that have doors configured with a credential
+     *  holding the given credential name.
+     */
+    @GetMapping("/searchCredentials")
+    public List<Room> searchCredentials(@RequestParam Long floorId, @RequestParam String credentialName) {
+
+        List<Room> result = this.roomService.searchCredentialsForFloor(floorId, credentialName);
+
+        System.out.println("\n");
+        System.out.println("--------------------------------------------");
+        System.out.println(floorId);
+        System.out.println("\n");
+        System.out.println(credentialName);
+        System.out.println("\n");
+        System.out.println(result.get(0));
+        System.out.println("\n");
+        System.out.println(result.get(0).getName());
+        System.out.println("--------------------------------------------");
+        System.out.println("\n");
+
+        return result;
+    }
+
 }
 

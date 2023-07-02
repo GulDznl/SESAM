@@ -2,10 +2,10 @@ package com.gpse.basis.domain.Room;
 
 import com.gpse.basis.domain.Building.Floor.Floor;
 import com.gpse.basis.domain.Door.Door;
+import com.gpse.basis.domain.Credentials.Credential;
 import com.gpse.basis.web.RoomExistException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -57,5 +57,9 @@ public class RoomServiceImpl implements RoomService {
         roomRepository.delete(room);
     }
 
+    @Override
+    public List<Room> searchCredentialsForFloor(Long floorId, String credentialName) {
+        return this.roomRepository.findByFloorIdAndCredentialName(floorId, credentialName);
+    }
 }
 
