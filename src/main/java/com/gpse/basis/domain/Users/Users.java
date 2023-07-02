@@ -434,4 +434,19 @@ public class Users implements UserDetails {
     public void setRoles(List<String> roles) {
         this.roles = roles;
     }
+
+    /**
+     * Löscht alle ROllenanfragen
+     */
+    public void removeAllRoleRequests() {
+        if(this.getRoleAdmin().equals("Angefragt")) {
+            this.setRoleAdmin("Nein");
+        }
+        if(this.getRoleIssuer().equals("Angefragt")) {
+            this.setRoleIssuer("Nein");
+        }
+        if(this.getRoleEditor().equals("Angefragt")) {
+            this.setRoleEditor("Nein");
+        }
+    }
 }

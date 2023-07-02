@@ -176,4 +176,10 @@ public interface UsersService extends UserDetailsService {
      */
     void activateUser(String username);
 
+    /**
+     * Entfernt angefragte Rollen für einen User
+     *  @param username : username des Users
+     */
+    void rejectUserRoles(String username);
+
 }

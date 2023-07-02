@@ -280,4 +280,16 @@ public class UserServiceImpl implements UsersService {
         return usersRepository.save(user);
     }
 
+    /**
+     * Entfernt angefragte Rollen für einen User
+     *  @param username : username des Users
+     */
+    @Override
+    public void rejectUserRoles(String username) {
+        Users user = usersRepository.findById(username)
+                .orElseThrow(BadRequestException::new);
+        user.removeAllRoleRequests();
+        usersRepository.save(user);
+    }
+
 }

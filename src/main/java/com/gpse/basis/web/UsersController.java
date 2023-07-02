@@ -333,4 +333,13 @@ public class UsersController {
     public void activate(@PathVariable String username) {
         usersService.activateUser(username);
     }
+
+    /**
+     * Method zum Ablehnen des Users.
+     * @param username : username des Users
+     */
+    @PutMapping("/users/{username}/reject")
+    public void reject(@PathVariable String username) {
+        usersService.rejectUserRoles(username);
+    }
 }
