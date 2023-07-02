@@ -34,6 +34,7 @@
       <div class="flex">
         <q-btn label="Raum hinzufügen" @click="addRoom" color="primary" :disabled="!this.canvasObject"/>
         <q-btn label="Öffentlichen Raum hinzufügen" @click="addOpenRoom" color="primary" :disabled="!this.canvasObject"/>
+        <q-btn label="Raum löschen" @click="deleteRoom" color="primary" :disabled="!this.canvasObject"/>
         <q-btn label="Speichern" @click="saveCanvasState()" color="primary" :disabled="!this.canvasObject"/>
       </div>
     </div>
@@ -123,6 +124,36 @@ export default {
     this.canvasObject = null;
   },
   methods: {
+    deleteRoom() {
+
+      const activeObject = this.canvas.getActiveObject()
+
+      // If there is an active group
+      if (activeObject && activeObject.type === 'group') {
+
+        // Remove the active object (room) from the canvas
+        this.canvas.remove(activeObject);
+
+        // Save the current state of the canvas
+        this.saveCanvasState();
+
+        this.$q.notify({
+          position: "center",
+          color: 'white',
+          textColor: 'black',
+          icon: 'info',
+          message: "Raum wurde erfolgreich gelöscht."
+        });
+      } else {
+        this.$q.notify({
+          position: "center",
+          color: 'red',
+          textColor: 'white',
+          icon: 'error',
+          message: "Bitte wählen Sie einen Raum aus, um ihn zu löschen."
+        });
+      }
+    },
     addDoor(roomName) {
       this.$router.push({ name: 'addDoor', params: { roomName: roomName }});
     },
