@@ -1,5 +1,36 @@
 <template>
   <canvas ref="canvasElement"></canvas>
+  <div v-if="canvasObject">
+    <q-input filled v-model="credentialSearchQuery" placeholder="Suche Credential in Räumen"></q-input>
+    <q-btn color="primary" label="Suchen" @click="searchCredentials" :disabled="!credentialSearchQuery"></q-btn>
+  </div>
+  <q-dialog persistent square v-model="showSearchResultsDialog">
+    <q-card class="full-width">
+      <q-toolbar class="bg-primary text-white">
+        <q-btn icon="close" flat round dense @click="showSearchResultsDialog = false" />
+        <q-toolbar-title style="text-align: center; font-weight: bold; font-size: 33px">
+          Räume
+        </q-toolbar-title>
+      </q-toolbar>
+      <q-card-section>
+        <q-scroll-area style="height: 30vh; width: auto">
+      <q-list > <!--v-if="selectedBuilding && selectedFloor"> -->
+        <q-item :key="room" v-for="room in searchResults">
+          <q-card class="full-width">
+            <q-card-section>
+              <div style="display: flex; justify-content: space-between;">
+                <div style="display: flex; align-items: center; font-weight: bold; font-size: 22px">
+                  {{ room.roomName }}
+                </div>
+              </div>
+            </q-card-section>
+          </q-card>
+        </q-item>
+      </q-list>
+        </q-scroll-area>
+      </q-card-section>
+    </q-card>
+  </q-dialog>
   <q-dialog persistent square v-model="this.detailPopup">
     <q-card class="full-width">
       <q-toolbar class="bg-primary text-white">
@@ -64,6 +95,7 @@ export default {
       // Call the method to update the canvas
       this.fetchCanvasState();
       } else {
+        this.clearData();
         this.clearCanvasStateAndObject();
       }
     }
@@ -74,7 +106,10 @@ export default {
       canvas: null,
       canvasObject: null,
       selectedRoom: null,
-      detailPopup: false
+      detailPopup: false,
+      credentialSearchQuery: '',
+      searchResults: [],
+      showSearchResultsDialog: false,
     }
   },
   mounted() {
@@ -86,14 +121,60 @@ export default {
     this.fetchCanvasState()
   },
   methods: {
+    async searchCredentials() {
+      // Create the URL for the request, including the search query as a parameter.
+      const url = `/api/searchCredentials?floorId=${this.selectedFloorId}&credentialName=${this.credentialSearchQuery}`;
+
+      // Make the request to the server
+      const response = await fetch(url, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+
+        if(data != null && data.length>0){
+          this.searchResults = data;
+          // Show the results in a dialog
+          this.showSearchResultsDialog = true;
+        } else {
+          this.$q.notify({
+            position: "center",
+            color: 'white',
+            textColor: 'black',
+            icon: 'info',
+            message: "Es existiert kein Raum auf dieser Etage mit dem Credential-Namen '"
+                + this.credentialSearchQuery + "'."
+          })
+        }
+      } else {
+        // Handle errors
+        this.$q.notify({
+          position: "center",
+          color: 'red',
+          textColor: 'white',
+          icon: 'info',
+          message: "Die Suche ist fehlgeschlagen."
+        })
+      }
+      this.credentialSearchQuery = null;
+    },
+
     closeDialog() {
       this.detailPopup = false;
     },
     clearCanvasStateAndObject() {
       this.canvas.clear();
       this.canvasObject = null;
-      this.selectedFloorId = null;
       this.selectedRoom = null;
+    },
+    clearData() {
+      this.selectedFloorId = null;
+      this.credentialSearchQuery = null;
+      this.searchResults = [];
     },
     async showDetails(objects) {
 
@@ -161,9 +242,10 @@ export default {
 
         const data = await response.json();
 
-        this.canvasObject = data;
+        if (data.jsonState != null) {
 
-        if (this.canvasObject.jsonState != null) {
+          this.canvasObject = data;
+
           // Load the saved canvas state
           this.canvas.loadFromJSON(this.canvasObject.jsonState, () => {
             // set every object not editable but selectable for the user

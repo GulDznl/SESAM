@@ -69,4 +69,18 @@ public class RoomController {
         return this.roomService.getRoomByRoomName(name.toUpperCase()).get();
     }
 
+    /**
+     * This method return all rooms, that have doors configured with a credential
+     * holding the given credential name.
+     *
+     * @param floorId The floor to search the rooms for.
+     * @param credentialName The name of the credential to search.
+     * @return the rooms, that have doors configured with a credential
+     *  holding the given credential name.
+     */
+    @GetMapping("/searchCredentials")
+    public List<Room> searchCredentials(@RequestParam Long floorId, @RequestParam String credentialName) {
+        return this.roomService.searchCredentialsForFloor(floorId, credentialName);
+    }
+
 }
