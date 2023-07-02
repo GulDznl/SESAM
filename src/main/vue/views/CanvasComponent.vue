@@ -177,6 +177,24 @@ export default {
         this.floors = [];
       }
     },
+    disableResizingText() {
+      // This code has the following purpose:
+      // Per default, when scaling the rect, the text will be scaled to.
+      // This code resizes the text to the original settings after every scaling.
+      this.canvas.on({
+        'object:scaling': function(p){
+          console.log('p',p.target.scaleX )
+          if (p.target.scaleX < 1)
+            p.target._objects[1].scaleX = 1 + (1 -p.target.scaleX )
+          else
+            p.target._objects[1].scaleX = 1 / (p.target.scaleX)
+          if (p.target.scaleY < 1)
+            p.target._objects[1].scaleY = 1 + (1 -p.target.scaleY)
+          else
+            p.target._objects[1].scaleY = 1 / (p.target.scaleY)
+        },
+      });
+    },
     async onSubmitRoom(roomName) {
       const room = {
         "roomName": roomName,
@@ -188,22 +206,7 @@ export default {
 
         fabric.Object.prototype.originX = fabric.Object.prototype.originY = 'center';
 
-        // This code has the following purpose:
-        // Per default, when scaling the rect, the text will be scaled to.
-        // This code resizes the text to the original settings after every scaling.
-        this.canvas.on({
-          'object:scaling': function(p){
-            console.log('p',p.target.scaleX )
-            if (p.target.scaleX < 1)
-              p.target._objects[1].scaleX = 1 + (1 -p.target.scaleX )
-            else
-              p.target._objects[1].scaleX = 1 / (p.target.scaleX)
-            if (p.target.scaleY < 1)
-              p.target._objects[1].scaleY = 1 + (1 -p.target.scaleY)
-            else
-              p.target._objects[1].scaleY = 1 / (p.target.scaleY)
-          },
-        });
+        this.disableResizingText();
 
         const rect = new fabric.Rect({top: 110,
           left:110,
@@ -225,20 +228,6 @@ export default {
         const group = new fabric.Group([rect,text])
 
         this.canvas.add(group)
-
-        this.canvas.on({
-          'object:scaling': function(p){
-            console.log('p',p.target.scaleX )
-            if (p.target.scaleX < 1)
-              p.target._objects[1].scaleX = 1 + (1 -p.target.scaleX )
-            else
-              p.target._objects[1].scaleX = 1 / (p.target.scaleX)
-            if (p.target.scaleY < 1)
-              p.target._objects[1].scaleY = 1 + (1 -p.target.scaleY)
-            else
-              p.target._objects[1].scaleY = 1 / (p.target.scaleY)
-          },
-        });
 
         await this.saveCanvasState();
 
@@ -300,23 +289,7 @@ export default {
 
         fabric.Object.prototype.originX = fabric.Object.prototype.originY = 'center';
 
-        // This code has the following purpose:
-        // Per default, when scaling the rect, the text will be scaled to.
-        // This code resizes the text to the original settings after every scaling.
-        this.canvas.on({
-          'object:scaling': function (p) {
-            console.log('p', p.target.scaleX)
-            if (p.target.scaleX < 1)
-              p.target._objects[1].scaleX = 1 + (1 - p.target.scaleX)
-            else
-              p.target._objects[1].scaleX = 1 / (p.target.scaleX)
-            if (p.target.scaleY < 1)
-              p.target._objects[1].scaleY = 1 + (1 - p.target.scaleY)
-            else
-              p.target._objects[1].scaleY = 1 / (p.target.scaleY)
-          },
-        });
-
+        this.disableResizingText();
 
         const rect = new fabric.Rect({
           top: 110,
@@ -378,6 +351,7 @@ export default {
         if(this.canvasObject.jsonState != null) {
           // Load the saved canvas state
           this.canvas.loadFromJSON(this.canvasObject.jsonState, this.canvas.renderAll.bind(this.canvas));
+          this.disableResizingText();
         } else {
           this.$q.notify({
             position: "center",
