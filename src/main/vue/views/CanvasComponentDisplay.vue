@@ -171,13 +171,24 @@ export default {
               object.set('lockMovementX', true);
               object.set('lockMovementY', true);
               object.set('hasControls', false);
+              object.set('lockScalingX', true);
+              object.set('lockScalingY', true);
               object.set('hoverCursor', 'pointer'); // Change the cursor when hovering over the object
               object.set('moveCursor', 'pointer'); // Change the cursor when moving the object
 
-              // the rooms are clustered into groups
-              // when the user clicks on a room show the details of it
+              // The rooms are clustered into groups.
+              // When the user clicks on a room show the details of it.
+              // It is necessary to make the object not editable again, if not the user can edit
+              // the selected group before the details are shown.
               if (object.type === 'group') {
                 object.on('mousedown', () => {
+                  object.set('lockMovementX', true);
+                  object.set('lockMovementY', true);
+                  object.set('hasControls', false);
+                  object.set('lockScalingX', true);
+                  object.set('lockScalingY', true);
+                  object.set('hoverCursor', 'pointer');
+                  object.set('moveCursor', 'pointer');
                   this.showDetails(object.getObjects());
                 });
               }
@@ -188,7 +199,11 @@ export default {
               ev.target.set({
                 lockScalingX: true,
                 lockScalingY: true,
-                hasControls: false
+                hasControls: false,
+                lockMovementX: true,
+                lockMovementY: true,
+                hoverCursor: 'pointer',
+                moveCursor: 'pointer'
               });
             });
 
