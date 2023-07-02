@@ -116,6 +116,7 @@ export default {
         })
       } else {
 
+
         const response = await fetch(`/api/getRoom?name=${text}`, {
           method: 'GET',
           headers: {
