@@ -195,6 +195,20 @@ export default {
 
         this.canvas.add(group)
 
+        this.canvas.on({
+          'object:scaling': function(p){
+            console.log('p',p.target.scaleX )
+            if (p.target.scaleX < 1)
+              p.target._objects[1].scaleX = 1 + (1 -p.target.scaleX )
+            else
+              p.target._objects[1].scaleX = 1 / (p.target.scaleX)
+            if (p.target.scaleY < 1)
+              p.target._objects[1].scaleY = 1 + (1 -p.target.scaleY)
+            else
+              p.target._objects[1].scaleY = 1 / (p.target.scaleY)
+          },
+        });
+
         await this.saveCanvasState();
 
         this.$q.notify({
