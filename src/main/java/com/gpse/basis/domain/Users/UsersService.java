@@ -95,7 +95,6 @@ public interface UsersService extends UserDetailsService {
      */
     public void updatePassword(Users user, String newPassword);
 
-    public void unlockAccount(String username);
 
     /**
      * Überprüft, ob der User schon in der Datenbank existiert.

@@ -47,7 +47,8 @@ public class TodoItem {
         if(type.equals("UnlockUser")) {
             this.actions.add("accept");
             this.actions.add("reject");
-            this.actions.add("info");
+            //don't think info button is needed here
+            //this.actions.add("info");
         }
     }
 

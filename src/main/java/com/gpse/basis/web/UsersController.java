@@ -129,7 +129,7 @@ public class UsersController {
         catch(UsernameNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
         }
-        usersService.unlockAccount(username);
+        usersService.activateUser(username);
         return ResponseEntity.ok(username+" unlocked successfully");
 
     }

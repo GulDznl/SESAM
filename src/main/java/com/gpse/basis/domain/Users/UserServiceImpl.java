@@ -279,8 +279,5 @@ public class UserServiceImpl implements UsersService {
         user.removeCredential(credential);
         return usersRepository.save(user);
     }
-    @Override
-    public void unlockAccount(String username) {
-        System.out.println("Unlocking "+username); //TODO
-    }
+
 }
