@@ -39,7 +39,6 @@
                     </q-card-section>
                   </q-card>
                 </q-item>
-
               </q-list>
             </q-scroll-area>
           </q-card-section>
@@ -57,6 +56,18 @@ export default {
   name: "CanvasComponentDisplay.vue",
   // the props list, holds the properties from the parent component
   props: ['selectedFloorProp'],
+  watch: {
+    selectedFloorProp(newFloorId) {
+      if(newFloorId) {
+      // Update the local copy of selectedFloorId
+      this.selectedFloorId = newFloorId;
+      // Call the method to update the canvas
+      this.fetchCanvasState();
+      } else {
+        this.clearCanvasStateAndObject();
+      }
+    }
+  },
   data() {
     return {
       selectedFloorId: null,
@@ -81,6 +92,8 @@ export default {
     clearCanvasStateAndObject() {
       this.canvas.clear();
       this.canvasObject = null;
+      this.selectedFloorId = null;
+      this.selectedRoom = null;
     },
     async showDetails(objects) {
 
