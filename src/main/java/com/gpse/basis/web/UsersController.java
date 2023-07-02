@@ -338,7 +338,8 @@ public class UsersController {
      * Method zum Ablehnen des Users.
      * @param username : username des Users
      */
-    @PutMapping("/users/{username}/reject")
+    @PutMapping("/users/reject/{username}")
+    @Secured("ADMIN")
     public void reject(@PathVariable String username) {
         usersService.rejectUserRoles(username);
     }
