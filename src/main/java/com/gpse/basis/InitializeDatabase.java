@@ -265,7 +265,7 @@ this.roomGroupService = roomGroupService;
                         "Hauptgebäude",
                         "1",
                         "V-233",
-                        "ISSUER", "EDITOR");
+                        "ISSUER", "EDITOR", "ADMIN");
 
                 usersService.addCredential(user, uMember);
                 credentialService.addIssuer(uMember, user);

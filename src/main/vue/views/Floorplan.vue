@@ -679,7 +679,6 @@ export default {
       credentialLast: false,
       emptyAttributes: true,
       emptyPredicates: true,
-      configInputMade: false,
       blockEnded: true,
       doorIdentifierProvided: false,
       configInputIndex: -1,
@@ -938,7 +937,6 @@ export default {
       this.dateType = "";
       this.currentAttribute = '';
       this.currentValue='';
-      this.configInputMade = false;
       this.blockEnded = true;
       this.configInputIndex = -1;
       this.workaroundAttributes = "";

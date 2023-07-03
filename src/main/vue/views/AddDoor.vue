@@ -1,9 +1,9 @@
 <template>
   <!-- Ansicht zum hinzufügen eines Credentials zur Tür-Konfiguration -->
   <div class="add-credential-to-door-container" v-if="view === 'doorCredential'">
-    <!-- <q-select v-model="selectedCredentialAttribute" :options="this.selectedCredential.credentailAttributes.clientRepresentation"  @click="credentailAttributeSelected" label="Zu prüfendes Attribut" style="width: 800px" map-options /> -->
     <label v-if="!addPredicates">Bitte zu prüfendes Attribut auswählen. Bei Veroderungen muss immer das gleiche Attribute geprüft werden.</label>
-    <label v-else>Bitte zu prüfendes Prädikat auswählen. Bei Veroderungen muss immer das gleiche Attribut mit dem gleichen Prädikattyp geprüft werden.</label>
+    <label v-if="attributesBroken && !addPredicates">Bis das Hinzufügen von Attributen wieder richtig funktioniert, lassen sich nur Daten als Attribute auswählen.</label>  <!-- Weist auf Workaround hin, solange Attribute kaputt sind -->
+    <label v-if="addPredicates">Bitte zu prüfendes Prädikat auswählen. Bei Veroderungen muss immer das gleiche Attribut mit dem gleichen Prädikattyp auf den gleichen Wert geprüft werden.</label>
     <div class="small-space" />
     <div v-for="(attribute, index) in this.selectedCredential.credentialAttributes">
       <div v-if="attribute.dataType === 'LocalDate' && this.addPredicates">
@@ -11,17 +11,26 @@
         <label :for="attribute">{{attribute.clientRepresentation}}</label>
         <q-select v-model="selectedPredicate" :options="predicates" style="width: 10vw" :readonly="currentAttribute.length !== 0"/>
         <q-select v-model="dateType" :options=dateTypes style="width: 10vw" @update:model-value="updateDateType(index)" :readonly="currentAttribute.length !== 0"/>
-        <!-- <input v-if="dateType === 'Bestimmtes_Datum'" v-model="inputData[index]" type="date" :disabled="isInputDisabled(index) || (currentAttribute.length !== 0 && attribute.clientRepresentation !== currentAttribute)"/> -->
-        <!-- <input v-if="dateType === 'Aktueller_Tag'" v-model="inputData[index]" type="text" readonly/> -->
         <q-btn @click="updateDateType(index)" label="Übernehmen" :disabled="currentAttribute.length !== 0 && attribute.clientRepresentation !== currentAttribute"/>
-        <input v-model="inputData[index]" style="width: 10vw" type="text" readonly/>
+        <input v-if="dateType === 'Bestimmtes_Datum'" v-model="inputData[index]" style="width: 10vw" type="date" :disabled="isInputDisabled(index) || (currentAttribute.length !== 0 && attribute.clientRepresentation !== currentAttribute) || currentValue.length !== 0"/>
+        <input v-if="dateType === 'Aktueller_Tag'" v-model="inputData[index]" style="width: 10vw" type="text" readonly/>
         <div class="big-space" />
       </div>
-      <div v-else-if="attribute.dataType !== 'LocalDate' && !this.addPredicates">
+      <div v-else-if="attribute.dataType !== 'LocalDate' && !this.addPredicates && !this.attributesBroken"> <!-- Solange Attribute nicht Funktionieren, können nur Daten mittels Workaround auf Gleichheit geprüft werden -->
         Festlegen, dass
         <label :for="attribute">{{attribute.clientRepresentation}}</label>
         =
         <input :id="attribute.id" v-model="inputData[index]" style="width: 23vw" type="text" :disabled="isInputDisabled(index) || (currentAttribute.length !== 0 && attribute.clientRepresentation !== currentAttribute)"/>
+        <div class="big-space" />
+      </div>
+      <div v-else-if="attribute.dataType === 'LocalDate' && !this.addPredicates">
+        Festlegen, dass
+        <label :for="attribute">{{attribute.clientRepresentation}}</label>
+        =
+        <q-select v-model="dateType" :options=dateTypes style="width: 10vw" @update:model-value="updateDateType(index)" :readonly="currentAttribute.length !== 0"/>
+        <q-btn @click="updateDateType(index)" label="Übernehmen" :disabled="currentAttribute.length !== 0 && attribute.clientRepresentation !== currentAttribute"/>
+        <input v-if="dateType === 'Bestimmtes_Datum'" v-model="inputData[index]" style="width: 10vw" type="date" :disabled="isInputDisabled(index) || (currentAttribute.length !== 0 && attribute.clientRepresentation !== currentAttribute) || currentValue.length !== 0"/>
+        <input v-if="dateType === 'Aktueller_Tag'" v-model="inputData[index]" style="width: 10vw" type="text" readonly/>
         <div class="big-space" />
       </div>
     </div>
@@ -50,7 +59,6 @@
                 <div style="display: flex; align-items: center;">
 
                   {{ credential.name }}
-                  {{ credential.id }}
 
 
                 </div>
@@ -64,6 +72,35 @@
                       icon="add_circle">
                     <q-tooltip>
                       Der Tür dieses Credential hinzufügen
+                    </q-tooltip>
+                  </q-btn>
+
+                </div>
+              </div>
+            </q-card-section>
+          </q-card>
+        </q-item>
+
+        <q-item v-for="mapping in credentialMappingStore.credentialMappings">
+          <q-card style="width: 32vw">
+            <q-card-section>
+              <div style="display: flex; justify-content: space-between;">
+                <div style="display: flex; align-items: center;">
+
+                  {{ "Credential mapping: " + mapping.name }}
+
+
+                </div>
+                <div style="text-align: right; display: flex">
+
+                  <q-btn
+                      @click="addMapping(mapping)"
+                      :disabled="credentialLast"
+                      round color="primary"
+                      style="margin-left: 5px"
+                      icon="add_circle">
+                    <q-tooltip>
+                      Der Tür dieses Credential-Mapping hinzufügen
                     </q-tooltip>
                   </q-btn>
 
@@ -95,7 +132,7 @@
     <q-btn v-if="addPredicates"
            @click="saveDoor"
            :disabled="(connectionLast && !emptyPredicates) || (emptyAttributes && emptyPredicates)"
-           label="Tür speichern"
+           label="Türkonfiguration speichern"
            color="primary"
     />
     <q-btn v-else
@@ -115,6 +152,7 @@
 <script>
 import api from "@/main/vue/api";
 import {useCredentialStore} from "../stores/credentials";
+import {useCredentialMappingStore} from "../stores/credentialMappings";
 import { useQuasar } from 'quasar'
 import {useUserStore} from "@/main/vue/stores/users";
 import axios from "axios";
@@ -125,7 +163,10 @@ export default {
     const credentialStore = useCredentialStore()
     credentialStore.requestCredentials()
 
-    return {credentialStore}
+    const credentialMappingStore = useCredentialMappingStore()
+    credentialMappingStore.requestCredentialMappings()
+
+    return {credentialStore, credentialMappingStore}
   },
   data() {
     return {
@@ -143,19 +184,32 @@ export default {
       selectedPredicate: ">=",
       predicates: ['>', '>=', '<', '<='],
       currentAttribute: '',
-      dateType: "",
-      dateTypes: ["", "Aktueller_Tag"],
+      dateType: "Aktueller_Tag",
+      dateTypes: ["","Bestimmtes_Datum", "Aktueller_Tag"],
       inputData: [],
       configuration: '',
       hiddenConfiguration: '',
       doorIdentifierProvided: false,
       credentialList: [],
       newDoorFlag: true,
+      blockEnded: true,
+      configInputIndex: -1,
+      currentValue: '',
+      selectedMapping: "",
+      workaroundAttributes: "",
+      attributesBroken: true, //Diese Variable aktiviert einen Workaround wenn sie true ist, sodass wenigstens ein Teil
+      // der Funktionalität von Attributen gewährleistet wird solange sie nicht direkt funktionieren
+      greaterPredicate: "",
+      lesserPredicate: "",
     }
   },
   methods: {
     enableStandardView() {
-      this.view = 'door';
+      if(this.inCanvasComponent){
+        this.$router.push('/canvas');
+      } else {
+        this.view = "door";
+      }
     },
     resetAddDoor() {
       this.configuration='';
@@ -209,26 +263,69 @@ export default {
       let hiddenAdded;
       let index = this.configInputIndex;
 
-      if (this.selectedCredential.credentialAttributes[index].dataType === 'LocalDate') {
-        added = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].clientRepresentation + this.selectedPredicate + this.inputData[index];
-        hiddenAdded = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].name + this.selectedPredicate + this.inputData[index];
+      if (this.selectedMapping === "") {
+        if (this.selectedCredential.credentialAttributes[index].dataType === 'LocalDate' && this.addPredicates) {
+          added = this.selectedCredential.credentialAttributes[index].clientRepresentation + " von " + this.selectedCredential.name + " " + this.selectedPredicate + " " + this.inputData[index];
+          hiddenAdded = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].name + this.selectedPredicate + this.inputData[index];
+        } else {
+          added = this.selectedCredential.credentialAttributes[index].clientRepresentation + " von " + this.selectedCredential.name + " = " + this.inputData[index];
+          hiddenAdded = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].name + "=" + this.inputData[index];
+          //Workaround solange Attributes nicht funktionieren
+          if (this.attributesBroken) {
+            if (this.workaroundAttributes.length !== 0) {
+              this.workaroundAttributes = this.workaroundAttributes + " UND ";
+            }
+            this.greaterPredicate = this.greaterPredicate + this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].name + ">=" + this.inputData[index];
+            this.lesserPredicate = this.lesserPredicate + this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].name + "<=" + this.inputData[index];
+          }
+        }
+        this.currentAttribute = this.selectedCredential.credentialAttributes[index].clientRepresentation;
+        this.currentValue = this.inputData[index];
+        this.configuration = this.configuration + ' ' + added + ' )';
+        this.hiddenConfiguration = this.hiddenConfiguration + ' ' + hiddenAdded + ' )';
+        if (!this.credentialList.some(c => c.name === this.selectedCredential.name)) {
+          this.credentialList.push(this.selectedCredential)
+        }
       } else {
-        added = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].clientRepresentation + "=" + this.inputData[index];
-        hiddenAdded = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].name + "=" + this.inputData[index];
-      }
-
-
-      this.currentAttribute = this.selectedCredential.credentialAttributes[index].clientRepresentation;
-
-      this.configuration = this.configuration + ' ' + added + ' )';
-
-      this.hiddenConfiguration = this.hiddenConfiguration + ' ' + hiddenAdded + ' )';
-
-      if (!this.credentialList.some(c => c.name === this.selectedCredential.name)) {
-        this.credentialList.push(this.selectedCredential)
+        for (let i = 0; i < this.selectedMapping.credentials.length; i++) {
+          const credential = this.selectedMapping.credentials[i];
+          if (this.selectedCredential.credentialAttributes[index].dataType === 'LocalDate' && this.addPredicates) {
+            hiddenAdded = credential.name + "." + credential.credentialAttributes[index].name + this.selectedPredicate + this.inputData[index];
+          } else {
+            hiddenAdded = credential.name + "." + credential.credentialAttributes[index].name + "=" + this.inputData[index];
+            if (this.attributesBroken) {  //Workaround solange Attribute kaputt sind
+              if (this.workaroundAttributes.length !== 0) {
+                this.workaroundAttributes = this.workaroundAttributes + " UND ";
+              }
+              this.greaterPredicate = this.greaterPredicate + credential.name + "." + credential.credentialAttributes[index].name + ">=" + this.inputData[index];
+              this.lesserPredicate = this.lesserPredicate + credential.name + "." + credential.credentialAttributes[index].name + "<=" + this.inputData[index];
+            }
+          }
+          if (i+1 === this.selectedMapping.credentials.length) {
+            this.hiddenConfiguration = this.hiddenConfiguration + ' ' + hiddenAdded + ' )';
+          } else {
+            if (this.attributesBroken) {  //Workaround solange Attribute kaputt sind
+              this.lesserPredicate = this.lesserPredicate + " ODER ";
+              this.greaterPredicate = this.greaterPredicate + " ODER ";
+            }
+            this.hiddenConfiguration = this.hiddenConfiguration + ' ' + hiddenAdded + ' ODER';
+          }
+          if (!this.credentialList.some(c => c.name === credential.name)) {
+            this.credentialList.push(credential)
+          }
+        }
+        if (this.selectedCredential.credentialAttributes[index].dataType === 'LocalDate' && this.addPredicates) {
+          added = this.selectedCredential.credentialAttributes[index].clientRepresentation + " von " + this.selectedMapping.name + " " + this.selectedPredicate + " " + this.inputData[index];
+        } else {
+          added = this.selectedCredential.credentialAttributes[index].clientRepresentation + " von " + this.selectedMapping.name + " = " + this.inputData[index];
+        }
+        this.currentAttribute = this.selectedCredential.credentialAttributes[index].clientRepresentation;
+        this.currentValue = this.inputData[index];
+        this.configuration = this.configuration + ' ' + added + ' )';
       }
 
       this.selectedCredential = "";
+      this.selectedMapping = "";
       this.inputData = [];
       this.toggleLastStatus();
       this.view = "door";
@@ -239,6 +336,9 @@ export default {
         this.inputData[index] = 'Aktueller_Tag';
       } else if (this.dateType === 'Bestimmtes_Datum') {
         this.inputData = [];
+        if (this.currentValue.length !== 0) {
+          this.inputData[index] = this.currentValue;
+        }
       } else if (this.dateType === '') {
         this.inputData = [];
       }
@@ -248,10 +348,16 @@ export default {
       this.view = "doorCredential";
     },
     addAnd() {
+      if (this.attributesBroken && !this.addPredicates) {  //Workaround solange Attribute kaputt sind
+        this.workaroundAttributes = this.workaroundAttributes + "( " + this.lesserPredicate + " ) UND ( " + this.greaterPredicate + " )";
+        this.lesserPredicate = "";
+        this.greaterPredicate = "";
+      }
       this.configuration = this.configuration + ' UND';
       this.hiddenConfiguration = this.hiddenConfiguration + ' UND';
       this.blockEnded = true;
       this.currentAttribute = "";
+      this.currentValue = "";
       this.toggleLastStatus();
     },
     toggleLastStatus() {
@@ -259,6 +365,10 @@ export default {
       this.credentialLast = !this.credentialLast;
     },
     addOr() {
+      if (this.attributesBroken) {  //Workaround solange Attribute kaputt sind
+        this.lesserPredicate = this.lesserPredicate + " ODER ";
+        this.greaterPredicate = this.greaterPredicate + " ODER ";
+      }
       //Das " )" am Ende entfernen, sodass das ODER mit in die Klammer geschrieben wird
       this.configuration = this.configuration.slice(0, -2);
       this.hiddenConfiguration = this.hiddenConfiguration.slice(0, -2);
@@ -267,33 +377,19 @@ export default {
       this.toggleLastStatus();
     },
     async saveDoor() {
-      //Demo config funktioniert (ist Beispiel von T.100)
-      const demoConfig =
-          {
-            "description" : "please present a non-expired t-member or u-member credential for this demo room T.103",
-            "requestedPredicates" : {
-              "expiration_date": {
-                "name": "expiration_date",
-                "predicateType": ">",
-                "predicateValue": "$TODAY-YYYYMMDD",
-                "restrictions": [
-                  { "credentialDefinitionId": "$T-MEMBER"},
-                  { "credentialDefinitionId": "$U-MEMBER"}
-                ]
-              }
-            }
-          };
 
-
-      const demoDoor = {
-        "doorName": "T.103",
-        "config": JSON.stringify(demoConfig),
-        "credentialList": []
+      let additionalPredicates = "";
+      if (this.attributesBroken) {  //Workaround solange Attribute kaputt sind
+        if (this.emptyPredicates && !this.emptyAttributes) {
+          additionalPredicates = this.workaroundAttributes;
+        } else if (!this.emptyAttributes) {
+          additionalPredicates = " UND " + this.workaroundAttributes;
+        }
       }
 
-      const demoDoor2 = {
-        "doorName": this.doorIdentifier.toUpperCase(),
-        "config": this.configuration + '|' + this.hiddenConfiguration,
+      const door = {
+        "doorName": this.doorIdentifier,
+        "config": this.configuration + '|' + this.hiddenConfiguration + additionalPredicates,
         "credentialList": this.credentialList
       }
 
@@ -301,7 +397,7 @@ export default {
         const response = await fetch('/api/addDoor', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify(demoDoor2)
+          body: JSON.stringify(door)
         });
 
 
@@ -312,7 +408,7 @@ export default {
 
             const roomName = this.$route.params.roomName;
             //await this.addDoorToRoom(roomName, door)
-            await this.addDoorToRoom(roomName, demoDoor2)
+            await this.addDoorToRoom(roomName, door)
 
             this.$router.push('/canvas');
           }
@@ -360,7 +456,7 @@ export default {
         const response = await fetch('/api/updateDoor', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify(demoDoor2)
+          body: JSON.stringify(door)
         });
         //hält das Frontend konsistent
         const newDoor = {
@@ -401,13 +497,20 @@ export default {
       })
     },
     switchToPredicates() {
+      if (this.attributesBroken && !this.emptyAttributes) {  //Workaround solange Attribute kaputt sind
+        this.workaroundAttributes = this.workaroundAttributes + "( " + this.lesserPredicate + " ) UND ( " + this.greaterPredicate + " )";
+      }
       this.addPredicates = true;
       this.configuration = "Attribute: (" + this.configuration + ") UND Prädikate:";
+      if (this.attributesBroken) {  //Während Attribute nicht funktionieren, werden sie nicht in die Konfiguration mit aufgenommen
+        this.hiddenConfiguration = "";
+      }
       this.hiddenConfiguration = "Attribute: (" + this.hiddenConfiguration + ") UND Prädikate:";
       this.connectionLast = true;
       this.credentialLast = false;
       this.blockEnded = true;
       this.currentAttribute = "";
+      this.currentValue = "";
     },
     cancelAddDoor() {
       this.resetAddDoor();
@@ -417,6 +520,15 @@ export default {
       }
       this.enableStandardView();
       this.credentialList = [];
+    },
+    addMapping(mapping) {
+      if (mapping.credentials.length > 0) {
+        this.selectedMapping = mapping;
+        this.selectedCredential = mapping.credentials[0];
+        this.view = "doorCredential";
+      } else {
+        alert("Das gewählte Mapping ist leer!");
+      }
     },
   },
   computed: {
