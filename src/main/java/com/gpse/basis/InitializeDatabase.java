@@ -6,6 +6,7 @@ import com.gpse.basis.domain.Building.Floor.FloorService;
 import com.gpse.basis.domain.CredentialMapping.CredentialMappingNotFoundException;
 import com.gpse.basis.domain.CredentialMapping.CredentialMappingService;
 
+import com.gpse.basis.domain.CredentialScheme.CredentialScheme;
 import com.gpse.basis.domain.CredentialScheme.CredentialSchemeAttribute;
 import com.gpse.basis.domain.CredentialScheme.CredentialSchemeAttributeService;
 import com.gpse.basis.domain.CredentialScheme.CredentialSchemeService;
@@ -115,7 +116,7 @@ this.roomGroupService = roomGroupService;
 
         credentialSchemeAttributes2.add(credentialSchemeAttributeService.create("expiration_date", "LocalDate", "Ablaufdatum"));
 
-        credentialSchemeService.createCredentialScheme(1, "MEMBER", null, credentialSchemeAttributes);
+       CredentialScheme member = credentialSchemeService.createCredentialScheme(1, "MEMBER", null, credentialSchemeAttributes);
         credentialSchemeService.createCredentialScheme(2, "TRAINING", null, credentialSchemeAttributes2);
 
         ArrayList<CredentialAttribute> credentialAttributes1 = new ArrayList<>();
@@ -245,9 +246,12 @@ this.roomGroupService = roomGroupService;
 
 
         } catch (CredentialNotFoundException e) {
-            credentialService.createNewCredential("T-Erste-Hilfe", "Sie müssen einen Erste-Hilfe Kurs absolviert haben", credentialAttributes3);
-            credentialService.createNewCredential("T-MEMBER", "Sie müssen ein Mitarbeiter der Telekom sein", credentialAttributes1);
-            Credential uMember = credentialService.createNewCredential("U-MEMBER", "Sie müssen ein Mitarbeiter der Universität Bielefeld sein", credentialAttributes2);
+            List<String> requ = new ArrayList<>();
+            requ.add("Req1");
+            requ.add("Req2");
+       //     credentialService.createNewCredential("T-Erste-Hilfe", "Sie müssen einen Erste-Hilfe Kurs absolviert haben", credentialAttributes3);
+            credentialService.createNewCredential("T-MEMBER", "Sie müssen ein Mitarbeiter der Telekom sein", credentialAttributes1, member, requ);
+            Credential uMember = credentialService.createNewCredential("U-MEMBER", "Sie müssen ein Mitarbeiter der Universität Bielefeld sein", credentialAttributes2, member, requ);
             credentialService.addRequirement(uMember,"Sie müssen ein Mitarbeiter der Universität Bielefeld sein");
             try {
                 usersService.loadUserByUsername("jana");
@@ -267,7 +271,7 @@ this.roomGroupService = roomGroupService;
                         "V-233",
                         "ISSUER", "EDITOR","ADMIN");
 
-                usersService.addCredential(user, uMember);
+               usersService.addCredential(user, uMember);
                 credentialService.addIssuer(uMember, user);
             }
         }
@@ -313,7 +317,7 @@ this.roomGroupService = roomGroupService;
             roomService.createNewRoom("H7", floorService.getFloorById(4L).get());
             roomService.createNewRoom("H8", floorService.getFloorById(4L).get());
 
-            List<Credential> list = Arrays.asList(credentialService.getCredentialById(3L).get());
+            List<Credential> list = Arrays.asList(credentialService.getCredentialById(2L).get());
 
             doorService.createNewDoor("T.100", list);
 

@@ -1,54 +1,101 @@
 <template>
+      <div class="row">
+  <div style="display: inline">
 
-  <div>
-    <div class="row">
-      <div style="display: inline">
-        <h3 >        </h3>
-        <q-scroll-area style="height: 85vh; width: 25vw">
-          <q-list>
-            <q-item v-for="credentialScheme in credentialSchemeStore.credentialSchemes">
-<!--              <q-card class="full-width">-->
-<!--                <q-card-section>-->
-<!--                &lt;!&ndash;          <div v-for="credentialScheme in credentialSchemeStore.credentialSchemes">&ndash;&gt;-->
+    <div class="col">
+      <q-scroll-area style="height: 85vh; width: 25vw">
+        <div class="q-pa-md" style="max-width: 25vw">
+          <q-list bordered padding class="rounded-borders">
+            <q-item v-for="credentialScheme in credentialSchemeStore.credentialSchemes"
+                    clickable
+                    v-ripple
+                    :active="selectedCredentialScheme === credentialScheme"
+                    @click="selectedCredentialScheme = credentialScheme, onClickScheme()"
+                    active-class="my-menu-link"
+            >
 
-               <div>
-                  <q-btn outlined rounded size="xl"
-                         @click="selectedCredentialScheme = credentialScheme" color="primary" class="full-width">
-                    {{ credentialScheme.name }}
-                  </q-btn>
-                </div>
-<!--                </q-card-section>-->
-<!--              </q-card>-->
+              <q-item-section>{{ credentialScheme.name }}</q-item-section>
+
             </q-item>
           </q-list>
-        </q-scroll-area>
-      </div>
-      <div style="text-align:center;">
-        <div v-if="selectedCredentialScheme">
-<h4>Schema {{selectedCredentialScheme.name}}</h4>
-          <h5>Hier gibt es die Möglichkeit eine neue Credentialdefinition zu erstellen:</h5>
-          <q-input outlined rounded v-model="inputData[0]" type="text" >
-            <label>Name des Credentials</label>
-          </q-input>
-          <div>Es können Angaben zu Attributen des neuen Credentials festgelegt werden:</div>
-          <div v-for="(attribute, index) in selectedCredentialScheme.credentialSchemeAttributes">
-            <div v-if="'LocalDate' == attribute.dataType">
-              <q-input outlined rounded :id="attribute.id" v-model="inputData[index+1]" type="date">
-                <label>{{ attribute.clientRepresentation }} </label></q-input>
-            </div>
-            <div v-else>
-              <q-input outlined rounded :id="attribute.id" v-model="inputData[index+1]" type="text">
-                <div style="text-align:center;"><label>{{ attribute.clientRepresentation }}</label></div>
-              </q-input>
+        </div>
+      </q-scroll-area>
+</div>
+
+    <div class="col">
+    <q-scroll-area v-if="selectedCredentialScheme" style="height: 85vh; width: 65vw">
+      <q-card>
+        <q-card-section>
+          <div class="row items-center">
+            <div class="col">Name des neuen Credentials:</div>
+            <div class="col">
+              <q-input v-model="name" dense></q-input>
             </div>
           </div>
-          <q-btn unelevated rounded :for="attribute" @click="createCredential" color="primary">Neue Credential-Definition erstellen
-          </q-btn>
-        </div>
-      </div>
-    </div>
+        </q-card-section>
+      </q-card>
 
+      <q-card>
+        <q-card-section>
+          <div class="row items-center">
+            <div class="col">Beschreibung:</div>
+            <div class="col">
+              <q-input v-model="description" dense></q-input>
+            </div>
+          </div>
+        </q-card-section>
+      </q-card>
+
+      <div v-for=" list in inputAttributes">
+        <q-card>
+          <q-card-section>
+            <div class="row items-center">
+              <div class="col">{{ list.attribute.clientRepresentation }}</div>
+              <div class="col">
+
+                <div v-if="'LocalDate' == list.attribute.dataType">
+                  <q-input :id="list.attribute.id" v-model="list.value" type="date"/>
+                </div>
+                <div v-else>
+                  <q-input :id="list.attribute.id" v-model="list.value" type="text"/>
+                </div>
+              </div>
+            </div>
+          </q-card-section>
+        </q-card>
+      </div>
+
+      <q-card>
+        <q-card-section>
+          <div class="row items-center">
+            <div class="col">Hinzufügen von benötigten Vorraussetzungen zum erwerben des Credentials</div>
+            <div class="col">
+              <q-btn fab icon="add" @click="addRequPrompt"/>
+            </div>
+          </div>
+        </q-card-section>
+      </q-card>
+      <div v-for=" requirement in requirements">
+        <q-card>
+          <q-card-section>
+            <div class="row">
+            <div class="col">{{ requirement }}</div>
+            <div class="col items-end">
+              <q-btn fab icon="delete" @click="requirements.splice(requirements.indexOf(requirement),1) "/>
+            </div>
+            </div>
+          </q-card-section>
+        </q-card>
+      </div>
+
+
+      <q-btn unelevated rounded @click="createCredential" color="primary">Neue
+        Credential-Definition erstellen
+      </q-btn>
+    </q-scroll-area>
+    </div>
   </div>
+    </div>
 </template>
 
 
@@ -64,20 +111,58 @@ export default {
   data() {
     return {
       selectedCredentialScheme: null,
-      inputData: [],
+      inputAttributes: ref([]),
+      requirements: ["test", "test2"],
+      description: "",
+      name: ""
     };
   },
   methods: {
-     async createCredential() {
-       const name = this.inputData[0]
-       const att=[];
+    async createCredential() {
+      this.requirements.push("requ1")
+      this.requirements.push("requ2")
+      this.description = "Hier eine Beschreibung"
+      console.log(this.inputAttributes)
+      const finalAttList = [];
       let i = 1;
-      for (const attribute of this.selectedCredentialScheme.credentialSchemeAttributes) {
-        const newAtt = {name: attribute.name, clientRepresentation: attribute.clientRepresentation,dataType: attribute.dataType,credentialAttributeValue: this.inputData[i]}
-       att.push(newAtt);
+      for (const att of this.inputAttributes) {
+        const newAtt = {
+          name: att.attribute.name,
+          clientRepresentation: att.attribute.clientRepresentation,
+          dataType: att.attribute.dataType,
+          credentialAttributeValue: att.value
+        }
+        finalAttList.push(newAtt);
         i = i + 1;
       }
-      this.credentialStore.requestSaveCredential(name, att).then(r =>{} )
+      // console.log("Aus vue: ")
+      // console.log("name: "+this.name)
+      // console.log("beschr: "+this.description)
+      // console.log("att: "+finalAttList)
+      // console.log("requ: "+this.requirements)
+      this.credentialStore.requestSaveCredential(this.name, finalAttList, this.selectedCredentialScheme, this.description, this.requirements).then(r => {
+      })
+    },
+    async addRequPrompt() {
+      this.$q.dialog({
+        title: 'Neue Vorraussetzung:',
+        prompt: {
+          model: '',
+          type: 'text',
+          required: true
+        },
+        cancel: true,
+        persistent: true
+      }).onOk(data => {
+        this.requirements.push(data)
+      })
+    },
+    onClickScheme() {
+      this.inputAttributes = this.selectedCredentialScheme.credentialSchemeAttributes.map(function (x) {
+        return {attribute: x, value: null}
+      })
+      console.log("Hii")
+      console.log(this.inputAttributes)
     }
   },
   setup() {
@@ -89,7 +174,7 @@ export default {
     return {credentialSchemeStore, credentialStore, userStore}
   },
   created() {
-    if(!this.userStore.admin){
+    if (!this.userStore.admin) {
       router.push("/no_access");
     }
   }
@@ -97,4 +182,16 @@ export default {
 </script>
 
 <style scoped>
+.right-area-container {
+  position: relative;
+  width: 65vw;
+  height: 85vh;
+  overflow-y: scroll;
+  text-align: center
+}
+
+.my-menu-link {
+  color: white;
+  background: lightgray;
+}
 </style>
