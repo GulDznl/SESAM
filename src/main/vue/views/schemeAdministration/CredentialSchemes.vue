@@ -53,7 +53,7 @@
               <div class="col">{{ list.attribute.clientRepresentation }}</div>
               <div class="col">
 
-                <div v-if="'LocalDate' == list.attribute.dataType">
+                <div v-if="'LocalDate' === list.attribute.dataType">
                   <q-input :id="list.attribute.id" v-model="list.value" type="date"/>
                 </div>
                 <div v-else>
@@ -112,17 +112,13 @@ export default {
     return {
       selectedCredentialScheme: null,
       inputAttributes: ref([]),
-      requirements: ["test", "test2"],
+      requirements: [],
       description: "",
       name: ""
     };
   },
   methods: {
     async createCredential() {
-      this.requirements.push("requ1")
-      this.requirements.push("requ2")
-      this.description = "Hier eine Beschreibung"
-      console.log(this.inputAttributes)
       const finalAttList = [];
       let i = 1;
       for (const att of this.inputAttributes) {
