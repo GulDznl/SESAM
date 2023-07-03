@@ -18,4 +18,6 @@ public interface RoomGroupService {
     RoomGroup createNewGroup(String name, Building building);
 
     RoomGroup changeRoomList(String id, List<Room> c);
+
+    RoomGroup addRoomToList(Long id, Room room);
 }

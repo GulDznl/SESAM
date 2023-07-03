@@ -6,9 +6,9 @@ export const useRoomGroupStore = defineStore('roomGroups', () => {
     const roomGroups = ref([])
     const selectedGroup = ref(null)
     const rooms = ref([])
+    //const groupsInSelectedBuilding = ref([])
 
     function addNewRoomGroup(name,buildingID) {
-        console.log("Check aus stores");
         return new Promise((resolve, reject) => {
             api.roomGroup.save(name,buildingID).then(res => {
                 roomGroups.value.push(res.data)

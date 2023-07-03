@@ -229,7 +229,7 @@
         </div>
         <div class="col-3">
           <div class="row-1">
-            <q-select v-model="selectedBuilding" :options=buildings @update:model-value="selectedFloor = ''; syncBuildings" label="Gebäude"  option-label="name" option-value="floorList"  style="width: 300px" map-options/>
+            <q-select v-model="selectedBuilding" :options=buildings @update:model-value="selectedFloor = ''; syncBuildings; groupStore.requestRoomGroups(selectedBuilding['id'])" label="Gebäude"  option-label="name" option-value="floorList"  style="width: 300px" map-options/>
             <q-select v-model="selectedFloor" :options="selectedBuilding['floorList']" label="Etage" @update:model-value="sortRoomList"  option-label="number" style="width: 80px" map-options />
           </div>
           <div class="row-1">
@@ -292,7 +292,7 @@
             <q-scroll-area style="height: 85vh; width: 25vw">
               <div class="q-pa-md" style="max-width: 250px">
                 <q-list>
-                  <q-item v-for="group in selectedBuilding.groupList"
+                  <q-item v-for="group in groupStore.roomGroups"
                           active-class="my-menu-link"
                           v-ripple
                           :active="selectedGroup === group"
@@ -447,6 +447,13 @@
                               map-options
                               :rules="[ val => val['number'] && val['number'] != null || 'Die Etage darf nicht leer sein']"
                     />
+                  <q-select v-model="newRoomGroups"
+                            :options="selectedBuilding['groupList']"
+                            multiple
+                            label="Gruppierungen"
+                            option-label="name"
+                            style="width: 150px"
+                  />
                     <div>
                         <q-btn class="fixed-bottom-right" style="margin-bottom: 20px; margin-right: 40px;" label="Abbrechen" @click="onDiscardRoom"/>
                         <q-btn class="fixed-bottom-left" style="margin-bottom: 20px; margin-left: 40px;" label="Raum speichern" type="submit" color="primary"/>
@@ -540,6 +547,7 @@ import {useUserStore} from "@/main/vue/stores/users";
 import credential from "@/main/vue/api/credential";
 import axios from "axios";
 import CanvasComponentDisplay from './CanvasComponentDisplay.vue';
+import {useRoomGroupStore} from "@/main/vue/stores/roomGroup";
 
 export async function syncBuildings() {
     const buildings = []
@@ -579,10 +587,11 @@ export default {
     const $q = useQuasar();
     const router = useRouter();
     const userStore = useUserStore();
+    const groupStore = useRoomGroupStore();
     const credentialStore = useCredentialStore()
     credentialStore.requestCredentials()
 
-    return {credentialStore, router, userStore}
+    return {credentialStore, router, userStore, groupStore}
   },
   data() {
     return {
@@ -593,7 +602,7 @@ export default {
       buildings: [],
       selectedBuilding: [],
       selectedFloor: "",
-      selectedGroup: "",
+      selectedGroup: ref(),
       selectedRoom: "",
       selectedDoors: [],
       selectedDeleteDoors: [],
@@ -607,6 +616,7 @@ export default {
       currentAttribute: '',
       newRoomFloor: "",
       newRoomBuilding: "",
+      newRoomGroups: [],
       roomview: false,
       view: 'standard',
       addPredicates: false,
@@ -936,10 +946,12 @@ export default {
       const room = {
         "roomName": this.roomName,
         "floor": this.newRoomFloor["id"],
-        "doorList": []
+        "doorList": [],
+        "groupList": this.newRoomGroups
       }
       try {
         await api.floorplan.addRoom(room);
+        await this.groupStore.requestRoomGroups(this.selectedBuilding['id'])
         // Das feld im floorplan heißt anders als das Feld im Raum
         room["name"] = room["roomName"].toUpperCase()
         delete room["floor"]
@@ -955,6 +967,7 @@ export default {
         })
         this.sortRoomList();
         this.enableStandardView();
+        this.newRoomGroups = [];
       } catch {
         this.$q.notify({
           position: "center",

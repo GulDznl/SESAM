@@ -62,6 +62,7 @@ public class RoomGroup {
 
     public void addRoomList(Room room) {
         roomList.add(room);
+
     }
 
     public String getName() {
