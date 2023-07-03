@@ -65,10 +65,15 @@ export default {
     return {
       selectedCredentialScheme: null,
       inputData: [],
+      requirements: [],
+      description: ""
     };
   },
   methods: {
      async createCredential() {
+       this.requirements.push("requ1")
+       this.requirements.push("requ2")
+       this.description = "Hier eine Beschreibung"
        const name = this.inputData[0]
        const att=[];
       let i = 1;
@@ -77,7 +82,7 @@ export default {
        att.push(newAtt);
         i = i + 1;
       }
-      this.credentialStore.requestSaveCredential(name, att).then(r =>{} )
+      this.credentialStore.requestSaveCredential(name, att,this.selectedCredentialScheme,this.description,this.requirements).then(r =>{} )
     }
   },
   setup() {

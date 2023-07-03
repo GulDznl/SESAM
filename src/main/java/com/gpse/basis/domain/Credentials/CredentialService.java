@@ -1,5 +1,6 @@
 package com.gpse.basis.domain.Credentials;
 
+import com.gpse.basis.domain.CredentialScheme.CredentialScheme;
 import com.gpse.basis.domain.Users.Users;
 
 import javax.security.auth.login.CredentialNotFoundException;
@@ -32,10 +33,10 @@ public interface CredentialService {
      * Erstellt eine neue Credential Defintion.
      * @param name
      * @param description
-     * @param attributes
+     * @param attribute
      * @return Das erstellte Credential
      */
-    Credential createNewCredential(String name, String description, ArrayList<CredentialAttribute> attributes);
+    Credential createNewCredential(final String name, final String description, ArrayList<CredentialAttribute> attribute, CredentialScheme scheme, List<String> requirements);
 
     /**
      * Fügt einem Credential neue Herausgeber hinzu.
