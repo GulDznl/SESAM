@@ -147,15 +147,8 @@
   <div id="q-app">
     <div class="q-pa-sm">
       <div class="row" v-if="view === 'standard'">
-        <div class="col-9" v-if="!roomview">
-          <div> Gebäudeplan hier:</div>
-          <div> An</div>
-          <div> dieser</div>
-          <div> Stelle</div>
-          <div> steht</div>
-          <div> später</div>
-          <div> der</div>
-          <div> Gebäudeplan</div>
+        <div class="col-9" v-if="!roomview && this.selectedFloor">
+          <component :is="canvasComponent" :selectedFloorProp="this.selectedFloor.id"></component>
         </div>
 
         <!-- Raumliste -->
@@ -597,6 +590,7 @@ import {ref} from "vue";
 import {useUserStore} from "@/main/vue/stores/users";
 import credential from "@/main/vue/api/credential";
 import axios from "axios";
+import CanvasComponentDisplay from './CanvasComponentDisplay.vue';
 
 export async function syncBuildings() {
     const buildings = []
@@ -611,6 +605,9 @@ export async function syncBuildings() {
 
 export default {
   name: "Floorplan",
+  components: {
+    CanvasComponentDisplay
+  },
   async beforeMount() {
     await this.syncBuildings();
   },
@@ -644,6 +641,7 @@ export default {
   },
   data() {
     return {
+      canvasComponent: 'CanvasComponentDisplay',
       doors: [],
       unusedDoors: [],
       rooms: [],
@@ -768,7 +766,13 @@ export default {
       if (this.selectedBuilding.length !== 0) {
         this.view = 'room';
       } else {
-        alert("Wählen Sie erst ein Gebäude aus")
+        this.$q.notify({
+          position: "center",
+          color: 'red',
+          textColor: 'white',
+          icon: 'error',
+          message: "Wählen Sie erst ein Gebäude aus."
+        })
       }
     },
     addCredential(cred) {
@@ -992,7 +996,6 @@ export default {
           body: JSON.stringify(door)
         });
 
-
         if (response.status !== 403) {
           this.resetAddDoor();
           if (this.doorIdentifierProvided) {
@@ -1075,7 +1078,7 @@ export default {
         delete room["floor"]
         delete room["roomName"]
         await this.syncBuildings();
-        this.selectedFloor["roomList"].push(room);
+        this.selectedBuilding.floorList.filter(x => x.id === this.newRoomFloor["id"])[0].roomList.push(room)
         this.$q.notify({
           position: "center",
           color: 'green',
@@ -1096,6 +1099,7 @@ export default {
       }
       this.roomName = '';
       this.floorNumber = '';
+      this.newRoomFloor = '';
     },
     onDiscardRoom() {
       this.enableStandardView();

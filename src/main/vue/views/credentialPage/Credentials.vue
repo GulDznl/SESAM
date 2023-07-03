@@ -12,7 +12,7 @@
 
         <q-scroll-area style="height: 85vh; width: 25vw">
           <div class="q-pa-md" style="max-width: 25vw">
-            <q-list bordered padding class="rounded-borders text-primary">
+            <q-list bordered padding class="rounded-borders">
               <q-item
                   clickable
                   v-ripple
@@ -37,7 +37,7 @@
 
               <q-page-sticky v-if="userRoles&&userRoles.isAdmin">
 
-                <q-btn v-if="userStore.admin" fab icon="add" color="primary" @click="addMappingPrompt" />
+                <q-btn v-if="userStore.admin" fab icon="add" @click="addMappingPrompt" />
 
               </q-page-sticky>
 
@@ -73,7 +73,14 @@
           <q-scroll-area style="height: 85vh; width: 25vw">
             <q-list>
               <q-item v-for="credential in credentialMappingStore.selectedMapping.credentials">
-                <q-card class="full-width">
+                <q-card
+                    v-if="credentialStore.selectedCredential != null && credentialStore.selectedCredential.id === credential.id"
+                    class="full-width" style="background-color: #e5e5e5; height: 70px"
+                    @click="credentialStore.credentialClickedHandler(credential.id)">
+                  <CredentialQCardContent :credential="credential" :store="credentialStore" :show-issuer-button="userStore.authenticated && credentialStore.isIssuable(credential.id)"/>
+                </q-card>
+                <q-card v-else class="full-width" style="height: 70px"
+                        @click="credentialStore.credentialClickedHandler(credential.id)">
                   <CredentialQCardContent :credential="credential" :store="credentialStore" :show-issuer-button="userStore.authenticated && credentialStore.isIssuable(credential.id)"/>
                 </q-card>
 
@@ -133,7 +140,7 @@
             <q-card-section>
               {{ credentialStore.selectedCredential.description }}
             </q-card-section>
-            <q-card-section>
+            <q-card-section v-if="credentialStore.credentialIssuers[credentialStore.selectedCredential.id]!=undefined &&credentialStore.credentialIssuers[credentialStore.selectedCredential.id].length != 0">
               Herausgeber:
 
               <ul>
@@ -146,6 +153,9 @@
                 <a href="'tel:'+issuer.phoneNumber" style="color: black">{{ issuer.phoneNumber }}</a>
               </li>
               </ul>
+            </q-card-section>
+            <q-card-section v-else style="color: red">
+              Für dieses Credential ist noch kein Herausgeber angegeben.
             </q-card-section>
 
             <q-separator dark/>

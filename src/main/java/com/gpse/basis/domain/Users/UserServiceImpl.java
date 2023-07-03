@@ -149,14 +149,23 @@ public class UserServiceImpl implements UsersService {
 
         if (isAdmin) {
             roles.add("ADMIN");
+            user.setRoleAdmin("Ja");
+        } else {
+            user.setRoleAdmin("Nein");
         }
 
         if (isIssuer) {
             roles.add("ISSUER");
+            user.setRoleIssuer("Ja");
+        } else {
+            user.setRoleIssuer("Nein");
         }
 
         if (isEditor) {
             roles.add("EDITOR");
+            user.setRoleEditor("Ja");
+        } else {
+            user.setRoleEditor("Nein");
         }
 
         user.setRoles(roles);
@@ -171,44 +180,40 @@ public class UserServiceImpl implements UsersService {
      */
     @Override
     public void activateUser(final String username) {
-
         Users user = usersRepository.findById(username)
                 .orElseThrow(BadRequestException::new);
-
         List<String> roles = new ArrayList<>();
-
-        if(user.getRoleAdmin().equals("true ?")) {
+        if(user.getRoleAdmin().equals("Angefragt")
+                || user.getRoleAdmin().equals("Ja")) {
             user.setAdmin(true);
-            user.setRoleAdmin("true");
+            user.setRoleAdmin("Ja");
             roles.add("ADMIN");
-        } else if (user.getRoleAdmin().equals("false ?")){
+        } else if (user.getRoleAdmin().equals("false")){
             user.setAdmin(false);
-            user.setRoleAdmin("false");
+            user.setRoleAdmin("Nein");
         }
-
-        if(user.getRoleIssuer().equals("true ?")) {
+        if(user.getRoleIssuer().equals("Angefragt")
+                || user.getRoleIssuer().equals("Ja")) {
             user.setIssuer(true);
-            user.setRoleIssuer("true");
+            user.setRoleIssuer("Ja");
             roles.add("ISSUER");
-        } else if (user.getRoleIssuer().equals("false ?")){
+        } else if (user.getRoleIssuer().equals("false")){
             user.setIssuer(false);
-            user.setRoleIssuer("false");
+            user.setRoleIssuer("Nein");
         }
-
-        if(user.getRoleEditor().equals("true ?")) {
+        if(user.getRoleEditor().equals("Angefragt")
+                || user.getRoleEditor().equals("Ja")) {
             user.setEditor(true);
-            user.setRoleEditor("true");
+            user.setRoleEditor("Ja");
             roles.add("EDITOR");
-        } else if (user.getRoleEditor().equals("false ?")) {
+        } else if (user.getRoleEditor().equals("false")) {
             user.setEditor(false);
-            user.setRoleEditor("false");
+            user.setRoleEditor("Nein");
         }
-
         user.setRoles(roles);
-
         usersRepository.save(user);
-
     }
+
 
     @Override
     public void updateResetPasswordToken(String token, String email) throws UsersNotFoundException {
@@ -232,7 +237,7 @@ public class UserServiceImpl implements UsersService {
         if (users.isPresent()) {
             return users;
         } else {
-            throw new UsersNotFoundException("Es konnte der Benutzer nich gefunden werden: " + username);
+            throw new UsersNotFoundException("Es konnte der Benutzer nicht gefunden werden: " + username);
         }
     }
 
@@ -274,8 +279,17 @@ public class UserServiceImpl implements UsersService {
         user.removeCredential(credential);
         return usersRepository.save(user);
     }
+
+    /**
+     * Entfernt angefragte Rollen für einen User
+     *  @param username : username des Users
+     */
     @Override
-    public void unlockAccount(String username) {
-        System.out.println("Unlocking "+username); //TODO
+    public void rejectUserRoles(String username) {
+        Users user = usersRepository.findById(username)
+                .orElseThrow(BadRequestException::new);
+        user.removeAllRoleRequests();
+        usersRepository.save(user);
     }
+
 }

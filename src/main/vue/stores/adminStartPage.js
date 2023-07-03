@@ -113,6 +113,18 @@ export const useAdminStartPageStore = defineStore('adminStartPage', () => {
         })
     }
 
+    // reject user
+    function rejectUser(user) {
+        return new Promise((resolve, reject) => {
+            api.users.reject(user).then(res => {
+                user = res.data
+                resolve()
+            }).catch(() => {
+                reject()
+            })
+        })
+    }
+
     // generate a description for an unlockUser to-do item
     function generateUnlockUserTodoDescription(userData) {
         let requestedRolesString = ""
@@ -171,6 +183,7 @@ export const useAdminStartPageStore = defineStore('adminStartPage', () => {
         processTodos,
         showTodoList,
         closeTodoList,
+        rejectUser,
         deleteTodo,
         todoListActive,
         getNumberOfTodos,
