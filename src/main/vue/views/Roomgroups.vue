@@ -144,7 +144,7 @@ export default {
           indexArray.push(this.roomsForGroup[i].name)
         }
       }
-      console.log(indexArray);
+      //console.log(indexArray);
       this.groupStore.requestUpdateRooms(indexArray).then().catch()
       this.credentialsForMapping = [];
      },

@@ -269,13 +269,13 @@ this.roomGroupService = roomGroupService;
                         "password",
                         "jana@gmail.com",
                         12345L,
-                        false,
+                        true,
                         true,
                         true,
                         "Hauptgebäude",
                         "1",
                         "V-233",
-                        "ISSUER", "EDITOR");
+                        "ISSUER", "EDITOR","ADMIN");
 
                 usersService.addCredential(user, uMember);
                 credentialService.addIssuer(uMember, user);

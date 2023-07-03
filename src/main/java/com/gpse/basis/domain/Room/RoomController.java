@@ -6,11 +6,9 @@ import com.gpse.basis.domain.Door.Door;
 import com.gpse.basis.domain.Door.DoorService;
 import com.gpse.basis.domain.RoomGroup.RoomGroup;
 import com.gpse.basis.domain.RoomGroup.RoomGroupService;
-import com.gpse.basis.domain.Users.Users;
-import com.gpse.basis.domain.Users.UsersNotFoundException;
-import com.gpse.basis.web.ForgotPwCmd;
+
 import com.gpse.basis.web.RoomExistException;
-import com.gpse.basis.web.cmd.DoorCmd;
+
 import com.gpse.basis.web.cmd.RoomCmd;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.annotation.Secured;
@@ -85,12 +83,13 @@ public class RoomController {
     @PostMapping("/addRoom")
 //    @Secured("EDITOR")
     public Room addRoom(@RequestBody RoomCmd roomCmd) throws RoomExistException {
+
         String name = roomCmd.getRoomName().toUpperCase();
         Floor floor = floorService.getFloorById(Long.valueOf(roomCmd.getFloor())).get();
         Room newRoom = roomService.createNewRoom(name, floor);
         if(roomCmd.getGroupList() != null){
             for(RoomGroup group: roomCmd.getGroupList()){
-                group.addRoomList(newRoom);
+                roomGroupService.addRoomToList(group.getId(),newRoom);
             }
         }
         return newRoom;

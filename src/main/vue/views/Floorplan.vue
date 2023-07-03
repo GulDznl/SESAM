@@ -236,7 +236,7 @@
         </div>
         <div class="col-3">
           <div class="row-1">
-            <q-select v-model="selectedBuilding" :options=buildings @update:model-value="selectedFloor = ''; syncBuildings" label="Gebäude"  option-label="name" option-value="floorList"  style="width: 300px" map-options/>
+            <q-select v-model="selectedBuilding" :options=buildings @update:model-value="selectedFloor = ''; syncBuildings; groupStore.requestRoomGroups(selectedBuilding['id'])" label="Gebäude"  option-label="name" option-value="floorList"  style="width: 300px" map-options/>
             <q-select v-model="selectedFloor" :options="selectedBuilding['floorList']" label="Etage" @update:model-value="sortRoomList"  option-label="number" style="width: 80px" map-options />
           </div>
           <div class="row-1">
@@ -299,7 +299,7 @@
             <q-scroll-area style="height: 85vh; width: 25vw">
               <div class="q-pa-md" style="max-width: 250px">
                 <q-list>
-                  <q-item v-for="group in selectedBuilding.groupList"
+                  <q-item v-for="group in groupStore.roomGroups"
                           active-class="my-menu-link"
                           v-ripple
                           :active="selectedGroup === group"
@@ -553,6 +553,7 @@ import {ref} from "vue";
 import {useUserStore} from "@/main/vue/stores/users";
 import credential from "@/main/vue/api/credential";
 import axios from "axios";
+import {useRoomGroupStore} from "@/main/vue/stores/roomGroup";
 
 export async function syncBuildings() {
     const buildings = []
@@ -589,10 +590,11 @@ export default {
     const $q = useQuasar();
     const router = useRouter();
     const userStore = useUserStore();
+    const groupStore = useRoomGroupStore();
     const credentialStore = useCredentialStore()
     credentialStore.requestCredentials()
 
-    return {credentialStore, router, userStore}
+    return {credentialStore, router, userStore, groupStore}
   },
   data() {
     return {
@@ -602,7 +604,7 @@ export default {
       buildings: [],
       selectedBuilding: [],
       selectedFloor: "",
-      selectedGroup: "",
+      selectedGroup: ref(),
       selectedRoom: "",
       selectedDoors: [],
       selectedDeleteDoors: [],
@@ -946,7 +948,7 @@ export default {
       }
       try {
         await api.floorplan.addRoom(room);
-        console.log("huhuuuu")
+        await this.groupStore.requestRoomGroups(this.selectedBuilding['id'])
         // Das feld im floorplan heißt anders als das Feld im Raum
         room["name"] = room["roomName"].toUpperCase()
         delete room["floor"]
