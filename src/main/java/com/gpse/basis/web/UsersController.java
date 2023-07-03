@@ -16,6 +16,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
+import javax.security.auth.login.CredentialNotFoundException;
 import java.net.URI;
 import java.security.Principal;
 import java.util.ArrayList;
@@ -332,6 +333,23 @@ public class UsersController {
     @PutMapping("/users/{username}/activate")
     public void activate(@PathVariable String username) {
         usersService.activateUser(username);
+    }
+
+    /**
+     * Method zum Hinzufügen von Credential-Berechtigungen zu einem User.
+     * @param username : username des Users
+     */
+    @PutMapping("/users/{username}/addCredential/{credentialId}")
+    public void addCredential(@PathVariable String username, @PathVariable Long credentialId) {
+        try {
+            Optional<Credential> credential = credentialService.getCredentialById(credentialId);
+            Optional<Users> user = usersService.getUserByUsername(username);
+            usersService.addCredential(user.get(),credential.get());
+            credentialService.addIssuer(credential.get(),user.get());
+        }
+        catch (Exception e) {
+            System.err.println("Error");
+        }
     }
 
     /**
