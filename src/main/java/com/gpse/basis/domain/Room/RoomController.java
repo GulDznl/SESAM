@@ -5,11 +5,11 @@ import com.gpse.basis.domain.Building.Floor.FloorService;
 import com.gpse.basis.domain.Building.Floor.Floor;
 import com.gpse.basis.domain.Door.Door;
 import com.gpse.basis.domain.Door.DoorService;
-import com.gpse.basis.domain.Users.Users;
-import com.gpse.basis.domain.Users.UsersNotFoundException;
-import com.gpse.basis.web.ForgotPwCmd;
+import com.gpse.basis.domain.RoomGroup.RoomGroup;
+import com.gpse.basis.domain.RoomGroup.RoomGroupService;
+
 import com.gpse.basis.web.RoomExistException;
-import com.gpse.basis.web.cmd.DoorCmd;
+
 import com.gpse.basis.web.cmd.RoomCmd;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.annotation.Secured;
@@ -28,6 +28,8 @@ public class RoomController {
     private RoomService roomService;
     private FloorService floorService;
 
+    private RoomGroupService roomGroupService;
+
     private DoorService doorService;
 
     /**
@@ -37,10 +39,11 @@ public class RoomController {
      * @param doorService
      */
     @Autowired
-    public RoomController(RoomService roomService, FloorService floorService, DoorService doorService) {
+    public RoomController(RoomService roomService, FloorService floorService, DoorService doorService, RoomGroupService roomGroupService) {
         this.roomService = roomService;
         this.floorService = floorService;
         this.doorService = doorService;
+        this.roomGroupService = roomGroupService;
     }
 
     @PostMapping("/changeRoom")
@@ -79,11 +82,18 @@ public class RoomController {
      * @throws RoomExistException
      */
     @PostMapping("/addRoom")
-    @Secured("EDITOR")
+//    @Secured("EDITOR")
     public Room addRoom(@RequestBody RoomCmd roomCmd) throws RoomExistException {
+
         String name = roomCmd.getRoomName().toUpperCase();
         Floor floor = floorService.getFloorById(Long.valueOf(roomCmd.getFloor())).get();
-        return roomService.createNewRoom(name, floor);
+        Room newRoom = roomService.createNewRoom(name, floor);
+        if(roomCmd.getGroupList() != null){
+            for(RoomGroup group: roomCmd.getGroupList()){
+                roomGroupService.addRoomToList(group.getId(),newRoom);
+            }
+        }
+        return newRoom;
     }
 
     @PostMapping("/deleteRoom")

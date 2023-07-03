@@ -10,7 +10,9 @@ export const useCredentialStore = defineStore('credentials', () => {
     let selectedCredential = ref(null)
     const credentialIssuers = ref([])
     let credentialIds = []
+
     const issuableCredentials = ref([])
+
 
     function requestSaveCredential(credential, attribute) {
         return new Promise((resolve, reject) => {
@@ -22,6 +24,8 @@ export const useCredentialStore = defineStore('credentials', () => {
             })
         })
     }
+
+
 
     function addCredential(credential) {
         const newId = credentials.value.length + 1
@@ -173,7 +177,7 @@ export const useCredentialStore = defineStore('credentials', () => {
         issuableCredentials,
         setIssuableCreds,
         loadCredentialIssuers,
-        credentialIssuers
+        credentialIssuers,
     }
 
 
