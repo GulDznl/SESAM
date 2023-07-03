@@ -135,6 +135,11 @@ export default {
         finalAttList.push(newAtt);
         i = i + 1;
       }
+      // console.log("Aus vue: ")
+      // console.log("name: "+this.name)
+      // console.log("beschr: "+this.description)
+      // console.log("att: "+finalAttList)
+      // console.log("requ: "+this.requirements)
       this.credentialStore.requestSaveCredential(this.name, finalAttList, this.selectedCredentialScheme, this.description, this.requirements).then(r => {
       })
     },
