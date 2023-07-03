@@ -93,7 +93,7 @@ public class CredentialsController {
      * @return Das erstellte Credential
      */
     @PostMapping("/newCredential")
-    @Secured({"ISSUER", "ADMIN"})
+//    @Secured({"ISSUER", "ADMIN"})
     public Credential store(@RequestBody CredentialCmd credentialCmd) {
         ArrayList<CredentialAttributeCmd> attList = credentialCmd.getAttributes();
         ArrayList<CredentialAttribute> attListNew = new ArrayList<>();

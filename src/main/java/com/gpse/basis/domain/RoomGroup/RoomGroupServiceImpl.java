@@ -39,4 +39,11 @@ public class RoomGroupServiceImpl implements RoomGroupService {
         group.setRoomList(rooms);
         return groupRepository.save(group);
     }
+
+    @Override
+    public RoomGroup addRoomToList(Long id, Room room) {
+        RoomGroup group = groupRepository.findById(id).orElseThrow(BadRequestException::new);
+        group.addRoomList(room);
+        return groupRepository.save(group);
+    }
 }
