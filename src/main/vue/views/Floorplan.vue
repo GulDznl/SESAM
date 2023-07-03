@@ -952,6 +952,7 @@ export default {
       this.workaroundAttributes = "";
       this.lesserPredicate = "";
       this.greaterPredicate = "";
+      this.groupToBeEdited = "";
     },
     cancelAddDoor() {
       this.resetAddDoor();
