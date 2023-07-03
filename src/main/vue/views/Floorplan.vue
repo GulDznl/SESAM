@@ -592,12 +592,18 @@ export default {
       doors: [],
       unusedDoors: [],
       rooms: [],
+      // alle Gebäude die in der Anwendung verwaltet werden
       buildings: [],
+      // Gebäude das in der Ansicht ausgewählt wurde
       selectedBuilding: [],
+      // Etage die in der Ansicht ausgewählt wurde
       selectedFloor: "",
       selectedGroup: "",
+      // Raum der ausgewählt wurde
       selectedRoom: "",
+      // Türen die ausgewählt wurden um sie zu einem Raum hinzuzufügen
       selectedDoors: [],
+      // Türen die Ausgwählt wurden um sie zu löschen
       selectedDeleteDoors: [],
       selectedCredential: "",
       selectedCredentialAttribute: "",
@@ -607,7 +613,9 @@ export default {
       dateTypes: ["", "Aktueller_Tag"],
       predicates: ['>', '>=', '<', '<='],
       currentAttribute: '',
+      // Etage vom Raum den man neu anlegen möchte
       newRoomFloor: "",
+      // Gebäude vom Raum den man neu anlegen möchte
       newRoomBuilding: "",
       roomview: false,
       view: 'standard',
@@ -625,14 +633,18 @@ export default {
       doorIdentifier: '',
       roomName: '',
       floorNumber: '',
+      // Öffnen der Detailansicht eines Raumes
       detailPopup: false,
       roomDeletePopup: false,
+      // Öffnen des Popups um eine Tür hinzuzufügen
       addDoorPopup: false,
       showDoorDetails: false,
       selectedDoor: "",
       selectedDoorConfig: [],
+      // Liste von credentials die für eine Tür benötigt werden
       credentialList: [],
       newDoorFlag: true,
+      // Liste an Issuern die ein Credential austellen
       issuerList: [],
       $q: useQuasar(),
       existingCredentials: [],
@@ -882,19 +894,6 @@ export default {
             "used": false
           }
           this.unusedDoors.push(newDoor)
-
-          //WEnn eine tür bearbeitet wird !!!!!!!!!!!!
-
-          //this.selectedDoor["credentialList"] = this.credentialList
-
-          //api.floorplan.updateDoor(this.selectedDoor)
-
-          // !!!!!!!!!!!!!!
-
-
-          //this.selectedDoor = ""
-          //this.credentialList = []
-          //await this.syncDoors()
         } else {
           this.$q.notify({
             position: "center",
@@ -928,12 +927,15 @@ export default {
       this.credentialList = []
       await this.syncDoors()
     },
+    // Türen werden neu geladen
     async syncDoors() {
       const response = await api.floorplan.getDoorList()
       this.unusedDoors = response["data"].filter(x => x.used === false)
       this.doors = response["data"]
     },
+    // Alle Gebäude werden neu geladen
     syncBuildings,
+    // Ein neuer Raum wird hinzugefügt
     async onSubmitRoom() {
       const room = {
         "roomName": this.roomName,
@@ -955,6 +957,7 @@ export default {
           icon: 'check',
           message: "Raum gespeichert mit Raumnummer " + this.roomName + " und Etage " + this.newRoomFloor["number"]
         })
+        // Liste wird lexikographisch sortiert
         this.sortRoomList();
         this.enableStandardView();
       } catch {
@@ -970,6 +973,7 @@ export default {
       this.floorNumber = '';
       this.newRoomFloor = '';
     },
+    // verwirft einen Raum den man neu anlegen wollte
     onDiscardRoom() {
       this.enableStandardView();
       this.$q.notify({
@@ -982,12 +986,14 @@ export default {
       this.roomName = '';
       this.floorNumber = '';
     },
+    // Öffnet die Detailansicht eines Raumes
     openRoomDetails(details) {
       this.newDoorFlag = false
       this.detailPopup = true
       this.selectedRoom = details
       this.sortDoorList()
     },
+    // Fügt eine Tür zu einem Raum hinzu.
     async addDoorToRoom(room, doors) {
       // Das Feld für die Raumnummer muss geändert werden damit Http request geht
       const arrayLength = doors.length;
@@ -996,6 +1002,7 @@ export default {
           "credentialList": doors[i]["credentialList"],
           "doorName": doors[i]["doorName"]
         }
+        //aktualisiert das Frontend
         room["doorList"].push(door)
       }
 
@@ -1011,6 +1018,7 @@ export default {
     allAvailableDoors(building) {
       console.log(building)
     },
+    // Öffnet die Detailansicht einer Tür
     async openDoorDetails(door) {
       this.selectedDoor = door
       //lädt das array vom HTTP response mit den Gebäuden und ihren Feldern in ein array
@@ -1128,6 +1136,7 @@ export default {
           this.selectedFloor.roomList = this.selectedFloor.roomList.filter(x => x.name !== room.name)
           this.selectedRoom = "";
       },
+      // Sortiert die Raumliste lexikographisch
       sortRoomList() {
         //sortiert die List der Räume
         const floorListLength = this.selectedBuilding.floorList.length
@@ -1135,6 +1144,7 @@ export default {
           this.selectedBuilding.floorList[i].roomList = this.selectedBuilding.floorList[i].roomList.sort((a,b) => (a.name > b.name) ? 1 : ((b.name > a.name) ? -1 : 0))
         }
       },
+      // sortiert die Türliste lexikographisch
       sortDoorList() {
         //sortiert die List der Räume
         const floorListLength = this.selectedBuilding.floorList.length

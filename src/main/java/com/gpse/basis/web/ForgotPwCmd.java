@@ -1,5 +1,8 @@
 package com.gpse.basis.web;
 
+/**
+ * Klasse um vom Frontend notwendige Daten zu bekommen, um das eigene Passwort zurückzusetzen.
+ */
 public class ForgotPwCmd {
     private String token;
 

@@ -21,6 +21,13 @@ public class DoorServiceImpl implements DoorService {
         this.doorRepository = doorRepository;
     }
 
+    /**
+     * Erstellt eine neue Tür
+     * @param doorName name der Tür
+     * @param credentialList Credentiallist die die Tür benötigt
+     * @return gibt eine Tür als KLasse zurück
+     * @throws DoorExistException
+     */
     @Override
     public Door createNewDoor(String doorName, List<Credential> credentialList) throws DoorExistException {
         final Door door = new Door(doorName.toUpperCase(),  credentialList);

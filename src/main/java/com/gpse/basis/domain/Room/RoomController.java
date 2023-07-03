@@ -42,6 +42,11 @@ public class RoomController {
         this.doorService = doorService;
     }
 
+    /**
+     * Verändert die Daten eines Raumes
+     * @param roomCmd
+     * @throws RoomExistException
+     */
     @PostMapping("/changeRoom")
     public void changeRoom(@RequestBody RoomCmd roomCmd) throws RoomExistException {
         if (roomService.getRoomByRoomName(roomCmd.getNewName()).isPresent()
@@ -85,6 +90,10 @@ public class RoomController {
         return roomService.createNewRoom(name, floor);
     }
 
+    /**
+     * Löscht einen Raum
+     * @param roomCmd
+     */
     @PostMapping("/deleteRoom")
     public void deleteDoor(@RequestBody RoomCmd roomCmd) {
         Room room = roomService.getRoomByRoomName(roomCmd.getRoomName()).get();

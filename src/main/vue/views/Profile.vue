@@ -22,6 +22,54 @@
     </q-dialog>
 
 
+    <!-- Credemtial hinzufügen Popup -->
+    <q-dialog persistent square v-model="addCredentialPopup" >
+      <q-card>
+        <q-toolbar class="bg-primary text-white">
+          <q-toolbar-title style="text-align: center; font-weight: bold; font-size: 33px">
+            Credentials anfragen
+          </q-toolbar-title>
+          <q-btn flat round icon="close" v-close-popup @click="searchCredentials = ''" ></q-btn>
+        </q-toolbar>
+        <q-card-section style="font-weight: bold; font-size: 22px">
+          <q-input v-model="searchCredentials" filled type="search" hint="Suche">
+            <template v-slot:append>
+              <q-icon name="search" />
+            </template>
+          </q-input>
+          <q-scroll-area style="height: 40vh; width: 40vh; padding-top: 8px">
+            <q-list>
+              <q-item :key="credential.name" @click=""  clickable v-for="credential in availableCredentials()">
+                <q-card class="full-width">
+                  <q-card-section>
+                    <div style="display: flex; justify-content: space-between;">
+                      <div style="display: flex; align-items: center; font-weight: bold; font-size: 18px">
+                        {{ credential.name }}
+                      </div>
+                      <div style="text-align: right; display: flex" v-on:click.stop>
+                        <q-btn
+                            @click="credentialRequestButton(credential);updateRequestedCredentials(credential);"
+                            :key="credential.id"
+                            :disabled="credential.disabled"
+                            round color="primary"
+                            style="margin-left: 5px"
+                            icon="send">
+                          <q-tooltip>
+                            Credential anfragen
+                          </q-tooltip>
+                        </q-btn>
+                      </div>
+                    </div>
+                  </q-card-section>
+                </q-card>
+              </q-item>
+            </q-list>
+          </q-scroll-area>
+        </q-card-section>
+      </q-card>
+    </q-dialog>
+
+
     <q-card class="fixed-center" style="margin-top: 48px; width: 96%;">
       <div class="row" style="padding: 10px">
         <!-- Profildaten -->
@@ -297,19 +345,34 @@
         <div class="col" style="padding-left: 2px">
           <q-card-section>
             <div class="text-h5" style="font-weight: bolder">Credentials</div>
+            <q-card-section style="margin-bottom: -25px">
+            <q-input v-model="searchMyCredentials" filled type="search" hint="Suche">
+              <template v-slot:append>
+                <q-icon name="search" />
+              </template>
+            </q-input>
+            </q-card-section>
             <!-- Liste von credentials -->
-            <q-scroll-area style="height: 66vh; width: auto; padding-top: 8px">
+            <q-scroll-area style="height: 40vh; width: auto; padding-top: 8px">
               <q-list>
-                <q-item :key="credential.name" @click=""  clickable v-for="credential in credentialStore.credentials">
+                <q-item :key="credential.name" @click=""  clickable v-for="credential in sortCredentialList(oldProfilData.requestedCredentials.concat(oldProfilData.issuerCredentials))">
                   <q-card class="full-width">
                     <q-card-section>
                       <div style="display: flex; justify-content: space-between;">
                         <div style="display: flex; align-items: center; font-weight: bold; font-size: 18px">
                           {{ credential.name }}
+                          <div v-if="oldProfilData.issuerCredentials.filter(x => x.id === credential.id)[0]" style="display: flex; font-weight: normal; align-items: center; font-size: 18px">
+                            : Freigeschaltet
+                          </div>
+                          <div v-else-if="oldProfilData.requestedCredentials.filter(x => x.id === credential.id)[0]" style="display: flex; font-weight: normal; align-items: center; font-size: 18px">
+                            : Angefragt
+                          </div>
                         </div>
+
                         <div style="text-align: right; display: flex" v-on:click.stop>
                           <q-btn
-                              @click=""
+                              v-if="!oldProfilData.requestedCredentials.filter(x => x.id === credential.id)[0] && !oldProfilData.issuerCredentials.filter(x => x.id === credential.id)[0]"
+                              @click="updateRequestedCredentials(credential)"
                               round color="primary"
                               style="margin-left: 5px"
                               icon="send">
@@ -325,6 +388,17 @@
               </q-list>
             </q-scroll-area>
           </q-card-section>
+          <div style="text-align: center">
+            <q-btn
+                @click="addCredentialPopup = true"
+                label="Credentials anfragen"
+                color="primary"
+                style="">
+              <q-tooltip>
+                Credential anfragen
+              </q-tooltip>
+            </q-btn>
+          </div>
         </div>
       </div>
     </q-card>
@@ -333,7 +407,6 @@
 
 <script>
 
-import {useQuasar} from "quasar";
 import {ref} from "vue";
 import {useUserStore} from "@/main/vue/stores/users";
 import credentials from "@/main/vue/views/credentialPage/Credentials.vue";
@@ -355,10 +428,20 @@ export default {
     this.selectedRoom = this.currentProfilData.issuerRoomNumber;
   },
   methods: {
+    // Überprüft ob der String nur aus Buchstaben besteht
     isValidAlphabetic (val) {
       const alpha = (/^[A-Za-z]+$/);
       return alpha.test(val);
     },
+    sortCredentialList(cList) {
+      //sortiert die List der Räume
+      const listLength = cList.length
+      for (let i = 0; i < listLength; i++) {
+        cList = cList.sort((a,b) => (a.name > b.name) ? 1 : ((b.name > a.name) ? -1 : 0))
+      }
+      return cList
+    },
+    // Sendet eine Rollenanfrage an den Server
     sendRoleRequest(roleName) {
       const config = { headers: {'Content-Type': 'application/json'} };
       this.oldProfilData["requestedRole"] = roleName
@@ -368,7 +451,18 @@ export default {
     printing(building){
       console.log(building)
     },
+    availableCredentials() {
+      let list
+      list = this.credentialStore.credentials.filter(ar => !this.oldProfilData.issuerCredentials.find(rm => (rm.id === ar.id) ))
+      list = list.filter(ar => !this.oldProfilData.requestedCredentials.find(rm => (rm.id === ar.id) ))
+      console.log(list)
+      return list
+    },
+    credentialRequestButton( btn ) {
+      btn.disabled = true;
+    },
     syncBuildings,
+    // Verwirft die Veränderungen im Profil
     onDiscardProfileData() {
       // setzt die Änderungen zurück
       for (const attr in this.oldProfilData) {
@@ -382,6 +476,7 @@ export default {
         message: "Änderungen wurden verworfen."
       })
     },
+    // Speichert die Änderungen im Profil
     onSubmitProfileData(userData) {
       let empty = false
       for (const attr in this.oldProfilData) {
@@ -432,6 +527,11 @@ export default {
       if (!empty) {
         this.userStore.updateProfile(userData)
       }
+    },
+    updateRequestedCredentials(credentialName) {
+      const config = { headers: {'Content-Type': 'application/json'} };
+      this.oldProfilData["requestedCredentials"].push(credentialName)
+      axios.post("api/profile/requestCredential", this.oldProfilData, config)
     }
   },
 
@@ -442,15 +542,21 @@ export default {
       selectedBuilding: "",
       selectedFloor: "",
       selectedRoom: "",
+      addCredentialPopup: false,
+      searchMyCredentials: "",
+      searchCredentials: "",
     }
 
   },
-
+  // Fängt bevor der User die Seite verlässt ab, ob der User Veränderungen speichern möchte.
   beforeRouteLeave (to, from, next) {
     let isNotEqual = false
     for (const attr in this.oldProfilData) {
+      console.log(this.oldProfilData)
+      console.log(this.currentProfilData)
       if (this.currentProfilData[attr] !== this.oldProfilData[attr] && attr !== "issuerCredentials"  && attr !== "authorities"
-          && attr !== "requestedRole" && attr !== "roleAdmin" && attr !== "roleIssuer" && attr !== "roleEditor") {
+          && attr !== "requestedRole" && attr !== "roleAdmin" && attr !== "roleIssuer" && attr !== "roleEditor" && attr !== "requestedCredentials"
+          && attr !== "issuerCredentials") {
         isNotEqual = true
       }
     }
@@ -465,8 +571,6 @@ export default {
 
 
   setup() {
-    const $q = useQuasar()
-
     const userStore = useUserStore()
     const credentialStore = useCredentialStore();
     credentialStore.requestCredentials();
@@ -474,41 +578,8 @@ export default {
     const oldProfilData = JSON.parse(JSON.stringify(userStore.profildata));
     const currentProfilData = userStore.profildata
 
-    const statusAdmin = ref(null)
-    const statusIssuer = ref(null)
-    const statusEditor = ref(null)
 
-    //console.log(userStore.profildata.roleAdmin)
-    //console.log(userStore.profildata.roleEditor)
-    //console.log(userStore.profildata.roleIssuer)
-    console.log("TEST")
-    console.log(userStore.profildata)
-
-    if(userStore.profildata.roleAdmin === "true") {
-      statusAdmin.value = "freigeschaltet"
-    } else if (userStore.profildata.roleAdmin === "true ?") {
-      statusAdmin.value = "angefragt"
-    } else {
-      statusAdmin.value = "nicht freigeschaltet"
-    }
-
-    if(userStore.profildata.roleIssuer === "true") {
-      statusIssuer.value = "freigeschaltet"
-    } else if (userStore.profildata.roleIssuer === "true ?") {
-      statusIssuer.value = "angefragt"
-    } else {
-      statusIssuer.value = "nicht freigeschaltet"
-    }
-
-    if(userStore.profildata.roleEditor === "true") {
-      statusEditor.value = "freigeschaltet"
-    } else if (userStore.profildata.roleEditor === "true ?") {
-      statusEditor.value = "angefragt"
-    } else {
-      statusEditor.value = "nicht freigeschaltet"
-    }
-
-    return  {currentProfilData, oldProfilData, userStore, statusAdmin, statusIssuer, statusEditor, credentialStore}
+    return  {currentProfilData, oldProfilData, userStore, credentialStore}
 
 
   }

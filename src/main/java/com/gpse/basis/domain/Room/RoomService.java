@@ -1,7 +1,6 @@
 package com.gpse.basis.domain.Room;
 
 import com.gpse.basis.domain.Building.Floor.Floor;
-import com.gpse.basis.domain.Door.Door;
 import com.gpse.basis.web.RoomExistException;
 
 import java.util.List;
@@ -40,6 +39,10 @@ public interface RoomService {
      */
     void updateRoom(Optional<Room> room);
 
+    /**
+     * LÖscht einen Raum
+     * @param room
+     */
     void deleteRoom(Room room);
 }
 
