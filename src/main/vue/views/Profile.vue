@@ -32,14 +32,14 @@
           <q-btn flat round icon="close" v-close-popup @click="searchCredentials = ''" ></q-btn>
         </q-toolbar>
         <q-card-section style="font-weight: bold; font-size: 22px">
-          <q-input v-model="searchCredentials" filled type="search" hint="Suche">
+          <q-input v-model="searchCredentials" filled type="search" hint="Suche" @update:model-value="availableCredentialsSearchResult = search(searchCredentials, availableCredentialsSearchResult ,availableCredentialsList)['newList']">
             <template v-slot:append>
               <q-icon name="search" />
             </template>
           </q-input>
           <q-scroll-area style="height: 40vh; width: 40vh; padding-top: 8px">
             <q-list>
-              <q-item :key="credential.name" @click=""  clickable v-for="credential in availableCredentials()">
+              <q-item :key="credential.name" @click=""  clickable v-for="credential in availableCredentialsSearchResult">
                 <q-card class="full-width">
                   <q-card-section>
                     <div style="display: flex; justify-content: space-between;">
@@ -346,7 +346,7 @@
           <q-card-section>
             <div class="text-h5" style="font-weight: bolder">Credentials</div>
             <q-card-section style="margin-bottom: -25px">
-            <q-input v-model="searchMyCredentials" filled type="search" hint="Suche">
+            <q-input v-model="searchMyCredentials" filled type="search" hint="Suche" @update:model-value="userCredentialsSearchResult = search(searchMyCredentials, userCredentialsSearchResult ,userCredentials)['newList']">
               <template v-slot:append>
                 <q-icon name="search" />
               </template>
@@ -355,7 +355,7 @@
             <!-- Liste von credentials -->
             <q-scroll-area style="height: 40vh; width: auto; padding-top: 8px">
               <q-list>
-                <q-item :key="credential.name" @click=""  clickable v-for="credential in sortCredentialList(oldProfilData.requestedCredentials.concat(oldProfilData.issuerCredentials))">
+                <q-item :key="credential.name" @click=""  clickable v-for="credential in sortCredentialList(userCredentialsSearchResult)">
                   <q-card class="full-width">
                     <q-card-section>
                       <div style="display: flex; justify-content: space-between;">
@@ -426,6 +426,10 @@ export default {
     this.selectedBuilding = this.buildings.filter(x => x.name === this.currentProfilData.issuerBuilding)[0]
     this.selectedFloor = this.selectedBuilding["floorList"].filter(x => x.number ===  parseInt(this.currentProfilData.issuerFloor))[0]
     this.selectedRoom = this.currentProfilData.issuerRoomNumber;
+    this.availableCredentialsList = this.availableCredentials();
+    this.userCredentials = this.oldProfilData.requestedCredentials.concat(this.oldProfilData.issuerCredentials)
+    this.availableCredentialsSearchResult = this.availableCredentialsList
+    this.userCredentialsSearchResult = this.userCredentials
   },
   methods: {
     // Überprüft ob der String nur aus Buchstaben besteht
@@ -435,10 +439,11 @@ export default {
     },
     sortCredentialList(cList) {
       //sortiert die List der Räume
-      const listLength = cList.length
-      for (let i = 0; i < listLength; i++) {
-        cList = cList.sort((a,b) => (a.name > b.name) ? 1 : ((b.name > a.name) ? -1 : 0))
-      }
+      console.log(cList)
+        const listLength = cList.length
+        for (let i = 0; i < listLength; i++) {
+          cList = cList.sort((a, b) => (a.name > b.name) ? 1 : ((b.name > a.name) ? -1 : 0))
+        }
       return cList
     },
     // Sendet eine Rollenanfrage an den Server
@@ -451,10 +456,29 @@ export default {
     printing(building){
       console.log(building)
     },
+    search(letters, searchResult ,list) {
+      let result;
+      if (letters !== "") {
+        let newList = []
+        const listLength = list.length
+        for (let i = 0; i < listLength; i++) {
+          if (list[i].name.toLowerCase().includes(letters.toLowerCase())) {
+            newList.push(list[i])
+          }
+        }
+        newList = this.sortCredentialList(newList)
+        result = {"newList": newList, "oldList": list}
+        console.log(result)
+        return result = {"newList": newList, "oldList": list}
+      } else {
+        return result = {"newList": list, "oldList": list}
+      }
+    },
     availableCredentials() {
       let list
       list = this.credentialStore.credentials.filter(ar => !this.oldProfilData.issuerCredentials.find(rm => (rm.id === ar.id) ))
       list = list.filter(ar => !this.oldProfilData.requestedCredentials.find(rm => (rm.id === ar.id) ))
+      list = this.sortCredentialList(list)
       return list
     },
     credentialRequestButton( btn ) {
@@ -544,6 +568,10 @@ export default {
       addCredentialPopup: false,
       searchMyCredentials: "",
       searchCredentials: "",
+      availableCredentialsList: [],
+      availableCredentialsSearchResult: [],
+      userCredentials: [],
+      userCredentialsSearchResult: [],
     }
 
   },
