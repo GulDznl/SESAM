@@ -12,7 +12,7 @@
 
         <q-scroll-area style="height: 85vh; width: 25vw">
           <div class="q-pa-md" style="max-width: 25vw">
-            <q-list bordered padding class="rounded-borders text-primary">
+            <q-list bordered padding class="rounded-borders">
               <q-item
                   clickable
                   v-ripple
@@ -37,7 +37,7 @@
 
               <q-page-sticky v-if="userRoles&&userRoles.isAdmin">
 
-                <q-btn v-if="userStore.admin" fab icon="add" color="primary" @click="addMappingPrompt" />
+                <q-btn v-if="userStore.admin" fab icon="add" @click="addMappingPrompt" />
 
               </q-page-sticky>
 
@@ -96,7 +96,7 @@
       </div>
 
       <q-dialog v-model="showCredAddMapping">
-        <div class="col-sm">
+        <div class="row-sm">
           <div>
             <q-list>
               <q-item v-for="credential in credentialsForMapping">
@@ -122,8 +122,8 @@
         <div>
           <!--        </q-scroll-area>-->
           <q-card-actions align="right">
-            <q-btn flat label="Abbrechen" color="primary" v-close-popup/>
-            <q-btn flat label="Bestätigen" color="primary" @click="addCredentialToMapping" v-close-popup/>
+            <q-btn label="Abbrechen" color="primary" v-close-popup/>
+            <q-btn label="Bestätigen" color="primary" @click="addCredentialToMapping" v-close-popup/>
           </q-card-actions>
         </div>
       </q-dialog>
@@ -140,7 +140,7 @@
             <q-card-section>
               {{ credentialStore.selectedCredential.description }}
             </q-card-section>
-            <q-card-section v-if="credentialStore.credentialIssuers[credentialStore.selectedCredential.id].length != 0">
+            <q-card-section v-if="credentialStore.credentialIssuers[credentialStore.selectedCredential.id]!=undefined &&credentialStore.credentialIssuers[credentialStore.selectedCredential.id].length != 0">
               Herausgeber:
 
               <ul>
@@ -156,6 +156,7 @@
             </q-card-section>
             <q-card-section v-else style="color: red">
               Für dieses Credential ist noch kein Herausgeber angegeben.
+
             </q-card-section>
 
             <q-separator dark/>
@@ -168,15 +169,25 @@
               <div v-else-if="userStore.authenticated && credentialStore.isIssuer()" style="text-align: center; color: darkred">
                 Sie haben keine Ausstellberechtigung für dieses Credential
               </div>
+              <br>
+              <q-btn v-if="userRoles&&userRoles.isAdmin" @click="toggleShowIssuerManagement">Herausgeber verwalten</q-btn>
 
             </q-card-actions>
           </q-card>
 
         </div>
         <div v-else>Klicken Sie auf ein Credential, um weitere Informationen anzuzeigen</div>
+        <br>
+        <div>
+          <q-card v-if="this.showIssuerManagement">
 
-        <!-- TODO -->
-        <!--        <div style="background-color: #2b9a19">ausstellen</div>-->
+              <q-input outlined type="" v-model="addIssuerInput" placeholder="Username">
+              </q-input>
+            <br>
+              <q-btn @click="addIssuerToCredential(this.addIssuerInput,this.credentialStore.selectedCredential.id)">Hinzufügen</q-btn>
+
+          </q-card>
+        </div>
 
       </div>
     </div>
@@ -194,6 +205,7 @@ import IssueCredentialButton from "./IssueCredentialButton.vue";
 import {useUserStore} from "@/main/vue/stores/users";
 
 import {getUserRoles} from "../../util/userdata"
+import api from "../../api";
 
 
 export default {
@@ -211,7 +223,9 @@ export default {
     return {
       //  selectedCredentialMapping: ref(null),
       credentialsForMapping: [],
-      userRoles: null
+      userRoles: null,
+      showIssuerManagement: false,
+      addIssuerInput: ''
     }
   },
   async created() {
@@ -233,6 +247,27 @@ export default {
     userStore}
   },
   methods: {
+
+    addIssuerToCredential(username,credentialId) {
+      this.addIssuerInput = ''
+      console.log("add "+username+" to "+credentialId)
+      this.requestAddIssuerToCredential(username,credentialId).then(()=>{
+        this.credentialStore.loadCredentialIssuers(credentialId)
+      })
+    },
+
+    toggleShowIssuerManagement() {
+      this.showIssuerManagement = !this.showIssuerManagement
+    },
+    requestAddIssuerToCredential(username,credentialId) {
+      return new Promise((resolve, reject) => {
+        api.users.addCredential(username, credentialId).then(res => {
+        resolve()
+     }).catch(() => {
+      reject()
+      })
+    })
+    },
 
     addMappingPrompt() {
       this.$q.dialog({

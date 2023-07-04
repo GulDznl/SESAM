@@ -1,14 +1,15 @@
 package com.gpse.basis.domain.Room;
 
+import com.gpse.basis.domain.Building.Building;
 import com.gpse.basis.domain.Building.Floor.FloorService;
 import com.gpse.basis.domain.Building.Floor.Floor;
 import com.gpse.basis.domain.Door.Door;
 import com.gpse.basis.domain.Door.DoorService;
-import com.gpse.basis.domain.Users.Users;
-import com.gpse.basis.domain.Users.UsersNotFoundException;
-import com.gpse.basis.web.ForgotPwCmd;
+import com.gpse.basis.domain.RoomGroup.RoomGroup;
+import com.gpse.basis.domain.RoomGroup.RoomGroupService;
+
 import com.gpse.basis.web.RoomExistException;
-import com.gpse.basis.web.cmd.DoorCmd;
+
 import com.gpse.basis.web.cmd.RoomCmd;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.annotation.Secured;
@@ -27,6 +28,8 @@ public class RoomController {
     private RoomService roomService;
     private FloorService floorService;
 
+    private RoomGroupService roomGroupService;
+
     private DoorService doorService;
 
     /**
@@ -36,10 +39,11 @@ public class RoomController {
      * @param doorService
      */
     @Autowired
-    public RoomController(RoomService roomService, FloorService floorService, DoorService doorService) {
+    public RoomController(RoomService roomService, FloorService floorService, DoorService doorService, RoomGroupService roomGroupService) {
         this.roomService = roomService;
         this.floorService = floorService;
         this.doorService = doorService;
+        this.roomGroupService = roomGroupService;
     }
 
     /**
@@ -83,11 +87,18 @@ public class RoomController {
      * @throws RoomExistException
      */
     @PostMapping("/addRoom")
-    @Secured("EDITOR")
+//    @Secured("EDITOR")
     public Room addRoom(@RequestBody RoomCmd roomCmd) throws RoomExistException {
+
         String name = roomCmd.getRoomName().toUpperCase();
         Floor floor = floorService.getFloorById(Long.valueOf(roomCmd.getFloor())).get();
-        return roomService.createNewRoom(name, floor);
+        Room newRoom = roomService.createNewRoom(name, floor);
+        if(roomCmd.getGroupList() != null){
+            for(RoomGroup group: roomCmd.getGroupList()){
+                roomGroupService.addRoomToList(group.getId(),newRoom);
+            }
+        }
+        return newRoom;
     }
 
     /**
@@ -144,5 +155,40 @@ public class RoomController {
         newDoor.setUsed(false);
         doorService.updateDoor(Optional.of(newDoor));
     }
+
+    @GetMapping("/getRoom")
+    public Room getRoomByName(@RequestParam String name) {
+        return this.roomService.getRoomByRoomName(name.toUpperCase()).get();
+    }
+
+    /**
+     * This method return all rooms, that have doors configured with a credential
+     * holding the given credential name.
+     *
+     * @param floorId The floor to search the rooms for.
+     * @param credentialName The name of the credential to search.
+     * @return the rooms, that have doors configured with a credential
+     *  holding the given credential name.
+     */
+    @GetMapping("/searchCredentials")
+    public List<Room> searchCredentials(@RequestParam Long floorId, @RequestParam String credentialName) {
+
+        List<Room> result = this.roomService.searchCredentialsForFloor(floorId, credentialName);
+
+        System.out.println("\n");
+        System.out.println("--------------------------------------------");
+        System.out.println(floorId);
+        System.out.println("\n");
+        System.out.println(credentialName);
+        System.out.println("\n");
+        System.out.println(result.get(0));
+        System.out.println("\n");
+        System.out.println(result.get(0).getName());
+        System.out.println("--------------------------------------------");
+        System.out.println("\n");
+
+        return result;
+    }
+
 }
 

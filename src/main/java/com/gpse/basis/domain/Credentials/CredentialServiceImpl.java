@@ -1,5 +1,6 @@
 package com.gpse.basis.domain.Credentials;
 
+import com.gpse.basis.domain.CredentialScheme.CredentialScheme;
 import com.gpse.basis.domain.Users.Users;
 import com.gpse.basis.web.BadRequestException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,12 +42,11 @@ public class CredentialServiceImpl implements CredentialService {
     }
 
     @Override
-    public Credential createNewCredential(String name, String description, ArrayList<CredentialAttribute> attributes) {
-        final Credential newCredential = new Credential(name, description, attributes);
+    public Credential createNewCredential(String name, String description, ArrayList<CredentialAttribute> attribute, CredentialScheme scheme, List<String> requirements) {
+        final Credential newCredential = new Credential(name, description, attribute,scheme,requirements);
 
         final Credential saved = credentialRepository.save(newCredential);
         return saved;
-
     }
 
     @Override

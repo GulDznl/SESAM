@@ -94,7 +94,6 @@ public interface UsersService extends UserDetailsService {
      */
     public void updatePassword(Users user, String newPassword);
 
-    public void unlockAccount(String username);
 
     /**
      * Überprüft, ob der User schon in der Datenbank existiert.
@@ -175,5 +174,11 @@ public interface UsersService extends UserDetailsService {
      * @param username : username des Users
      */
     void activateUser(String username);
+
+    /**
+     * Entfernt angefragte Rollen für einen User
+     *  @param username : username des Users
+     */
+    void rejectUserRoles(String username);
 
 }
