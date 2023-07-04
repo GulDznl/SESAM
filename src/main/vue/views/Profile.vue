@@ -83,7 +83,7 @@
                     <span style="padding-left: 5px; font-weight: bold">Benutzername: </span>{{currentProfilData.username}}
                   </q-card-section>
                 </q-card>
-                <q-card style="width: auto; cursor: pointer">
+                <q-card style="width: auto;">
                   <q-card-section>
                     <div style="display: flex; justify-content: space-between;">
                       <div>
@@ -109,7 +109,7 @@
                     </div>
                   </q-card-section>
                 </q-card>
-                <q-card style="width: auto; cursor: pointer">
+                <q-card style="width: auto;">
                   <q-card-section>
 
                     <div style="display: flex; justify-content: space-between;">
@@ -136,17 +136,17 @@
                     </div>
                   </q-card-section>
                 </q-card>
-                <q-card style="width: auto; cursor: pointer">
+                <q-card style="width: auto;">
                   <q-card-section>
                     <span style="padding-left: 5px; font-weight: bold">Geburtstag: </span>{{currentProfilData.birthday}}
                   </q-card-section>
                 </q-card>
-                <q-card style="width: auto; cursor: pointer">
+                <q-card style="width: auto;">
                   <q-card-section>
                     <span style="padding-left: 5px; font-weight: bold">Email-Adresse: </span>{{currentProfilData.email}}
                   </q-card-section>
                 </q-card>
-                <q-card style="width: auto; cursor: pointer">
+                <q-card style="width: auto;">
                   <q-card-section>
 
 
@@ -181,7 +181,7 @@
 
                       <div style="display: flex; justify-content: space-between;">
                         <div>
-                          <span style="padding-left: 20px; font-weight: bold; cursor: pointer">Gebäude: </span>{{currentProfilData.issuerBuilding}}
+                          <span style="padding-left: 20px; font-weight: bold;">Gebäude: </span>{{currentProfilData.issuerBuilding}}
 
                         </div>
                         <div style="text-align: right; display: flex" v-on:click.stop>
@@ -205,7 +205,7 @@
 
                       <div style="margin-top: 10px; display: flex; justify-content: space-between;">
                         <div>
-                          <span style="padding-left: 20px; font-weight: bold; cursor: pointer">Etage: </span>{{currentProfilData.issuerFloor}}
+                          <span style="padding-left: 20px; font-weight: bold;">Etage: </span>{{currentProfilData.issuerFloor}}
 
                         </div>
                         <div style="text-align: right; display: flex" v-on:click.stop>
@@ -229,7 +229,7 @@
 
                       <div style="margin-top: 10px; display: flex; justify-content: space-between;">
                         <div>
-                          <span style="padding-left: 20px; font-weight: bold; cursor: pointer">Raumname: </span>{{currentProfilData.issuerRoomNumber}}
+                          <span style="padding-left: 20px; font-weight: bold;">Raumname: </span>{{currentProfilData.issuerRoomNumber}}
 
                         </div>
                         <div style="text-align: right; display: flex" v-on:click.stop>
@@ -455,7 +455,6 @@ export default {
       let list
       list = this.credentialStore.credentials.filter(ar => !this.oldProfilData.issuerCredentials.find(rm => (rm.id === ar.id) ))
       list = list.filter(ar => !this.oldProfilData.requestedCredentials.find(rm => (rm.id === ar.id) ))
-      console.log(list)
       return list
     },
     credentialRequestButton( btn ) {
@@ -552,8 +551,6 @@ export default {
   beforeRouteLeave (to, from, next) {
     let isNotEqual = false
     for (const attr in this.oldProfilData) {
-      console.log(this.oldProfilData)
-      console.log(this.currentProfilData)
       if (this.currentProfilData[attr] !== this.oldProfilData[attr] && attr !== "issuerCredentials"  && attr !== "authorities"
           && attr !== "requestedRole" && attr !== "roleAdmin" && attr !== "roleIssuer" && attr !== "roleEditor" && attr !== "requestedCredentials"
           && attr !== "issuerCredentials") {
