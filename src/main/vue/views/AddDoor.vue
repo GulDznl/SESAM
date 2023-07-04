@@ -388,7 +388,7 @@ export default {
       }
 
       const door = {
-        "doorName": this.doorIdentifier,
+        "doorName": this.doorIdentifier.toUpperCase(),
         "config": this.configuration + '|' + this.hiddenConfiguration + additionalPredicates,
         "credentialList": this.credentialList
       }
