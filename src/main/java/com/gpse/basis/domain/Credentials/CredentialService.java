@@ -36,7 +36,7 @@ public interface CredentialService {
      * @param attribute
      * @return Das erstellte Credential
      */
-    Credential createNewCredential(final String name, final String description, ArrayList<CredentialAttribute> attribute, CredentialScheme scheme, List<String> requirements);
+    Credential createNewCredential(String name, String description, ArrayList<CredentialAttribute> attribute, CredentialScheme scheme, List<String> requirements);
 
     /**
      * Fügt einem Credential neue Herausgeber hinzu.
