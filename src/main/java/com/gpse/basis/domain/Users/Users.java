@@ -142,20 +142,20 @@ public class Users implements UserDetails {
         this.isEditor = isEditor;
 
         if(isAdmin) {
-            this.roleAdmin = "Ja";
+            this.roleAdmin = "Angefragt";
         } else {
             this.roleAdmin = "Nein";
         }
 
         if(isIssuer) {
-            this.roleIssuer = "Ja";
+            this.roleIssuer = "Angefragt";
             this.issuerCredentials = new ArrayList<>();
         } else {
             this.roleIssuer = "Nein";
         }
 
         if(isEditor) {
-            this.roleEditor = "Ja";
+            this.roleEditor = "Angefragt";
         } else {
             this.roleEditor = "Nein";
         }
@@ -206,20 +206,20 @@ public class Users implements UserDetails {
         this.issuerRoomNumber = issuerRoomNumber;
 
         if(isAdmin) {
-            this.roleAdmin = "Ja";
+            this.roleAdmin = "Angefragt";
         } else {
             this.roleAdmin = "Nein";
         }
 
         if(isIssuer) {
-            this.roleIssuer = "Ja";
+            this.roleIssuer = "Angefragt";
             this.issuerCredentials = new ArrayList<>();
         } else {
             this.roleIssuer = "Nein";
         }
 
         if(isEditor) {
-            this.roleEditor = "Ja";
+            this.roleEditor = "Angefragt";
         } else {
             this.roleEditor = "Nein";
         }

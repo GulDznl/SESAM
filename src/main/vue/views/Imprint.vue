@@ -44,6 +44,7 @@
 
 <script>
 import {useUserStore} from "@/main/vue/stores/users";
+import {useRouter} from "vue-router";
 export default {
   name: "Impressum",
   data() {

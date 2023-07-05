@@ -3,6 +3,7 @@ package com.gpse.basis;
 import com.gpse.basis.domain.Users.UserServiceImpl;
 import com.gpse.basis.domain.Users.Users;
 import com.gpse.basis.domain.Users.UsersRepository;
+import com.gpse.basis.domain.Users.UsersService;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -93,9 +94,9 @@ public class UserServiceImplTest {
         when(usersRepository.findById(username)).thenReturn(java.util.Optional.of(existingUser));
 
         // Überprüfung der ersten Werte
-        assertEquals("Ja", existingUser.getRoleAdmin());
+        assertEquals("Angefragt", existingUser.getRoleAdmin());
         assertEquals("Nein", existingUser.getRoleIssuer());
-        assertEquals("Ja", existingUser.getRoleEditor());
+        assertEquals("Angefragt", existingUser.getRoleEditor());
 
         // Aufruf der activateUser-Methode
         usersService.activateUser(username);

@@ -78,15 +78,12 @@ public class UsersController {
                 isEditor);
         if (isAdmin) {
             user.addRole("ADMIN ?");
-            user.setRoleAdmin("Angefragt");
         }
         if (isIssuer) {
             user.addRole("ISSUER ?");
-            user.setRoleIssuer("Angefragt");
         }
         if (isEditor) {
             user.addRole("EDITOR ?");
-            user.setRoleEditor("Angefragt");
         }
         if (usersService.isDuplicate(mail)) {
             throw new UserAlreadyExistsException(mail);
