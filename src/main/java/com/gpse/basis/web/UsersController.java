@@ -16,7 +16,6 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import javax.security.auth.login.CredentialNotFoundException;
 import java.net.URI;
 import java.security.Principal;
 import java.util.ArrayList;
@@ -78,12 +77,16 @@ public class UsersController {
                 isEditor);
         if (isAdmin) {
             user.addRole("ADMIN ?");
+            user.setRoleAdmin("Angefragt");
         }
         if (isIssuer) {
             user.addRole("ISSUER ?");
+            user.setRoleIssuer("Angefragt");
+
         }
         if (isEditor) {
             user.addRole("EDITOR ?");
+            user.setRoleEditor("Angefragt");
         }
         if (usersService.isDuplicate(mail)) {
             throw new UserAlreadyExistsException(mail);
@@ -341,16 +344,27 @@ public class UsersController {
      */
     @PutMapping("/users/{username}")
     public void update(@PathVariable("username") String username, @RequestBody UsersCmd usersCmd) {
-        boolean isAdmin = Boolean.parseBoolean(usersCmd.getIsAdmin());
-        boolean isIssuer = Boolean.parseBoolean(usersCmd.getIsIssuer());
-        boolean isEditor = Boolean.parseBoolean(usersCmd.getIsEditor());
+
+        boolean isAdmin;
+        boolean isIssuer;
+        boolean isEditor;
+
+        isAdmin = Objects.equals(usersCmd.getRoleAdmin(), "Ja")
+                || Objects.equals(usersCmd.getRoleAdmin(), "Angefragt");
+
+        isIssuer = Objects.equals(usersCmd.getRoleIssuer(), "Ja")
+                || Objects.equals(usersCmd.getRoleIssuer(), "Angefragt");
+
+        isEditor = Objects.equals(usersCmd.getRoleEditor(), "Ja")
+                || Objects.equals(usersCmd.getRoleEditor(), "Angefragt");
+
         usersService.updateUser(username, usersCmd.getFirstname(), usersCmd.getLastname(),
                 usersCmd.getBirthday(), usersCmd.getPassword(), usersCmd.getEmail(),
                 usersCmd.getPhoneNumber(), isAdmin, isIssuer, isEditor,
                 usersCmd.getRoleAdmin(), usersCmd.getRoleIssuer(), usersCmd.getRoleEditor());
         System.out.println("usersService isAdmin: " + usersCmd.getRoleAdmin());
         System.out.println("usersService isIssuer: " + usersCmd.getRoleIssuer());
-        System.out.println("usersService isEditor: " + usersCmd.getRoleEditor());
+        System.out.println("usersService isEditor: " + usersCmd.getRoleIssuer());
     }
 
 

@@ -18,10 +18,10 @@ public class CredentialScheme {
     /**
      * Die Credentials, die dem Schema angehören.
      */
-    @OneToMany
+    @OneToMany(fetch = FetchType.EAGER)
     List<Credential> credentials = new ArrayList<>();
 
-    @ElementCollection
+    @ElementCollection(fetch = FetchType.EAGER)
     private List<String> attributes = new ArrayList<>();
 
     @Column
@@ -30,7 +30,7 @@ public class CredentialScheme {
     /**
      * Liste der Attribute des Credential Schemas.
      */
-    @OneToMany
+    @OneToMany(fetch = FetchType.EAGER)
     List<CredentialSchemeAttribute> credentialSchemeAttributes = new ArrayList<>();
 
     protected CredentialScheme() {
