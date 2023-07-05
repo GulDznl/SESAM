@@ -48,7 +48,7 @@
                       </div>
                       <div style="text-align: right; display: flex" v-on:click.stop>
                         <q-btn
-                            @click="credentialRequestButton(credential);updateRequestedCredentials(credential);"
+                            @click="updateRequestedCredentials(credential);"
                             :key="credential.id"
                             :disabled="credential.disabled"
                             round color="primary"
@@ -219,7 +219,7 @@
                               Etage bearbeiten
                             </q-tooltip>
                             <q-popup-edit title="Etage" v-model="currentProfilData.issuerFloor" auto-save v-slot="scope">
-                              <q-select v-model="selectedFloor" @click="printing(selectedFloor)" :options="selectedBuilding['floorList']" @update:model-value="sortRoomList; selectedRoom = ''; currentProfilData.issuerRoomNumber = '';
+                              <q-select v-model="selectedFloor" :options="selectedBuilding['floorList']" @update:model-value="sortRoomList; selectedRoom = ''; currentProfilData.issuerRoomNumber = '';
                               currentProfilData.issuerFloor = selectedFloor.number"  option-label="number" style="width: 80px" map-options />
                             </q-popup-edit>
                           </q-btn>
@@ -368,19 +368,6 @@
                             : Angefragt
                           </div>
                         </div>
-
-                        <div style="text-align: right; display: flex" v-on:click.stop>
-                          <q-btn
-                              v-if="!oldProfilData.requestedCredentials.filter(x => x.id === credential.id)[0] && !oldProfilData.issuerCredentials.filter(x => x.id === credential.id)[0]"
-                              @click="updateRequestedCredentials(credential)"
-                              round color="primary"
-                              style="margin-left: 5px"
-                              icon="send">
-                            <q-tooltip>
-                              Credential anfragen
-                            </q-tooltip>
-                          </q-btn>
-                        </div>
                       </div>
                     </q-card-section>
                   </q-card>
@@ -439,7 +426,6 @@ export default {
     },
     sortCredentialList(cList) {
       //sortiert die List der Räume
-      console.log(cList)
         const listLength = cList.length
         for (let i = 0; i < listLength; i++) {
           cList = cList.sort((a, b) => (a.name > b.name) ? 1 : ((b.name > a.name) ? -1 : 0))
@@ -468,7 +454,6 @@ export default {
         }
         newList = this.sortCredentialList(newList)
         result = {"newList": newList, "oldList": list}
-        console.log(result)
         return result = {"newList": newList, "oldList": list}
       } else {
         return result = {"newList": list, "oldList": list}
@@ -551,10 +536,17 @@ export default {
         this.userStore.updateProfile(userData)
       }
     },
-    updateRequestedCredentials(credentialName) {
-      const config = { headers: {'Content-Type': 'application/json'} };
-      this.oldProfilData["requestedCredentials"].push(credentialName)
-      axios.post("api/profile/requestCredential", this.oldProfilData, config)
+    async updateRequestedCredentials(credential) {
+      console.log(this.userCredentials);
+      console.log(this.userCredentialsSearchResult);
+      this.availableCredentialsSearchResult = this.availableCredentialsSearchResult.filter(x => x.id !== credential.id);
+      this.availableCredentialsList = this.availableCredentialsList.filter(x => x.id !== credential.id);
+      this.userCredentials.push(credential)
+      this.currentProfilData.requestedCredentials.push(credential)
+      const config = {headers: {'Content-Type': 'application/json'}};
+      this.oldProfilData["requestedCredentials"].push(credential)
+      await axios.post("api/profile/requestCredential", this.oldProfilData, config)
+
     }
   },
 
@@ -583,6 +575,7 @@ export default {
           && attr !== "requestedRole" && attr !== "roleAdmin" && attr !== "roleIssuer" && attr !== "roleEditor" && attr !== "requestedCredentials"
           && attr !== "issuerCredentials") {
         isNotEqual = true
+        console.log(attr)
       }
     }
     if (isNotEqual) {
