@@ -1,5 +1,6 @@
 package com.gpse.basis.web.cmd;
 
+import com.gpse.basis.domain.Credentials.Credential;
 import com.gpse.basis.domain.Users.Users;
 
 import java.util.List;
@@ -74,10 +75,6 @@ public class UsersCmd {
     private String issuerRoomNumber;
 
     private String requestedRole;
-
-    /**
-     * Liste für roles.
-     */
     /**
      * String Variable von isAdmin.
      */
@@ -92,6 +89,9 @@ public class UsersCmd {
      * String Variable von isEditor.
      */
     private String roleEditor;
+
+
+    private List<Credential> requestedCredentials;
 
 
     /**
@@ -363,5 +363,13 @@ public class UsersCmd {
 
     public void setRequestedRole(String requestedRole) {
         this.requestedRole = requestedRole;
+    }
+
+    public List<Credential> getRequestedCredentials() {
+        return requestedCredentials;
+    }
+
+    public void setRequestedCredentials(List<Credential> requestedCredentials) {
+        this.requestedCredentials = requestedCredentials;
     }
 }

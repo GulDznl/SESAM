@@ -1,6 +1,7 @@
 package com.gpse.basis.web.cmd;
 
 import com.gpse.basis.domain.Door.Door;
+import com.gpse.basis.domain.RoomGroup.RoomGroup;
 
 import java.util.List;
 
@@ -16,6 +17,7 @@ public class RoomCmd {
     private Door deletedDoor;
 
     private List<Door> doorList;
+    private List<RoomGroup> groupList;
 
     public Door getDeletedDoor() {
         return deletedDoor;
@@ -55,5 +57,13 @@ public class RoomCmd {
 
     public void setFloor(String floor) {
         this.floor = floor;
+    }
+
+    public List<RoomGroup> getGroupList() {
+        return groupList;
+    }
+
+    public void setGroupList(List<RoomGroup> groupList) {
+        this.groupList = groupList;
     }
 }

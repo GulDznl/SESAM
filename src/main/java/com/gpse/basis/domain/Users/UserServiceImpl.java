@@ -279,8 +279,17 @@ public class UserServiceImpl implements UsersService {
         user.removeCredential(credential);
         return usersRepository.save(user);
     }
+
+    /**
+     * Entfernt angefragte Rollen für einen User
+     *  @param username : username des Users
+     */
     @Override
-    public void unlockAccount(String username) {
-        System.out.println("Unlocking "+username); //TODO
+    public void rejectUserRoles(String username) {
+        Users user = usersRepository.findById(username)
+                .orElseThrow(BadRequestException::new);
+        user.removeAllRoleRequests();
+        usersRepository.save(user);
     }
+
 }

@@ -59,7 +59,7 @@ public class DoorController {
      * @throws DoorExistException
      */
     @PostMapping("/addDoor")
-    @Secured("EDITOR")
+    //@Secured("EDITOR")
     public Door addDoor(@RequestBody DoorCmd description) throws DoorExistException {
         Door door;
         List<Credential> credentialList = description.getCredentialList();
@@ -106,7 +106,7 @@ public class DoorController {
      * @return Bearbeitete Tür
      */
     @PostMapping("/updateDoor")
-    @Secured("EDITOR")
+    //@Secured("EDITOR")
     public Door updateDoor(@RequestBody DoorCmd doorCmd) {
         String doorName = doorCmd.getDoorName();
         Door door = doorService.getDoor(doorCmd.getDoorName());
@@ -201,7 +201,7 @@ public class DoorController {
      */
     private String buildConfig(String[] descriptions, ArrayList<String> attributes, ArrayList<String> predicates) {
         String config = "";
-        config = config.concat("{\"description\": \"please provide the following credentials: ");
+        config = config.concat("{\"description\": \"Bitte geben Sie die folgenden Credentials an: ");
         if (descriptions[0].equals("")) {
             config = config.concat(descriptions[1]);
         } else if (descriptions[1].equals("")) {
@@ -229,7 +229,7 @@ public class DoorController {
     }
 
     /**
-     * Baut aus den attribute Tokens das requestedAttributes JSON Objekt. Tokens müssen dafür eintwerder ein "UND" sein,
+     * Baut aus den attribute Tokens das requestedAttributes JSON Objekt. Tokens müssen dafür eintweder ein "UND" sein,
      * oder eine Veroderung von Attributen
      * @param attributes die in Token vorliegenden Attribute
      * @return das fertig gebaute requestAttributes JSON Objekt
@@ -246,12 +246,7 @@ public class DoorController {
             processedAttributes = processedAttributes.concat("\"attribute" + i);
             processedAttributes = processedAttributes.concat("\": {\"name\": \"");
             String name;
-            if (proofAttributeInfos.get(i).contains("=")) {
-                name = getAttributeName(proofAttributeInfos.get(i));
-            } else {
-                //TODO: Lösung finden, wie der Name bei Nichtabfrage der Attribute sein muss
-                name = "first_name";
-            }
+            name = getAttributeName(proofAttributeInfos.get(i));
             processedAttributes = processedAttributes.concat(name);
             processedAttributes = processedAttributes.concat("\",\"restrictions\": [");
             String filter = buildAttributeFilter(proofAttributeInfos.get(i));
@@ -266,7 +261,7 @@ public class DoorController {
     }
 
     /**
-     * Gibt von einem Token in, welchem für ein bestimmtes Attribut Gleichheit gefordert wird,
+     * Gibt von einem Token in welchem für ein bestimmtes Attribut Gleichheit gefordert wird,
      * den Namen dieses Attributs zurück.
      * @param attribute das Token für welches der Name bestimmt werden soll.
      * @return den Namen des Attributs.
@@ -315,6 +310,12 @@ public class DoorController {
         return processedAttributeFilter;
     }
 
+    /**
+     * Baut aus den predicate Tokens das requestedPredicates JSON Objekt. Tokens müssen dafür eintwerder ein "UND" sein,
+     * oder eine Veroderung von Attributen
+     * @param predicates die in Token vorliegenden Prädikate
+     * @return das fertig gebaute requestPredicates JSON Objekt
+     */
     private String buildAllPredicates(ArrayList<String> predicates) {
         String processedPredicates = "";
         ArrayList<String> proofPredicateInfos;
@@ -333,11 +334,13 @@ public class DoorController {
             processedPredicates = processedPredicates.concat(name);
             processedPredicates = processedPredicates.concat("\",\"predicateType\": \"");
             processedPredicates = processedPredicates.concat(predicateType);
-            processedPredicates = processedPredicates.concat("\",\"predicateValue\": \"");
+            processedPredicates = processedPredicates.concat("\",\"predicateValue\": ");
             if (predicateValue.equals("Aktueller_Tag")) {
-                processedPredicates = processedPredicates.concat("$TODAY-YYYYMMDD");
+                processedPredicates = processedPredicates.concat("\"$TODAY-YYYYMMDD\"");
+            } else {
+                processedPredicates = processedPredicates.concat(predicateValue.replaceAll("-",""));
             }
-            processedPredicates = processedPredicates.concat("\",\"restrictions\": [");
+            processedPredicates = processedPredicates.concat(",\"restrictions\": [");
             String filter = buildPredicateFilter(proofPredicateInfos.get(i));
             processedPredicates = processedPredicates.concat(filter);
             processedPredicates = processedPredicates.concat("]}");
