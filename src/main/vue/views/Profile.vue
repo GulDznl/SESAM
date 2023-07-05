@@ -32,7 +32,7 @@
           <q-btn flat round icon="close" v-close-popup @click="searchCredentials = ''" ></q-btn>
         </q-toolbar>
         <q-card-section style="font-weight: bold; font-size: 22px">
-          <q-input v-model="searchCredentials" filled type="search" hint="Suche" @update:model-value="availableCredentialsSearchResult = search(searchCredentials, availableCredentialsSearchResult ,availableCredentialsList)['newList']">
+          <q-input v-model="searchCredentials" filled dense type="search" label="Suche" @update:model-value="availableCredentialsSearchResult = search(searchCredentials, availableCredentialsSearchResult ,availableCredentialsList)['newList']">
             <template v-slot:append>
               <q-icon name="search" />
             </template>
@@ -148,12 +148,9 @@
                 </q-card>
                 <q-card style="width: auto;">
                   <q-card-section>
-
-
                     <div style="display: flex; justify-content: space-between;">
                       <div>
                         <span style="padding-left: 5px; font-weight: bold">Telefonnummer: </span>{{currentProfilData.phoneNumber}}
-
                       </div>
                       <div style="text-align: right; display: flex" v-on:click.stop>
                         <q-btn
@@ -346,16 +343,21 @@
           <q-card-section>
             <div class="text-h5" style="font-weight: bolder">Credentials</div>
             <q-card-section style="margin-bottom: -25px">
-            <q-input v-model="searchMyCredentials" filled type="search" hint="Suche" @update:model-value="userCredentialsSearchResult = search(searchMyCredentials, userCredentialsSearchResult ,userCredentials)['newList']">
+
+            <q-input v-model="searchMyCredentials" filled dense type="search" label="Suche" @update:model-value="userCredentialsSearchResult = search(searchMyCredentials, userCredentialsSearchResult ,userCredentials)['newList']">
               <template v-slot:append>
                 <q-icon name="search" />
               </template>
             </q-input>
+              <div>
+                <q-checkbox v-model="requestedTickBox" @click="unlockedTickBox = false; filterUserCredentials('requested')" label="Angefragt" />
+                <q-checkbox v-model="unlockedTickBox" @click="requestedTickBox = false; filterUserCredentials('unlocked')" label="Freigeschaltet" />
+              </div>
             </q-card-section>
             <!-- Liste von credentials -->
             <q-scroll-area style="height: 40vh; width: auto; padding-top: 8px">
               <q-list>
-                <q-item :key="credential.name" @click=""  clickable v-for="credential in sortCredentialList(userCredentialsSearchResult)">
+                <q-item :key="credential.name" @click=""  v-for="credential in sortCredentialList(userCredentialsSearchResult)">
                   <q-card class="full-width">
                     <q-card-section>
                       <div style="display: flex; justify-content: space-between;">
@@ -394,7 +396,6 @@
 
 <script>
 
-import {ref} from "vue";
 import {useUserStore} from "@/main/vue/stores/users";
 import credentials from "@/main/vue/views/credentialPage/Credentials.vue";
 import {useCredentialStore} from "@/main/vue/stores/credentials";
@@ -431,6 +432,19 @@ export default {
           cList = cList.sort((a, b) => (a.name > b.name) ? 1 : ((b.name > a.name) ? -1 : 0))
         }
       return cList
+    },
+    filterUserCredentials(filter) {
+    if(this.requestedTickBox === false && this.unlockedTickBox === false) {
+        this.userCredentials = this.oldProfilData.requestedCredentials.concat(this.oldProfilData.issuerCredentials)
+        this.userCredentialsSearchResult = this.userCredentials
+      }
+      else if(filter === "requested") {
+        this.userCredentials = this.oldProfilData.requestedCredentials
+        this.userCredentialsSearchResult = this.userCredentials
+      } else if(filter === "unlocked") {
+        this.userCredentials = this.oldProfilData.issuerCredentials
+        this.userCredentialsSearchResult = this.userCredentials
+      }
     },
     // Sendet eine Rollenanfrage an den Server
     sendRoleRequest(roleName) {
@@ -564,6 +578,8 @@ export default {
       availableCredentialsSearchResult: [],
       userCredentials: [],
       userCredentialsSearchResult: [],
+      requestedTickBox: false,
+      unlockedTickBox: false,
     }
 
   },
