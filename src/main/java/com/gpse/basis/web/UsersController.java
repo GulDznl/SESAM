@@ -16,14 +16,14 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
+import javax.security.auth.login.CredentialNotFoundException;
 import java.net.URI;
 import java.security.Principal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.ArrayList;
-import java.util.List;
+
 
 /**
  * Controller-Klasse fuer User.
@@ -52,17 +52,18 @@ public class UsersController {
      */
     @PostMapping("/users")
     public ResponseEntity<Users> createUser(@RequestBody final UsersCmd usersCmd) {
+        String trueString = "true";
         final String mail = usersCmd.getEmail();
         boolean isAdmin = false;
         boolean isIssuer = false;
         boolean isEditor = false;
-        if (Objects.equals(usersCmd.getIsAdmin(), "true")) {
+        if (Objects.equals(usersCmd.getIsAdmin(), trueString)) {
             isAdmin = true;
         }
-        if (Objects.equals(usersCmd.getIsIssuer(), "true")) {
+        if (Objects.equals(usersCmd.getIsIssuer(), trueString)) {
             isIssuer = true;
         }
-        if (Objects.equals(usersCmd.getIsEditor(), "true")) {
+        if (Objects.equals(usersCmd.getIsEditor(), trueString)) {
             isEditor = true;
         }
         final Users user = new Users(usersCmd.getUsername(),
@@ -102,7 +103,7 @@ public class UsersController {
 
 
     /**
-     * Gibt den Usernamen des eingeloggten Users zurück
+     * Gibt den Usernamen des eingeloggten Users zurück.
      * @param principal
      * @return Username
      */
@@ -132,7 +133,7 @@ public class UsersController {
         catch(UsernameNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
         }
-        usersService.unlockAccount(username);
+        usersService.activateUser(username);
         return ResponseEntity.ok(username+" unlocked successfully");
 
     }
@@ -147,6 +148,11 @@ public class UsersController {
         return users;
     }
 
+    /**
+     * Methode um die Profildaten zu aktualiseren.
+     * @param userCmd beinhaltet alle Felder einer User Klasse
+     * @throws UsersNotFoundException
+     */
     @PostMapping("/updateProfile")
     public void updateProfile(@RequestBody UsersCmd userCmd) throws UsersNotFoundException {
         Optional<Users> user = usersService.getUserByUsername(userCmd.getUsername());
@@ -163,8 +169,14 @@ public class UsersController {
         usersService.updateUserProfile(user.get());
     }
 
+    /**
+     * requestRole wird verwendet um eine neue Rolle anzufragen.
+     * @param userCmd
+     * @throws UsersNotFoundException
+     */
     @PostMapping("/profile/requestRole")
     public void requestRole(@RequestBody UsersCmd userCmd) throws UsersNotFoundException {
+        String roleRequested = "Angefragt";
         String rolename = userCmd.getRequestedRole();
         Optional<Users> user = usersService.getUserByUsername(userCmd.getUsername());
         if (user.isEmpty()) {
@@ -172,15 +184,15 @@ public class UsersController {
         }
         switch (rolename) {
             case "Admin" -> {
-                user.get().setRoleAdmin("Angefragt");
+                user.get().setRoleAdmin(roleRequested);
                 user.get().setAdmin(true);
             }
             case "Issuer" -> {
-                user.get().setRoleIssuer("Angefragt");
+                user.get().setRoleIssuer(roleRequested);
                 user.get().setIssuer(true);
             }
             case "Editor" -> {
-                user.get().setRoleEditor("Angefragt");
+                user.get().setRoleEditor(roleRequested);
                 user.get().setEditor(true);
             }
             default -> {
@@ -190,13 +202,30 @@ public class UsersController {
         usersService.updateUserProfile(user.get());
     }
 
+
+    /**
+     * Aktualisert die Liste der angefragten Credentials
+     * @param userCmd
+     * @throws UsersNotFoundException
+     */
+    @PostMapping("/profile/requestCredential")
+    public void requestCredential(@RequestBody UsersCmd userCmd) throws UsersNotFoundException {
+        List <Credential> requestedCredentials = userCmd.getRequestedCredentials();
+        Optional<Users> user = usersService.getUserByUsername(userCmd.getUsername());
+        if (user.isEmpty()) {
+            return;
+        }
+        user.get().setRequestedCredentials(requestedCredentials);
+        usersService.updateUserProfile(user.get());
+    }
+
     /**
      * Eine Liste aller Credential Ids, die der eingeloggte User(Issuer) ausstellen darf.
      * @param principal
      * @return Liste von Credential Ids
      */
     @GetMapping("/users/getCredentialIds")
-    @Secured({"ISSUER","ADMIN"})
+    @Secured({"ISSUER", "ADMIN"})
     public List<Long> getCredentialIds(Principal principal) {
         Users user = (Users) ((UsernamePasswordAuthenticationToken) principal).getPrincipal();
         List<Long> credentialIds = new ArrayList<>();
@@ -335,5 +364,32 @@ public class UsersController {
     @PutMapping("/users/{username}/activate")
     public void activate(@PathVariable String username) {
         usersService.activateUser(username);
+    }
+
+    /**
+     * Method zum Hinzufügen von Credential-Berechtigungen zu einem User.
+     * @param username : username des Users
+     */
+    @PutMapping("/users/{username}/addCredential/{credentialId}")
+    public void addCredential(@PathVariable String username, @PathVariable Long credentialId) {
+        try {
+            Optional<Credential> credential = credentialService.getCredentialById(credentialId);
+            Optional<Users> user = usersService.getUserByUsername(username);
+            usersService.addCredential(user.get(),credential.get());
+            credentialService.addIssuer(credential.get(),user.get());
+        }
+        catch (Exception e) {
+            System.err.println("Error");
+        }
+    }
+
+    /**
+     * Method zum Ablehnen des Users.
+     * @param username : username des Users
+     */
+    @PutMapping("/users/reject/{username}")
+    @Secured("ADMIN")
+    public void reject(@PathVariable String username) {
+        usersService.rejectUserRoles(username);
     }
 }

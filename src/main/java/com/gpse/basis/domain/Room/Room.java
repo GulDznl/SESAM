@@ -64,6 +64,10 @@ public class Room {
         return roomName;
     }
 
+    public String getRoomName() {
 
+        return roomName;
+
+    }
 }
 

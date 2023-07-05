@@ -36,7 +36,6 @@
 <script>
 import {useQuasar} from "quasar";
 import {ref} from "vue";
-import api from "../api";
 import {useForgotPasswordStore} from "@/main/vue/stores/forgotPassword"; //<1>
 
 

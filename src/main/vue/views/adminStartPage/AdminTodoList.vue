@@ -76,10 +76,16 @@ export default {
       this.$emit('refresh');
     }
 
+    // implementation for "reject" action: reject role requests
+    function rejectUser(username) {
+      const adminStartPageStore = useAdminStartPageStore()
+      adminStartPageStore.rejectUser(username)
+    }
     return {
       unlock,
       deleteTodo,
-      todoList
+      todoList,
+      rejectUser
     }
   },
 
@@ -159,6 +165,7 @@ export default {
             break
           case "reject":
             console.log("reject clicked")
+              this.rejectUser(this.getUsernameFromTodoId(this.todos, param))
               this.deleteTodo(param)
             break
           case "info":
