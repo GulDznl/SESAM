@@ -162,7 +162,7 @@
         <div class="col-9" v-else>
           <q-item style="font-size: 40px; font-weight: bold">Raumplan</q-item>
           <q-card-section>
-            <q-input style="width: 47vw" v-model="searchRoomName" filled dense  type="search" label="Suche" @update:model-value="roomSearchResult = searchRoom(searchRoomName, roomSearchResult ,selectedFloor['roomList'])['newList']">
+            <q-input style="width: 47.5vw" v-model="searchRoomName" filled dense  type="search" label="Suche" @update:model-value="roomSearchResult = searchRoom(searchRoomName, roomSearchResult ,selectedFloor['roomList'])['newList']">
               <template v-slot:append>
                 <q-icon name="search" />
               </template>
