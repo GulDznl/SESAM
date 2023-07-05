@@ -40,7 +40,10 @@ public interface RoomService {
      */
     void updateRoom(Optional<Room> room);
 
-
+    /**
+     * LÖscht einen Raum
+     * @param room
+     */
     void deleteRoom(Room room);
 
     /**

@@ -32,6 +32,11 @@ public class RoomServiceImpl implements RoomService {
         return rooms;
     }
 
+    /**
+     * getRoomByRoomName
+     * @param roomName
+     * @return
+     */
     @Override
     public Optional<Room> getRoomByRoomName(String roomName) {
         return roomRepository.findByRoomName(roomName);

@@ -240,7 +240,7 @@ this.roomGroupService = roomGroupService;
                 true,
                 true,
                 true,
-                "ADMIN ?", "ISSUER ?", "EDITOR ?"
+                "ADMIN", "ISSUER", "EDITOR"
                 );
         usersService.createUser(user01);
 
@@ -254,7 +254,7 @@ this.roomGroupService = roomGroupService;
                 true,
                 false,
                 false,
-                "ADMIN ?"
+                "ADMIN"
         );
         usersService.createUser(user02);
 
@@ -270,7 +270,7 @@ this.roomGroupService = roomGroupService;
                 true,
                 false,
                 true,
-                "ADMIN ?", "EDITOR ?"
+                "ADMIN", "EDITOR"
         );
         usersService.createUser(user03);
 
@@ -365,7 +365,7 @@ this.roomGroupService = roomGroupService;
                 true,
                 true,
                 false,
-                "ADMIN ?", "ISSUER ?"
+                "ADMIN", "ISSUER"
         );
         usersService.createUser(user04);
 
@@ -379,7 +379,7 @@ this.roomGroupService = roomGroupService;
                 true,
                 true,
                 true,
-                "ADMIN ?", "ISSUER ?", "EDITOR ?"
+                "ADMIN", "ISSUER", "EDITOR"
         );
         usersService.createUser(user05);
     }

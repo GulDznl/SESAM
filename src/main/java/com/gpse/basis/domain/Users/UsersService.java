@@ -7,7 +7,6 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import java.util.List;
 import java.util.Optional;
 
-import java.util.List;
 
 /**
  * Interface-Klasse für UsersService.

@@ -62,6 +62,11 @@ public class ForgotPasswordController {
         return user != null && user.getResetPasswordToken() != null;
     }
 
+    /**
+     * Methode um das Passwort zu aktualisieren.
+     * @param credentials beinhaltet Token und neues Passwort
+     * @throws UsersNotFoundException
+     */
     @PostMapping("/reset_password")
     public void processResetPassword(@RequestBody ForgotPwCmd credentials) throws UsersNotFoundException {
         String token = credentials.getToken();

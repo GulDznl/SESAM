@@ -97,7 +97,9 @@ public class Users implements UserDetails {
     // Token um Passwort über Link zurückzusetzen.
     private String resetPasswordToken;
 
-
+    @Column
+    @ManyToMany(fetch = FetchType.EAGER)
+    private List<Credential> requestedCredentials;
 
     protected Users() {
 
@@ -140,20 +142,20 @@ public class Users implements UserDetails {
         this.isEditor = isEditor;
 
         if(isAdmin) {
-            this.roleAdmin = "Angefragt";
+            this.roleAdmin = "Ja";
         } else {
             this.roleAdmin = "Nein";
         }
 
         if(isIssuer) {
-            this.roleIssuer = "Angefragt";
+            this.roleIssuer = "Ja";
             this.issuerCredentials = new ArrayList<>();
         } else {
             this.roleIssuer = "Nein";
         }
 
         if(isEditor) {
-            this.roleEditor = "Angefragt";
+            this.roleEditor = "Ja";
         } else {
             this.roleEditor = "Nein";
         }
@@ -204,20 +206,20 @@ public class Users implements UserDetails {
         this.issuerRoomNumber = issuerRoomNumber;
 
         if(isAdmin) {
-            this.roleAdmin = "Angefragt";
+            this.roleAdmin = "Ja";
         } else {
             this.roleAdmin = "Nein";
         }
 
         if(isIssuer) {
-            this.roleIssuer = "Angefragt";
+            this.roleIssuer = "Ja";
             this.issuerCredentials = new ArrayList<>();
         } else {
             this.roleIssuer = "Nein";
         }
 
         if(isEditor) {
-            this.roleEditor = "Angefragt";
+            this.roleEditor = "Ja";
         } else {
             this.roleEditor = "Nein";
         }
@@ -433,6 +435,14 @@ public class Users implements UserDetails {
 
     public void setRoles(List<String> roles) {
         this.roles = roles;
+    }
+
+    public List<Credential> getRequestedCredentials() {
+        return requestedCredentials;
+    }
+
+    public void setRequestedCredentials(List<Credential> requestedCredentials) {
+        this.requestedCredentials = requestedCredentials;
     }
 
     /**
