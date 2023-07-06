@@ -1,4 +1,4 @@
-package com.gpse.basis.domain.Users;
+package com.gpse.basis.domain.users;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.gpse.basis.domain.Credentials.Credential;
@@ -14,6 +14,21 @@ import java.util.*;
  */
 @Entity
 public class Users implements UserDetails {
+
+    /**
+     * Konstante für String Ja.
+     */
+    static final String YES = "Ja";
+
+    /**
+     * Konstante für String Nein.
+     */
+    static final String NO = "Nein";
+
+    /**
+     * Konstante für String Angefragt.
+     */
+    static final String REQUESTED = "Angefragt";
 
     private static final long serialVersionUID = 0L;
 
@@ -141,23 +156,23 @@ public class Users implements UserDetails {
         this.isIssuer = isIssuer;
         this.isEditor = isEditor;
 
-        if(isAdmin) {
-            this.roleAdmin = "Ja";
+        if (isAdmin) {
+            this.roleAdmin = YES;
         } else {
-            this.roleAdmin = "Nein";
+            this.roleAdmin = NO;
         }
 
-        if(isIssuer) {
-            this.roleIssuer = "Ja";
+        if (isIssuer) {
+            this.roleIssuer = YES;
             this.issuerCredentials = new ArrayList<>();
         } else {
-            this.roleIssuer = "Nein";
+            this.roleIssuer = NO;
         }
 
-        if(isEditor) {
-            this.roleEditor = "Ja";
+        if (isEditor) {
+            this.roleEditor = YES;
         } else {
-            this.roleEditor = "Nein";
+            this.roleEditor = NO;
         }
     }
 
@@ -205,23 +220,23 @@ public class Users implements UserDetails {
         this.issuerFloor = issuerFloor;
         this.issuerRoomNumber = issuerRoomNumber;
 
-        if(isAdmin) {
-            this.roleAdmin = "Ja";
+        if (isAdmin) {
+            this.roleAdmin = YES;
         } else {
-            this.roleAdmin = "Nein";
+            this.roleAdmin = NO;
         }
 
-        if(isIssuer) {
-            this.roleIssuer = "Ja";
+        if (isIssuer) {
+            this.roleIssuer = YES;
             this.issuerCredentials = new ArrayList<>();
         } else {
-            this.roleIssuer = "Nein";
+            this.roleIssuer = NO;
         }
 
-        if(isEditor) {
-            this.roleEditor = "Ja";
+        if (isEditor) {
+            this.roleEditor = YES;
         } else {
-            this.roleEditor = "Nein";
+            this.roleEditor = NO;
         }
     }
 
@@ -446,17 +461,17 @@ public class Users implements UserDetails {
     }
 
     /**
-     * Löscht alle ROllenanfragen
+     * Löscht alle Rollenanfragen.
      */
     public void removeAllRoleRequests() {
-        if(this.getRoleAdmin().equals("Angefragt")) {
-            this.setRoleAdmin("Nein");
+        if (this.getRoleAdmin().equals(REQUESTED)) {
+            this.setRoleAdmin(NO);
         }
-        if(this.getRoleIssuer().equals("Angefragt")) {
-            this.setRoleIssuer("Nein");
+        if (this.getRoleIssuer().equals(REQUESTED)) {
+            this.setRoleIssuer(NO);
         }
-        if(this.getRoleEditor().equals("Angefragt")) {
-            this.setRoleEditor("Nein");
+        if (this.getRoleEditor().equals(REQUESTED)) {
+            this.setRoleEditor(NO);
         }
     }
 }

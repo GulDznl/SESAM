@@ -1,4 +1,4 @@
-package com.gpse.basis.domain.Users;
+package com.gpse.basis.domain.users;
 
 import com.gpse.basis.domain.Credentials.Credential;
 import com.gpse.basis.web.BadRequestException;

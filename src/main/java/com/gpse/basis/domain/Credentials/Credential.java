@@ -2,7 +2,7 @@ package com.gpse.basis.domain.Credentials;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.gpse.basis.domain.CredentialMapping.CredentialMapping;
-import com.gpse.basis.domain.Users.Users;
+import com.gpse.basis.domain.users.Users;
 import jakarta.persistence.*;
 import com.gpse.basis.domain.CredentialScheme.*;
 import java.util.ArrayList;

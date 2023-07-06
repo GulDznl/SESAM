@@ -18,8 +18,9 @@ import com.gpse.basis.domain.Door.DoorService;
 import com.gpse.basis.domain.Room.RoomService;
 import com.gpse.basis.domain.RoomGroup.RoomGroupService;
 import com.gpse.basis.domain.TodoItem.TodoItemService;
-import com.gpse.basis.domain.Users.Users;
-import com.gpse.basis.domain.Users.UsersService;
+import com.gpse.basis.domain.corporate_design.CorporateDesignService;
+import com.gpse.basis.domain.users.Users;
+import com.gpse.basis.domain.users.UsersService;
 import com.gpse.basis.web.RoomExistException;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,6 +44,8 @@ public class InitializeDatabase implements InitializingBean {
     private final FloorService floorService;
 
     private final DoorService doorService;
+
+    private final CorporateDesignService corporateDesignService;
 
     private final CredentialSchemeService credentialSchemeService;
     private final CredentialMappingService credentialMappingService;
@@ -69,6 +72,7 @@ public class InitializeDatabase implements InitializingBean {
                               final BuildingService buildingService,
                               final FloorService floorService,
                               final DoorService doorService,
+                              final CorporateDesignService corporateDesignService,
                               final TodoItemService todoService,
                               final RoomGroupService roomGroupService) {
 
@@ -76,7 +80,8 @@ public class InitializeDatabase implements InitializingBean {
         this.roomService = roomService;
         this.buildingService = buildingService;
         this.floorService = floorService;
-this.roomGroupService = roomGroupService;
+        this.corporateDesignService = corporateDesignService;
+        this.roomGroupService = roomGroupService;
         this.doorService = doorService;
 
         this.credentialSchemeService = credentialSchemeService;
@@ -350,5 +355,17 @@ this.roomGroupService = roomGroupService;
                 "ADMIN", "ISSUER", "EDITOR"
         );
         usersService.createUser(user05);
+
+        corporateDesignService.createDesign("GP-SE Gruppe 4.1 GmbH",
+                                            "Universitätsstraße",
+                                            "Bielefeld",
+                                            25,
+                                            33615,
+                                            "info@companyname.com",
+                                            12345L,
+                                            "SESAM",
+                                            "#ffffff",
+                                            "#e21437",
+                                            "#000000");
     }
 }

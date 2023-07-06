@@ -2,13 +2,13 @@
   <div class="imprint-container">
     <h1>Impressum</h1>
     <div class="imprint-content" v-if="!editing">
-      <p>{{ editedTexts.companyName }}</p>
-      <p>Addresse:</p>
-      <p>{{ editedTexts.street }}</p>
-      <p>{{ editedTexts.postalCode }}</p>
-      <p>{{ editedTexts.country }}</p>
-      <p>{{ editedTexts.phone }}</p>
-      <p>{{ editedTexts.email }}</p>
+      <p>{{ companyName }}</p>
+      <p style="font-weight: bold;">Adresse:</p>
+      <p>{{ street }} {{ streetNumber }}</p>
+      <p>{{ postCode }}</p>
+      <p>{{ country }}</p>
+      <p><strong>Phone:</strong> {{phone }}</p>
+      <p><strong>Email:</strong> {{email }}</p>
     </div>
     <q-dialog v-model="editing" persistent>
       <q-card>
@@ -24,8 +24,16 @@
           </q-card-main>
         </q-card-section>
         <q-card-actions align="right">
-          <q-btn label="Cancel" color="primary" @click="cancelEditing" flat></q-btn>
-          <q-btn label="Save" color="primary" @click="saveChanges" flat></q-btn>
+          <q-btn
+              label="Cancel"
+              :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
+              @click="cancelEditing"
+              flat></q-btn>
+          <q-btn
+              label="Save"
+              :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
+              @click="saveChanges"
+              flat></q-btn>
         </q-card-actions>
       </q-card>
     </q-dialog>
@@ -33,7 +41,7 @@
         v-if="userStore.authenticated"
         class="edit-button"
         @click="startEditing"
-        color="primary"
+        :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
         icon="edit"
         round
       >
@@ -44,19 +52,21 @@
 
 <script>
 import {useUserStore} from "@/main/vue/stores/users";
-import {useRouter} from "vue-router";
+import {useDesignStore} from "@/main/vue/stores/corporateDesign";
+import {ref} from "vue";
+
 export default {
   name: "Impressum",
   data() {
     return {
       editing: false,
       editedTexts: {
-        companyName: "GP-SE Gruppe 4.1 GmbH",
-        street: "Universitätsstraße 25",
-        postalCode: "33615 Bielefeld",
-        country: "Deutschland",
-        phone: "Phone: +1 123-456-7890",
-        email: "Email: info@companyname.com"
+        companyName: "",
+        street: "",
+        postalCode: "",
+        country: "",
+        phone: "",
+        email: ""
       }
     };
   },
@@ -83,7 +93,42 @@ export default {
   setup() {
     const userStore = useUserStore()
 
-    return {userStore}
+    const designStore = useDesignStore()
+
+    const fontColor = ref(null)
+    const foregroundColor  = ref(null)
+
+    const companyName = ref(null)
+    const street = ref(null)
+    const streetNumber = ref(null)
+    const  postCode = ref(null)
+    const country = ref(null)
+    const phone = ref(null)
+    const  email = ref(null)
+
+    designStore.requestDesigns().then(() => { //<2>
+      fontColor.value = designStore.design[0].fontColor //<3>
+      foregroundColor.value = designStore.design[0].foregroundColor
+      companyName.value = designStore.design[0].companyName
+      street.value = designStore.design[0].street
+      streetNumber.value = designStore.design[0].streetNumber
+      postCode.value = designStore.design[0].postCode
+      country.value = designStore.design[0].country
+      phone.value = designStore.design[0].phoneNumber
+      email.value = designStore.design[0].email
+    })
+
+    return {userStore,
+      designStore,
+      fontColor,
+      foregroundColor,
+      companyName,
+      street,
+      streetNumber,
+      postCode,
+      country,
+      phone,
+      email}
   }
 };
 </script>

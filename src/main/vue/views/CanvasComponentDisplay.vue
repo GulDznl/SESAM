@@ -2,7 +2,11 @@
   <canvas ref="canvasElement"></canvas>
   <div v-if="canvasObject">
     <q-input filled v-model="this.credentialSearchQuery" placeholder="Suche Credential in Räumen"></q-input>
-    <q-btn color="primary" label="Suchen" @click="searchCredentials" :disabled="!credentialSearchQuery"></q-btn>
+    <q-btn
+        :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
+        label="Suchen"
+        @click="searchCredentials"
+        :disabled="!credentialSearchQuery"></q-btn>
   </div>
   <q-dialog persistent square v-model="showSearchResultsDialog">
     <q-card class="full-width">
@@ -82,6 +86,8 @@
 
 <script>
 import {fabric} from "fabric";
+import {useDesignStore} from "@/main/vue/stores/corporateDesign";
+import {ref} from "vue";
 
 export default {
   name: "CanvasComponentDisplay.vue",
@@ -99,6 +105,19 @@ export default {
         this.clearCanvasStateAndObject();
       }
     }
+  },
+  setup() {
+    const designStore = useDesignStore()
+
+    const fontColor = ref(null)
+    const foregroundColor  = ref(null)
+
+    designStore.requestDesigns().then(() => { //<2>
+      fontColor.value = designStore.design[0].fontColor //<3>
+      foregroundColor.value = designStore.design[0].foregroundColor
+    })
+
+    return {designStore, fontColor, foregroundColor}
   },
   data() {
     return {

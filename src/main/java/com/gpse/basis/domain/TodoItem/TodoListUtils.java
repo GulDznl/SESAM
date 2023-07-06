@@ -1,7 +1,7 @@
 package com.gpse.basis.domain.TodoItem;
 
-import com.gpse.basis.domain.Users.Users;
-import com.gpse.basis.domain.Users.UsersService;
+import com.gpse.basis.domain.users.Users;
+import com.gpse.basis.domain.users.UsersService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 

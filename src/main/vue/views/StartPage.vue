@@ -5,7 +5,8 @@
         justify-content: center;
         height: 100vh;">
     <div style="margin-bottom: 20px">
-      <q-icon name="waving_hand" size="100px" color="primary"></q-icon>
+      <q-icon name="waving_hand" size="100px"
+              :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"></q-icon>
     </div>
     <div>
       <h5>{{"Willkommen, "+fullName}}</h5>
@@ -18,6 +19,8 @@
 import {useQuasar} from "quasar";
 import axios from "axios";
 import router from "../router";
+import {useDesignStore} from "@/main/vue/stores/corporateDesign";
+import {ref} from "vue";
 
 export default {
   name: "StartPage",
@@ -29,6 +32,19 @@ export default {
       userIssuer: false,
       userEditor: false,
     }
+  },
+  setup() {
+    const designStore = useDesignStore()
+
+    const fontColor = ref(null)
+    const foregroundColor  = ref(null)
+
+    designStore.requestDesigns().then(() => { //<2>
+      fontColor.value = designStore.design[0].fontColor //<3>
+      foregroundColor.value = designStore.design[0].foregroundColor
+    })
+
+    return {designStore, fontColor, foregroundColor}
   },
   methods: {
     router() {

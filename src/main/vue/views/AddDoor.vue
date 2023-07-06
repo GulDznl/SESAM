@@ -35,7 +35,10 @@
       </div>
     </div>
     <div>
-      <q-btn @click="addCredentialAttribute" label="Hinzufügen" color="primary" :disabled="!inputMade"/>
+      <q-btn @click="addCredentialAttribute"
+             label="Hinzufügen"
+             :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
+             :disabled="!inputMade"/>
       <q-btn @click="cancelAddCredentialAttribute" label="Abbrechen"/>
     </div>
   </div>
@@ -67,7 +70,8 @@
                   <q-btn
                       @click="addCredential(credential)"
                       :disabled="credentialLast"
-                      round color="primary"
+                      round
+                      :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
                       style="margin-left: 5px"
                       icon="add_circle">
                     <q-tooltip>
@@ -96,7 +100,8 @@
                   <q-btn
                       @click="addMapping(mapping)"
                       :disabled="credentialLast"
-                      round color="primary"
+                      round
+                      :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
                       style="margin-left: 5px"
                       icon="add_circle">
                     <q-tooltip>
@@ -133,13 +138,13 @@
            @click="saveDoor"
            :disabled="(connectionLast && !emptyPredicates) || (emptyAttributes && emptyPredicates)"
            label="Türkonfiguration speichern"
-           color="primary"
+           :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
     />
     <q-btn v-else
            @click="switchToPredicates"
            :disabled="connectionLast && !emptyAttributes || doorIdentifier.length === 0"
            label="Weiter"
-           color="primary"
+           :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
     />
     <div class="small-space" />
     <q-btn
@@ -156,6 +161,8 @@ import {useCredentialMappingStore} from "../stores/credentialMappings";
 import { useQuasar } from 'quasar'
 import {useUserStore} from "@/main/vue/stores/users";
 import axios from "axios";
+import {useDesignStore} from "@/main/vue/stores/corporateDesign";
+import {ref} from "vue";
 
 export default {
   setup() {
@@ -166,7 +173,17 @@ export default {
     const credentialMappingStore = useCredentialMappingStore()
     credentialMappingStore.requestCredentialMappings()
 
-    return {credentialStore, credentialMappingStore}
+    const designStore = useDesignStore()
+
+    const fontColor = ref(null)
+    const foregroundColor  = ref(null)
+
+    designStore.requestDesigns().then(() => { //<2>
+      fontColor.value = designStore.design[0].fontColor //<3>
+      foregroundColor.value = designStore.design[0].foregroundColor
+    })
+
+    return {credentialStore, credentialMappingStore, designStore, fontColor, foregroundColor}
   },
   data() {
     return {

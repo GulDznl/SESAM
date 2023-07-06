@@ -19,7 +19,11 @@
     </div>
     <q-page-sticky>
 
-      <q-btn fab icon="add" color="primary" @click="newGroupPrompt" />
+      <q-btn
+          fab
+          icon="add"
+          :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
+          @click="newGroupPrompt" />
 
     </q-page-sticky>
   </q-scroll-area>
@@ -39,7 +43,10 @@
     </div>
     <q-page-sticky>
 
-      <q-btn fab icon="edit" color="primary" @click="editRoomsPrompt" />
+      <q-btn
+          fab
+          icon="edit" :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
+          @click="editRoomsPrompt" />
 
     </q-page-sticky>
   </q-scroll-area>
@@ -57,7 +64,7 @@
               <q-card-section>
                 <div style="display: flex; justify-content: space-between;">
                   <div>
-                    <q-checkbox v-model="room.bool" color="primary"/>
+                    <q-checkbox v-model="room.bool" :color="foregroundColor"/>
                     {{ room.name}}
 
 
@@ -74,8 +81,14 @@
     </div>
     <div>
       <q-card-actions align="right">
-        <q-btn label="Abbrechen" color="primary" v-close-popup/>
-        <q-btn label="Bestätigen" color="primary" @click="changeRoomsOfGroup" v-close-popup/>
+        <q-btn
+            label="Abbrechen"
+            :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
+            v-close-popup/>
+        <q-btn
+            label="Bestätigen"
+            :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
+            @click="changeRoomsOfGroup" v-close-popup/>
       </q-card-actions>
     </div>
   </q-dialog>
@@ -86,6 +99,7 @@ import {useRoomGroupStore} from "@/main/vue/stores/roomGroup";
 import {useQuasar} from "quasar";
 import {ref} from 'vue';
 import {useRouter} from "vue-router";
+import {useDesignStore} from "@/main/vue/stores/corporateDesign";
 
 
 export default {
@@ -119,7 +133,18 @@ export default {
     const $q = useQuasar();
     const router = useRouter();
     const groupStore = useRoomGroupStore();
-    return {groupStore, $q,router}
+
+    const designStore = useDesignStore()
+
+    const fontColor = ref(null)
+    const foregroundColor  = ref(null)
+
+    designStore.requestDesigns().then(() => { //<2>
+      fontColor.value = designStore.design[0].fontColor //<3>
+      foregroundColor.value = designStore.design[0].foregroundColor
+    })
+
+    return {groupStore, $q,router, designStore, fontColor, foregroundColor}
   },
   methods: {
     newGroupPrompt() {

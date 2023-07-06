@@ -1,4 +1,4 @@
-package com.gpse.basis.domain.Users;
+package com.gpse.basis.domain.users;
 
 /**
  * Exception, wenn ein Nutzer nicht in der Datenbank existiert.

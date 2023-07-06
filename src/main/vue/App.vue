@@ -1,8 +1,8 @@
 <template>
-  <q-layout view="hHh lpR fFf" :style="{ color: fontColor, backgroundColor: selectedColor }">
+  <q-layout view="hHh lpR fFf" :style="{ color: fontColor, backgroundColor: backgroundColor }">
 
-    <q-header elevated class="bg-primary text-white" height-hint="98">
-      <q-toolbar>
+    <q-header elevated class="bg-primary text-white" height-hint="98" >
+      <q-toolbar :style="{ backgroundColor: foregroundColor }">
         <!-- Wenn man Admin ist, kann man das Bild ändern -->
         <img
             v-if="userStore.authenticated && userStore.admin"
@@ -44,8 +44,7 @@
 
         <q-btn-dropdown
             v-if="userStore.authenticated"
-            color="white"
-            :text-color="fontColor"
+            :style="{ backgroundColor: backgroundColor, color: backgroundColor === fontColor ? '#ffffff' : fontColor }"
             style="width: auto; font-size: 15px"
             :label="userStore.fullName"
         >
@@ -84,7 +83,7 @@
 
       </q-toolbar>
 
-      <q-tabs align="left">
+      <q-tabs align="left" :style="{ backgroundColor: foregroundColor }">
         <q-route-tab to="/" label="START"/>
         <q-route-tab to="/floorplan" label="RAUMPLAN"/>
         <q-route-tab to="/credentials" label="CREDENTIALS"/>
@@ -127,13 +126,13 @@
                   v-model="isDropdownOpen2"
                   class="q-ma-md"
                   round
-                  :style="{ backgroundColor: selectedColor === '#ffffff' ? '#000000' : selectedColor }"
+                  :style="{ backgroundColor: backgroundColor === '#ffffff' ? '#000000' : backgroundColor }"
                   label="Hintergrundfarbe"
               >
                 <div class="column" style="text-align: center;">
                   <div v-show="showColorOptions2">
                     <div class="q-pa-md">
-                      <q-color v-model="selectedColor" />
+                      <q-color v-model="backgroundColor" />
                     </div>
                   </div>
                 </div>
@@ -149,8 +148,10 @@
 
 <script>
 import {useUserStore} from "@/main/vue/stores/users";
+import {useDesignStore} from "@/main/vue/stores/corporateDesign";
 import {useRouter} from "vue-router";
 import axios from "axios";
+import {ref} from "vue";
 
 export default {
   data() {
@@ -164,9 +165,7 @@ export default {
       userIssuer: false,
       userEditor: false,
       isDropdownOpen1: false,
-      isDropdownOpen2: false,
-      fontColor: "#000000", // Voreingestellte Farbe
-      selectedColor: "#ffffff", // Voreingestellte Farbe
+      isDropdownOpen2: false, // Voreingestellte Farbe
       showColorOptions1: true,
       showColorOptions2: true,
     };
@@ -201,16 +200,16 @@ export default {
     },
     loadUsername() {
       //const $q = useQuasar()
-        axios.get('/api/getUsername').then(res => {
-          console.log("Zwei: " + res.data);
-          this.loadUserAttributes(res.data);
-        }).catch(() => {
-          /*$q.notify({
-            type: 'negative',
-            message: 'Laden fehlgeschlagen',
-            caption: 'Benutzername konnten nicht geladen werden'
-          })*/
-        })
+      axios.get('/api/getUsername').then(res => {
+        console.log("Zwei: " + res.data);
+        this.loadUserAttributes(res.data);
+      }).catch(() => {
+        /*$q.notify({
+          type: 'negative',
+          message: 'Laden fehlgeschlagen',
+          caption: 'Benutzername konnten nicht geladen werden'
+        })*/
+      })
     },
     loadUserAttributes(username) {
       //const $q = useQuasar()
@@ -239,21 +238,30 @@ export default {
   setup() {
     const router = useRouter()
     const userStore = useUserStore()
+    const designStore = useDesignStore()
+
+    const fontColor = ref(null)
+    const backgroundColor  = ref(null)
+    const foregroundColor  = ref(null)
+
+    designStore.requestDesigns().then(() => { //<2>
+      fontColor.value = designStore.design[0].fontColor //<3>
+      backgroundColor.value = designStore.design[0].backgroundColor
+      foregroundColor.value = designStore.design[0].foregroundColor
+    })
+
     function logout(){
       userStore.logout()
       router.push('/')
     }
 
-    return {userStore, logout}
+    return {userStore, logout, designStore, fontColor, backgroundColor, foregroundColor}
   },
 
   mounted() {
     if(this.userStore.authenticated){
       this.loadUsername();
     }
-    // CSS-Variablen festlegen
-    document.documentElement.style.setProperty('--primary', this.selectedColor);
-
   }
 }
 

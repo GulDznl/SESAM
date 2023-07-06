@@ -6,7 +6,10 @@
       <q-input v-model="password" type="password" label="Passwort"/>
       <div class="row-auto">
         <div class="col q-mt-sm">
-          <q-btn style="" label="Anmelden" @click="login()" color="primary"
+          <q-btn  label="Anmelden"
+                  @click="login()"
+                  text-color="white"
+                  :style="{ backgroundColor: foregroundColor }"
                  class="row-auto q-ma-xs"></q-btn>
         </div>
       </div>
@@ -47,6 +50,7 @@ import {useRouter} from "vue-router";
 import adminStartPage from "./adminStartPage/AdminStartPage.vue";
 import StartPage from "./StartPage.vue";
 import axios from "axios";
+import {useDesignStore} from "@/main/vue/stores/corporateDesign";
 export default {
   name: "Start",
   components: {
@@ -100,6 +104,15 @@ export default {
     const password = ref('')
 
     const userStore = useUserStore()
+    const designStore = useDesignStore()
+
+    const fontColor = ref(null)
+    const foregroundColor  = ref(null)
+
+    designStore.requestDesigns().then(() => { //<2>
+      fontColor.value = designStore.design[0].fontColor //<3>
+      foregroundColor.value = designStore.design[0].foregroundColor
+    })
 
 
     function login() {
@@ -120,7 +133,7 @@ export default {
     }
 
 
-    return {username, password, login, userStore, router}
+    return {username, password, login, userStore, router, designStore, fontColor, foregroundColor}
 
 
   }

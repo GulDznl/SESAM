@@ -1,12 +1,12 @@
 package com.gpse.basis.web.cmd;
 
 import com.gpse.basis.domain.Credentials.Credential;
-import com.gpse.basis.domain.Users.Users;
+import com.gpse.basis.domain.users.Users;
 
 import java.util.List;
 
 /**
- * Klasse zum erstellen und editieren von Nutzern. {@link com.gpse.basis.domain.Users.Users}
+ * Klasse zum erstellen und editieren von Nutzern. {@link com.gpse.basis.domain.users.Users}
  */
 public class UsersCmd {
 

@@ -4,21 +4,33 @@
         <q-icon name="lock" size="50px"></q-icon>
         <h2 class="q-mb-none q-ml-sm">Kein Zugang</h2>
       <p>Sie besitzen leider nicht die nötige Berechtigung um diese Seite zu sehen</p>
-      <q-btn color="primary" @click="$router.push('/')" label="Zurück zur Startseite"></q-btn>
+      <q-btn
+          :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
+          @click="$router.push('/')"
+          label="Zurück zur Startseite"></q-btn>
     </q-card-section>
   </q-card>
 </template>
 
 
 <script>
+import {useDesignStore} from "@/main/vue/stores/corporateDesign";
 
 export default {
   name: "NoAccess",
 
   setup(){
-    return{
+    const designStore = useDesignStore()
 
-    }
+    const fontColor = ref(null)
+    const foregroundColor  = ref(null)
+
+    designStore.requestDesigns().then(() => { //<2>
+      fontColor.value = designStore.design[0].fontColor //<3>
+      foregroundColor.value = designStore.design[0].foregroundColor
+    })
+
+    return{designStore, fontColor, foregroundColor}
   }
 }
 </script>

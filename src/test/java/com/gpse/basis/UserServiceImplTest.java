@@ -1,9 +1,8 @@
 package com.gpse.basis;
 
-import com.gpse.basis.domain.Users.UserServiceImpl;
-import com.gpse.basis.domain.Users.Users;
-import com.gpse.basis.domain.Users.UsersRepository;
-import com.gpse.basis.domain.Users.UsersService;
+import com.gpse.basis.domain.users.UserServiceImpl;
+import com.gpse.basis.domain.users.Users;
+import com.gpse.basis.domain.users.UsersRepository;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;

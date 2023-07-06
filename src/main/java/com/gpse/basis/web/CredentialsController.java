@@ -5,7 +5,7 @@ import com.gpse.basis.domain.Credentials.CredentialAttribute;
 import com.gpse.basis.domain.Credentials.CredentialAttributeService;
 import com.gpse.basis.domain.Credentials.CredentialService;
 import com.gpse.basis.domain.Rest.IssueCredentialController;
-import com.gpse.basis.domain.Users.Users;
+import com.gpse.basis.domain.users.Users;
 import com.gpse.basis.web.cmd.CredentialAttributeCmd;
 import com.gpse.basis.web.cmd.CredentialCmd;
 import org.springframework.beans.factory.annotation.Autowired;

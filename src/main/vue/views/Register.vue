@@ -30,7 +30,9 @@
                             class="bg-white shadow-1 rounded-borders"
                     >
                         <q-carousel-slide :name="1" class="column no-wrap flex-center">
-                            <q-icon name="edit" color="primary" size="35px" />
+                            <q-icon name="edit"
+                                    :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
+                                    size="35px" />
                             <div class="q-mt-md text-center">
                                 <b>Bearbeiter</b> <br>
                                 Legen den Floorplan an und können Räume hinzufügen und <br>
@@ -38,7 +40,9 @@
                             </div>
                         </q-carousel-slide>
                         <q-carousel-slide :name="2" class="column no-wrap flex-center">
-                            <q-icon name="volunteer_activism" color="primary" size="35px" />
+                            <q-icon name="volunteer_activism"
+                                    :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
+                                    size="35px" />
                             <div class="q-mt-md text-center">
                                 <b>Herausgeber</b> <br>
                                 Können Credentials zu Ihnen zugewiesenen Credential <br>
@@ -46,7 +50,9 @@
                             </div>
                         </q-carousel-slide>
                         <q-carousel-slide :name="3" class="column no-wrap flex-center">
-                            <q-icon name="admin_panel_settings" color="primary" size="35px" />
+                            <q-icon name="admin_panel_settings"
+                                    :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
+                                    size="35px" />
                             <div class="q-mt-md text-center">
                                 <b>Admin</b> <br>
                                 Verwalten die im System vorhandenen Nutzer*innen und bekannte <br>
@@ -58,7 +64,8 @@
                 </q-dialog>
             </div>
             <div class="col q-mt-sm">
-                <q-btn label="Konto erstellen" @click="register()" color="primary"
+                <q-btn label="Konto erstellen" @click="register()"
+                       :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
                        class="row-auto q-ma-xs"></q-btn>
                 <q-btn label="Zurück" @click="$router.push('/')"></q-btn>
             </div>
@@ -72,6 +79,7 @@ import {ref} from 'vue'
 import {useQuasar} from "quasar";
 import router from "@/main/vue/router/index";
 import axios from "axios";
+import {useDesignStore} from "@/main/vue/stores/corporateDesign";
 
 export default {
     setup() {
@@ -85,6 +93,17 @@ export default {
         const isAdmin = ref(false)
         const isIssuer = ref(false)
         const isEditor = ref(false)
+
+        const designStore = useDesignStore()
+
+        const fontColor = ref(null)
+        const foregroundColor  = ref(null)
+
+        designStore.requestDesigns().then(() => { //<2>
+          fontColor.value = designStore.design[0].fontColor //<3>
+          foregroundColor.value = designStore.design[0].foregroundColor
+        })
+
         let roles = [];
 
         let group = ref([])
@@ -190,7 +209,9 @@ export default {
 
             isEditor,
             isIssuer,
-            isAdmin
+            isAdmin,
+
+            designStore, fontColor, foregroundColor
         }
     }
 }

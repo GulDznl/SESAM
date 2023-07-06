@@ -15,8 +15,18 @@
           Wollen Sie die Änderungen verwerfen?
         </q-card-section>
         <div style="margin-bottom:  20px; margin-left: 20px">
-          <q-btn size="16px" label="Verwerfen" v-close-popup @click="onDiscardProfileData" color="primary"/>
-          <q-btn size="16px" style="margin-left: 10px" label="Abbrechen" v-close-popup color="primary"/>
+          <q-btn
+              size="16px"
+              label="Verwerfen"
+              v-close-popup
+              @click="onDiscardProfileData"
+              :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"/>
+          <q-btn
+              size="16px"
+              style="margin-left: 10px"
+              label="Abbrechen"
+              v-close-popup
+              :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"/>
         </div>
       </q-card>
     </q-dialog>
@@ -51,7 +61,8 @@
                             @click="credentialRequestButton(credential);updateRequestedCredentials(credential);"
                             :key="credential.id"
                             :disabled="credential.disabled"
-                            round color="primary"
+                            round
+                            :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
                             style="margin-left: 5px"
                             icon="send">
                           <q-tooltip>
@@ -93,7 +104,8 @@
                         <q-btn
                             @click=""
                             size="sm"
-                            round color="primary"
+                            round
+                            :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
                             style="margin-left: 5px"
                             icon="edit">
                           <q-tooltip>
@@ -120,7 +132,8 @@
                         <q-btn
                             @click=""
                             size="sm"
-                            round color="primary"
+                            round
+                            :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
                             style="margin-left: 5px"
                             icon="edit">
                           <q-tooltip>
@@ -159,7 +172,8 @@
                         <q-btn
                             @click=""
                             size="sm"
-                            round color="primary"
+                            round
+                            :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
                             style="margin-left: 5px"
                             icon="edit">
                           <q-tooltip>
@@ -188,7 +202,8 @@
                           <q-btn
                               @click=""
                               size="sm"
-                              round color="primary"
+                              round
+                              :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
                               style="margin-left: 5px"
                               icon="edit">
                             <q-tooltip>
@@ -212,7 +227,8 @@
                           <q-btn
                               @click=""
                               size="sm"
-                              round color="primary"
+                              round
+                              :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
                               style="margin-left: 5px"
                               icon="edit">
                             <q-tooltip>
@@ -236,7 +252,8 @@
                           <q-btn
                               @click=""
                               size="sm"
-                              round color="primary"
+                              round
+                              :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
                               style="margin-left: 5px"
                               icon="edit">
                             <q-tooltip>
@@ -251,7 +268,10 @@
                   </q-card-section>
                 </q-card>
                 <q-card-section style="">
-                  <q-btn label="Speichern" @click="onSubmitProfileData(currentProfilData)" color="primary"/>
+                  <q-btn
+                      label="Speichern"
+                      @click="onSubmitProfileData(currentProfilData)"
+                      :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"/>
                   <q-btn style="margin-left: 40px;" label="Verwerfen" @click="onDiscardProfileData"  color="negative"/>
                 </q-card-section>
               </q-card-section>
@@ -274,7 +294,8 @@
                           v-if="userStore.profildata.roleAdmin !== 'Angefragt' && userStore.profildata.roleAdmin !== 'Ja'"
                           @click="this.currentProfilData.roleAdmin = 'Angefragt';sendRoleRequest('Admin')"
                           size="sm"
-                          round color="primary"
+                          round
+                          :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
                           style="margin-left: 5px"
                           icon="send">
                         <q-tooltip>
@@ -296,7 +317,8 @@
                           v-if="userStore.profildata.roleIssuer !== 'Angefragt' && userStore.profildata.roleIssuer !== 'Ja'"
                           @click="this.currentProfilData.roleIssuer = 'Angefragt';sendRoleRequest('Issuer')"
                           size="sm"
-                          round color="primary"
+                          round
+                          :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
                           style="margin-left: 5px"
                           icon="send">
                         <q-tooltip>
@@ -323,7 +345,8 @@
                           v-if="userStore.profildata.roleEditor !== 'Angefragt' && userStore.profildata.roleEditor !== 'Ja'"
                           @click="this.currentProfilData.roleEditor = 'Angefragt';sendRoleRequest('Editor')"
                           size="sm"
-                          round color="primary"
+                          round
+                          :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
                           style="margin-left: 5px"
                           icon="send">
                         <q-tooltip>
@@ -373,7 +396,8 @@
                           <q-btn
                               v-if="!oldProfilData.requestedCredentials.filter(x => x.id === credential.id)[0] && !oldProfilData.issuerCredentials.filter(x => x.id === credential.id)[0]"
                               @click="updateRequestedCredentials(credential)"
-                              round color="primary"
+                              round
+                              :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
                               style="margin-left: 5px"
                               icon="send">
                             <q-tooltip>
@@ -392,7 +416,7 @@
             <q-btn
                 @click="addCredentialPopup = true"
                 label="Credentials anfragen"
-                color="primary"
+                :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
                 style="">
               <q-tooltip>
                 Credential anfragen
@@ -413,6 +437,7 @@ import credentials from "@/main/vue/views/credentialPage/Credentials.vue";
 import {useCredentialStore} from "@/main/vue/stores/credentials";
 import {syncBuildings} from "./Floorplan.vue"
 import axios from "axios";
+import {useDesignStore} from "@/main/vue/stores/corporateDesign";
 
 export default {
   name: "Profile",
@@ -575,8 +600,18 @@ export default {
     const oldProfilData = JSON.parse(JSON.stringify(userStore.profildata));
     const currentProfilData = userStore.profildata
 
+    const designStore = useDesignStore()
 
-    return  {currentProfilData, oldProfilData, userStore, credentialStore}
+    const fontColor = ref(null)
+    const foregroundColor  = ref(null)
+
+    designStore.requestDesigns().then(() => { //<2>
+      fontColor.value = designStore.design[0].fontColor //<3>
+      foregroundColor.value = designStore.design[0].foregroundColor
+    })
+
+
+    return  {currentProfilData, oldProfilData, userStore, credentialStore, designStore, fontColor, foregroundColor}
 
 
   }
