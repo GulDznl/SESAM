@@ -14,14 +14,15 @@
     <div class="links">
       <div class="forgot-password-link">
         <q-btn style="width: 140px; padding-inline: 0" no-caps flat
-               label="Passwort vergessen?" color="primary"
+               label="Passwort vergessen?"
                @click="router.push('forgot_password')">
         </q-btn>
       </div>
       <div>
         <q-btn style="width: 130px; padding-inline: 0" no-caps flat
-               label="Registrieren" color="primary"
-               @click="router.push('register')">
+               label="Registrieren"
+               @click="router.push('register')"
+        >
         </q-btn>
       </div>
 
@@ -126,6 +127,71 @@ export default {
 };
 </script>
 
-<style src="./Start.css" scoped>
+<style>
+.login-container {
+  max-width: 400px;
+  margin: auto;
+  padding: 20px;
+  background-color: #f0f0f0;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 80vh;
+}
+
+form label {
+  display: block;
+  margin-bottom: 10px;
+}
+
+form input {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  margin-bottom: 20px;
+}
+
+form button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: magenta;
+  color: white;
+  padding: 10px;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  width: 50px;
+  height: 50px;
+}
+
+form button:hover {
+  transform: scale(1.1);
+}
+
+.login-container h2 {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.links {
+  margin-top: 20px;
+  text-align: center;
+}
+
+.password-container input {
+  width: calc(100% - 3rem);
+}
+
+.password-container input {
+  width: calc(100% - 3rem);
+  margin-right: 1rem;
+}
 
 </style>

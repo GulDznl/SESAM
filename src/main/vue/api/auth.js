@@ -35,9 +35,6 @@ export default {
                         password: user.password,
                         email: user.email,
                         phoneNumber: user.phoneNumber,
-                        isAdmin: Boolean(user.roleAdmin),
-                        isIssuer: Boolean(user.roleIssuer),
-                        isEditor: Boolean(user.roleEditor),
                         roleAdmin: user.roleAdmin,
                         roleIssuer: user.roleIssuer,
                         roleEditor: user.roleEditor};

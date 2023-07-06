@@ -91,7 +91,6 @@ export default {
       const $q = useQuasar()
       axios.get('api/users/' + username).then(res => {
         this.fullName = res.data.firstname + " " + res.data.lastname;
-        console.log("Julian: " + this.fullName);
         this.userAdmin = res.data.admin;
         this.userIssuer = res.data.issuer;
         this.userEditor = res.data.editor;

@@ -101,6 +101,10 @@ public class Users implements UserDetails {
     private List<String> toDos;
 
 
+    @Column
+    @ManyToMany(fetch = FetchType.EAGER)
+    private List<Credential> requestedCredentials;
+
 
     protected Users() {
 
@@ -141,12 +145,24 @@ public class Users implements UserDetails {
         this.isAdmin = isAdmin;
         this.isIssuer = isIssuer;
         this.isEditor = isEditor;
-        this.roleAdmin = String.valueOf(isAdmin) + " ?";
-        this.roleEditor = String.valueOf(isEditor) + " ?";
-        this.roleIssuer = String.valueOf(isIssuer) + " ?";
 
-        if (isIssuer) {
+        if(isAdmin) {
+            this.roleAdmin = "Ja";
+        } else {
+            this.roleAdmin = "Nein";
+        }
+
+        if(isIssuer) {
+            this.roleIssuer = "Ja";
             this.issuerCredentials = new ArrayList<>();
+        } else {
+            this.roleIssuer = "Nein";
+        }
+
+        if(isEditor) {
+            this.roleEditor = "Ja";
+        } else {
+            this.roleEditor = "Nein";
         }
         this.toDos = new ArrayList<>();
     }
@@ -194,12 +210,24 @@ public class Users implements UserDetails {
         this.issuerBuilding = issuerBuilding;
         this.issuerFloor = issuerFloor;
         this.issuerRoomNumber = issuerRoomNumber;
-        this.roleAdmin = String.valueOf(isAdmin) + " ?";
-        this.roleEditor = String.valueOf(isEditor) + " ?";
-        this.roleIssuer = String.valueOf(isIssuer) + " ?";
 
-        if (isIssuer) {
+        if(isAdmin) {
+            this.roleAdmin = "Ja";
+        } else {
+            this.roleAdmin = "Nein";
+        }
+
+        if(isIssuer) {
+            this.roleIssuer = "Ja";
             this.issuerCredentials = new ArrayList<>();
+        } else {
+            this.roleIssuer = "Nein";
+        }
+
+        if(isEditor) {
+            this.roleEditor = "Ja";
+        } else {
+            this.roleEditor = "Nein";
         }
         this.toDos = new ArrayList<>();
     }
@@ -434,5 +462,28 @@ public class Users implements UserDetails {
      */
     public void removeToDo(int index) {
         this.toDos.remove(index);
+
+    }
+    public List<Credential> getRequestedCredentials() {
+        return requestedCredentials;
+    }
+
+    public void setRequestedCredentials(List<Credential> requestedCredentials) {
+        this.requestedCredentials = requestedCredentials;
+    }
+
+    /**
+     * Löscht alle ROllenanfragen
+     */
+    public void removeAllRoleRequests() {
+        if(this.getRoleAdmin().equals("Angefragt")) {
+            this.setRoleAdmin("Nein");
+        }
+        if(this.getRoleIssuer().equals("Angefragt")) {
+            this.setRoleIssuer("Nein");
+        }
+        if(this.getRoleEditor().equals("Angefragt")) {
+            this.setRoleEditor("Nein");
+        }
     }
 }

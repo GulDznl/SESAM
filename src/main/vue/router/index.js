@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import AddDoor from '../views/AddDoor.vue'
 import StartView from '../views/Start.vue'
 import Page2View from '../views/Floorplan.vue'
 import Page3View from '../views/credentialPage/Credentials.vue'
@@ -11,6 +12,7 @@ import Passwort_Vergessen from "../views/Forgot.vue"
 import Passwort_Zuruecksetzen from "../views/ResetPassword.vue"
 import NoAccess from "../views/NoAccess.vue"
 import Profile from "../views/Profile.vue"
+import Page9View from "../views/CanvasComponent.vue"
 import Page10View from "../views/Roomgroups.vue"
 
 import {useUserStore} from "@/main/vue/stores/users";
@@ -78,6 +80,16 @@ const router = createRouter({
       path: '/reset_password',
       name: 'Passwort_Zuruecksetzen',
       component: Passwort_Zuruecksetzen
+    },
+    {
+      path: '/canvas',
+      name: 'RaumplanAnsicht',
+      component: Page9View
+    },
+    {
+      path: '/addDoor/:roomName',
+      name: 'addDoor',
+      component: AddDoor
     },
     {
       path: '/no_access',

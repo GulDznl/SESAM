@@ -2,6 +2,7 @@ package com.gpse.basis.web;
 
 import com.gpse.basis.domain.Credentials.Credential;
 import com.gpse.basis.domain.Credentials.CredentialAttribute;
+import com.gpse.basis.domain.Credentials.CredentialAttributeService;
 import com.gpse.basis.domain.Credentials.CredentialService;
 import com.gpse.basis.domain.Rest.IssueCredentialController;
 import com.gpse.basis.domain.Users.Users;
@@ -25,10 +26,12 @@ import java.util.List;
 public class CredentialsController {
 
     private CredentialService service;
+    private CredentialAttributeService attributeService;
 
     @Autowired
-    public CredentialsController(CredentialService service) {
+    public CredentialsController(CredentialService service,CredentialAttributeService attributeService) {
         this.service = service;
+        this.attributeService = attributeService;
     }
 
     /**
@@ -78,7 +81,7 @@ public class CredentialsController {
      * @return ??
      */
     @PostMapping("/createCredential")
-    @Secured({"ISSUER", "ADMIN"})
+    //@Secured({"ISSUER", "ADMIN"})
     public String createCredential(@RequestBody CredentialRequest request) {
 
         IssueCredentialController issueCredentialController = new IssueCredentialController();
@@ -93,19 +96,17 @@ public class CredentialsController {
      * @return Das erstellte Credential
      */
     @PostMapping("/newCredential")
-    @Secured({"ISSUER", "ADMIN"})
+    @Secured({"ADMIN"})
     public Credential store(@RequestBody CredentialCmd credentialCmd) {
         ArrayList<CredentialAttributeCmd> attList = credentialCmd.getAttributes();
         ArrayList<CredentialAttribute> attListNew = new ArrayList<>();
 
         for (CredentialAttributeCmd attribute : attList) {
-            attListNew.add(new CredentialAttribute(attribute.getName(), attribute.getCredentialAttributeValue(),
+            attListNew.add(attributeService.create(attribute.getName(), attribute.getCredentialAttributeValue(),
                     attribute.getDataType(), attribute.getClientRepresentation()));
-            //System.out.println(attribute.getName()+","
-            // +attribute.getCredentialAttributeValue()+ "," +attribute.getDataType());
         }
 
-        return service.createNewCredential(credentialCmd.getName(), "", attListNew);
+        return service.createNewCredential(credentialCmd.getName(), credentialCmd.getDescription(), attListNew,credentialCmd.getScheme(),credentialCmd.getRequirements());
     }
 
     @GetMapping("/credentials/{id:\\d+}/requirements")

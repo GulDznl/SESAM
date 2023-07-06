@@ -12,18 +12,25 @@ import java.util.Optional;
 public class TodoItemServiceImpl implements TodoItemService {
 
     private final TodoItemRepository todoItemRepository;
+    private final TodoListUtils todoListUtils;
 
     @Autowired
-    public TodoItemServiceImpl(final TodoItemRepository todoItemRepository)
+    public TodoItemServiceImpl(final TodoItemRepository todoItemRepository, TodoListUtils todoListUtils)
     {
         this.todoItemRepository = todoItemRepository;
+        this.todoListUtils =todoListUtils;
     }
 
     @Override
     public List<TodoItem> getTodoList()
     {
+        todoItemRepository.deleteAll();
         final List<TodoItem> todoList = new ArrayList<>();
-
+        Long todoId = (long) 0;
+        for(String username: todoListUtils.getLockedUsernames())
+        {
+            this.createNewUnlockUserTodo(todoId,username);
+        }
         todoItemRepository.findAll().forEach(todoList::add);
 
         return todoList;

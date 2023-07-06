@@ -66,8 +66,10 @@ public class Credential {
      * @param description
      * @param attribute
      */
-    public Credential(final String name, final String description, ArrayList<CredentialAttribute> attribute) {
+    public Credential(final String name, final String description, ArrayList<CredentialAttribute> attribute, CredentialScheme scheme, List<String> requirements) {
         this.credentialAttributes = attribute;
+        this.scheme = scheme;
+        this.requirements = requirements;
 
         this.name = name;
         this.description = description;

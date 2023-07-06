@@ -17,6 +17,7 @@ export const useUserStore = defineStore('users', () => {
     function authenticate(token) { //<1>
         if (token !== null) {
             authenticated.value = true
+            loadUsername();
             localStorage.setItem('token', token);
             axios.defaults.headers['Authorization'] = token
         } else {
@@ -81,6 +82,7 @@ export const useUserStore = defineStore('users', () => {
                     resolve();
                 })
                 .catch(() => {
+                    console.log("ERROR")
                     profildata.value = null;
                     fullName.value = null;
                     reject();
@@ -268,11 +270,22 @@ export const useUserStore = defineStore('users', () => {
         }
     })))
 
+    function updateProfile(user) {
+        //const $q = useQuasar()
+        axios.post( 'api/updateProfile', user).then(res => {
+            profildata.value = user
+        }).catch(() => {
+            /*$q.notify({
+                type: 'negative',
+                message: 'Aktualisierung fehlgeschlagen',
+                caption: 'Benutzers konnte nicht aktualisiert werden.'
+            })*/
+        })
+    }
 
-    return {authenticated, updateUser, authenticate, requestToken, logout, admin, issuer, editor, profildata, fullName,
-    loadUsername, loadUser, loadUserRoles, adminsOverview, deleteUser, activateUser, requestUsers, requestAdmins,
-        requestIssuers, requestEditors, users}
-
+    return {authenticated, updateProfile, authenticate, requestToken, logout,
+        users, requestUsers, requestAdmins, requestIssuers, requestEditors, admin, issuer,
+        editor, profildata, adminsOverview, deleteUser, activateUser, updateUser, loadUsername, fullName}
 })
 
 axios.defaults.headers['Authorization'] = localStorage.getItem('token') //<3>

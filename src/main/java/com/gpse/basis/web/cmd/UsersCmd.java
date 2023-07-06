@@ -1,5 +1,6 @@
 package com.gpse.basis.web.cmd;
 
+import com.gpse.basis.domain.Credentials.Credential;
 import com.gpse.basis.domain.Users.Users;
 
 import java.util.List;
@@ -48,6 +49,7 @@ public class UsersCmd {
      * Integer Variable für phoneNumber.
      */
     private Long phoneNumber;
+
     /**
      * Boolean Variable für Admin.
      */
@@ -60,27 +62,45 @@ public class UsersCmd {
      * Boolean Variable für Editor.
      */
     private String isEditor;
+
     /**
      * Liste für roles.
      */
     private List<String> roles;
 
     private String issuerBuilding;
+
     private String issuerFloor;
+
     private String issuerRoomNumber;
 
     private String requestedRole;
+    /**
+     * String Variable von isAdmin.
+     */
+    private String roleAdmin;
+
+    /**
+     * String Variable von isIssuer.
+     */
+    private String roleIssuer;
+
+    /**
+     * String Variable von isEditor.
+     */
+    private String roleEditor;
+
+
+    private List<Credential> requestedCredentials;
 
 
     /**
      * Get-Method isEditor.
      * @return : Editor Wert.
      */
-
     public String getIsEditor() {
         return isEditor;
     }
-
     /**
      * Set-Method isEditor.
      * @param isEditor : True & False
@@ -89,50 +109,12 @@ public class UsersCmd {
         this.isEditor = isEditor;
     }
 
-
-    public String getRequestedRole() {
-        return requestedRole;
-    }
-
-    public void setRequestedRole(String requestedRole) {
-        this.requestedRole = requestedRole;
-    }
-
     /**
      * Get-Method für Issuer.
-     *
      * @return : True & False
      */
     public String getIsIssuer() {
         return isIssuer;
-    }
-
-    public String getIssuerRoomNumber() {
-        return issuerRoomNumber;
-    }
-
-
-
-
-
-    public void setIssuerRoomNumber(String issuerRoomNumber) {
-        this.issuerRoomNumber = issuerRoomNumber;
-    }
-
-    public String getIssuerFloor() {
-        return issuerFloor;
-    }
-
-    public void setIssuerFloor(String issuerFloor) {
-        this.issuerFloor = issuerFloor;
-    }
-
-    public String getIssuerBuilding() {
-        return issuerBuilding;
-    }
-
-    public void setIssuerBuilding(String issuerBuilding) {
-        this.issuerBuilding = issuerBuilding;
     }
 
     /**
@@ -150,7 +132,6 @@ public class UsersCmd {
     public String getIsAdmin() {
         return isAdmin;
     }
-
     /**
      * Set-Method für Admin.
      * @param isAdmin : True & False
@@ -158,25 +139,6 @@ public class UsersCmd {
     public void setIsAdmin(String isAdmin) {
         this.isAdmin = isAdmin;
     }
-    /**
-     * Liste für roles.
-     */
-    /**
-     * String Variable von isAdmin.
-     */
-    private String roleAdmin;
-
-    /**
-     * String Variable von isIssuer.
-     */
-    private String roleIssuer;
-
-    /**
-     * String Variable von isEditor.
-     */
-    private String roleEditor;
-
-
 
     /**
      * Get-Method roleAdmin.
@@ -369,5 +331,45 @@ public class UsersCmd {
      */
     public void setUser(Users user) {
         this.user = user;
+    }
+
+    public String getIssuerRoomNumber() {
+        return issuerRoomNumber;
+    }
+
+    public void setIssuerRoomNumber(String issuerRoomNumber) {
+        this.issuerRoomNumber = issuerRoomNumber;
+    }
+
+    public String getIssuerFloor() {
+        return issuerFloor;
+    }
+
+    public void setIssuerFloor(String issuerFloor) {
+        this.issuerFloor = issuerFloor;
+    }
+
+    public String getIssuerBuilding() {
+        return issuerBuilding;
+    }
+
+    public void setIssuerBuilding(String issuerBuilding) {
+        this.issuerBuilding = issuerBuilding;
+    }
+
+    public String getRequestedRole() {
+        return requestedRole;
+    }
+
+    public void setRequestedRole(String requestedRole) {
+        this.requestedRole = requestedRole;
+    }
+
+    public List<Credential> getRequestedCredentials() {
+        return requestedCredentials;
+    }
+
+    public void setRequestedCredentials(List<Credential> requestedCredentials) {
+        this.requestedCredentials = requestedCredentials;
     }
 }

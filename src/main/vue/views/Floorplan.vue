@@ -27,7 +27,7 @@
               <q-toolbar-title style="text-align: center; font-weight: bold; font-size: 33px">
                   {{selectedRoom.name}}
               </q-toolbar-title>
-          <q-btn flat round icon="close" v-close-popup @click="selectedDoors = null; newDoorFlag = true" ></q-btn>
+          <q-btn flat round icon="close" v-close-popup @click="selectedDoors = null; newDoorFlag = true; searchDoorName = ''" ></q-btn>
           </q-toolbar>
           <q-card-section>
                   <q-item style="font-size: 22px; font-weight: bold">Etage: {{selectedFloor["number"]}}</q-item>
@@ -63,11 +63,18 @@
                       </q-form>
                 </q-card-section>
               </q-card-section>
+            <q-item style="font-size: 20px; font-weight: bold">Türen:</q-item>
+            <q-card-section>
+              <q-input style="width: 25vw" v-model="searchDoorName" filled dense  type="search" label="Suche" @update:model-value="doorSearchResult = searchDoor(searchDoorName, doorSearchResult ,selectedRoom['doorList'])['newList']">
+                <template v-slot:append>
+                  <q-icon name="search" />
+                </template>
+              </q-input>
+            </q-card-section>
               <q-scroll-area style="height: 30vh; width: auto">
                   <!-- Türliste -->
                   <q-list v-if="selectedBuilding && selectedFloor">
-                      <q-item style="font-size: 20px; font-weight: bold">Türen:</q-item>
-                      <q-item :key="door" @click="openDoorDetails(door)" clickable v-for="door in selectedRoom['doorList']">
+                      <q-item :key="door" @click="openDoorDetails(door)" clickable v-for="door in doorSearchResult">
                           <q-card class="full-width">
                               <q-card-section>
                                   <div style="display: flex; justify-content: space-between;">
@@ -147,19 +154,20 @@
   <div id="q-app">
     <div class="q-pa-sm">
       <div class="row" v-if="view === 'standard'">
-        <div class="col-9" v-if="!roomview">
-          <div> Gebäudeplan hier:</div>
-          <div> An</div>
-          <div> dieser</div>
-          <div> Stelle</div>
-          <div> steht</div>
-          <div> später</div>
-          <div> der</div>
-          <div> Gebäudeplan</div>
+        <div class="col-9" v-if="!roomview && this.selectedFloor">
+          <component :is="canvasComponent" :selectedFloorProp="this.selectedFloor.id"></component>
         </div>
 
         <!-- Raumliste -->
         <div class="col-9" v-else>
+          <q-item style="font-size: 40px; font-weight: bold">Raumplan</q-item>
+          <q-card-section>
+            <q-input style="width: 47.5vw" v-model="searchRoomName" filled dense  type="search" label="Suche" @update:model-value="roomSearchResult = searchRoom(searchRoomName, roomSearchResult ,selectedFloor['roomList'])['newList']">
+              <template v-slot:append>
+                <q-icon name="search" />
+              </template>
+            </q-input>
+          </q-card-section>
           <q-scroll-area style="height: 60vh; width: 50vw">
             <q-list v-if="selectedBuilding && selectedGroup">
               <q-item :key="room.name" @click="openRoomDetails(room)"  clickable v-for="room in selectedGroup['roomList']">
@@ -197,8 +205,7 @@
               </q-item>
             </q-list>
             <q-list v-if="selectedBuilding && selectedFloor&& !selectedGroup">
-                <q-item style="font-size: 40px; font-weight: bold">Raumplan</q-item>
-              <q-item :key="room.name" @click="openRoomDetails(room)"  clickable v-for="room in selectedFloor['roomList']">
+              <q-item :key="room.name" @click="openRoomDetails(room)"  clickable v-for="room in roomSearchResult">
                 <q-card class="full-width" >
                   <q-card-section>
                     <div style="display: flex; justify-content: space-between;">
@@ -236,8 +243,8 @@
         </div>
         <div class="col-3">
           <div class="row-1">
-            <q-select v-model="selectedBuilding" :options=buildings @update:model-value="selectedFloor = ''; syncBuildings" label="Gebäude"  option-label="name" option-value="floorList"  style="width: 300px" map-options/>
-            <q-select v-model="selectedFloor" :options="selectedBuilding['floorList']" label="Etage" @update:model-value="sortRoomList"  option-label="number" style="width: 80px" map-options />
+            <q-select v-model="selectedBuilding" :options=buildings @update:model-value="selectedFloor = ''; syncBuildings; groupStore.requestRoomGroups(selectedBuilding['id'])" label="Gebäude"  option-label="name" option-value="floorList"  style="width: 300px" map-options/>
+            <q-select v-model="selectedFloor" :options="selectedBuilding['floorList']" label="Etage" @update:model-value="roomSearchResult = selectedFloor['roomList']; sortRoomList"  option-label="number" style="width: 80px" map-options />
           </div>
           <div class="row-1">
             <div class="row" v-if="roomview">
@@ -256,12 +263,9 @@
             <div class="column">
                 <div class="col">
                   <q-btn
-                      v-if="roomview"
                       label="Tür hinzufügen"
                       @click="enableDoorView"
                   />
-                  <q-btn v-else label="Tür hinzufügen" />
-                  <!-- TODO: Buttons nur für eingeloggte Bearbeiter sichtbar machen -->
                     <q-btn
                             v-if="roomview"
                             label="Raum hinzufügen"
@@ -299,14 +303,27 @@
             <q-scroll-area style="height: 85vh; width: 25vw">
               <div class="q-pa-md" style="max-width: 250px">
                 <q-list>
-                  <q-item v-for="group in selectedBuilding.groupList"
+                  <q-item v-for="group in groupStore.roomGroups"
                           active-class="my-menu-link"
                           v-ripple
                           :active="selectedGroup === group"
                           clickable
                           @click=" handleGroupClick(group)"
                   >
-                    <q-item-section>{{ group.name }}</q-item-section>
+                    <q-item-section>
+                      {{ group.name }}
+                      <div style="text-align: right">
+                        <q-btn
+                            @click="configureRoomGroup(group)"
+                            round color="primary"
+                            style="margin-left: 5px"
+                            icon="edit">
+                          <q-tooltip>
+                            Alle Türen dieser Gruppe geimeinsam konfigurieren
+                          </q-tooltip>
+                        </q-btn>
+                      </div>
+                    </q-item-section>
                   </q-item>
                 </q-list>
               </div>
@@ -318,7 +335,7 @@
 
       <!-- Ansicht zum hinzufügen einer Tür in der Listenansicht -->
       <div class="add-door-container" v-else-if="view === 'door'">
-        <q-input v-if="!addPredicates" v-model="doorIdentifier" style="width: 36vw" label="Türbezeichner (darf nicht leer sein)" :readonly="this.doorIdentifierProvided"/>
+        <q-input v-if="!addPredicates && this.groupToBeEdited === ''" v-model="doorIdentifier" style="width: 36vw" label="Türbezeichner (darf nicht leer sein)" :readonly="this.doorIdentifierProvided"/>
         <div class="small-space" />
         <div v-if="addPredicates">
           <label>Erforderliche Credential Prädikate wählen:</label>
@@ -336,7 +353,6 @@
                     <div style="display: flex; align-items: center;">
 
                       {{ credential.name }}
-                      {{ credential.id }}
 
 
                     </div>
@@ -350,6 +366,35 @@
                           icon="add_circle">
                         <q-tooltip>
                           Der Tür dieses Credential hinzufügen
+                        </q-tooltip>
+                      </q-btn>
+
+                    </div>
+                  </div>
+                </q-card-section>
+              </q-card>
+            </q-item>
+
+            <q-item v-for="mapping in credentialMappingStore.credentialMappings">
+              <q-card style="width: 32vw">
+                <q-card-section>
+                  <div style="display: flex; justify-content: space-between;">
+                    <div style="display: flex; align-items: center;">
+
+                      {{ "Credential mapping: " + mapping.name }}
+
+
+                    </div>
+                    <div style="text-align: right; display: flex">
+
+                      <q-btn
+                          @click="addMapping(mapping)"
+                          :disabled="credentialLast"
+                          round color="primary"
+                          style="margin-left: 5px"
+                          icon="add_circle">
+                        <q-tooltip>
+                          Der Tür dieses Credential-Mapping hinzufügen
                         </q-tooltip>
                       </q-btn>
 
@@ -379,9 +424,9 @@
 
         <div class="small-space" />
         <q-btn v-if="addPredicates"
-               @click="saveDoor"
+               @click="chooseSavingOption"
                :disabled="(connectionLast && !emptyPredicates) || (emptyAttributes && emptyPredicates)"
-               label="Tür speichern"
+               label="Türkonfiguration speichern"
                color="primary"
         />
         <q-btn v-else
@@ -398,9 +443,9 @@
       </div>
       <!-- Ansicht zum hinzufügen eines Credentials zur Tür-Konfiguration -->
       <div class="add-credential-to-door-container" v-else-if="view === 'doorCredential'">
-        <!-- <q-select v-model="selectedCredentialAttribute" :options="this.selectedCredential.credentailAttributes.clientRepresentation"  @click="credentailAttributeSelected" label="Zu prüfendes Attribut" style="width: 800px" map-options /> -->
         <label v-if="!addPredicates">Bitte zu prüfendes Attribut auswählen. Bei Veroderungen muss immer das gleiche Attribute geprüft werden.</label>
-        <label v-else>Bitte zu prüfendes Prädikat auswählen. Bei Veroderungen muss immer das gleiche Attribut mit dem gleichen Prädikattyp geprüft werden.</label>
+        <label v-if="attributesBroken && !addPredicates">Bis das Hinzufügen von Attributen wieder richtig funktioniert, lassen sich nur Daten als Attribute auswählen.</label>  <!-- Weist auf Workaround hin, solange Attribute kaputt sind -->
+        <label v-if="addPredicates">Bitte zu prüfendes Prädikat auswählen. Bei Veroderungen muss immer das gleiche Attribut mit dem gleichen Prädikattyp auf den gleichen Wert geprüft werden.</label>
         <div class="small-space" />
         <div v-for="(attribute, index) in this.selectedCredential.credentialAttributes">
           <div v-if="attribute.dataType === 'LocalDate' && this.addPredicates">
@@ -408,17 +453,26 @@
             <label :for="attribute">{{attribute.clientRepresentation}}</label>
             <q-select v-model="selectedPredicate" :options="predicates" style="width: 10vw" :readonly="currentAttribute.length !== 0"/>
             <q-select v-model="dateType" :options=dateTypes style="width: 10vw" @update:model-value="updateDateType(index)" :readonly="currentAttribute.length !== 0"/>
-            <!-- <input v-if="dateType === 'Bestimmtes_Datum'" v-model="inputData[index]" type="date" :disabled="isInputDisabled(index) || (currentAttribute.length !== 0 && attribute.clientRepresentation !== currentAttribute)"/> -->
-            <!-- <input v-if="dateType === 'Aktueller_Tag'" v-model="inputData[index]" type="text" readonly/> -->
             <q-btn @click="updateDateType(index)" label="Übernehmen" :disabled="currentAttribute.length !== 0 && attribute.clientRepresentation !== currentAttribute"/>
-            <input v-model="inputData[index]" style="width: 10vw" type="text" readonly/>
+            <input v-if="dateType === 'Bestimmtes_Datum'" v-model="inputData[index]" style="width: 10vw" type="date" :disabled="isInputDisabled(index) || (currentAttribute.length !== 0 && attribute.clientRepresentation !== currentAttribute) || currentValue.length !== 0"/>
+            <input v-if="dateType === 'Aktueller_Tag'" v-model="inputData[index]" style="width: 10vw" type="text" readonly/>
             <div class="big-space" />
           </div>
-          <div v-else-if="attribute.dataType !== 'LocalDate' && !this.addPredicates">
+          <div v-else-if="attribute.dataType !== 'LocalDate' && !this.addPredicates && !this.attributesBroken"> <!-- Solange Attribute nicht Funktionieren, können nur Daten mittels Workaround auf Gleichheit geprüft werden -->
             Festlegen, dass
             <label :for="attribute">{{attribute.clientRepresentation}}</label>
             =
             <input :id="attribute.id" v-model="inputData[index]" style="width: 23vw" type="text" :disabled="isInputDisabled(index) || (currentAttribute.length !== 0 && attribute.clientRepresentation !== currentAttribute)"/>
+            <div class="big-space" />
+          </div>
+          <div v-else-if="attribute.dataType === 'LocalDate' && !this.addPredicates">
+            Festlegen, dass
+            <label :for="attribute">{{attribute.clientRepresentation}}</label>
+            =
+            <q-select v-model="dateType" :options=dateTypes style="width: 10vw" @update:model-value="updateDateType(index)" :readonly="currentAttribute.length !== 0"/>
+            <q-btn @click="updateDateType(index)" label="Übernehmen" :disabled="currentAttribute.length !== 0 && attribute.clientRepresentation !== currentAttribute"/>
+            <input v-if="dateType === 'Bestimmtes_Datum'" v-model="inputData[index]" style="width: 10vw" type="date" :disabled="isInputDisabled(index) || (currentAttribute.length !== 0 && attribute.clientRepresentation !== currentAttribute) || currentValue.length !== 0"/>
+            <input v-if="dateType === 'Aktueller_Tag'" v-model="inputData[index]" style="width: 10vw" type="text" readonly/>
             <div class="big-space" />
           </div>
         </div>
@@ -454,6 +508,13 @@
                               map-options
                               :rules="[ val => val['number'] && val['number'] != null || 'Die Etage darf nicht leer sein']"
                     />
+                  <q-select v-model="newRoomGroups"
+                            :options="selectedBuilding['groupList']"
+                            multiple
+                            label="Gruppierungen"
+                            option-label="name"
+                            style="width: 150px"
+                  />
                     <div>
                         <q-btn class="fixed-bottom-right" style="margin-bottom: 20px; margin-right: 40px;" label="Abbrechen" @click="onDiscardRoom"/>
                         <q-btn class="fixed-bottom-left" style="margin-bottom: 20px; margin-left: 40px;" label="Raum speichern" type="submit" color="primary"/>
@@ -538,6 +599,7 @@
 
 <script>
 import {useCredentialStore} from "../stores/credentials";
+import {useCredentialMappingStore} from "../stores/credentialMappings";
 import { useQuasar } from 'quasar'
 import {useRouter} from 'vue-router'
 import api from "@/main/vue/api";
@@ -546,6 +608,8 @@ import {ref} from "vue";
 import {useUserStore} from "@/main/vue/stores/users";
 import credential from "@/main/vue/api/credential";
 import axios from "axios";
+import CanvasComponentDisplay from './CanvasComponentDisplay.vue';
+import {useRoomGroupStore} from "@/main/vue/stores/roomGroup";
 
 export async function syncBuildings() {
     const buildings = []
@@ -560,6 +624,9 @@ export async function syncBuildings() {
 
 export default {
   name: "Floorplan",
+  components: {
+    CanvasComponentDisplay
+  },
   async beforeMount() {
     await this.syncBuildings();
   },
@@ -582,61 +649,91 @@ export default {
     const $q = useQuasar();
     const router = useRouter();
     const userStore = useUserStore();
+    const groupStore = useRoomGroupStore();
     const credentialStore = useCredentialStore()
     credentialStore.requestCredentials()
 
-    return {credentialStore, router, userStore}
+    const credentialMappingStore = useCredentialMappingStore()
+    credentialMappingStore.requestCredentialMappings()
+
+    return {credentialStore, router, credentialMappingStore,
+      userStore, groupStore}
   },
   data() {
     return {
+      canvasComponent: 'CanvasComponentDisplay',
       doors: [],
       unusedDoors: [],
       rooms: [],
+      // alle Gebäude die in der Anwendung verwaltet werden
       buildings: [],
+      // Gebäude das in der Ansicht ausgewählt wurde
       selectedBuilding: [],
+      // Etage die in der Ansicht ausgewählt wurde
       selectedFloor: "",
-      selectedGroup: "",
+      selectedGroup: ref(),
+      groupToBeEdited: "",
+      // Raum der ausgewählt wurde
       selectedRoom: "",
+      // Türen die ausgewählt wurden um sie zu einem Raum hinzuzufügen
       selectedDoors: [],
+      // Türen die Ausgwählt wurden um sie zu löschen
       selectedDeleteDoors: [],
       selectedCredential: "",
       selectedCredentialAttribute: "",
+      selectedMapping: "",
       selectedPredicate: ">=",
       inputData: [],
-      dateType: "",
-      dateTypes: ["", "Aktueller_Tag"],
+      dateType: "Aktueller_Tag",
+      dateTypes: ["","Bestimmtes_Datum", "Aktueller_Tag"],
       predicates: ['>', '>=', '<', '<='],
       currentAttribute: '',
+      currentValue: '',
+      // Etage vom Raum den man neu anlegen möchte
       newRoomFloor: "",
+      // Gebäude vom Raum den man neu anlegen möchte
       newRoomBuilding: "",
+      newRoomGroups: [],
       roomview: false,
       view: 'standard',
       addPredicates: false,
       configuration: '',
       hiddenConfiguration: '',
+      workaroundAttributes: "",
+      attributesBroken: true, //Diese Variable aktiviert einen Workaround wenn sie true ist, sodass wenigstens ein Teil
+      // der Funktionalität von Attributen gewährleistet wird solange sie nicht direkt funktionieren
+      greaterPredicate: "",
+      lesserPredicate: "",
       connectionLast: true,
       credentialLast: false,
       emptyAttributes: true,
       emptyPredicates: true,
-      configInputMade: false,
       blockEnded: true,
       doorIdentifierProvided: false,
       configInputIndex: -1,
       doorIdentifier: '',
       roomName: '',
       floorNumber: '',
+      // Öffnen der Detailansicht eines Raumes
       detailPopup: false,
       roomDeletePopup: false,
+      // Öffnen des Popups um eine Tür hinzuzufügen
       addDoorPopup: false,
       showDoorDetails: false,
       selectedDoor: "",
       selectedDoorConfig: [],
+      // Liste von credentials die für eine Tür benötigt werden
       credentialList: [],
       newDoorFlag: true,
+      // Liste an Issuern die ein Credential austellen
       issuerList: [],
       $q: useQuasar(),
       existingCredentials: [],
       label: "change Me",
+      searchRoomName: "",
+      roomSearchResult: [],
+      searchDoorName: "",
+      doorSearchResult: [],
       columns: [ // array of Objects
         // column Object definition
         {name: 'issuer', label: 'Herausgeber', field: 'fullname', sortable: true},
@@ -674,13 +771,20 @@ export default {
       this.view = 'standard';
     },
     switchToPredicates() {
+      if (this.attributesBroken && !this.emptyAttributes) {  //Workaround solange Attribute kaputt sind
+        this.workaroundAttributes = this.workaroundAttributes + "( " + this.lesserPredicate + " ) UND ( " + this.greaterPredicate + " )";
+      }
       this.addPredicates = true;
       this.configuration = "Attribute: (" + this.configuration + ") UND Prädikate:";
+      if (this.attributesBroken) {  //Während Attribute nicht funktionieren, werden sie nicht in die Konfiguration mit aufgenommen
+        this.hiddenConfiguration = "";
+      }
       this.hiddenConfiguration = "Attribute: (" + this.hiddenConfiguration + ") UND Prädikate:";
       this.connectionLast = true;
       this.credentialLast = false;
       this.blockEnded = true;
       this.currentAttribute = "";
+      this.currentValue = "";
     },
     enableDoorView() {
       this.view = 'door';
@@ -698,12 +802,27 @@ export default {
       if (this.selectedBuilding.length !== 0) {
         this.view = 'room';
       } else {
-        alert("Wählen Sie erst ein Gebäude aus")
+        this.$q.notify({
+          position: "center",
+          color: 'red',
+          textColor: 'white',
+          icon: 'error',
+          message: "Wählen Sie erst ein Gebäude aus."
+        })
       }
     },
     addCredential(cred) {
       this.selectedCredential = cred;
       this.view = "doorCredential";
+    },
+    addMapping(mapping) {
+      if (mapping.credentials.length > 0) {
+        this.selectedMapping = mapping;
+        this.selectedCredential = mapping.credentials[0];
+        this.view = "doorCredential";
+      } else {
+        alert("Das gewählte Mapping ist leer!");
+      }
     },
     addCredentialAttribute() {
       if (this.emptyAttributes && !this.addPredicates) {
@@ -730,20 +849,69 @@ export default {
       let hiddenAdded;
       let index = this.configInputIndex;
 
-      if (this.selectedCredential.credentialAttributes[index].dataType === 'LocalDate') {
-        added = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].clientRepresentation + this.selectedPredicate + this.inputData[index];
-        hiddenAdded = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].name + this.selectedPredicate + this.inputData[index];
+      if (this.selectedMapping === "") {
+        if (this.selectedCredential.credentialAttributes[index].dataType === 'LocalDate' && this.addPredicates) {
+          added = this.selectedCredential.credentialAttributes[index].clientRepresentation + " von " + this.selectedCredential.name + " " + this.selectedPredicate + " " + this.inputData[index];
+          hiddenAdded = this.selectedCredential.scheme.name + "." + this.selectedCredential.credentialAttributes[index].name + this.selectedPredicate + this.inputData[index];
+        } else {
+          added = this.selectedCredential.credentialAttributes[index].clientRepresentation + " von " + this.selectedCredential.name + " = " + this.inputData[index];
+          hiddenAdded = this.selectedCredential.scheme.name + "." + this.selectedCredential.credentialAttributes[index].name + "=" + this.inputData[index];
+          //Workaround solange Attributes nicht funktionieren
+          if (this.attributesBroken) {
+            if (this.workaroundAttributes.length !== 0) {
+              this.workaroundAttributes = this.workaroundAttributes + " UND ";
+            }
+            this.greaterPredicate = this.greaterPredicate + this.selectedCredential.scheme.name + "." + this.selectedCredential.credentialAttributes[index].name + ">=" + this.inputData[index];
+            this.lesserPredicate = this.lesserPredicate + this.selectedCredential.scheme.name + "." + this.selectedCredential.credentialAttributes[index].name + "<=" + this.inputData[index];
+          }
+        }
+        this.currentAttribute = this.selectedCredential.credentialAttributes[index].clientRepresentation;
+        this.currentValue = this.inputData[index];
+        this.configuration = this.configuration + ' ' + added + ' )';
+        this.hiddenConfiguration = this.hiddenConfiguration + ' ' + hiddenAdded + ' )';
+        if (!this.credentialList.some(c => c.name === this.selectedCredential.name)) {
+          this.credentialList.push(this.selectedCredential)
+        }
       } else {
-        added = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].clientRepresentation + "=" + this.inputData[index];
-        hiddenAdded = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].name + "=" + this.inputData[index];
+        for (let i = 0; i < this.selectedMapping.credentials.length; i++) {
+          const credential = this.selectedMapping.credentials[i];
+          if (this.selectedCredential.credentialAttributes[index].dataType === 'LocalDate' && this.addPredicates) {
+            hiddenAdded = credential.scheme.name + "." + credential.credentialAttributes[index].name + this.selectedPredicate + this.inputData[index];
+          } else {
+            hiddenAdded = credential.scheme.name + "." + credential.credentialAttributes[index].name + "=" + this.inputData[index];
+            if (this.attributesBroken) {  //Workaround solange Attribute kaputt sind
+              if (this.workaroundAttributes.length !== 0) {
+                this.workaroundAttributes = this.workaroundAttributes + " UND ";
+              }
+              this.greaterPredicate = this.greaterPredicate + credential.scheme.name + "." + credential.credentialAttributes[index].name + ">=" + this.inputData[index];
+              this.lesserPredicate = this.lesserPredicate + credential.scheme.name + "." + credential.credentialAttributes[index].name + "<=" + this.inputData[index];
+            }
+          }
+          if (i+1 === this.selectedMapping.credentials.length) {
+            this.hiddenConfiguration = this.hiddenConfiguration + ' ' + hiddenAdded + ' )';
+          } else {
+            if (this.attributesBroken) {  //Workaround solange Attribute kaputt sind
+              this.lesserPredicate = this.lesserPredicate + " ODER ";
+              this.greaterPredicate = this.greaterPredicate + " ODER ";
+            }
+            this.hiddenConfiguration = this.hiddenConfiguration + ' ' + hiddenAdded + ' ODER';
+          }
+          if (!this.credentialList.some(c => c.name === credential.name)) {
+            this.credentialList.push(credential)
+          }
+        }
+        if (this.selectedCredential.credentialAttributes[index].dataType === 'LocalDate' && this.addPredicates) {
+          added = this.selectedCredential.credentialAttributes[index].clientRepresentation + " von " + this.selectedMapping.name + " " + this.selectedPredicate + " " + this.inputData[index];
+        } else {
+          added = this.selectedCredential.credentialAttributes[index].clientRepresentation + " von " + this.selectedMapping.name + " = " + this.inputData[index];
+        }
+        this.currentAttribute = this.selectedCredential.credentialAttributes[index].clientRepresentation;
+        this.currentValue = this.inputData[index];
+        this.configuration = this.configuration + ' ' + added + ' )';
       }
-      this.currentAttribute = this.selectedCredential.credentialAttributes[index].clientRepresentation;
-      this.configuration = this.configuration + ' ' + added + ' )';
-      this.hiddenConfiguration = this.hiddenConfiguration + ' ' + hiddenAdded + ' )';
-      if (!this.credentialList.some(c => c.name === this.selectedCredential.name)) {
-        this.credentialList.push(this.selectedCredential)
-      }
+
       this.selectedCredential = "";
+      this.selectedMapping = "";
       this.inputData = [];
       this.toggleLastStatus();
       this.view = "door";
@@ -754,18 +922,31 @@ export default {
         this.inputData[index] = 'Aktueller_Tag';
       } else if (this.dateType === 'Bestimmtes_Datum') {
         this.inputData = [];
+        if (this.currentValue.length !== 0) {
+          this.inputData[index] = this.currentValue;
+        }
       } else if (this.dateType === '') {
         this.inputData = [];
       }
     },
     addAnd() {
+      if (this.attributesBroken && !this.addPredicates) {  //Workaround solange Attribute kaputt sind
+        this.workaroundAttributes = this.workaroundAttributes + "( " + this.lesserPredicate + " ) UND ( " + this.greaterPredicate + " )";
+        this.lesserPredicate = "";
+        this.greaterPredicate = "";
+      }
       this.configuration = this.configuration + ' UND';
       this.hiddenConfiguration = this.hiddenConfiguration + ' UND';
       this.blockEnded = true;
       this.currentAttribute = "";
+      this.currentValue = "";
       this.toggleLastStatus();
     },
     addOr() {
+      if (this.attributesBroken) {  //Workaround solange Attribute kaputt sind
+        this.lesserPredicate = this.lesserPredicate + " ODER ";
+        this.greaterPredicate = this.greaterPredicate + " ODER ";
+      }
       //Das " )" am Ende entfernen, sodass das ODER mit in die Klammer geschrieben wird
       this.configuration = this.configuration.slice(0, -2);
       this.hiddenConfiguration = this.hiddenConfiguration.slice(0, -2);
@@ -792,9 +973,13 @@ export default {
       this.inputData = [];
       this.dateType = "";
       this.currentAttribute = '';
-      this.configInputMade = false;
+      this.currentValue='';
       this.blockEnded = true;
       this.configInputIndex = -1;
+      this.workaroundAttributes = "";
+      this.lesserPredicate = "";
+      this.greaterPredicate = "";
+      this.groupToBeEdited = "";
     },
     cancelAddDoor() {
       this.resetAddDoor();
@@ -824,33 +1009,19 @@ export default {
       this.detailPopup = true;
     },
     async saveDoor() {
-      //Demo config funktioniert (ist Beispiel von T.100)
-      const demoConfig =
-          {
-            "description": "please present a non-expired t-member or u-member credential for this demo room T.103",
-            "requestedPredicates": {
-              "expiration_date": {
-                "name": "expiration_date",
-                "predicateType": ">",
-                "predicateValue": "$TODAY-YYYYMMDD",
-                "restrictions": [
-                  {"credentialDefinitionId": "$T-MEMBER"},
-                  {"credentialDefinitionId": "$U-MEMBER"}
-                ]
-              }
-            }
-          };
 
-
-      const demoDoor = {
-        "doorName": "T.103",
-        "config": JSON.stringify(demoConfig),
-        "credentialList": []
+      let additionalPredicates = "";
+      if (this.attributesBroken) {  //Workaround solange Attribute kaputt sind
+        if (this.emptyPredicates && !this.emptyAttributes) {
+          additionalPredicates = this.workaroundAttributes;
+        } else if (!this.emptyAttributes) {
+          additionalPredicates = " UND " + this.workaroundAttributes;
+        }
       }
 
-      const demoDoor2 = {
+      const door = {
         "doorName": this.doorIdentifier,
-        "config": this.configuration + '|' + this.hiddenConfiguration,
+        "config": this.configuration + '|' + this.hiddenConfiguration + additionalPredicates,
         "credentialList": this.credentialList
       }
 
@@ -858,9 +1029,8 @@ export default {
         const response = await fetch('/api/addDoor', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify(demoDoor2)
+          body: JSON.stringify(door)
         });
-
 
         if (response.status !== 403) {
           this.resetAddDoor();
@@ -877,19 +1047,6 @@ export default {
             "used": false
           }
           this.unusedDoors.push(newDoor)
-
-          //WEnn eine tür bearbeitet wird !!!!!!!!!!!!
-
-          //this.selectedDoor["credentialList"] = this.credentialList
-
-          //api.floorplan.updateDoor(this.selectedDoor)
-
-          // !!!!!!!!!!!!!!
-
-
-          //this.selectedDoor = ""
-          //this.credentialList = []
-          //await this.syncDoors()
         } else {
           this.$q.notify({
             position: "center",
@@ -903,7 +1060,7 @@ export default {
         const response = await fetch('/api/updateDoor', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify(demoDoor2)
+          body: JSON.stringify(door)
         });
         //hält das Frontend konsistent
         const newDoor = {
@@ -913,36 +1070,43 @@ export default {
         }
         this.selectedDoor["credentialList"] = this.credentialList
       }
-      this.resetAddDoor();
-      if (this.doorIdentifierProvided) {
-        this.doorIdentifierProvided = false;
-        this.goBackToDetails();
+      if (this.groupToBeEdited === '') {
+        this.resetAddDoor();
+        if (this.doorIdentifierProvided) {
+          this.doorIdentifierProvided = false;
+          this.goBackToDetails();
+        }
+        this.enableStandardView();
+        this.selectedDoor = ""
+        this.credentialList = []
+        await this.syncDoors()
       }
-      this.enableStandardView();
-      this.selectedDoor = ""
-      this.credentialList = []
-      await this.syncDoors()
     },
+    // Türen werden neu geladen
     async syncDoors() {
       const response = await api.floorplan.getDoorList()
       this.unusedDoors = response["data"].filter(x => x.used === false)
       this.doors = response["data"]
     },
+    // Alle Gebäude werden neu geladen
     syncBuildings,
+    // Ein neuer Raum wird hinzugefügt
     async onSubmitRoom() {
       const room = {
         "roomName": this.roomName,
         "floor": this.newRoomFloor["id"],
-        "doorList": []
+        "doorList": [],
+        "groupList": this.newRoomGroups
       }
       try {
         await api.floorplan.addRoom(room);
+        await this.groupStore.requestRoomGroups(this.selectedBuilding['id'])
         // Das feld im floorplan heißt anders als das Feld im Raum
         room["name"] = room["roomName"].toUpperCase()
         delete room["floor"]
         delete room["roomName"]
         await this.syncBuildings();
-        this.selectedFloor["roomList"].push(room);
+        this.selectedBuilding.floorList.filter(x => x.id === this.newRoomFloor["id"])[0].roomList.push(room)
         this.$q.notify({
           position: "center",
           color: 'green',
@@ -950,8 +1114,10 @@ export default {
           icon: 'check',
           message: "Raum gespeichert mit Raumnummer " + this.roomName + " und Etage " + this.newRoomFloor["number"]
         })
+        // Liste wird lexikographisch sortiert
         this.sortRoomList();
         this.enableStandardView();
+        this.newRoomGroups = [];
       } catch {
         this.$q.notify({
           position: "center",
@@ -963,7 +1129,9 @@ export default {
       }
       this.roomName = '';
       this.floorNumber = '';
+      this.newRoomFloor = '';
     },
+    // verwirft einen Raum den man neu anlegen wollte
     onDiscardRoom() {
       this.enableStandardView();
       this.$q.notify({
@@ -976,12 +1144,15 @@ export default {
       this.roomName = '';
       this.floorNumber = '';
     },
+    // Öffnet die Detailansicht eines Raumes
     openRoomDetails(details) {
       this.newDoorFlag = false
       this.detailPopup = true
       this.selectedRoom = details
+      this.doorSearchResult = this.selectedRoom['doorList']
       this.sortDoorList()
     },
+    // Fügt eine Tür zu einem Raum hinzu.
     async addDoorToRoom(room, doors) {
       // Das Feld für die Raumnummer muss geändert werden damit Http request geht
       const arrayLength = doors.length;
@@ -990,6 +1161,7 @@ export default {
           "credentialList": doors[i]["credentialList"],
           "doorName": doors[i]["doorName"]
         }
+        //aktualisiert das Frontend
         room["doorList"].push(door)
       }
 
@@ -1005,6 +1177,7 @@ export default {
     allAvailableDoors(building) {
       console.log(building)
     },
+    // Öffnet die Detailansicht einer Tür
     async openDoorDetails(door) {
       this.selectedDoor = door
       //lädt das array vom HTTP response mit den Gebäuden und ihren Feldern in ein array
@@ -1122,6 +1295,7 @@ export default {
           this.selectedFloor.roomList = this.selectedFloor.roomList.filter(x => x.name !== room.name)
           this.selectedRoom = "";
       },
+      // Sortiert die Raumliste lexikographisch
       sortRoomList() {
         //sortiert die List der Räume
         const floorListLength = this.selectedBuilding.floorList.length
@@ -1129,13 +1303,82 @@ export default {
           this.selectedBuilding.floorList[i].roomList = this.selectedBuilding.floorList[i].roomList.sort((a,b) => (a.name > b.name) ? 1 : ((b.name > a.name) ? -1 : 0))
         }
       },
+      // sortiert die Türliste lexikographisch
       sortDoorList() {
         //sortiert die List der Räume
         const floorListLength = this.selectedBuilding.floorList.length
         for (let i = 0; i < floorListLength; i++) {
           this.selectedRoom.doorList = this.selectedRoom.doorList.sort((a,b) => (a.doorName > b.doorName) ? 1 : ((b.doorName > a.doorName) ? -1 : 0))
         }
+      },
+    configureRoomGroup(group) {
+      this.groupToBeEdited = group;
+      this.newDoorFlag = false;
+      this.doorIdentifier = "placeHolder";
+      this.view = 'door';
+    },
+    chooseSavingOption() {
+      if (this.groupToBeEdited === '') {
+        this.saveDoor()
+      } else {
+        this.saveRoomGroup()
       }
+    },
+    async saveRoomGroup() {
+      this.groupToBeEdited.roomList.forEach((room) => {
+        room.doorList.forEach((door) => {
+          this.doorIdentifier = door.doorName;
+          this.saveDoor();
+        })
+      })
+      this.resetAddDoor();
+      this.enableStandardView();
+      this.selectedDoor = ""
+      this.credentialList = []
+      await this.syncDoors()
+    },
+    sortList(list) {
+      //sortiert die List der Räume
+      const listLength = list.length
+      for (let i = 0; i < listLength; i++) {
+        list = list.sort((a, b) => (a.name > b.name) ? 1 : ((b.name > a.name) ? -1 : 0))
+      }
+      return list
+    },
+    searchRoom(letters, searchResult ,list) {
+      let result;
+      if (letters !== "") {
+        let newList = []
+        const listLength = list.length
+        for (let i = 0; i < listLength; i++) {
+          if (list[i].roomName.toLowerCase().includes(letters.toLowerCase())) {
+            newList.push(list[i])
+          }
+        }
+        newList = this.sortList(newList)
+        result = {"newList": newList, "oldList": list}
+        return result = {"newList": newList, "oldList": list}
+      } else {
+        return result = {"newList": list, "oldList": list}
+      }
+    },
+    searchDoor(letters, searchResult ,list) {
+      let result;
+      if (letters !== "") {
+        let newList = []
+        const listLength = list.length
+        for (let i = 0; i < listLength; i++) {
+          if (list[i].doorName.toLowerCase().includes(letters.toLowerCase())) {
+            newList.push(list[i])
+          }
+        }
+        newList = this.sortList(newList)
+        result = {"newList": newList, "oldList": list}
+        return result = {"newList": newList, "oldList": list}
+      } else {
+        return result = {"newList": list, "oldList": list}
+      }
+    }
   },
 }
 

@@ -2,8 +2,8 @@ package com.gpse.basis.domain.Room;
 
 import com.gpse.basis.domain.Building.Floor.Floor;
 import com.gpse.basis.domain.Door.Door;
+import com.gpse.basis.domain.Credentials.Credential;
 import com.gpse.basis.web.RoomExistException;
-
 import java.util.List;
 import java.util.Optional;
 
@@ -40,6 +40,21 @@ public interface RoomService {
      */
     void updateRoom(Optional<Room> room);
 
+    /**
+     * LÖscht einen Raum
+     * @param room
+     */
     void deleteRoom(Room room);
+
+    /**
+     * This method return all rooms, that have doors configured with a credential
+     * holding the given credential name.
+     *
+     * @param floorId The floor to search the rooms for.
+     * @param credentialName The name of the credential to search.
+     * @return the rooms, that have doors configured with a credential
+     * holding the given credential name.
+     */
+    List<Room> searchCredentialsForFloor(Long floorId, String credentialName);
 }
 

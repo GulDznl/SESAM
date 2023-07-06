@@ -8,13 +8,13 @@ import axios from "axios";
 export const useCredentialStore = defineStore('credentials', () => {
     const credentials = ref([])
     let selectedCredential = ref(null)
-
+    const credentialIssuers = ref([])
     let credentialIds = []
     const issuableCredentials = ref([])
 
-    function requestSaveCredential(credential, attribute) {
+    function requestSaveCredential(credential, attribute,scheme, description, requirements) {
         return new Promise((resolve, reject) => {
-            api.credential.save(credential, attribute).then(res => {
+            api.credential.save(credential, attribute, scheme, description, requirements).then(res => {
                 credential = res.data
                 resolve()
             }).catch(() => {
@@ -22,6 +22,8 @@ export const useCredentialStore = defineStore('credentials', () => {
             })
         })
     }
+
+
 
     function addCredential(credential) {
         const newId = credentials.value.length + 1
@@ -43,6 +45,18 @@ export const useCredentialStore = defineStore('credentials', () => {
             }).catch(() => {
                 credentials.value = []
                 issuableCredentials.value = []
+                reject()
+            })
+        })
+    }
+
+    function loadCredentialIssuers(id) {
+        return new Promise((resolve, reject) => {
+            api.credential.getIssuers(id).then(res => {
+                credentialIssuers.value[id] = res.data
+                console.log(credentialIssuers[id])
+                resolve()
+            }).catch(() => {
                 reject()
             })
         })
@@ -106,8 +120,9 @@ export const useCredentialStore = defineStore('credentials', () => {
     }
 
     function setIssuableCreds(){
-            axios.get('api/users/getCredentials').then(res => {
+        axios.get('api/users/getCredentials').then(res => {
                 issuableCredentials.value = res.data
+                console.log(issuableCredentials.value)
             }).catch(() => {
                 issuableCredentials.value = []
             })
@@ -121,7 +136,7 @@ export const useCredentialStore = defineStore('credentials', () => {
 
     function credentialClickedHandler(id) {
         selectedCredential.value = getCredentialById(id)
-
+        loadCredentialIssuers(id).then()
         console.log("set selected credential to " + selectedCredential.value.name)
     }
 
@@ -158,7 +173,9 @@ export const useCredentialStore = defineStore('credentials', () => {
         sortCredentials,
         credentialIds,
         issuableCredentials,
-        setIssuableCreds
+        setIssuableCreds,
+        loadCredentialIssuers,
+        credentialIssuers
     }
 
 
