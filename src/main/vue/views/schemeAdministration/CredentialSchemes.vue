@@ -6,17 +6,22 @@
       <q-scroll-area style="height: 85vh; width: 25vw">
         <div class="q-pa-md" style="max-width: 25vw">
           <q-list bordered padding class="rounded-borders">
-            <q-item v-for="credentialScheme in credentialSchemeStore.credentialSchemes"
-                    clickable
-                    v-ripple
-                    :active="selectedCredentialScheme === credentialScheme"
-                    @click="selectedCredentialScheme = credentialScheme, onClickScheme()"
-                    active-class="my-menu-link"
-            >
+            <div v-for="credentialScheme in credentialSchemeStore.credentialSchemes">
+              <div v-if="credentialScheme.intern === true">
+                <q-item clickable
+                        v-ripple
+                        :active="selectedCredentialScheme === credentialScheme"
+                        @click="selectedCredentialScheme = credentialScheme, onClickScheme()"
+                        active-class="my-menu-link"
+                >
 
-              <q-item-section>{{ credentialScheme.name }}</q-item-section>
+                  <q-item-section>{{ credentialScheme.name }}</q-item-section>
 
-            </q-item>
+                </q-item>
+
+              </div>
+            </div>
+
           </q-list>
         </div>
       </q-scroll-area>

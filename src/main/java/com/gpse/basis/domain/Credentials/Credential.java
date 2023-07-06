@@ -5,6 +5,7 @@ import com.gpse.basis.domain.CredentialMapping.CredentialMapping;
 import com.gpse.basis.domain.Users.Users;
 import jakarta.persistence.*;
 import com.gpse.basis.domain.CredentialScheme.*;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -40,6 +41,10 @@ public class Credential {
     @Column
     private String description;
 
+
+    @Column
+    private boolean intern;
+
     /**
      * Credentialattribute.
      */
@@ -62,15 +67,16 @@ public class Credential {
 
     /**
      * Konstrukter für ein Credential.
+     *
      * @param name
      * @param description
      * @param attribute
      */
-    public Credential(final String name, final String description, ArrayList<CredentialAttribute> attribute, CredentialScheme scheme, List<String> requirements) {
+    public Credential(final String name, final String description, ArrayList<CredentialAttribute> attribute, CredentialScheme scheme, List<String> requirements,  boolean intern) {
         this.credentialAttributes = attribute;
         this.scheme = scheme;
         this.requirements = requirements;
-
+        this.intern = intern;
         this.name = name;
         this.description = description;
 
@@ -83,17 +89,26 @@ public class Credential {
 
     /**
      * Entfernt den Herausgeber mit dem angegebenen Usernamen.
+     *
      * @param username
      * @return Wahrheitswert, ob der gesuchte Herausgeber existiert
      */
     public boolean removeIssuer(String username) {
-        for (Users u: issuers) {
+        for (Users u : issuers) {
             if (u.getUsername().equals(username)) {
                 issuers.remove(username);
                 return true;
             }
         }
         return false;
+    }
+
+    public boolean isIntern() {
+        return intern;
+    }
+
+    public void setIntern(boolean intern) {
+        this.intern = intern;
     }
 
     public CredentialScheme getScheme() {

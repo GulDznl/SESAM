@@ -106,7 +106,7 @@ public class CredentialsController {
                     attribute.getDataType(), attribute.getClientRepresentation()));
         }
 
-        return service.createNewCredential(credentialCmd.getName(), credentialCmd.getDescription(), attListNew,credentialCmd.getScheme(),credentialCmd.getRequirements());
+        return service.createNewCredential(credentialCmd.getName(), credentialCmd.getDescription(), attListNew,credentialCmd.getScheme(),credentialCmd.getRequirements(),true);
     }
 
     @GetMapping("/credentials/{id:\\d+}/requirements")
