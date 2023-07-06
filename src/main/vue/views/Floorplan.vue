@@ -249,12 +249,9 @@
             <div class="column">
                 <div class="col">
                   <q-btn
-                      v-if="roomview"
                       label="Tür hinzufügen"
                       @click="enableDoorView"
                   />
-                  <q-btn v-else label="Tür hinzufügen" />
-                  <!-- TODO: Buttons nur für eingeloggte Bearbeiter sichtbar machen -->
                     <q-btn
                             v-if="roomview"
                             label="Raum hinzufügen"

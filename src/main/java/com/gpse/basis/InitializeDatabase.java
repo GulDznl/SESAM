@@ -112,7 +112,7 @@ this.roomGroupService = roomGroupService;
 
         credentialSchemeAttributes2.add(credentialSchemeAttributeService.create("last_name", "String", "Nachname"));
 
-        credentialSchemeAttributes2.add(credentialSchemeAttributeService.create("type_of_training", "String", "Trainingstyp"));
+        credentialSchemeAttributes2.add(credentialSchemeAttributeService.create("type", "String", "Trainingstyp"));
 
         credentialSchemeAttributes2.add(credentialSchemeAttributeService.create("expiration_date", "LocalDate", "Ablaufdatum"));
 
@@ -134,7 +134,7 @@ this.roomGroupService = roomGroupService;
 
         credentialSchemeAttributes4.add(credentialSchemeAttributeService.create("last_name", "String", "Nachname"));
 
-        credentialSchemeAttributes4.add(credentialSchemeAttributeService.create("type_of_training", "String", "Trainingstyp"));
+        credentialSchemeAttributes4.add(credentialSchemeAttributeService.create("type", "String", "Trainingstyp"));
 
         credentialSchemeAttributes4.add(credentialSchemeAttributeService.create("expiration_date", "LocalDate", "Ablaufdatum"));
 
@@ -158,7 +158,7 @@ this.roomGroupService = roomGroupService;
         }
 
         for (CredentialSchemeAttribute att : credentialSchemeAttributes2) {
-            if (Objects.equals(att.getName(), "type_of_training")) {
+            if (Objects.equals(att.getName(), "type")) {
                 credentialAttributes3.add(this.credentialAttributeService.create(att.getName(), "Erste Hilfe", att.getDataType(), att.getClientRepresentation()));
                 credentialAttributes4.add(this.credentialAttributeService.create(att.getName(), "Hazard Handling", att.getDataType(), att.getClientRepresentation()));
                 credentialAttributes5.add(this.credentialAttributeService.create(att.getName(), "Hazard Handling", att.getDataType(), att.getClientRepresentation()));
@@ -349,7 +349,7 @@ this.roomGroupService = roomGroupService;
             roomService.createNewRoom("H7", floorService.getFloorById(4L).get());
             roomService.createNewRoom("H8", floorService.getFloorById(4L).get());
 
-            List<Credential> list = Arrays.asList(credentialService.getCredentialById(2L).get());
+            List<Credential> list = Arrays.asList(credentialService.getCredentialById(4L).get());
 
             doorService.createNewDoor("T.100", list);
 

@@ -81,7 +81,7 @@ public class CredentialsController {
      * @return ??
      */
     @PostMapping("/createCredential")
-    @Secured({"ISSUER", "ADMIN"})
+    //@Secured({"ISSUER", "ADMIN"})
     public String createCredential(@RequestBody CredentialRequest request) {
 
         IssueCredentialController issueCredentialController = new IssueCredentialController();
