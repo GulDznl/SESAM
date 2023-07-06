@@ -27,7 +27,7 @@
               <q-toolbar-title style="text-align: center; font-weight: bold; font-size: 33px">
                   {{selectedRoom.name}}
               </q-toolbar-title>
-          <q-btn flat round icon="close" v-close-popup @click="selectedDoors = null; newDoorFlag = true" ></q-btn>
+          <q-btn flat round icon="close" v-close-popup @click="selectedDoors = null; newDoorFlag = true; searchDoorName = ''" ></q-btn>
           </q-toolbar>
           <q-card-section>
                   <q-item style="font-size: 22px; font-weight: bold">Etage: {{selectedFloor["number"]}}</q-item>
@@ -63,11 +63,18 @@
                       </q-form>
                 </q-card-section>
               </q-card-section>
+            <q-item style="font-size: 20px; font-weight: bold">Türen:</q-item>
+            <q-card-section>
+              <q-input style="width: 25vw" v-model="searchDoorName" filled dense  type="search" label="Suche" @update:model-value="doorSearchResult = searchDoor(searchDoorName, doorSearchResult ,selectedRoom['doorList'])['newList']">
+                <template v-slot:append>
+                  <q-icon name="search" />
+                </template>
+              </q-input>
+            </q-card-section>
               <q-scroll-area style="height: 30vh; width: auto">
                   <!-- Türliste -->
                   <q-list v-if="selectedBuilding && selectedFloor">
-                      <q-item style="font-size: 20px; font-weight: bold">Türen:</q-item>
-                      <q-item :key="door" @click="openDoorDetails(door)" clickable v-for="door in selectedRoom['doorList']">
+                      <q-item :key="door" @click="openDoorDetails(door)" clickable v-for="door in doorSearchResult">
                           <q-card class="full-width">
                               <q-card-section>
                                   <div style="display: flex; justify-content: space-between;">
@@ -153,6 +160,14 @@
 
         <!-- Raumliste -->
         <div class="col-9" v-else>
+          <q-item style="font-size: 40px; font-weight: bold">Raumplan</q-item>
+          <q-card-section>
+            <q-input style="width: 47.5vw" v-model="searchRoomName" filled dense  type="search" label="Suche" @update:model-value="roomSearchResult = searchRoom(searchRoomName, roomSearchResult ,selectedFloor['roomList'])['newList']">
+              <template v-slot:append>
+                <q-icon name="search" />
+              </template>
+            </q-input>
+          </q-card-section>
           <q-scroll-area style="height: 60vh; width: 50vw">
             <q-list v-if="selectedBuilding && selectedGroup">
               <q-item :key="room.name" @click="openRoomDetails(room)"  clickable v-for="room in selectedGroup['roomList']">
@@ -190,8 +205,7 @@
               </q-item>
             </q-list>
             <q-list v-if="selectedBuilding && selectedFloor&& !selectedGroup">
-                <q-item style="font-size: 40px; font-weight: bold">Raumplan</q-item>
-              <q-item :key="room.name" @click="openRoomDetails(room)"  clickable v-for="room in selectedFloor['roomList']">
+              <q-item :key="room.name" @click="openRoomDetails(room)"  clickable v-for="room in roomSearchResult">
                 <q-card class="full-width" >
                   <q-card-section>
                     <div style="display: flex; justify-content: space-between;">
@@ -230,7 +244,7 @@
         <div class="col-3">
           <div class="row-1">
             <q-select v-model="selectedBuilding" :options=buildings @update:model-value="selectedFloor = ''; syncBuildings; groupStore.requestRoomGroups(selectedBuilding['id'])" label="Gebäude"  option-label="name" option-value="floorList"  style="width: 300px" map-options/>
-            <q-select v-model="selectedFloor" :options="selectedBuilding['floorList']" label="Etage" @update:model-value="sortRoomList"  option-label="number" style="width: 80px" map-options />
+            <q-select v-model="selectedFloor" :options="selectedBuilding['floorList']" label="Etage" @update:model-value="roomSearchResult = selectedFloor['roomList']; sortRoomList"  option-label="number" style="width: 80px" map-options />
           </div>
           <div class="row-1">
             <div class="row" v-if="roomview">
@@ -716,6 +730,10 @@ export default {
       $q: useQuasar(),
       existingCredentials: [],
       label: "change Me",
+      searchRoomName: "",
+      roomSearchResult: [],
+      searchDoorName: "",
+      doorSearchResult: [],
       columns: [ // array of Objects
         // column Object definition
         {name: 'issuer', label: 'Herausgeber', field: 'fullname', sortable: true},
@@ -1131,6 +1149,7 @@ export default {
       this.newDoorFlag = false
       this.detailPopup = true
       this.selectedRoom = details
+      this.doorSearchResult = this.selectedRoom['doorList']
       this.sortDoorList()
     },
     // Fügt eine Tür zu einem Raum hinzu.
@@ -1317,6 +1336,48 @@ export default {
       this.selectedDoor = ""
       this.credentialList = []
       await this.syncDoors()
+    },
+    sortList(list) {
+      //sortiert die List der Räume
+      const listLength = list.length
+      for (let i = 0; i < listLength; i++) {
+        list = list.sort((a, b) => (a.name > b.name) ? 1 : ((b.name > a.name) ? -1 : 0))
+      }
+      return list
+    },
+    searchRoom(letters, searchResult ,list) {
+      let result;
+      if (letters !== "") {
+        let newList = []
+        const listLength = list.length
+        for (let i = 0; i < listLength; i++) {
+          if (list[i].roomName.toLowerCase().includes(letters.toLowerCase())) {
+            newList.push(list[i])
+          }
+        }
+        newList = this.sortList(newList)
+        result = {"newList": newList, "oldList": list}
+        return result = {"newList": newList, "oldList": list}
+      } else {
+        return result = {"newList": list, "oldList": list}
+      }
+    },
+    searchDoor(letters, searchResult ,list) {
+      let result;
+      if (letters !== "") {
+        let newList = []
+        const listLength = list.length
+        for (let i = 0; i < listLength; i++) {
+          if (list[i].doorName.toLowerCase().includes(letters.toLowerCase())) {
+            newList.push(list[i])
+          }
+        }
+        newList = this.sortList(newList)
+        result = {"newList": newList, "oldList": list}
+        return result = {"newList": newList, "oldList": list}
+      } else {
+        return result = {"newList": list, "oldList": list}
+      }
     }
   },
 }
