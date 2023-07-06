@@ -146,7 +146,6 @@ export default {
         })
         return;
       }
-      if (this.date )
 
       const newUser = {
         username: email.value.toLowerCase(),
