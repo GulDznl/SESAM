@@ -1,6 +1,5 @@
 package com.gpse.basis.domain.CredentialScheme;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -22,23 +21,21 @@ public interface CredentialSchemeService {
      */
     Optional<CredentialScheme> getCredentialSchemeById(Long id);
 
-    /**
-     * Erstellt ein neues Credential Schema.
-     * @param id
-     * @param name
-     * @param attributes
-     * @return Das erstellte Credential Schema
-     */
-    CredentialScheme createCredentialScheme(int id, String name, ArrayList<String> attributes);
+//    /**
+//     * Erstellt ein neues Credential Schema.
+//     * @param id
+//     * @param name
+//     * @param attributes
+//     * @return Das erstellte Credential Schema
+//     */
+//    CredentialScheme createCredentialScheme(int id, String name, ArrayList<String> attributes, boolean intern);
 
     /**
      * Erstellt ein neues Credential Schema.
-     * @param id
      * @param name
-     * @param attributes
      * @param credentialSchemeAttributes
      * @return Das erstellte Credential Schema
      */
-    CredentialScheme createCredentialScheme(int id, String name, ArrayList<String> attributes,
-                                            List<CredentialSchemeAttribute> credentialSchemeAttributes);
+    CredentialScheme createCredentialScheme( String name,
+                                            List<CredentialSchemeAttribute> credentialSchemeAttributes, boolean intern);
 }
