@@ -33,21 +33,20 @@ public class CredentialSchemeServiceImpl implements CredentialSchemeService {
         return credentialSchemeRepository.findById(id);
     }
 
+//    @Override
+//    public CredentialScheme createCredentialScheme(int id, String name, ArrayList<String> attributes,boolean intern) {
+//        final CredentialScheme newCredentialScheme = new CredentialScheme(id, name, attributes,intern);
+//
+//        final CredentialScheme saved = credentialSchemeRepository.save(newCredentialScheme);
+//        return saved;
+//
+//    }
+
     @Override
-    public CredentialScheme createCredentialScheme(int id, String name, ArrayList<String> attributes) {
-        final CredentialScheme newCredentialScheme = new CredentialScheme(id, name, attributes);
+    public CredentialScheme createCredentialScheme( String name, List<CredentialSchemeAttribute> credentialSchemeAttributes, boolean intern) {
 
-        final CredentialScheme saved = credentialSchemeRepository.save(newCredentialScheme);
-        return saved;
-
-    }
-
-    @Override
-    public CredentialScheme createCredentialScheme(int id, String name, ArrayList<String> attributes,
-                                                   List<CredentialSchemeAttribute> credentialSchemeAttributes) {
-
-        final CredentialScheme newCredentialScheme = new CredentialScheme(id, name, attributes,
-                credentialSchemeAttributes);
+        final CredentialScheme newCredentialScheme = new CredentialScheme( name,
+                credentialSchemeAttributes,intern);
 
         final CredentialScheme saved = credentialSchemeRepository.save(newCredentialScheme);
         return saved;
