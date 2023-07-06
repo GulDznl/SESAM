@@ -317,13 +317,8 @@ public class UsersController {
      */
     @GetMapping("/users/{username}")
     //@Secured("Admin")
-    public Users showUser(@PathVariable("username") final String username) {
-        for (int i = 0; i < usersService.getUserList().size(); i++) {
-            if (usersService.getUserList().get(i).getUsername().equals(username)) {
-                return usersService.getUserList().get(i);
-            }
-        }
-        return null;
+    public ResponseEntity<Users> showUser(@PathVariable("username") final String username) {
+        return ResponseEntity.ok((Users) usersService.loadUserByUsername(username));
     }
 
     /**

@@ -14,6 +14,7 @@ import NoAccess from "../views/NoAccess.vue"
 import Profile from "../views/Profile.vue"
 import Page9View from "../views/CanvasComponent.vue"
 import Page10View from "../views/Roomgroups.vue"
+import ToDos from "../views/ToDo.vue"
 
 import {useUserStore} from "@/main/vue/stores/users";
 
@@ -107,6 +108,12 @@ const router = createRouter({
       name: 'Raum-Gruppierungen',
       component: Page10View,
       props:true
+    },
+    {
+      path: '/todos',
+      name: 'ToDos',
+      component: ToDos,
+      meta: {requiresAuth: true}
     }
   ]
 })

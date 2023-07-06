@@ -462,7 +462,6 @@ public class Users implements UserDetails {
      */
     public void removeToDo(int index) {
         this.toDos.remove(index);
-
     }
     public List<Credential> getRequestedCredentials() {
         return requestedCredentials;
