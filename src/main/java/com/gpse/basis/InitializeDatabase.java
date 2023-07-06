@@ -94,92 +94,92 @@ public class InitializeDatabase implements InitializingBean {
     @Override
     public void afterPropertiesSet() throws RoomExistException, BuildingNameNotFoundException,
             CredentialNotFoundException {
-try{
-    credentialService.getCredentialById(1L);
-}catch(CredentialNotFoundException e) {
-    //Erstellt Schemaattribute
-    List<CredentialSchemeAttribute> credentialSchemeAttributesUMember = new ArrayList<>();
-    List<CredentialSchemeAttribute> credentialSchemeAttributesTMember = new ArrayList<>();
+        try {
+            credentialService.getCredentialById(1L);
+        } catch (CredentialNotFoundException e) {
+            //Erstellt Schemaattribute
+            List<CredentialSchemeAttribute> credentialSchemeAttributesUMember = new ArrayList<>();
+            List<CredentialSchemeAttribute> credentialSchemeAttributesTMember = new ArrayList<>();
 
-    credentialSchemeAttributesUMember.add(credentialSchemeAttributeService.create("id", "String", "ID"));
-    credentialSchemeAttributesUMember.add(credentialSchemeAttributeService.create("first_name", "String", "Vorname"));
-    credentialSchemeAttributesUMember.add(credentialSchemeAttributeService.create("last_name", "String", "Nachname"));
-    credentialSchemeAttributesUMember.add(credentialSchemeAttributeService.create("birth_date", "LocalDate", "Geburtsdatum"));
-    credentialSchemeAttributesUMember.add(credentialSchemeAttributeService.create("expiration_date", "LocalDate", "Ablaufdatum"));
-    credentialSchemeAttributesTMember.add(credentialSchemeAttributeService.create("id", "String", "ID"));
-    credentialSchemeAttributesTMember.add(credentialSchemeAttributeService.create("first_name", "String", "Vorname"));
-    credentialSchemeAttributesTMember.add(credentialSchemeAttributeService.create("last_name", "String", "Nachname"));
-    credentialSchemeAttributesTMember.add(credentialSchemeAttributeService.create("birth_date", "LocalDate", "Geburtsdatum"));
-    credentialSchemeAttributesTMember.add(credentialSchemeAttributeService.create("expiration_date", "LocalDate", "Ablaufdatum"));
+            credentialSchemeAttributesUMember.add(credentialSchemeAttributeService.create("id", "String", "ID"));
+            credentialSchemeAttributesUMember.add(credentialSchemeAttributeService.create("first_name", "String", "Vorname"));
+            credentialSchemeAttributesUMember.add(credentialSchemeAttributeService.create("last_name", "String", "Nachname"));
+            credentialSchemeAttributesUMember.add(credentialSchemeAttributeService.create("birth_date", "LocalDate", "Geburtsdatum"));
+            credentialSchemeAttributesUMember.add(credentialSchemeAttributeService.create("expiration_date", "LocalDate", "Ablaufdatum"));
+            credentialSchemeAttributesTMember.add(credentialSchemeAttributeService.create("id", "String", "ID"));
+            credentialSchemeAttributesTMember.add(credentialSchemeAttributeService.create("first_name", "String", "Vorname"));
+            credentialSchemeAttributesTMember.add(credentialSchemeAttributeService.create("last_name", "String", "Nachname"));
+            credentialSchemeAttributesTMember.add(credentialSchemeAttributeService.create("birth_date", "LocalDate", "Geburtsdatum"));
+            credentialSchemeAttributesTMember.add(credentialSchemeAttributeService.create("expiration_date", "LocalDate", "Ablaufdatum"));
 
-    List<CredentialSchemeAttribute> credentialSchemeAttributesUTraining = new ArrayList<>();
-    List<CredentialSchemeAttribute> credentialSchemeAttributesTTraining = new ArrayList<>();
+            List<CredentialSchemeAttribute> credentialSchemeAttributesUTraining = new ArrayList<>();
+            List<CredentialSchemeAttribute> credentialSchemeAttributesTTraining = new ArrayList<>();
 
-    credentialSchemeAttributesUTraining.add(credentialSchemeAttributeService.create("first_name", "String", "Vorname"));
-    credentialSchemeAttributesUTraining.add(credentialSchemeAttributeService.create("last_name", "String", "Nachname"));
-    credentialSchemeAttributesUTraining.add(credentialSchemeAttributeService.create("type_of_training", "String", "Trainingstyp"));
-    credentialSchemeAttributesUTraining.add(credentialSchemeAttributeService.create("expiration_date", "LocalDate", "Ablaufdatum"));
-    credentialSchemeAttributesTTraining.add(credentialSchemeAttributeService.create("first_name", "String", "Vorname"));
-    credentialSchemeAttributesTTraining.add(credentialSchemeAttributeService.create("last_name", "String", "Nachname"));
-    credentialSchemeAttributesTTraining.add(credentialSchemeAttributeService.create("type_of_training", "String", "Trainingstyp"));
-    credentialSchemeAttributesTTraining.add(credentialSchemeAttributeService.create("expiration_date", "LocalDate", "Ablaufdatum"));
+            credentialSchemeAttributesUTraining.add(credentialSchemeAttributeService.create("first_name", "String", "Vorname"));
+            credentialSchemeAttributesUTraining.add(credentialSchemeAttributeService.create("last_name", "String", "Nachname"));
+            credentialSchemeAttributesUTraining.add(credentialSchemeAttributeService.create("type_of_training", "String", "Trainingstyp"));
+            credentialSchemeAttributesUTraining.add(credentialSchemeAttributeService.create("expiration_date", "LocalDate", "Ablaufdatum"));
+            credentialSchemeAttributesTTraining.add(credentialSchemeAttributeService.create("first_name", "String", "Vorname"));
+            credentialSchemeAttributesTTraining.add(credentialSchemeAttributeService.create("last_name", "String", "Nachname"));
+            credentialSchemeAttributesTTraining.add(credentialSchemeAttributeService.create("type_of_training", "String", "Trainingstyp"));
+            credentialSchemeAttributesTTraining.add(credentialSchemeAttributeService.create("expiration_date", "LocalDate", "Ablaufdatum"));
 
 
-    //Erstellt Credentialattribute
-    ArrayList<CredentialAttribute> credentialAttributesUMember = new ArrayList<>();
-    ArrayList<CredentialAttribute> credentialAttributesTMember = new ArrayList<>();
-    ArrayList<CredentialAttribute> credentialAttributesUErsteHilfe = new ArrayList<>();
-    ArrayList<CredentialAttribute> credentialAttributesTErsteHilfe = new ArrayList<>();
-    ArrayList<CredentialAttribute> credentialAttributesTHazard = new ArrayList<>();
+            //Erstellt Credentialattribute
+            ArrayList<CredentialAttribute> credentialAttributesUMember = new ArrayList<>();
+            ArrayList<CredentialAttribute> credentialAttributesTMember = new ArrayList<>();
+            ArrayList<CredentialAttribute> credentialAttributesUErsteHilfe = new ArrayList<>();
+            ArrayList<CredentialAttribute> credentialAttributesTErsteHilfe = new ArrayList<>();
+            ArrayList<CredentialAttribute> credentialAttributesTHazard = new ArrayList<>();
 //
 //
-    for (CredentialSchemeAttribute att : credentialSchemeAttributesUMember) {
-        credentialAttributesTMember.add(this.credentialAttributeService.create(att.getName(), null, att.getDataType(), att.getClientRepresentation()));
-        credentialAttributesUMember.add(this.credentialAttributeService.create(att.getName(), null, att.getDataType(), att.getClientRepresentation()));
-    }
+            for (CredentialSchemeAttribute att : credentialSchemeAttributesUMember) {
+                credentialAttributesTMember.add(this.credentialAttributeService.create(att.getName(), null, att.getDataType(), att.getClientRepresentation()));
+                credentialAttributesUMember.add(this.credentialAttributeService.create(att.getName(), null, att.getDataType(), att.getClientRepresentation()));
+            }
 
 
-    for (CredentialSchemeAttribute att : credentialSchemeAttributesTTraining) {
-        if (Objects.equals(att.getName(), "type_of_training")) {
-            credentialAttributesUErsteHilfe.add(this.credentialAttributeService.create(att.getName(), "Erste Hilfe", att.getDataType(), att.getClientRepresentation()));
-            credentialAttributesTErsteHilfe.add(this.credentialAttributeService.create(att.getName(), "Erste Hilfe", att.getDataType(), att.getClientRepresentation()));
-            credentialAttributesTHazard.add(this.credentialAttributeService.create(att.getName(), "Gefahrgut Training", att.getDataType(), att.getClientRepresentation()));
+            for (CredentialSchemeAttribute att : credentialSchemeAttributesTTraining) {
+                if (Objects.equals(att.getName(), "type_of_training")) {
+                    credentialAttributesUErsteHilfe.add(this.credentialAttributeService.create(att.getName(), "Erste Hilfe", att.getDataType(), att.getClientRepresentation()));
+                    credentialAttributesTErsteHilfe.add(this.credentialAttributeService.create(att.getName(), "Erste Hilfe", att.getDataType(), att.getClientRepresentation()));
+                    credentialAttributesTHazard.add(this.credentialAttributeService.create(att.getName(), "Gefahrgut Training", att.getDataType(), att.getClientRepresentation()));
 
-        } else {
-            credentialAttributesUErsteHilfe.add(this.credentialAttributeService.create(att.getName(), null, att.getDataType(), att.getClientRepresentation()));
-            credentialAttributesTErsteHilfe.add(this.credentialAttributeService.create(att.getName(), null, att.getDataType(), att.getClientRepresentation()));
-            credentialAttributesTHazard.add(this.credentialAttributeService.create(att.getName(), null, att.getDataType(), att.getClientRepresentation()));
-        }
-    }
+                } else {
+                    credentialAttributesUErsteHilfe.add(this.credentialAttributeService.create(att.getName(), null, att.getDataType(), att.getClientRepresentation()));
+                    credentialAttributesTErsteHilfe.add(this.credentialAttributeService.create(att.getName(), null, att.getDataType(), att.getClientRepresentation()));
+                    credentialAttributesTHazard.add(this.credentialAttributeService.create(att.getName(), null, att.getDataType(), att.getClientRepresentation()));
+                }
+            }
 
-    //Erstellt Credential Requirements
-    List<String> requErsteHilfe = new ArrayList<>();
-    requErsteHilfe.add("Nachweis eines erfolgreich abgeschlossenen Erste-Hilfe Kurses");
-    List<String> requMember = new ArrayList<>();
-    requMember.add("Nachweis der Identität");
-    requMember.add("Eintragung im Personalverzeichnis");
-    List<String> requHazard = new ArrayList<>();
-    requHazard.add("Nachweis eines abgeschlossenen Trainings mit Gefahrgütern");
+            //Erstellt Credential Requirements
+            List<String> requErsteHilfe = new ArrayList<>();
+            requErsteHilfe.add("Nachweis eines erfolgreich abgeschlossenen Erste-Hilfe Kurses");
+            List<String> requMember = new ArrayList<>();
+            requMember.add("Nachweis der Identität");
+            requMember.add("Eintragung im Personalverzeichnis");
+            List<String> requHazard = new ArrayList<>();
+            requHazard.add("Nachweis eines abgeschlossenen Trainings mit Gefahrgütern");
 
 
-    //Für die Endpräsentationen:
+            //Für die Endpräsentationen:
 
-    //Für TLab Version:
-    CredentialScheme tmember = credentialSchemeService.createCredentialScheme("T-MEMBER", credentialSchemeAttributesTMember, true);
-    CredentialScheme ttraining = credentialSchemeService.createCredentialScheme("T-TRAINING", credentialSchemeAttributesTTraining, true);
+            //Für TLab Version:
+            CredentialScheme tmember = credentialSchemeService.createCredentialScheme("T-MEMBER", credentialSchemeAttributesTMember, true);
+            CredentialScheme ttraining = credentialSchemeService.createCredentialScheme("T-TRAINING", credentialSchemeAttributesTTraining, true);
 
-    CredentialScheme umember = credentialSchemeService.createCredentialScheme("U-MEMBER", credentialSchemeAttributesUMember, false);
-    CredentialScheme utraining = credentialSchemeService.createCredentialScheme("U-TRAINING", credentialSchemeAttributesUTraining, false);
+            CredentialScheme umember = credentialSchemeService.createCredentialScheme("U-MEMBER", credentialSchemeAttributesUMember, false);
+            CredentialScheme utraining = credentialSchemeService.createCredentialScheme("U-TRAINING", credentialSchemeAttributesUTraining, false);
 
-    credentialService.createNewCredential("T-Member", "Sie müssen ein Mitarbeiter der Telekom sein", credentialAttributesTMember, tmember, requMember, true);
-    Credential tErsteHilfe = credentialService.createNewCredential("T-Erste-Hilfe", "Sie müssen einen Erste-Hilfe Kurs absolviert haben", credentialAttributesTErsteHilfe, ttraining, requErsteHilfe, true);
+            credentialService.createNewCredential("T-Member", "Sie müssen ein Mitarbeiter der Telekom sein", credentialAttributesTMember, tmember, requMember, true);
+            Credential tErsteHilfe = credentialService.createNewCredential("T-Erste-Hilfe", "Sie müssen einen Erste-Hilfe Kurs absolviert haben", credentialAttributesTErsteHilfe, ttraining, requErsteHilfe, true);
 
-    credentialService.createNewCredential("U-Member", "Sie müssen ein Mitarbeiter der Universität Bielefeld sein", credentialAttributesUMember, umember, requMember, false);
-    Credential uErsteHilfe = credentialService.createNewCredential("U-Erste-Hilfe", "Sie müssen einen Erste-Hilfe Kurs absolviert haben", credentialAttributesUErsteHilfe, utraining, requErsteHilfe, false);
+            credentialService.createNewCredential("U-Member", "Sie müssen ein Mitarbeiter der Universität Bielefeld sein", credentialAttributesUMember, umember, requMember, false);
+            Credential uErsteHilfe = credentialService.createNewCredential("U-Erste-Hilfe", "Sie müssen einen Erste-Hilfe Kurs absolviert haben", credentialAttributesUErsteHilfe, utraining, requErsteHilfe, false);
 
-    credentialService.createNewCredential("T-Gefahrguttraining", "Sie müssen ein Training mit Bezug auf Umgang mit Gefahrenstoffen absolviert haben", credentialAttributesTHazard, ttraining, requHazard, true);
+            credentialService.createNewCredential("T-Gefahrguttraining", "Sie müssen ein Training mit Bezug auf Umgang mit Gefahrenstoffen absolviert haben", credentialAttributesTHazard, ttraining, requHazard, true);
 
-    //Für UBI Version:
+            //Für UBI Version:
 //        CredentialScheme tmember = credentialSchemeService.createCredentialScheme(1, "T-MEMBER", null, credentialSchemeAttributesMember, false);
 //        CredentialScheme ttraining = credentialSchemeService.createCredentialScheme(2, "T-TRAINING", null, credentialSchemeAttributesTraining, false);
 //
@@ -193,17 +193,17 @@ try{
 //        Credential uErsteHilfe =credentialService.createNewCredential("U-Erste-Hilfe", "Sie müssen einen Erste-Hilfe Kurs absolviert haben", credentialAttributesUErsteHilfe, utraining, requErsteHilfe, true);
 //
 
-    CredentialMapping mapping = credentialMappingService.createCredentialMap("Erste Hilfe");
-    List<Credential> inMapping = new ArrayList<>();
-    inMapping.add(tErsteHilfe);
-    inMapping.add(uErsteHilfe);
-    credentialMappingService.changeCredentials(Integer.toString(mapping.getId()),inMapping);
-}
+            CredentialMapping mapping = credentialMappingService.createCredentialMap("Erste Hilfe");
+            List<Credential> inMapping = new ArrayList<>();
+            inMapping.add(tErsteHilfe);
+            inMapping.add(uErsteHilfe);
+            credentialMappingService.changeCredentials(Integer.toString(mapping.getId()), inMapping);
+        }
 
 
-        try{
+        try {
             usersService.loadUserByUsername("user1");
-        } catch (UsernameNotFoundException e){
+        } catch (UsernameNotFoundException e) {
             final Users user1 = usersService.createUser("user1",
                     "Max",
                     "Mustermann",
@@ -218,9 +218,9 @@ try{
             );
         }
 
-        try{
+        try {
             usersService.loadUserByUsername("user2");
-        } catch (UsernameNotFoundException e){
+        } catch (UsernameNotFoundException e) {
             final Users user2 = usersService.createUser("user2",
                     "Thomas",
                     "Müller",
@@ -236,7 +236,7 @@ try{
         }
 
 
-        try{
+        try {
             usersService.loadUserByUsername("user3");
         } catch (UsernameNotFoundException e) {
 
@@ -256,44 +256,44 @@ try{
         }
 
 
-try{
-    usersService.loadUserByUsername("user4");
-} catch (UsernameNotFoundException e){
-    final Users user4 = usersService.createUser("user4",
-            "Anna",
-            "Berger",
-            123456789,
-            "password",
-            "example@gmail.com",
-            12345L,
-            true,
-            false,
-            false,
-            "ADMIN"
-    );
-}
+        try {
+            usersService.loadUserByUsername("user4");
+        } catch (UsernameNotFoundException e) {
+            final Users user4 = usersService.createUser("user4",
+                    "Anna",
+                    "Berger",
+                    123456789,
+                    "password",
+                    "example@gmail.com",
+                    12345L,
+                    true,
+                    false,
+                    false,
+                    "ADMIN"
+            );
+        }
 
-            try {
-                usersService.loadUserByUsername("jana");
-            } catch (UsernameNotFoundException exception) {
-                final Users user = usersService.createUserWithLocation("jana",
-                        "Jana",
-                        "Mustermann",
-                        123456789,
-                        "password",
-                        "jana@gmail.com",
-                        12345L,
-                        true,
-                        true,
-                        true,
-                        "Hauptgebäude",
-                        "1",
-                        "V-233",
-                        "ISSUER", "EDITOR", "ADMIN");
+        try {
+            usersService.loadUserByUsername("jana");
+        } catch (UsernameNotFoundException exception) {
+            final Users user = usersService.createUserWithLocation("jana",
+                    "Jana",
+                    "Mustermann",
+                    123456789,
+                    "password",
+                    "jana@gmail.com",
+                    12345L,
+                    true,
+                    true,
+                    true,
+                    "Hauptgebäude",
+                    "1",
+                    "V-233",
+                    "ISSUER", "EDITOR", "ADMIN");
 
 //                usersService.addCredential(user, tErsteHilfe);
 //                credentialService.addIssuer(tErsteHilfe, user);
-            }
+        }
 
         try {
             buildingService.getBuildingByName("Citec");
