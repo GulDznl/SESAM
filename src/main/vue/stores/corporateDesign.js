@@ -25,6 +25,21 @@ export const useDesignStore = defineStore('corporateDesign', () => {
         })
     }
 
+    function updateImpressum(design) {
+        return new Promise((resolve, reject) => {
+            api.corporateDesign.updateImpressum(design)
+                .then(res => {
+                    console.log(gggggggggg)
+                    // Promise wird resolved, wenn die Aktualisierung erfolgreich ist
+                    resolve(res.data);
+                })
+                .catch(error => {
+                    // Fehler bei der Benutzeraktualisierung
+                    reject(error);
+                });
+        });
+    }
 
-    return { design, requestDesigns }
+
+    return { design, requestDesigns, updateImpressum}
 })

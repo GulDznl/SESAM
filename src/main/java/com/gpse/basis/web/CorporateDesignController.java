@@ -3,6 +3,8 @@ package com.gpse.basis.web;
 import com.gpse.basis.domain.corporate_design.CorporateDesign;
 import com.gpse.basis.domain.corporate_design.CorporateDesignNotFoundException;
 import com.gpse.basis.domain.corporate_design.CorporateDesignService;
+import com.gpse.basis.web.cmd.CorporateDesignCmd;
+import com.gpse.basis.web.cmd.UsersCmd;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,6 +25,10 @@ public class CorporateDesignController {
         this.service = service;
     }
 
+    /**
+     * Gibt die CorporateDesign-Liste zurück.
+     * @return : CorporateDesign-Liste
+     */
     @GetMapping("/design")
     public List<CorporateDesign> showDesigns() {
 
@@ -30,6 +36,12 @@ public class CorporateDesignController {
         return designs;
     }
 
+    /**
+     * Gibt CorporateDesign zurück.
+     * @param companyName : companyName des Unternehmens
+     * @return : CorporateDesign
+     * @throws CorporateDesignNotFoundException
+     */
     @GetMapping("/design/{companyName}")
     public CorporateDesign showDesign(@PathVariable("companyName") final String companyName)
             throws CorporateDesignNotFoundException {
@@ -38,5 +50,23 @@ public class CorporateDesignController {
         } else {
             throw new CorporateDesignNotFoundException("Design not found");
         }
+    }
+
+    /**
+     * Aktualisiert das Impressum.
+     * @param designCmd :  Daten vom Frontend
+     * @throws CorporateDesignNotFoundException
+     */
+    @PutMapping("/design/updateImpressum")
+    public void updateImpressum(@RequestBody CorporateDesignCmd designCmd) throws CorporateDesignNotFoundException {
+
+        System.out.println("getCompanyName: " +  designCmd.getStreet());
+
+        service.updateImpressum(designCmd.getCompanyName(),
+                designCmd.getStreet(), designCmd.getCity(),
+                designCmd.getStreetNumber(),
+                designCmd.getPostCode(),
+                designCmd.getEmail(),
+                designCmd.getPhoneNumber());
     }
 }

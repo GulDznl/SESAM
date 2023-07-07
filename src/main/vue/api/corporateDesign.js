@@ -8,5 +8,19 @@ export default {
     // Macht GET-Aufruf auf /api/design/${companyName} und gibt das Ergebnis zurück.
     get(companyName) {
         return axios.get('/api/design/${companyName}');
+    },
+    // Macht PUT-Aufruf auf /api/design/{companyName}/updateImpressum und gibt das Ergebnis zurück.
+    updateImpressum(design) {
+        let designCmd = {companyName : design.companyName,
+                        street : design.street,
+                        city : design.city,
+                        streetNumber : design.streetNumber,
+                        postCode : design.postCode,
+                        phoneNumber : design.phoneNumber,
+                        email : design.email}
+
+        console.log('street: ',  design.street);
+
+        return axios.put('/api/design/updateImpressum', designCmd);
     }
 }

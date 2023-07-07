@@ -127,10 +127,26 @@
                   class="q-ma-md"
                   round
                   :style="{ backgroundColor: backgroundColor === '#ffffff' ? '#000000' : backgroundColor }"
-                  label="Hintergrundfarbe"
+                  label="Vordergrundfarbe"
               >
                 <div class="column" style="text-align: center;">
                   <div v-show="showColorOptions2">
+                    <div class="q-pa-md">
+                      <q-color v-model="foregroundColor" />
+                    </div>
+                  </div>
+                </div>
+              </q-btn-dropdown>
+              <q-btn-dropdown
+                  v-if="userStore.authenticated && userStore.admin"
+                  v-model="isDropdownOpen3"
+                  class="q-ma-md"
+                  round
+                  :style="{ backgroundColor: backgroundColor === '#ffffff' ? '#000000' : backgroundColor }"
+                  label="Hintergrundfarbe"
+              >
+                <div class="column" style="text-align: center;">
+                  <div v-show="showColorOptions3">
                     <div class="q-pa-md">
                       <q-color v-model="backgroundColor" />
                     </div>
@@ -158,16 +174,17 @@ export default {
     return {
       imageSrc: 'src/main/resources/logo/telekomLogo.png',
       editTitle: false,
-      title: "SESAM",
       newTitle: "",
       fullName: this.loadUsername(),
       userAdmin: false,
       userIssuer: false,
       userEditor: false,
       isDropdownOpen1: false,
-      isDropdownOpen2: false, // Voreingestellte Farbe
+      isDropdownOpen2: false,
+      isDropdownOpen3: false,
       showColorOptions1: true,
       showColorOptions2: true,
+      showColorOptions3: true,
     };
   },
 
@@ -243,11 +260,13 @@ export default {
     const fontColor = ref(null)
     const backgroundColor  = ref(null)
     const foregroundColor  = ref(null)
+    const title = ref(null)
 
     designStore.requestDesigns().then(() => { //<2>
       fontColor.value = designStore.design[0].fontColor //<3>
       backgroundColor.value = designStore.design[0].backgroundColor
       foregroundColor.value = designStore.design[0].foregroundColor
+      title.value = designStore.design[0].websiteName
     })
 
     function logout(){
@@ -255,7 +274,7 @@ export default {
       router.push('/')
     }
 
-    return {userStore, logout, designStore, fontColor, backgroundColor, foregroundColor}
+    return {userStore, logout, designStore, fontColor, backgroundColor, foregroundColor, title}
   },
 
   mounted() {
