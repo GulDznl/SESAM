@@ -14,6 +14,10 @@ import NoAccess from "../views/NoAccess.vue"
 import Profile from "../views/Profile.vue"
 import Page9View from "../views/CanvasComponent.vue"
 import Page10View from "../views/Roomgroups.vue"
+import ToDos from "../views/ToDo.vue"
+
+import {useUserStore} from "@/main/vue/stores/users";
+
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -41,18 +45,27 @@ const router = createRouter({
     {
       path: '/credentialSchemes',
       name: 'SCHEMAS',
-      component: Page5View
+      component: Page5View,
+      meta: {requiresAuth: true}
     },
-
+    {
+      path: '/publisher/:selectedCredentialID',
+      name: 'issue-credential-id',
+      component: Page6View,
+      props: true,
+      meta: {requiresAuth: true}
+    },
     {
       path: '/admin',
       name: 'Admin-Seite',
-      component: Page7View
+      component: Page7View,
+      meta: {requiresAuth: true}
     },
     {
         path: '/publisher',
         name: 'Herausgeber-Seite',
-        component: Page6View
+        component: Page6View,
+      meta: {requiresAuth: true}
     },
     {
       path: '/register',
@@ -87,19 +100,29 @@ const router = createRouter({
     {
       path: '/profile',
       name: 'Profile',
-      component: Profile
+      component: Profile,
+      meta: {requiresAuth: true}
     },
     {
       path: '/room_groups/:id',
       name: 'Raum-Gruppierungen',
       component: Page10View,
       props:true
+    },
+    {
+      path: '/todos',
+      name: 'ToDos',
+      component: ToDos,
+      meta: {requiresAuth: true}
     }
   ]
 })
 
 router.beforeEach((to) => {
-  // Something which should be executed before each routing
+  const userStore = useUserStore()
+  if (to.meta.requiresAuth && !userStore.authenticated) {
+    return '/'
+  }
 })
 
 export default router

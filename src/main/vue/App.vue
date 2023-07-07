@@ -86,6 +86,7 @@
 
       <q-tabs align="left">
         <q-route-tab to="/" label="START"/>
+        <q-route-tab v-if="userStore.authenticated" to="/todos" label="ToDos"/>
         <q-route-tab to="/floorplan" label="RAUMPLAN"/>
         <q-route-tab to="/credentials" label="CREDENTIALS"/>
         <q-route-tab v-if="userStore.authenticated && userStore.editor" to="/canvas" label="BEARBEITER"/>
@@ -150,11 +151,16 @@
 <script>
 import {useUserStore} from "@/main/vue/stores/users";
 import {useRouter} from "vue-router";
+
 import axios from "axios";
+
 
 export default {
   data() {
     return {
+
+
+
       imageSrc: 'src/main/resources/logo/telekomLogo.png',
       editTitle: false,
       title: "SESAM",
@@ -170,6 +176,7 @@ export default {
       showColorOptions1: true,
       showColorOptions2: true,
     };
+
   },
 
   methods: {
@@ -235,6 +242,7 @@ export default {
         })*/
       })
     }
+
   },
   setup() {
     const router = useRouter()

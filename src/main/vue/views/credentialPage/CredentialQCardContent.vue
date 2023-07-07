@@ -5,7 +5,6 @@
           style="display: flex; align-items: center;">
 
         {{ credential.name }}
-        {{ credential.id }}
 
 
       </div>

@@ -170,7 +170,7 @@
                 Sie haben keine Ausstellberechtigung für dieses Credential
               </div>
               <br>
-              <q-btn v-if="userRoles&&userRoles.isAdmin" @click="toggleShowIssuerManagement">Herausgeber verwalten</q-btn>
+              <q-btn v-if="userRoles&&userRoles.isAdmin&&(credentialStore.selectedCredential.intern===true)&&userStore.admin" @click="toggleShowIssuerManagement">Herausgeber verwalten</q-btn>
 
             </q-card-actions>
           </q-card>

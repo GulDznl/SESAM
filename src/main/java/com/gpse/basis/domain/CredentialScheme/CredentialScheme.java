@@ -12,6 +12,7 @@ import java.util.List;
 @Entity
 public class CredentialScheme {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column
     private int id;
 
@@ -21,11 +22,14 @@ public class CredentialScheme {
     @OneToMany(fetch = FetchType.EAGER)
     List<Credential> credentials = new ArrayList<>();
 
-    @ElementCollection(fetch = FetchType.EAGER)
-    private List<String> attributes = new ArrayList<>();
+//    @ElementCollection(fetch = FetchType.EAGER)
+//    private List<String> attributes = new ArrayList<>();
 
     @Column
     private String name;
+
+    @Column
+    private boolean intern;
 
     /**
      * Liste der Attribute des Credential Schemas.
@@ -37,41 +41,40 @@ public class CredentialScheme {
 
     }
 
-    /**
-     * Konstrukter, wenn ein neues CredentialScheme erstellt wird.
-     * @param id
-     * @param name
-     * @param attributes
-     */
-    public CredentialScheme(int id, String name, List<String> attributes) {
-        this.id = id;
-        this.name = name;
-        this.attributes = attributes;
-    }
+//    /**
+//     * Konstrukter, wenn ein neues CredentialScheme erstellt wird.
+//     * @param id
+//     * @param name
+//     * @param attributes
+//     */
+//    public CredentialScheme(int id, String name, List<String> attributes, boolean intern) {
+//        this.id = id;
+//        this.name = name;
+//        this.attributes = attributes;
+//        this.intern = intern;
+//    }
 
     /**
      * Konstrukter, wenn ein neues CredentialScheme erstellt wird.
-     * @param id
      * @param name
-     * @param attributes
      * @param credentialSchemeAttributes
      */
-    public CredentialScheme(int id, String name, List<String> attributes,
-                            List<CredentialSchemeAttribute> credentialSchemeAttributes) {
-        this.id = id;
+    public CredentialScheme( String name,
+                            List<CredentialSchemeAttribute> credentialSchemeAttributes, boolean intern) {
         this.name = name;
-        this.attributes = attributes;
         this.credentialSchemeAttributes = credentialSchemeAttributes;
+        this.intern = intern;
     }
 
 
-    public List<String> getAttributes() {
-        return attributes;
+    public boolean isIntern() {
+        return intern;
     }
 
-    public void setAttributes(List<String> attributes) {
-        this.attributes = attributes;
+    public void setIntern(boolean intern) {
+        this.intern = intern;
     }
+
     public List<Credential> getCredentials() {
         return credentials;
     }
