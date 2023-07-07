@@ -252,6 +252,7 @@
           </q-scroll-area>
         </div>
         <div class="col-9" v-else>
+          <p style="text-align: center; font-size: 28px"> Bitte Wählen Sie ein Gebäude und eine Etage aus.</p>
         </div>
         <div class="col-3">
           <div class="row-1">
