@@ -1165,7 +1165,6 @@ export default {
         // Das feld im floorplan heißt anders als das Feld im Raum
         room["name"] = room["roomName"].toUpperCase()
         delete room["floor"]
-        delete room["roomName"]
         await this.syncBuildings();
         this.selectedBuilding.floorList.filter(x => x.id === this.newRoomFloor["id"])[0].roomList.push(room)
         this.$q.notify({
@@ -1188,6 +1187,8 @@ export default {
           message: "Raum " + this.roomName.toUpperCase() + " existiert bereits."
         })
       }
+      this.roomSearchResult = this.searchRoom(this.searchRoomName, this.roomSearchResult ,this.selectedFloor['roomList'])['newList']
+
       this.roomName = '';
       this.floorNumber = '';
       this.newRoomFloor = '';
@@ -1352,12 +1353,31 @@ export default {
       this.enableStandardView();
     },
     async deleteRoom(room) {
+      const group = this.selectedGroup
+      const groupsOfRoom = []
+      let arrayLength = this.groupStore.roomGroups.length
+      // looks through all existing groups and searches for the room
+
+      for (let i = 0; i < arrayLength; i++) {
+        let roomListLength = this.groupStore.roomGroups[i].roomList.length
+        // searches in the roomLists of the Groups
+        for (let j = 0; j < roomListLength; j++) {
+          if (this.groupStore.roomGroups[i].roomList[j].name === room.name) {
+            await this.groupStore.setSelectedGroup(this.groupStore.roomGroups[i])
+            const updatedGroup = this.groupStore.roomGroups[i].roomList.filter( x => x.name !== room.name).map(x => x.name)
+            await this.groupStore.requestUpdateRooms(updatedGroup).then().catch()
+            roomListLength -= 1
+          }
+        }
+      }
+      await this.groupStore.setSelectedGroup(null)
       await api.floorplan.deleteRoom(room)
       // Das feld im floorplan heißt anders als das Feld im Raum
       room["name"] = room["roomName"]
       delete room["roomName"]
       await this.syncBuildings();
       this.selectedFloor.roomList = this.selectedFloor.roomList.filter(x => x.name !== room.name)
+      this.roomSearchResult = this.roomSearchResult.filter(x => x.name !== room.name)
       this.selectedRoom = "";
     },
     // Sortiert die Raumliste lexikographisch
@@ -1416,7 +1436,7 @@ export default {
         let newList = []
         const listLength = list.length
         for (let i = 0; i < listLength; i++) {
-          if (list[i].roomName.toLowerCase().includes(letters.toLowerCase())) {
+          if (list[i].name.toLowerCase().includes(letters.toLowerCase())) {
             newList.push(list[i])
           }
         }

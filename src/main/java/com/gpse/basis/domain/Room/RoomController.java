@@ -107,6 +107,7 @@ public class RoomController {
      */
     @PostMapping("/deleteRoom")
     public void deleteDoor(@RequestBody RoomCmd roomCmd) {
+        System.out.print(roomCmd.getRoomName());
         Room room = roomService.getRoomByRoomName(roomCmd.getRoomName()).get();
         List <Door> doorList = roomCmd.getDoorList();
         // entfernt die referenz der alten Tür
@@ -115,6 +116,8 @@ public class RoomController {
             newDoor.setRoom(null);
             doorService.updateDoor(Optional.of(newDoor));
         }
+
+
         roomService.deleteRoom(room);
     }
 
