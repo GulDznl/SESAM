@@ -117,11 +117,11 @@ public class InitializeDatabase implements InitializingBean {
 
             credentialSchemeAttributesUTraining.add(credentialSchemeAttributeService.create("first_name", "String", "Vorname"));
             credentialSchemeAttributesUTraining.add(credentialSchemeAttributeService.create("last_name", "String", "Nachname"));
-            credentialSchemeAttributesUTraining.add(credentialSchemeAttributeService.create("type_of_training", "String", "Trainingstyp"));
+            credentialSchemeAttributesUTraining.add(credentialSchemeAttributeService.create("type", "String", "Trainingstyp"));
             credentialSchemeAttributesUTraining.add(credentialSchemeAttributeService.create("expiration_date", "LocalDate", "Ablaufdatum"));
             credentialSchemeAttributesTTraining.add(credentialSchemeAttributeService.create("first_name", "String", "Vorname"));
             credentialSchemeAttributesTTraining.add(credentialSchemeAttributeService.create("last_name", "String", "Nachname"));
-            credentialSchemeAttributesTTraining.add(credentialSchemeAttributeService.create("type_of_training", "String", "Trainingstyp"));
+            credentialSchemeAttributesTTraining.add(credentialSchemeAttributeService.create("type", "String", "Trainingstyp"));
             credentialSchemeAttributesTTraining.add(credentialSchemeAttributeService.create("expiration_date", "LocalDate", "Ablaufdatum"));
 
 
@@ -140,7 +140,7 @@ public class InitializeDatabase implements InitializingBean {
 
 
             for (CredentialSchemeAttribute att : credentialSchemeAttributesTTraining) {
-                if (Objects.equals(att.getName(), "type_of_training")) {
+                if (Objects.equals(att.getName(), "type")) {
                     credentialAttributesUErsteHilfe.add(this.credentialAttributeService.create(att.getName(), "Erste Hilfe", att.getDataType(), att.getClientRepresentation()));
                     credentialAttributesTErsteHilfe.add(this.credentialAttributeService.create(att.getName(), "Erste Hilfe", att.getDataType(), att.getClientRepresentation()));
                     credentialAttributesTHazard.add(this.credentialAttributeService.create(att.getName(), "Gefahrgut Training", att.getDataType(), att.getClientRepresentation()));
