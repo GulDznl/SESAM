@@ -7,11 +7,11 @@
     <q-dialog persistent square v-model="leavingPopup" >
       <q-card>
         <q-toolbar class="bg-primary text-white">
-          <q-toolbar-title style="text-align: center; font-weight: bold; font-size: 33px">
-            Raum löschen
+          <q-toolbar-title style="text-align: center; font-weight: bold; font-size: 28px">
+            Änderungen verwerfen
           </q-toolbar-title>
         </q-toolbar>
-        <q-card-section style="font-weight: bold; font-size: 22px">
+        <q-card-section style="font-weight: normal; font-size: 22px">
           Wollen Sie die Änderungen verwerfen?
         </q-card-section>
         <div style="margin-bottom:  20px; margin-left: 20px">
@@ -70,7 +70,7 @@
     </q-dialog>
 
 
-    <q-card class="fixed-center" style="margin-top: 48px; width: 96%;">
+    <q-card class="fixed-center" style="margin-top: 60px; width: 96%;">
       <div class="row" style="padding: 10px">
         <!-- Profildaten -->
         <div class="col" style="padding-left: 2px;">

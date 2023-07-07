@@ -3,12 +3,12 @@
     <q-dialog persistent square v-model="roomDeletePopup" >
         <q-card>
             <q-toolbar class="bg-primary text-white">
-                <q-toolbar-title style="text-align: center; font-weight: bold; font-size: 33px">
+                <q-toolbar-title style="text-align: center; font-weight: bold; font-size: 28px">
                     Raum löschen
                 </q-toolbar-title>
                 <q-btn flat round icon="close" v-close-popup @click="selectedDoors = null; newDoorFlag = true" ></q-btn>
             </q-toolbar>
-            <q-card-section style="font-weight: bold; font-size: 22px">
+            <q-card-section style="font-weight: normal; font-size: 22px">
                 Wollen Sie Raum: {{selectedRoom.name}} wirklich löschen?
             </q-card-section>
             <div style="margin-bottom:  20px; margin-left: 20px">
@@ -157,9 +157,8 @@
         <div class="col-9" v-if="!roomview && this.selectedFloor">
           <component :is="canvasComponent" :selectedFloorProp="this.selectedFloor.id"></component>
         </div>
-
         <!-- Raumliste -->
-        <div class="col-9" v-else>
+        <div class="col-9" v-else-if="roomview && this.selectedFloor">
           <q-item style="font-size: 40px; font-weight: bold">Raumplan</q-item>
           <q-card-section>
             <q-input style="width: 47.5vw" v-model="searchRoomName" filled dense  type="search" label="Suche" @update:model-value="roomSearchResult = searchRoom(searchRoomName, roomSearchResult ,selectedFloor['roomList'])['newList']">
@@ -240,6 +239,8 @@
               </q-item>
             </q-list>
           </q-scroll-area>
+        </div>
+        <div class="col-9" v-else>
         </div>
         <div class="col-3">
           <div class="row-1">
@@ -532,7 +533,7 @@
                 <p class="text-weight-bold text-left" style="font-size: 18px">Raum verändern</p>
             </div>
             <div  style="height:40px; width: 280px; padding: 1px">
-                <p  style="margin-top: 10px; margin-bottom: 30px; font-size: 13px">Bitte Rauminformationen ändern oder die alten beibehalten:</p>
+                <p  style="margin-top: 10px; margin-bottom: 30px; font-size: 13px">Bitte Rauminformationen ändern oder beibehalten:</p>
                 <q-form
                         @submit="onSubmitChangeRoom"
                         class="q-gutter-md"
