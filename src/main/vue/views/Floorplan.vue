@@ -166,8 +166,15 @@
         <div class="col-9" v-else-if="roomview && this.selectedFloor">
           <q-item style="font-size: 40px; font-weight: bold">Raumplan</q-item>
           <q-card-section>
-            <q-input style="width: 47.5vw" v-model="searchRoomName" filled dense type="search" label="Suche"
+            <q-input v-if="!selectedGroup" style="width: 47.5vw" v-model="searchRoomName" filled dense type="search" label="Suche"
                      @update:model-value="roomSearchResult = searchRoom(searchRoomName, roomSearchResult ,selectedFloor['roomList'])['newList']">
+              <template v-slot:append>
+                <q-icon name="search"/>
+              </template>
+            </q-input>
+            <!-- Suche in der Gruppierung  -->
+            <q-input v-else style="width: 47.5vw" v-model="searchRoomName" filled dense type="search" label="Suche"
+                     @update:model-value="roomSearchResult = searchRoom(searchRoomName, roomSearchResult ,selectedGroup['roomList'])['newList']">
               <template v-slot:append>
                 <q-icon name="search"/>
               </template>
@@ -176,7 +183,7 @@
           <q-scroll-area style="height: 60vh; width: 50vw">
             <q-list v-if="selectedBuilding && selectedGroup">
               <q-item :key="room.name" @click="openRoomDetails(room)" clickable
-                      v-for="room in selectedGroup['roomList']">
+                      v-for="room in roomSearchResult">
                 <q-card class="full-width">
                   <q-card-section>
                     <div style="display: flex; justify-content: space-between;">
@@ -1245,8 +1252,12 @@ export default {
     handleGroupClick(group) {
       if (this.selectedGroup === group) {
         this.selectedGroup = ""; // Setze Zuweisung zurück
+        this.searchRoomName = ""; // setzt Suchleiste zurück
+        this.roomSearchResult = this.selectedFloor["roomList"]
       } else {
         this.selectedGroup = group; // Weise Zu
+        this.searchRoomName = ""; // setzt Suchleiste zurück
+        this.roomSearchResult = this.selectedGroup["roomList"]
       }
     },
     async deleteDoorFromRoom(room, door) {
