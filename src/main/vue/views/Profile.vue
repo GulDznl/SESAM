@@ -586,10 +586,15 @@ export default {
   // Fängt bevor der User die Seite verlässt ab, ob der User Veränderungen speichern möchte.
   beforeRouteLeave (to, from, next) {
     let isNotEqual = false
+    let attrList = ["username", "firstname", "lastname", "phoneNumber", "issuerBuilding", "issuerFloor", "issuerRoomNumber"]
     for (const attr in this.oldProfilData) {
-      if (this.currentProfilData[attr] !== this.oldProfilData[attr] && attr !== "issuerCredentials"  && attr !== "authorities"
-          && attr !== "requestedRole" && attr !== "roleAdmin" && attr !== "roleIssuer" && attr !== "roleEditor" && attr !== "requestedCredentials"
-          && attr !== "issuerCredentials") {
+      //if (this.currentProfilData[attr] !== this.oldProfilData[attr] && attr !== "issuerCredentials"  && attr !== "authorities"
+      //    && attr !== "requestedRole" && attr !== "roleAdmin" && attr !== "roleIssuer" && attr !== "roleEditor" && attr !== "requestedCredentials"
+      //    && attr !== "issuerCredentials" && attr !== "toDos") {
+      //  isNotEqual = true
+      //  console.log(attr)
+      //}
+      if (this.currentProfilData[attr] !== this.oldProfilData[attr] && attrList.includes(attr)) {
         isNotEqual = true
         console.log(attr)
       }
