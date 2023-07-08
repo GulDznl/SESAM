@@ -37,6 +37,7 @@
         selection="multiple"
         v-model:selected="selected"
         :filter="filter"
+        :style="{ color: fontColor }"
     >
       <template v-slot:header-selection="scope">
         <q-toggle v-model="scope.selected" />

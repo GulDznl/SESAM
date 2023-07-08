@@ -4,7 +4,6 @@ import com.gpse.basis.domain.corporate_design.CorporateDesign;
 import com.gpse.basis.domain.corporate_design.CorporateDesignNotFoundException;
 import com.gpse.basis.domain.corporate_design.CorporateDesignService;
 import com.gpse.basis.web.cmd.CorporateDesignCmd;
-import com.gpse.basis.web.cmd.UsersCmd;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -68,5 +67,24 @@ public class CorporateDesignController {
                 designCmd.getPostCode(),
                 designCmd.getEmail(),
                 designCmd.getPhoneNumber());
+    }
+
+    /**
+     * Aktualisiert Farben.
+     * @param designCmd :  Daten vom Frontend
+     * @throws CorporateDesignNotFoundException
+     */
+    @PutMapping("/design/updateColors")
+    public void updateColors(@RequestBody CorporateDesignCmd designCmd) throws CorporateDesignNotFoundException {
+
+        System.out.println("-----getCompanyName: " +  designCmd.getCompanyName());
+        System.out.println("-----getBackgroundColor: " +  designCmd.getBackgroundColor());
+        System.out.println("-----getForegroundColor: " +  designCmd.getForegroundColor());
+        System.out.println("-----getFontColor: " +  designCmd.getFontColor());
+
+        service.updateColors(designCmd.getCompanyName(),
+                designCmd.getBackgroundColor(),
+                designCmd.getForegroundColor(),
+                designCmd.getFontColor());
     }
 }

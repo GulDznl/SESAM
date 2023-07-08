@@ -12,12 +12,12 @@ export const useDesignStore = defineStore('corporateDesign', () => {
                 design.value = res.data
                 resolve()
 
-                if (design.value.length > 0) {
+                /*if (design.value.length > 0) {
                     console.log(design.value[0].companyName)
                     console.log(design.value[0].street)
                     console.log(design.value[0].city)
                     console.log(design.value[0].foregroundColor)
-                }
+                }*/
             }).catch(() => {
                 design.value = []
                 reject()
@@ -29,7 +29,20 @@ export const useDesignStore = defineStore('corporateDesign', () => {
         return new Promise((resolve, reject) => {
             api.corporateDesign.updateImpressum(design)
                 .then(res => {
-                    console.log(gggggggggg)
+                    // Promise wird resolved, wenn die Aktualisierung erfolgreich ist
+                    resolve(res.data);
+                })
+                .catch(error => {
+                    // Fehler bei der Benutzeraktualisierung
+                    reject(error);
+                });
+        });
+    }
+
+    function updateColors(design) {
+        return new Promise((resolve, reject) => {
+            api.corporateDesign.updateColors(design)
+                .then(res => {
                     // Promise wird resolved, wenn die Aktualisierung erfolgreich ist
                     resolve(res.data);
                 })
@@ -41,5 +54,5 @@ export const useDesignStore = defineStore('corporateDesign', () => {
     }
 
 
-    return { design, requestDesigns, updateImpressum}
+    return { design, requestDesigns, updateImpressum, updateColors}
 })

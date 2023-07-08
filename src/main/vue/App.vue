@@ -118,6 +118,13 @@
                     <div class="q-pa-md">
                       <q-color v-model="fontColor" />
                     </div>
+                    <q-btn
+                        class="edit-button"
+                        @click="updateColors"
+                        :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
+                        label="Save"
+                        round
+                    ></q-btn>
                   </div>
                 </div>
               </q-btn-dropdown>
@@ -134,6 +141,13 @@
                     <div class="q-pa-md">
                       <q-color v-model="foregroundColor" />
                     </div>
+                    <q-btn
+                        class="edit-button"
+                        @click="updateColors"
+                        :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
+                        label="Save"
+                        round
+                    ></q-btn>
                   </div>
                 </div>
               </q-btn-dropdown>
@@ -148,8 +162,15 @@
                 <div class="column" style="text-align: center;">
                   <div v-show="showColorOptions3">
                     <div class="q-pa-md">
-                      <q-color v-model="backgroundColor" />
+                      <q-color v-model="backgroundColor"/>
                     </div>
+                    <q-btn
+                        class="edit-button"
+                        @click="updateColors"
+                        :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
+                        label="Save"
+                        round
+                    ></q-btn>
                   </div>
                 </div>
               </q-btn-dropdown>
@@ -167,12 +188,11 @@ import {useUserStore} from "@/main/vue/stores/users";
 import {useDesignStore} from "@/main/vue/stores/corporateDesign";
 import {useRouter} from "vue-router";
 import axios from "axios";
-import {ref} from "vue";
+import {reactive, ref} from "vue";
 
 export default {
   data() {
     return {
-      imageSrc: 'src/main/resources/logo/telekomLogo.png',
       editTitle: false,
       newTitle: "",
       fullName: this.loadUsername(),
@@ -185,7 +205,20 @@ export default {
       showColorOptions1: true,
       showColorOptions2: true,
       showColorOptions3: true,
+      selectedBackgroundColor: '',
     };
+  },
+
+  watch: {
+    fontColor(newValue) {
+      this.editedColors.fontColor = newValue;
+    },
+    foregroundColor(newValue) {
+      this.editedColors.foregroundColor = newValue;
+    },
+    backgroundColor(newValue) {
+      this.editedColors.backgroundColor = newValue;
+    }
   },
 
   methods: {
@@ -257,24 +290,80 @@ export default {
     const userStore = useUserStore()
     const designStore = useDesignStore()
 
+    const imageSrc = 'src/main/resources/logo/telekomLogo.png'
+
     const fontColor = ref(null)
     const backgroundColor  = ref(null)
     const foregroundColor  = ref(null)
     const title = ref(null)
+
 
     designStore.requestDesigns().then(() => { //<2>
       fontColor.value = designStore.design[0].fontColor //<3>
       backgroundColor.value = designStore.design[0].backgroundColor
       foregroundColor.value = designStore.design[0].foregroundColor
       title.value = designStore.design[0].websiteName
+
+      // Erste Werte in die editedImpressum kopieren
+      editedColors.companyName = designStore.design[0].companyName
+      editedColors.fontColor = fontColor.value
+      editedColors.backgroundColor = backgroundColor.value
+      editedColors.foregroundColor = foregroundColor.value
+
+      console.log('first backgroundColor: ',  editedColors.backgroundColor);
+      console.log('first foregroundColor: ',  editedColors.foregroundColor);
+      console.log('first fontColor: ',  editedColors.fontColor);
     })
+
+    const editedColors = reactive({
+      companyName: "",
+      fontColor: "",
+      backgroundColor: "",
+      foregroundColor: ""
+    });
+
+    function updateColors() {
+      console.log("updateColors called");
+      console.log('new backgroundColor: ',  editedColors.backgroundColor);
+      console.log('new foregroundColor: ',  editedColors.foregroundColor);
+      console.log('new fontColor: ',  editedColors.fontColor);
+
+      const colors = {
+        companyName: editedColors.companyName,
+        backgroundColor: editedColors.backgroundColor,
+        foregroundColor: editedColors.foregroundColor,
+        fontColor: editedColors.fontColor,
+      };
+
+      console.log('colors.backgroundColor: ',  colors.backgroundColor);
+      console.log('colors.foregroundColor: ',  colors.foregroundColor);
+      console.log('colors.fontColor: ',  colors.fontColor);
+
+      return new Promise((resolve, reject) => {
+        designStore.updateColors(colors)
+            .then(() => {
+              console.log("Farben erfolgreich aktualisiert");
+              // Daten aktualisieren
+              fontColor.value = colors.fontColor;
+              backgroundColor.value = colors.backgroundColor;
+              foregroundColor.value = colors.foregroundColor;
+              resolve(); // Erfolgreiches Promise-Resultat
+            })
+            .catch((error) => {
+              console.error("Fehler beim Aktualisieren der Farben:", error);
+              reject(error); // Fehlerhaftes Promise-Resultat
+            });
+      })
+
+    }
 
     function logout(){
       userStore.logout()
       router.push('/')
     }
 
-    return {userStore, logout, designStore, fontColor, backgroundColor, foregroundColor, title}
+    return {userStore, logout, designStore, imageSrc,
+      fontColor, backgroundColor, foregroundColor, title, editedColors, updateColors}
   },
 
   mounted() {

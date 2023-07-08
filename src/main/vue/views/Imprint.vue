@@ -127,16 +127,14 @@ export default {
       console.log("Impressum updated successfully");
 
       // Daten aktualiseren
-      street.value = impressum.street;
-      city.value = impressum.city;
-      streetNumber.value = impressum.streetNumber;
-      postCode.value = impressum.postCode;
-      phoneNumber.value = impressum.phoneNumber;
-      email.value = impressum.email;
+      street.value = impressum.street
+      city.value = impressum.city
+      streetNumber.value = impressum.streetNumber
+      postCode.value = impressum.postCode
+      phoneNumber.value = impressum.phoneNumber
+      email.value = impressum.email
 
       closeEditDialog();
-
-
 
     }
 

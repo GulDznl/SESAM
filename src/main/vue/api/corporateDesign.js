@@ -22,5 +22,17 @@ export default {
         console.log('street: ',  design.street);
 
         return axios.put('/api/design/updateImpressum', designCmd);
+    },
+    updateColors(design) {
+        let designCmd = {companyName : design.companyName,
+                        backgroundColor : design.backgroundColor,
+                        foregroundColor : design.foregroundColor,
+                        fontColor : design.fontColor}
+
+        console.log('updateColors backgroundColorr: ',  design.backgroundColor);
+        console.log('updateColors foregroundColorr: ',  design.foregroundColor);
+        console.log('updateColors fontColorr: ',  design.fontColor);
+
+        return axios.put('/api/design/updateColors', designCmd);
     }
 }
