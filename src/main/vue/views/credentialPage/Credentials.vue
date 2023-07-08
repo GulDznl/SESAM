@@ -154,24 +154,27 @@
               </li>
               </ul>
             </q-card-section>
-            <q-card-section v-else style="color: red">
-              Für dieses Credential ist noch kein Herausgeber angegeben.
+            <q-card-section v-else style="color: darkred">Für dieses Credential ist noch kein Herausgeber angegeben.
 
             </q-card-section>
 
             <q-separator dark/>
 
             <q-card-actions>
+              <div>
+
               <IssueCredentialButton
                   look = "text"
                   :credential-i-d = "credentialStore.selectedCredential.id"
                   v-if="userStore.authenticated && credentialStore.isIssuable(credentialStore.selectedCredential.id) "></IssueCredentialButton>
               <div v-else-if="userStore.authenticated && credentialStore.isIssuer()" style="text-align: center; color: darkred">
-                Sie haben keine Ausstellberechtigung für dieses Credential
+                  Sie haben keine Ausstellberechtigung für dieses Credential.
               </div>
               <br>
+              <div>
               <q-btn v-if="userRoles&&userRoles.isAdmin&&(credentialStore.selectedCredential.intern===true)&&userStore.admin" @click="toggleShowIssuerManagement">Herausgeber verwalten</q-btn>
-
+              </div>
+              </div>
             </q-card-actions>
           </q-card>
 
