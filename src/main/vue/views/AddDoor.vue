@@ -283,17 +283,17 @@ export default {
       if (this.selectedMapping === "") {
         if (this.selectedCredential.credentialAttributes[index].dataType === 'LocalDate' && this.addPredicates) {
           added = this.selectedCredential.credentialAttributes[index].clientRepresentation + " von " + this.selectedCredential.name + " " + this.selectedPredicate + " " + this.inputData[index];
-          hiddenAdded = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].name + this.selectedPredicate + this.inputData[index];
+          hiddenAdded = this.selectedCredential.scheme.name + "." + this.selectedCredential.credentialAttributes[index].name + this.selectedPredicate + this.inputData[index];
         } else {
           added = this.selectedCredential.credentialAttributes[index].clientRepresentation + " von " + this.selectedCredential.name + " = " + this.inputData[index];
-          hiddenAdded = this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].name + "=" + this.inputData[index];
+          hiddenAdded = this.selectedCredential.scheme.name + "." + this.selectedCredential.credentialAttributes[index].name + "=" + this.inputData[index];
           //Workaround solange Attributes nicht funktionieren
           if (this.attributesBroken) {
             if (this.workaroundAttributes.length !== 0) {
               this.workaroundAttributes = this.workaroundAttributes + " UND ";
             }
-            this.greaterPredicate = this.greaterPredicate + this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].name + ">=" + this.inputData[index];
-            this.lesserPredicate = this.lesserPredicate + this.selectedCredential.name + "." + this.selectedCredential.credentialAttributes[index].name + "<=" + this.inputData[index];
+            this.greaterPredicate = this.greaterPredicate + this.selectedCredential.scheme.name + "." + this.selectedCredential.credentialAttributes[index].name + ">=" + this.inputData[index];
+            this.lesserPredicate = this.lesserPredicate + this.selectedCredential.scheme.name + "." + this.selectedCredential.credentialAttributes[index].name + "<=" + this.inputData[index];
           }
         }
         this.currentAttribute = this.selectedCredential.credentialAttributes[index].clientRepresentation;
@@ -307,15 +307,15 @@ export default {
         for (let i = 0; i < this.selectedMapping.credentials.length; i++) {
           const credential = this.selectedMapping.credentials[i];
           if (this.selectedCredential.credentialAttributes[index].dataType === 'LocalDate' && this.addPredicates) {
-            hiddenAdded = credential.name + "." + credential.credentialAttributes[index].name + this.selectedPredicate + this.inputData[index];
+            hiddenAdded = credential.scheme.name + "." + credential.credentialAttributes[index].name + this.selectedPredicate + this.inputData[index];
           } else {
-            hiddenAdded = credential.name + "." + credential.credentialAttributes[index].name + "=" + this.inputData[index];
+            hiddenAdded = credential.scheme.name + "." + credential.credentialAttributes[index].name + "=" + this.inputData[index];
             if (this.attributesBroken) {  //Workaround solange Attribute kaputt sind
               if (this.workaroundAttributes.length !== 0) {
                 this.workaroundAttributes = this.workaroundAttributes + " UND ";
               }
-              this.greaterPredicate = this.greaterPredicate + credential.name + "." + credential.credentialAttributes[index].name + ">=" + this.inputData[index];
-              this.lesserPredicate = this.lesserPredicate + credential.name + "." + credential.credentialAttributes[index].name + "<=" + this.inputData[index];
+              this.greaterPredicate = this.greaterPredicate + credential.scheme.name + "." + credential.credentialAttributes[index].name + ">=" + this.inputData[index];
+              this.lesserPredicate = this.lesserPredicate + credential.scheme.name + "." + credential.credentialAttributes[index].name + "<=" + this.inputData[index];
             }
           }
           if (i+1 === this.selectedMapping.credentials.length) {

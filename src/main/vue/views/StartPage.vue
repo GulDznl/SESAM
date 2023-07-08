@@ -8,9 +8,10 @@
       <q-icon name="waving_hand" size="100px"
               :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"></q-icon>
     </div>
-    <div>
-      <h5>{{"Willkommen, "+fullName}}</h5>
+    <div style="margin-bottom: 10px;">
+      <h5>{{ "Willkommen, " + fullName }}</h5>
     </div>
+
   </div>
 
 </template>
@@ -30,7 +31,7 @@ export default {
       fullName: this.loadUsername(),
       userAdmin: false,
       userIssuer: false,
-      userEditor: false,
+      userEditor: false
     }
   },
   setup() {
@@ -79,7 +80,11 @@ export default {
     }
   },
 
+  setup() {
+
+  }
 }
+
 </script>
 
 <style scoped>

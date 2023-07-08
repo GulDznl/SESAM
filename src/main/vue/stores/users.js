@@ -17,7 +17,6 @@ export const useUserStore = defineStore('users', () => {
     function authenticate(token) { //<1>
         if (token !== null) {
             authenticated.value = true
-            loadUsername();
             localStorage.setItem('token', token);
             axios.defaults.headers['Authorization'] = token
         } else {

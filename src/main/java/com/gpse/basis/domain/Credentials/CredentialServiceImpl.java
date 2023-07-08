@@ -1,7 +1,7 @@
 package com.gpse.basis.domain.Credentials;
 
 import com.gpse.basis.domain.CredentialScheme.CredentialScheme;
-import com.gpse.basis.domain.users.Users;
+import com.gpse.basis.domain.Users.Users;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import javax.security.auth.login.CredentialNotFoundException;
@@ -41,9 +41,8 @@ public class CredentialServiceImpl implements CredentialService {
     }
 
     @Override
-    public Credential createNewCredential(String name, String description, ArrayList<CredentialAttribute> attribute, CredentialScheme scheme, List<String> requirements) {
-        final Credential newCredential = new Credential(name, description, attribute,scheme,requirements);
-
+    public Credential createNewCredential(String name, String description, ArrayList<CredentialAttribute> attribute, CredentialScheme scheme, List<String> requirements, boolean intern) {
+        final Credential newCredential = new Credential(name, description, attribute,scheme,requirements, intern);
         final Credential saved = credentialRepository.save(newCredential);
         return saved;
     }

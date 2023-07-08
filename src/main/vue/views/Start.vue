@@ -35,7 +35,7 @@
 
 <!-- Admin to-do list -->
   <div v-if="userStore.authenticated">
-    <admin-start-page v-if="userAdmin"/>
+    <admin-start-page v-if="userStore.admin"/>
     <StartPage v-else/>
     </div>
 

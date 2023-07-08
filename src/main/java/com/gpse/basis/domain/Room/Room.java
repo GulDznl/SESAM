@@ -26,9 +26,6 @@ public class Room {
     @OneToMany(mappedBy = "room", fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
     private List<Door> doorList = new ArrayList<>();
 
-   // @OneToMany(mappedBy = "room", fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
-   // private List<Floor> doorList = new ArrayList<>();
-
     protected Room() {
     }
 

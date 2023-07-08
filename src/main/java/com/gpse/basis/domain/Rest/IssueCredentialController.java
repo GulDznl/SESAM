@@ -32,7 +32,7 @@ public class IssueCredentialController {
 
         String resultPost = client.post()
                 .uri("/api/credential/issue")
-                .contentType(MediaType.TEXT_PLAIN)
+                .contentType(MediaType.APPLICATION_JSON)
                 .accept(MediaType.TEXT_PLAIN)
                 .bodyValue(this.buildContent(request))
                 .retrieve()
@@ -74,7 +74,7 @@ public class IssueCredentialController {
         // {"name":"birth_date","value":"19880101"},{"name":"expiration_date","value":"20241010"}]}}'
         // content = content.concat("{\"agent\":\"university\",\"credential\":{\"credentialDefinitionId\":\"$");
 
-        String credentialName = request.getCredential().getName();
+        String credentialName = request.getCredential().getScheme().getName();
         String agentName = "university";
 
         if (credentialName.startsWith("T")) {
@@ -84,7 +84,7 @@ public class IssueCredentialController {
         content = content.concat("{\"agent\":\"");
         content = content.concat(agentName);
         content = content.concat("\",\"credential\":{\"credentialDefinitionId\":\"$");
-        content = content.concat(request.getCredential().getName());
+        content = content.concat(request.getCredential().getScheme().getName());
         content = content.concat("\",\"attributes\":[");
 
         int counter = 1;

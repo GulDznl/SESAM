@@ -112,9 +112,14 @@ public class Users implements UserDetails {
     // Token um Passwort über Link zurückzusetzen.
     private String resetPasswordToken;
 
+    @ElementCollection(fetch = FetchType.EAGER)
+    private List<String> toDos;
+
+
     @Column
     @ManyToMany(fetch = FetchType.EAGER)
     private List<Credential> requestedCredentials;
+
 
     protected Users() {
 
@@ -174,6 +179,7 @@ public class Users implements UserDetails {
         } else {
             this.roleEditor = NO;
         }
+        this.toDos = new ArrayList<>();
     }
 
     /**
@@ -238,6 +244,7 @@ public class Users implements UserDetails {
         } else {
             this.roleEditor = NO;
         }
+        this.toDos = new ArrayList<>();
     }
 
     @Override
@@ -452,6 +459,25 @@ public class Users implements UserDetails {
         this.roles = roles;
     }
 
+    public List<String> getToDos() {
+        return toDos;
+    }
+
+    public void setToDos(List<String> toDos) {
+        this.toDos = toDos;
+    }
+
+    public void addToDo(String toDo) {
+        this.toDos.add(toDo);
+    }
+
+    /**
+     * Entfernt eine Aufgabe aus der individuellen To-Do List des Users
+     * @param index
+     */
+    public void removeToDo(int index) {
+        this.toDos.remove(index);
+    }
     public List<Credential> getRequestedCredentials() {
         return requestedCredentials;
     }

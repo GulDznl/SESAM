@@ -85,6 +85,7 @@
 
       <q-tabs align="left" :style="{ backgroundColor: foregroundColor }">
         <q-route-tab to="/" label="START"/>
+        <q-route-tab v-if="userStore.authenticated" to="/todos" label="ToDos"/>
         <q-route-tab to="/floorplan" label="RAUMPLAN"/>
         <q-route-tab to="/credentials" label="CREDENTIALS"/>
         <q-route-tab v-if="userStore.authenticated && userStore.editor" to="/canvas" label="BEARBEITER"/>
@@ -250,16 +251,16 @@ export default {
     },
     loadUsername() {
       //const $q = useQuasar()
-      axios.get('/api/getUsername').then(res => {
-        console.log("Zwei: " + res.data);
-        this.loadUserAttributes(res.data);
-      }).catch(() => {
-        /*$q.notify({
-          type: 'negative',
-          message: 'Laden fehlgeschlagen',
-          caption: 'Benutzername konnten nicht geladen werden'
-        })*/
-      })
+        axios.get('/api/getUsername').then(res => {
+          console.log("Zwei: " + res.data);
+          this.loadUserAttributes(res.data);
+        }).catch(() => {
+          /*$q.notify({
+            type: 'negative',
+            message: 'Laden fehlgeschlagen',
+            caption: 'Benutzername konnten nicht geladen werden'
+          })*/
+        })
     },
     loadUserAttributes(username) {
       //const $q = useQuasar()
@@ -288,6 +289,8 @@ export default {
   setup() {
     const router = useRouter()
     const userStore = useUserStore()
+    console.log("TEST")
+    console.log(userStore.fullName)
     const designStore = useDesignStore()
 
     const imageSrc = 'src/main/resources/logo/telekomLogo.png'

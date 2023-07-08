@@ -175,6 +175,9 @@ public interface UsersService extends UserDetailsService {
      */
     void activateUser(String username);
 
+    Users addToDo(Users user, String toDo);
+
+    Users removeToDo(Users user, int toDo);
     /**
      * Entfernt angefragte Rollen für einen User
      *  @param username : username des Users

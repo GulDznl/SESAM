@@ -317,13 +317,8 @@ public class UsersController {
      */
     @GetMapping("/users/{username}")
     //@Secured("Admin")
-    public Users showUser(@PathVariable("username") final String username) {
-        for (int i = 0; i < usersService.getUserList().size(); i++) {
-            if (usersService.getUserList().get(i).getUsername().equals(username)) {
-                return usersService.getUserList().get(i);
-            }
-        }
-        return null;
+    public ResponseEntity<Users> showUser(@PathVariable("username") final String username) {
+        return ResponseEntity.ok((Users) usersService.loadUserByUsername(username));
     }
 
     /**
@@ -377,6 +372,20 @@ public class UsersController {
         usersService.activateUser(username);
     }
 
+    @PutMapping("/users/{username}/addToDo")
+    public void addToDo(@PathVariable("username") final String username,
+                        @RequestParam(name = "toDo") String toDo) {
+        final Users user = (Users) usersService.loadUserByUsername(username);
+        usersService.addToDo(user, toDo);
+    }
+
+    @DeleteMapping("/users/{username}/removeToDo")
+    public void removeToDo(@PathVariable("username") final String username,
+                           @RequestParam(name = "index") int index) {
+        final Users user = (Users) usersService.loadUserByUsername(username);
+        usersService.removeToDo(user, index);
+    }
+
     /**
      * Method zum Hinzufügen von Credential-Berechtigungen zu einem User.
      * @param username : username des Users
@@ -388,8 +397,7 @@ public class UsersController {
             Optional<Users> user = usersService.getUserByUsername(username);
             usersService.addCredential(user.get(),credential.get());
             credentialService.addIssuer(credential.get(),user.get());
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             System.err.println("Error");
         }
     }

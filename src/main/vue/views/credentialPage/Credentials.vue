@@ -37,10 +37,7 @@
 
               <q-page-sticky v-if="userRoles&&userRoles.isAdmin">
 
-                <q-btn v-if="userStore.admin"
-                       fab
-                       icon="add"
-                       @click="addMappingPrompt" />
+                <q-btn v-if="userStore.admin" fab icon="add" @click="addMappingPrompt" />
 
               </q-page-sticky>
 
@@ -156,14 +153,14 @@
               Herausgeber:
 
               <ul>
-                <li v-for="issuer in credentialStore.credentialIssuers[credentialStore.selectedCredential.id]" :key="issuer.username">
-                  <b>{{ issuer.firstname + " " + issuer.lastname  }}</b>
-                  <br>
-                  {{issuer.issuerBuilding + ", Etage " + issuer.issuerFloor + ", Raum " + issuer.issuerRoomNumber}}
-                  <br>
-                  <q-icon name="call"></q-icon>
-                  <a href="'tel:'+issuer.phoneNumber" style="color: black">{{ issuer.phoneNumber }}</a>
-                </li>
+              <li v-for="issuer in credentialStore.credentialIssuers[credentialStore.selectedCredential.id]" :key="issuer.username">
+                <b>{{ issuer.firstname + " " + issuer.lastname  }}</b>
+                <br>
+                {{issuer.issuerBuilding + ", Etage " + issuer.issuerFloor + ", Raum " + issuer.issuerRoomNumber}}
+                <br>
+                <q-icon name="call"></q-icon>
+                <a href="'tel:'+issuer.phoneNumber" style="color: black">{{ issuer.phoneNumber }}</a>
+              </li>
               </ul>
             </q-card-section>
             <q-card-section v-else style="color: red">
@@ -183,7 +180,7 @@
               </div>
               <br>
               <q-btn
-                  v-if="userRoles&&userRoles.isAdmin"
+                  v-if="userRoles&&userRoles.isAdmin&&(credentialStore.selectedCredential.intern===true)&&userStore.admin"
                   @click="toggleShowIssuerManagement"
                   :style="{ backgroundColor: foregroundColor, color:'#ffffff' }">Herausgeber verwalten</q-btn>
 
@@ -196,8 +193,8 @@
         <div>
           <q-card v-if="this.showIssuerManagement">
 
-            <q-input outlined type="" v-model="addIssuerInput" placeholder="Username">
-            </q-input>
+              <q-input outlined type="" v-model="addIssuerInput" placeholder="Username">
+              </q-input>
             <br>
             <q-btn
                 @click="addIssuerToCredential(this.addIssuerInput,this.credentialStore.selectedCredential.id)"
@@ -291,11 +288,11 @@ export default {
     requestAddIssuerToCredential(username,credentialId) {
       return new Promise((resolve, reject) => {
         api.users.addCredential(username, credentialId).then(res => {
-          resolve()
-        }).catch(() => {
-          reject()
-        })
+        resolve()
+     }).catch(() => {
+      reject()
       })
+    })
     },
 
     addMappingPrompt() {
