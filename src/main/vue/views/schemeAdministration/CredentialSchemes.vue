@@ -219,7 +219,11 @@
 
         <div class="q-pa-ld">
         <div style="text-align: center; display: flex">
-    <q-btn unelevated rounded type="submit" color="primary">Neue
+    <q-btn unelevated
+           rounded
+           type="submit"
+           :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
+    >Neue
       Credential-Definition erstellen
     </q-btn>
         </div>

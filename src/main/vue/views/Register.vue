@@ -229,7 +229,7 @@ export default {
       date: ref('2023/06/27'),
       isEditor,
       isIssuer,
-      isAdmin
+      isAdmin,
 
       designStore, fontColor, foregroundColor
     }

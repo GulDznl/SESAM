@@ -583,7 +583,9 @@
               <q-btn class="fixed-bottom-right" style="margin-bottom: 20px; margin-right: 40px;" label="Abbrechen"
                      @click="onDiscardRoom"/>
               <q-btn class="fixed-bottom-left" style="margin-bottom: 20px; margin-left: 40px;" label="Raum speichern"
-                     type="submit" color="primary"/>
+                     type="submit"
+                     :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
+              />
             </div>
           </q-form>
         </div>
@@ -665,9 +667,13 @@
             />
             <div>
               <q-btn class="fixed-bottom-right" style="margin-bottom: 20px; margin-right: 40px;" label="Abbrechen"
-                     @click="cancelDeleteDoor" color="primary"/>
+                     @click="cancelDeleteDoor"
+                     :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
+              />
               <q-btn class="fixed-bottom-left" style="margin-bottom: 20px; margin-left: 40px;" label="Löschen"
-                     type="submit" color="primary"/>
+                     type="submit"
+                     :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
+              />
             </div>
           </q-form>
         </div>

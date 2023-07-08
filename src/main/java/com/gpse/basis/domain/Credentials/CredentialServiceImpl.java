@@ -1,7 +1,7 @@
 package com.gpse.basis.domain.Credentials;
 
 import com.gpse.basis.domain.CredentialScheme.CredentialScheme;
-import com.gpse.basis.domain.Users.Users;
+import com.gpse.basis.domain.users.Users;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import javax.security.auth.login.CredentialNotFoundException;
