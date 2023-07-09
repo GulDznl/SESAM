@@ -50,6 +50,10 @@ public class TodoItem {
             //don't think info button is needed here
             //this.actions.add("info");
         }
+        if(type.equals("IssuerRequest")) {
+            this.actions.add("acceptIssuerRequest");
+            this.actions.add("rejectIssuerRequest");
+        }
     }
 
     public Long getId() {

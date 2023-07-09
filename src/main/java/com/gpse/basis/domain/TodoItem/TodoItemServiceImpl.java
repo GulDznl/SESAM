@@ -31,6 +31,12 @@ public class TodoItemServiceImpl implements TodoItemService {
         {
             this.createNewUnlockUserTodo(todoId,username);
         }
+        // TODO delete from
+        long id = (long) 1;
+        long cid = (long) 2;
+        this.createNewIssuerRequestTodo(id,"jana",cid);
+        // until here, after creation of issuerrequests implemented
+
         todoItemRepository.findAll().forEach(todoList::add);
 
         return todoList;
@@ -54,7 +60,18 @@ public class TodoItemServiceImpl implements TodoItemService {
     }
 
     @Override
+    public IssuerRequestTodoItem createNewIssuerRequestTodo(Long id, String username, Long credentialId) {
+        final IssuerRequestTodoItem newTodo = new IssuerRequestTodoItem( id,username,credentialId );
+
+        final IssuerRequestTodoItem saved = todoItemRepository.save(newTodo);
+        return saved;
+    }
+
+
+    @Override
     public void deleteTodo(Long id) {
         todoItemRepository.deleteById(id);
     }
+
+
 }

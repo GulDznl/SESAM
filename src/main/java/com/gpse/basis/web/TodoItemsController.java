@@ -23,7 +23,7 @@ public class TodoItemsController {
     }
 
     @GetMapping("/todos")
-    @Secured("ADMIN")
+    //@Secured("ADMIN")
     public List<TodoItem> showTodoItemList() {
         List<TodoItem> todoItems = service.getTodoList();
         return todoItems;

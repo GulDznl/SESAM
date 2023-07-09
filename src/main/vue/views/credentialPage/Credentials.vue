@@ -163,27 +163,38 @@
               </li>
               </ul>
             </q-card-section>
-            <q-card-section v-else style="color: red">
-              Für dieses Credential ist noch kein Herausgeber angegeben.
+            <q-card-section v-else style="color: darkred">Für dieses Credential ist noch kein Herausgeber angegeben.
 
             </q-card-section>
 
-            <q-separator dark/>
 
             <q-card-actions>
+              <div>
+
               <IssueCredentialButton
                   look = "text"
                   :credential-i-d = "credentialStore.selectedCredential.id"
                   v-if="userStore.authenticated && credentialStore.isIssuable(credentialStore.selectedCredential.id) "></IssueCredentialButton>
-              <div v-else-if="userStore.authenticated && credentialStore.isIssuer()" style="text-align: center; color: darkred">
-                Sie haben keine Ausstellberechtigung für dieses Credential
+              <div v-else-if="userStore.authenticated && userRoles.isIssuer" style="text-align: center">
+
+                <div v-if="[...requestedIssuerPermissions].some(credential => credential.id === credentialStore.selectedCredential.id)" style="color: orange">
+                  <q-icon class="material-symbols-outlined" name="hourglass_top" style="color:orange"/>
+
+                  Sie haben die Herausgabe dieses Credentials angefragt.
+                </div>
+                <div v-else style="color: darkred">
+                  Sie haben keine Ausstellberechtigung für dieses Credential.
+                  <q-btn @click="updateRequestedCredentials(credentialStore.selectedCredential)">Anfragen</q-btn>
+                </div>
+
               </div>
               <br>
+              <div>
               <q-btn
                   v-if="userRoles&&userRoles.isAdmin&&(credentialStore.selectedCredential.intern===true)&&userStore.admin"
-                  @click="toggleShowIssuerManagement"
-                  :style="{ backgroundColor: foregroundColor, color:'#ffffff' }">Herausgeber verwalten</q-btn>
-
+                  @click="toggleShowIssuerManagement">Herausgeber verwalten</q-btn>
+              </div>
+              </div>
             </q-card-actions>
           </q-card>
 
@@ -220,6 +231,7 @@ import {useUserStore} from "@/main/vue/stores/users";
 
 import {getUserRoles} from "../../util/userdata"
 import api from "../../api";
+import axios from "axios";
 import {useDesignStore} from "@/main/vue/stores/corporateDesign";
 
 
@@ -240,10 +252,12 @@ export default {
       credentialsForMapping: [],
       userRoles: null,
       showIssuerManagement: false,
-      addIssuerInput: ''
+      addIssuerInput: '',
+      requestedIssuerPermissions: [],
     }
   },
   async created() {
+    this.requestedIssuerPermissions  = this.userStore.profildata.requestedCredentials
     this.userRoles = await getUserRoles()
   },
 
@@ -273,6 +287,17 @@ export default {
       userStore, designStore, fontColor, foregroundColor}
   },
   methods: {
+
+
+    async updateRequestedCredentials(credential) {
+      console.log("credentials updated")
+      const config = {headers: {'Content-Type': 'application/json'}};
+      this.userStore.profildata["requestedCredentials"].push(credential)
+      await axios.post("api/profile/requestCredential", this.userStore.profildata, config)
+
+
+      },
+
 
     addIssuerToCredential(username,credentialId) {
       this.addIssuerInput = ''
