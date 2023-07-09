@@ -114,4 +114,47 @@ public class CorporateDesignServiceImplTest {
         assertEquals(email, existingDesign.getEmail());
         assertEquals(phoneNumber, existingDesign.getPhoneNumber());
     }
+
+    /**
+     * Szenario: Admin klickt auf die Farben-Buttons und ändert die Farben in Frontend.
+     * Neue Farben werden in das Backend geschickt. Corporate Design wird anhand seines
+     * Companyname in der Datenbank gefunden und seine neuen Farben werden gespeichert.
+     */
+    @Test
+    public void testUpdateColors() {
+        // Mock-Daten
+        String companyName = "GP-SE Gruppe 4.1 GmbH";
+        String backgroundColor = "#b0a9ab";
+        String foregroundColor = "#5451f0";
+        String fontColor = "#383535";
+
+        // Mock des vorhandenen Datens
+        CorporateDesign existingDesign = new CorporateDesign("GP-SE Gruppe 4.1 GmbH",
+                "Universitätsstraße",
+                "Bielefeld",
+                25,
+                33615,
+                "info@companyname.com",
+                12345L,
+                "SESAM",
+                "#f0c7d7",
+                "#f0518e",
+                "#000000",
+                "src/main/resources/logo/telekomLogo.png");
+
+        when(corporateDesignRepository.findById(companyName)).thenReturn(java.util.Optional.of(existingDesign));
+
+        // Aufruf der updateName-Methode
+        corporateDesignService.updateColors(companyName, backgroundColor, foregroundColor, fontColor);
+
+        // Überprüfung der Methodenaufrufe und Änderungen
+        verify(corporateDesignRepository, times(1)).findById(companyName);
+        verify(corporateDesignRepository, times(1)).save(existingDesign);
+
+        // Überprüfung der Aktualisierungen der Daten
+        assertEquals(backgroundColor, existingDesign.getBackgroundColor());
+        assertEquals(foregroundColor, existingDesign.getForegroundColor());
+        assertEquals(fontColor, existingDesign.getFontColor());
+    }
+
 }
