@@ -1,9 +1,9 @@
 package com.gpse.basis.web.controller;
 
-import com.gpse.basis.domain.credentialMapping.CredentialMapping;
-import com.gpse.basis.domain.credentialMapping.CredentialMappingNotFoundException;
+import com.gpse.basis.domain.credential_mapping.CredentialMapping;
+import com.gpse.basis.domain.credential_mapping.CredentialMappingNotFoundException;
 import com.gpse.basis.domain.credentials.Credential;
-import com.gpse.basis.domain.credentialMapping.CredentialMappingService;
+import com.gpse.basis.domain.credential_mapping.CredentialMappingService;
 import com.gpse.basis.domain.credentials.CredentialService;
 import com.gpse.basis.web.BadRequestException;
 import com.gpse.basis.web.cmd.CredentialMappingCmd;

@@ -3,7 +3,7 @@ package com.gpse.basis.web.controller;
 import com.gpse.basis.domain.Building.Building;
 import com.gpse.basis.domain.Building.BuildingService;
 import com.gpse.basis.domain.room.Room;
-import com.gpse.basis.domain.roomGroup.RoomGroup;
+import com.gpse.basis.domain.room_group.RoomGroup;
 import com.gpse.basis.web.BadRequestException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;

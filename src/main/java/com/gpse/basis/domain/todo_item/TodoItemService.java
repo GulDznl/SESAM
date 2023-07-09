@@ -1,4 +1,4 @@
-package com.gpse.basis.domain.todoItem;
+package com.gpse.basis.domain.todo_item;
 
 import java.util.List;
 import java.util.Optional;

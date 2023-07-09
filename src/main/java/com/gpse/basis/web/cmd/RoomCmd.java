@@ -1,7 +1,7 @@
 package com.gpse.basis.web.cmd;
 
 import com.gpse.basis.domain.door.Door;
-import com.gpse.basis.domain.roomGroup.RoomGroup;
+import com.gpse.basis.domain.room_group.RoomGroup;
 
 import java.util.List;
 

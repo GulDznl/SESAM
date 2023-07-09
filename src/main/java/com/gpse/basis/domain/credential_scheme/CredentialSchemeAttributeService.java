@@ -1,4 +1,4 @@
-package com.gpse.basis.domain.credentialScheme;
+package com.gpse.basis.domain.credential_scheme;
 import java.util.List;
 import java.util.Optional;
 

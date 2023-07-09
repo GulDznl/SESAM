@@ -1,4 +1,4 @@
-package com.gpse.basis.domain.credentialScheme;
+package com.gpse.basis.domain.credential_scheme;
 
 import com.gpse.basis.domain.credentials.Credential;
 import jakarta.persistence.*;

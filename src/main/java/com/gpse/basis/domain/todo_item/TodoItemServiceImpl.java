@@ -1,4 +1,4 @@
-package com.gpse.basis.domain.todoItem;
+package com.gpse.basis.domain.todo_item;
 
 import com.gpse.basis.domain.credentials.*;
 import com.gpse.basis.domain.users.Users;

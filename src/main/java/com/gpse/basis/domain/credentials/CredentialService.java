@@ -1,6 +1,6 @@
 package com.gpse.basis.domain.credentials;
 
-import com.gpse.basis.domain.credentialScheme.CredentialScheme;
+import com.gpse.basis.domain.credential_scheme.CredentialScheme;
 import com.gpse.basis.domain.users.Users;
 
 import javax.security.auth.login.CredentialNotFoundException;

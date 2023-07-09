@@ -1,7 +1,7 @@
 package com.gpse.basis.web.controller;
 
-import com.gpse.basis.domain.credentialScheme.CredentialScheme;
-import com.gpse.basis.domain.credentialScheme.CredentialSchemeService;
+import com.gpse.basis.domain.credential_scheme.CredentialScheme;
+import com.gpse.basis.domain.credential_scheme.CredentialSchemeService;
 import com.gpse.basis.web.BadRequestException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;

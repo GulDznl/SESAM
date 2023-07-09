@@ -1,4 +1,4 @@
-package com.gpse.basis.domain.credentialMapping;
+package com.gpse.basis.domain.credential_mapping;
 
 import java.io.Serial;
 

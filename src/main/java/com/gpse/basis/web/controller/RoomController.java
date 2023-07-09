@@ -6,8 +6,8 @@ import com.gpse.basis.domain.door.Door;
 import com.gpse.basis.domain.door.DoorService;
 import com.gpse.basis.domain.room.Room;
 import com.gpse.basis.domain.room.RoomService;
-import com.gpse.basis.domain.roomGroup.RoomGroup;
-import com.gpse.basis.domain.roomGroup.RoomGroupService;
+import com.gpse.basis.domain.room_group.RoomGroup;
+import com.gpse.basis.domain.room_group.RoomGroupService;
 
 import com.gpse.basis.domain.room.RoomExistException;
 

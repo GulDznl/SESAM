@@ -1,4 +1,4 @@
-package com.gpse.basis.domain.roomGroup;
+package com.gpse.basis.domain.room_group;
 
 import com.gpse.basis.domain.Building.Building;
 import com.gpse.basis.domain.room.Room;

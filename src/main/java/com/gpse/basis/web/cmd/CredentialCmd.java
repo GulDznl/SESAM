@@ -1,6 +1,6 @@
 package com.gpse.basis.web.cmd;
 
-import com.gpse.basis.domain.credentialScheme.CredentialScheme;
+import com.gpse.basis.domain.credential_scheme.CredentialScheme;
 
 import java.util.ArrayList;
 import java.util.List;

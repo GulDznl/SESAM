@@ -2,7 +2,7 @@ package com.gpse.basis.domain.Building;
 
 import com.gpse.basis.domain.Building.floor.Floor;
 import com.gpse.basis.domain.room.Room;
-import com.gpse.basis.domain.roomGroup.RoomGroup;
+import com.gpse.basis.domain.room_group.RoomGroup;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
