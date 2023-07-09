@@ -1,5 +1,7 @@
 package com.gpse.basis.domain.todoItem;
 
+import com.gpse.basis.domain.credentials.*;
+import com.gpse.basis.domain.users.Users;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -26,15 +28,20 @@ public class TodoItemServiceImpl implements TodoItemService {
         todoItemRepository.deleteAll();
         final List<TodoItem> todoList = new ArrayList<>();
         Long todoId = (long) 0;
+
+        // unlock user items
         for(String username: todoListUtils.getLockedUsernames())
         {
             this.createNewUnlockUserTodo(todoId,username);
         }
-        // TODO delete from
-        long id = (long) 1;
-        long cid = (long) 2;
-        this.createNewIssuerRequestTodo(id,"jana",cid);
-        // until here, after creation of issuerrequests implemented
+
+        // issuer request items
+        for(Users user: todoListUtils.getUsersWithCredentialRequests()) {
+            for(Credential requestedCredential: user.getRequestedCredentials()) {
+                this.createNewIssuerRequestTodo(todoId,user.getUsername(),requestedCredential.getId());
+            }
+        }
+
 
         todoItemRepository.findAll().forEach(todoList::add);
 

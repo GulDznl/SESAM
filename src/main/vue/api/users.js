@@ -11,6 +11,13 @@ export default {
         let userCmd = {username: username};
         return axios.put('/api/users/reject/' + userCmd.username);
     },
+    acceptIssuerRequest(username,credentialId) {
+        return axios.put('/api/users/'+username+'/acceptIssuerRequest/'+credentialId );
+    },
+
+    rejectIssuerRequest(username,credentialId) {
+        return axios.put('/api/users/'+username+'/rejectIssuerRequest/'+credentialId );
+    },
     addCredential(username,credentialId) {
         return axios.put('/api/users/'+username+'/addCredential/'+credentialId);
 

@@ -4,11 +4,14 @@ import {ref} from 'vue'
 
 import api from '../api'
 import axios from "axios";
+import {useCredentialStore} from "./credentials";
 
 export const useAdminStartPageStore = defineStore('adminStartPage', () => {
     const todos = ref([])
     let selectedTodo = ref(null)
     let showTodos = ref(false)
+
+    let credentialStore = useCredentialStore()
 
     function addTodo(todo) {
         todos.value.push(
@@ -86,10 +89,19 @@ export const useAdminStartPageStore = defineStore('adminStartPage', () => {
             if(todos.value[i].type === 'IssuerRequest')
             {
 
-                loadUserData(todos.value[i].username).then(res =>{
-                    todos.value[i]['description'] = generateIssuerRequestTodoDescription(res, todos.value[i].credentialId);
+                loadUserData(todos.value[i].username).then(userData =>{
+                    credentialStore.requestCredentials().then(r => {
+                        let requestedCredentialString = credentialStore.getCredentialById(todos.value[i].credentialId).name
+                        let desc = userData.firstname + " " +userData.lastname + " " + userData.email + " - Angefragtes Credential: " + requestedCredentialString
 
-                })
+                        todos.value[i]['description'] = desc
+                        console.log(desc)
+                    })
+
+
+                    })
+
+
 
 
             }
@@ -137,6 +149,29 @@ export const useAdminStartPageStore = defineStore('adminStartPage', () => {
         })
     }
 
+    // accept credential issuer request
+    function acceptIssuerRequest(user,credentialId) {
+        return new Promise((resolve, reject) => {
+            api.users.acceptIssuerRequest(user,credentialId).then(res => {
+                user = res.data
+                resolve()
+            }).catch(() => {
+                reject()
+            })
+        })
+    }
+    // reject credential issuer request
+    function rejectIssuerRequest(user,credentialId) {
+        return new Promise((resolve, reject) => {
+            api.users.rejectIssuerRequest(user,credentialId).then(res => {
+                user = res.data
+                resolve()
+            }).catch(() => {
+                reject()
+            })
+        })
+    }
+
     // generate a description for an unlockUser to-do item
     function generateUnlockUserTodoDescription(userData) {
         let requestedRolesString = ""
@@ -156,13 +191,7 @@ export const useAdminStartPageStore = defineStore('adminStartPage', () => {
         return userData.firstname + " " +userData.lastname + " " + userData.email + " - Angefragte Rollen: " + requestedRolesString
     }
 
-    // generate a description for an issuer request to-do item
-    function generateIssuerRequestTodoDescription(userData, credentialId) {
-        let requestedCredentialString = credentialId
 
-
-        return userData.firstname + " " +userData.lastname + " " + userData.email + " - Angefragtes Credential: " + requestedCredentialString
-    }
 
 
 
@@ -209,6 +238,8 @@ export const useAdminStartPageStore = defineStore('adminStartPage', () => {
         getNumberOfTodos,
         getTodoById,
         todoClickedHandler,
+        acceptIssuerRequest,
+        rejectIssuerRequest,
         sortTodos,
         requestUnlockUser
     }

@@ -403,12 +403,27 @@ public class UsersController {
     }
 
     /**
-     * Method zum Ablehnen des Users.
+     * Methode zum Ablehnen des Users.
      * @param username : username des Users
      */
     @PutMapping("/users/reject/{username}")
     @Secured("ADMIN")
     public void reject(@PathVariable final String username) {
         usersService.rejectUserRoles(username);
+    }
+
+    /**
+     * Method zum Ablehnen des Users.
+     * @param username : username des Users
+     */
+    @PutMapping("/users/{username}/rejectIssuerRequest/{credentialId}")
+    @Secured("ADMIN")
+    public void rejectIssuerRequest(@PathVariable String username, @PathVariable String credentialId) {
+        System.out.println("Rejected request by "+username+" to issue credential with id "+credentialId);
+    }
+    @PutMapping("/users/{username}/acceptIssuerRequest/{credentialId}")
+    @Secured("ADMIN")
+    public void acceptIssuerRequest(@PathVariable String username, @PathVariable String credentialId) {
+        System.out.println("Accepted request by "+username+" to issue credential with id "+credentialId);
     }
 }

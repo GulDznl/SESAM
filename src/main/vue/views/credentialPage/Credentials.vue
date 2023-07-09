@@ -175,7 +175,7 @@
                   look = "text"
                   :credential-i-d = "credentialStore.selectedCredential.id"
                   v-if="userStore.authenticated && credentialStore.isIssuable(credentialStore.selectedCredential.id) "></IssueCredentialButton>
-              <div v-else-if="userStore.authenticated && userRoles.isIssuer" style="text-align: center">
+              <div v-else-if="userStore.authenticated && userRoles && userRoles.isIssuer" style="text-align: center">
 
                 <div v-if="[...requestedIssuerPermissions].some(credential => credential.id === credentialStore.selectedCredential.id)" style="color: orange">
                   <q-icon class="material-symbols-outlined" name="hourglass_top" style="color:orange"/>
