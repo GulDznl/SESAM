@@ -132,8 +132,14 @@ export default {
           case 'reject':
             html = html + this.getButton("close", "red", action, todoId);
             break;
-          case 'info':
+          case 'info': //unused
             html = html + this.getButton("info", "grey", action, todoId);
+            break;
+          case 'acceptIssuerRequest':
+            html = html + this.getButton("done", "green", action, todoId);
+            break;
+          case 'rejectIssuerRequest':
+            html = html + this.getButton("close", "red", action, todoId);
             break;
           default:
             console.error("Unknown action: " + action + ". Assign an action in AdminTodoList.vue:getActionButtons")
