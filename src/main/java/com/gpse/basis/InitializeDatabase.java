@@ -347,9 +347,10 @@ public class InitializeDatabase implements InitializingBean {
                     "info@companyname.com",
                     12345L,
                     "SESAM",
-                    "#ffffff",
-                    "#e21437",
-                    "#000000");
+                    "#f0c7d7",
+                    "#f0518e",
+                    "#000000",
+                    "src/main/resources/logo/telekomLogo.png");
         }
     }
 }

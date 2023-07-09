@@ -99,4 +99,16 @@ public class CorporateDesignController {
         service.updateName(designCmd.getCompanyName(),
                 designCmd.getWebsiteName());
     }
+
+    /**
+     * Aktualisiert Logo.
+     * @param designCmd :  Daten vom Frontend
+     * @throws CorporateDesignNotFoundException
+     */
+    @PutMapping("/design/updateLogo")
+    public void updateLogo(@RequestBody final CorporateDesignCmd designCmd) throws CorporateDesignNotFoundException {
+
+        service.updateLogo(designCmd.getCompanyName(),
+                designCmd.getLogo());
+    }
 }

@@ -32,7 +32,8 @@ public interface CorporateDesignService {
                                  String websiteName,
                                  String backgroundColor,
                                  String foregroundColor,
-                                 String fontColor);
+                                 String fontColor,
+                                 String logo);
 
     /**
      * Gibt die Lister der Designs zurück.
@@ -87,4 +88,13 @@ public interface CorporateDesignService {
                       String backgroundColor,
                       String foregroundColor,
                       String fontColor) throws CorporateDesignNotFoundException;
+
+    /**
+     * Aktualisiert das Logo der Website.
+     * @param companyName : Name des Unternehmens.
+     * @param logo : Logo der Website.
+     * @throws CorporateDesignNotFoundException
+     */
+    void updateLogo(String companyName,
+                    String logo) throws CorporateDesignNotFoundException;
 }

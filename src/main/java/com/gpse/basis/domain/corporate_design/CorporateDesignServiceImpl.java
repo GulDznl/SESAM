@@ -33,6 +33,7 @@ public class CorporateDesignServiceImpl implements CorporateDesignService {
      * @param backgroundColor : Hintergrundfarbe der Seite.
      * @param foregroundColor : Vordergrundfarbe der Seite.
      * @param fontColor : Schriftfarbe der Seite.
+     * @param logo : Logo der Website
      */
     @Override
     public CorporateDesign createDesign(final String companyName,
@@ -45,19 +46,21 @@ public class CorporateDesignServiceImpl implements CorporateDesignService {
                                         final String websiteName,
                                         final String backgroundColor,
                                         final String foregroundColor,
-                                        final String fontColor) {
+                                        final String fontColor,
+                                        final String logo) {
 
-        CorporateDesign corporateDesign = new CorporateDesign(companyName,
-                                                            street,
-                                                            city,
-                                                            streetNumber,
-                                                            postCode,
-                                                            email,
-                                                            phoneNumber,
-                                                            websiteName,
-                                                            backgroundColor,
-                                                            foregroundColor,
-                                                            fontColor);
+        final CorporateDesign corporateDesign = new CorporateDesign(companyName,
+                street,
+                city,
+                streetNumber,
+                postCode,
+                email,
+                phoneNumber,
+                websiteName,
+                backgroundColor,
+                foregroundColor,
+                fontColor,
+                logo);
 
         return corporateDesignRepository.save(corporateDesign);
     }
@@ -81,7 +84,7 @@ public class CorporateDesignServiceImpl implements CorporateDesignService {
      * @return : Corporate Design
      */
     @Override
-    public Optional<CorporateDesign> getDesignByUsername(String companyName) {
+    public Optional<CorporateDesign> getDesignByUsername(final String companyName) {
         return corporateDesignRepository.findById(companyName);
     }
 
@@ -93,7 +96,7 @@ public class CorporateDesignServiceImpl implements CorporateDesignService {
     public void updateName(final String companyName,
                            final String websiteName) {
 
-        CorporateDesign corporateDesign = corporateDesignRepository.findById(companyName)
+        final CorporateDesign corporateDesign = corporateDesignRepository.findById(companyName)
                 .orElseThrow();
 
         corporateDesign.setWebsiteName(websiteName);
@@ -120,7 +123,7 @@ public class CorporateDesignServiceImpl implements CorporateDesignService {
                                 final String email,
                                 final Long phoneNumber) {
 
-        CorporateDesign corporateDesign = corporateDesignRepository.findById(companyName)
+        final CorporateDesign corporateDesign = corporateDesignRepository.findById(companyName)
                 .orElseThrow();
 
         corporateDesign.setCompanyName(companyName);
@@ -147,13 +150,31 @@ public class CorporateDesignServiceImpl implements CorporateDesignService {
                              final String foregroundColor,
                              final String fontColor) {
 
-        CorporateDesign corporateDesign = corporateDesignRepository.findById(companyName)
+        final CorporateDesign corporateDesign = corporateDesignRepository.findById(companyName)
                 .orElseThrow();
 
         corporateDesign.setCompanyName(companyName);
         corporateDesign.setBackgroundColor(backgroundColor);
         corporateDesign.setForegroundColor(foregroundColor);
         corporateDesign.setFontColor(fontColor);
+
+        corporateDesignRepository.save(corporateDesign);
+
+    }
+
+    /**
+     *
+     * @param companyName : Name des Unternehmens.
+     * @param logo : Logo der Website.
+     */
+    @Override
+    public void updateLogo(final String companyName,
+                           final String logo) {
+
+        final CorporateDesign corporateDesign = corporateDesignRepository.findById(companyName)
+                .orElseThrow();
+
+        corporateDesign.setLogo(logo);
 
         corporateDesignRepository.save(corporateDesign);
 

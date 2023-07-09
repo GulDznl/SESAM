@@ -6,18 +6,22 @@
         <!-- Wenn man Admin ist, kann man das Bild ändern -->
         <img
             v-if="userStore.authenticated && userStore.admin"
-            :src="imageSrc"
-            alt="Hochgeladenes Bild"
+            :src="logo"
+            alt="Logo"
             class="image-container"
             @click="openImageUploader" />
         <!-- Wenn nicht, dann das Bild nicht clickable -->
         <img
             v-else
-            :src="imageSrc"
+            :src="logo"
             class="image-container" />
 
         <!-- Input für Bildupload (ausgeblendet) -->
-        <input type="file" accept="image/*" @change="handleImageUpload" style="display: none" ref="imageInput" />
+        <input type="file"
+               accept="image/*"
+               @change="updateLogo"
+               style="display: none"
+               ref="imageInput" />
 
         <q-toolbar-title>
         <span  v-if="userStore.authenticated && userStore.admin"
@@ -233,19 +237,29 @@ export default {
   },
 
   methods: {
-    handleImageUpload(event) {
+    updateLogo(event) {
       // Das ausgewählte Bild aus der Dateiauswahl erhalten
-      const file = event.target.files[0];
+      const file = event.target.files[0]
       if (file) {
-        const reader = new FileReader();
+        const reader = new FileReader()
         reader.onload = () => {
-          const imageUrl = reader.result;
           // Das Bild aktualisieren
-          this.imageSrc = imageUrl;
-        };
+          this.logo = reader.result
+        }
         // Das Bild in eine Daten-URL umwandeln
-        reader.readAsDataURL(file);
+        reader.readAsDataURL(file)
       }
+
+      console.log("editedLogo.Logo:", this.editedLogo.logo)
+      console.log("editedLogo.Logo:", this.logo)
+
+      const newLogo = {
+        companyName: this.editedLogo.companyName,
+        logo: this.logo,
+      }
+
+      this.designStore.updateLogo(newLogo)
+
     },
     openImageUploader() {
       // Den Dateiauswahldialog öffnen, wenn man auf das Bild klickt
@@ -295,14 +309,13 @@ export default {
     console.log(userStore.fullName)
     const designStore = useDesignStore()
 
-    const imageSrc = 'src/main/resources/logo/telekomLogo.png'
-
+    const logo = ref(null)
     const fontColor = ref(null)
     const backgroundColor  = ref(null)
     const foregroundColor  = ref(null)
     const websiteName = ref(null)
     const companyName = ref(null)
-    const editDialogVisible = ref(false);
+    const editDialogVisible = ref(false)
 
     const editedColors = reactive({
       companyName: "",
@@ -317,12 +330,19 @@ export default {
         }
     )
 
+    const editedLogo = reactive({
+          companyName: "",
+          logo: ""
+        }
+    )
+
     designStore.requestDesigns().then(() => {
       fontColor.value = designStore.design[0].fontColor
       backgroundColor.value = designStore.design[0].backgroundColor
       foregroundColor.value = designStore.design[0].foregroundColor
       companyName.value = designStore.design[0]
       websiteName.value = designStore.design[0].websiteName
+      logo.value = designStore.design[0].logo
 
       // Erste Werte in die editedColors kopieren
       editedColors.companyName = designStore.design[0].companyName
@@ -333,6 +353,10 @@ export default {
       // Erste Werte in die editedName kopieren
       editedName.companyName = designStore.design[0].companyName
       editedName.websiteName = websiteName.value
+
+      // Erste Werte in die editedLogo kopieren
+      editedLogo.companyName = designStore.design[0].companyName
+      editedLogo.logo = designStore.design[0].logo
 
       /*console.log('first backgroundColor: ',  editedColors.backgroundColor);
       console.log('first foregroundColor: ',  editedColors.foregroundColor);
@@ -376,18 +400,18 @@ export default {
     }
 
     function updateName() {
-      console.log("updateName called");
+      console.log("updateName called")
 
       const newTitle = {
         companyName: editedName.companyName,
         websiteName: editedName.websiteName
       };
 
-      console.log('newTitle', newTitle.websiteName);
-      console.log('newTitle.companyName', newTitle.companyName);
+      console.log('newTitle', newTitle.websiteName)
+      console.log('newTitle.companyName', newTitle.companyName)
 
       designStore.updateName(newTitle)
-      console.log("Title erfolgreich aktualisiert");
+      console.log("Title erfolgreich aktualisiert")
 
       // Daten aktualiseren
       websiteName.value = newTitle.websiteName
@@ -396,12 +420,12 @@ export default {
     }
 
     function startEditing() {
-      editDialogVisible.value = true;
+      editDialogVisible.value = true
     }
 
     function closeEditDialog() {
-      console.log("closeEditDialog");
-      editDialogVisible.value = false;
+      console.log("closeEditDialog")
+      editDialogVisible.value = false
     }
 
     function logout(){
@@ -409,10 +433,10 @@ export default {
       router.push('/')
     }
 
-    return {userStore, logout, designStore, imageSrc,
-      fontColor, backgroundColor, foregroundColor, companyName,
-      startEditing, closeEditDialog, websiteName, editDialogVisible, editedName,
-      editedColors, updateColors, updateName}
+    return {userStore, logout, designStore,
+      fontColor, backgroundColor, foregroundColor, companyName, editedColors, updateColors,
+      startEditing, closeEditDialog, websiteName, editDialogVisible, editedName, updateName,
+      editedLogo, logo}
   },
 
   mounted() {

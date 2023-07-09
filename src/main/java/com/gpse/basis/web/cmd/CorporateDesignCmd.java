@@ -49,6 +49,9 @@ public class CorporateDesignCmd {
     /* Name der Seite. */
     private String websiteName;
 
+    /* Logo der Seite. */
+    private String logo;
+
 
     /**
      * Get-Method für companyName.
@@ -129,6 +132,23 @@ public class CorporateDesignCmd {
     public void setCity(final String city) {
         this.city = city;
     }
+
+    /**
+     * Get-Method für logo der Website.
+     * @return : String logo
+     */
+    public String getLogo() {
+        return logo;
+    }
+
+    /**
+     * Set-Method für logo der Website.
+     * @param logo : String logo
+     */
+    public void setLogo(String logo) {
+        this.logo = logo;
+    }
+
     /**
      * Get-Method für die fontColor.
      * @return : String fontColor

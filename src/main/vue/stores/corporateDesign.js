@@ -67,6 +67,20 @@ export const useDesignStore = defineStore('corporateDesign', () => {
         });
     }
 
+    function updateLogo(design) {
+        return new Promise((resolve, reject) => {
+            api.corporateDesign.updateLogo(design)
+                .then(res => {
+                    // Promise wird resolved, wenn die Aktualisierung erfolgreich ist
+                    resolve(res.data);
+                })
+                .catch(error => {
+                    // Fehler bei der Aktualisierung des Logos
+                    reject(error);
+                });
+        });
+    }
 
-    return { design, requestDesigns, updateImpressum, updateColors, updateName}
+
+    return { design, requestDesigns, updateImpressum, updateColors, updateName, updateLogo}
 })

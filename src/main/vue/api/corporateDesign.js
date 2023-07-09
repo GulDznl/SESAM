@@ -44,5 +44,14 @@ export default {
         console.log('updateName websiteName: ',  designCmd.websiteName);
 
         return axios.put('/api/design/updateName', designCmd);
+    },
+    // Macht PUT-Aufruf auf /api/design/updateLogo und gibt das Ergebnis zurück.
+    updateLogo(design) {
+        let designCmd = {companyName : design.companyName,
+                        logo: design.logo}
+
+        console.log('updateName logo: ',  designCmd.logo);
+
+        return axios.put('/api/design/updateLogo', designCmd);
     }
 }

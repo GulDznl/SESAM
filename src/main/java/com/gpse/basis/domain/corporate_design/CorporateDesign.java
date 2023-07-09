@@ -67,6 +67,10 @@ public class CorporateDesign {
     /* Schriftfarbe der Seite. */
     private String fontColor;
 
+    @Column
+    /* Logo der Seite. */
+    private String logo;
+
     protected CorporateDesign() {
 
     }
@@ -95,7 +99,8 @@ public class CorporateDesign {
                             final String websiteName,
                             final String backgroundColor,
                             final String foregroundColor,
-                            final String fontColor) {
+                            final String fontColor,
+                            final String logo) {
 
         this.companyName = companyName;
         this.street = street;
@@ -108,7 +113,24 @@ public class CorporateDesign {
         this.backgroundColor = backgroundColor;
         this.foregroundColor = foregroundColor;
         this.fontColor = fontColor;
+        this.logo = logo;
 
+    }
+
+    /**
+     * Get-Method für logo der Website.
+     * @return : String logo
+     */
+    public String getLogo() {
+        return logo;
+    }
+
+    /**
+     * Set-Method für logo der Website.
+     * @param logo : String logo
+     */
+    public void setLogo(String logo) {
+        this.logo = logo;
     }
 
     /**
