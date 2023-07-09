@@ -22,4 +22,6 @@ public interface TodoItemService {
     // Inserts a new to do  into the database //
     UnlockUserTodoItem createNewUnlockUserTodo( Long id, String username);
 
+    IssuerRequestTodoItem createNewIssuerRequestTodo(Long id, String username, Long credentialId);
+
 }

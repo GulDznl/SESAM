@@ -101,6 +101,7 @@ public class InitializeDatabase implements InitializingBean {
             List<CredentialSchemeAttribute> credentialSchemeAttributesUMember = new ArrayList<>();
             List<CredentialSchemeAttribute> credentialSchemeAttributesTMember = new ArrayList<>();
 
+
             credentialSchemeAttributesUMember.add(credentialSchemeAttributeService.create("id", "String", "ID"));
             credentialSchemeAttributesUMember.add(credentialSchemeAttributeService.create("first_name", "String", "Vorname"));
             credentialSchemeAttributesUMember.add(credentialSchemeAttributeService.create("last_name", "String", "Nachname"));
@@ -160,6 +161,9 @@ public class InitializeDatabase implements InitializingBean {
             requMember.add("Eintragung im Personalverzeichnis");
             List<String> requHazard = new ArrayList<>();
             requHazard.add("Nachweis eines abgeschlossenen Trainings mit Gefahrgütern");
+
+
+
 
 
             //Für die Endpräsentationen:
