@@ -31,7 +31,7 @@ public class TodoItemServiceImpl implements TodoItemService {
         {
             this.createNewUnlockUserTodo(todoId,username);
         }
-        // TODO delete from
+        // TODO delete from here
         long id = (long) 1;
         long cid = (long) 2;
         this.createNewIssuerRequestTodo(id,"jana",cid);
