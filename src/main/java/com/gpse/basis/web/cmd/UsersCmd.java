@@ -105,7 +105,7 @@ public class UsersCmd {
      * Set-Method isEditor.
      * @param isEditor : True & False
      */
-    public void setIsEditor(String isEditor) {
+    public void setIsEditor(final String isEditor) {
         this.isEditor = isEditor;
     }
 
@@ -121,7 +121,7 @@ public class UsersCmd {
      * Set-Method für Issuer.
      * @param isIssuer : True & False
      */
-    public void setIsIssuer(String isIssuer) {
+    public void setIsIssuer(final String isIssuer) {
         this.isIssuer = isIssuer;
     }
 
@@ -136,7 +136,7 @@ public class UsersCmd {
      * Set-Method für Admin.
      * @param isAdmin : True & False
      */
-    public void setIsAdmin(String isAdmin) {
+    public void setIsAdmin(final String isAdmin) {
         this.isAdmin = isAdmin;
     }
 
@@ -152,7 +152,7 @@ public class UsersCmd {
      * Set-Method roleAdmin.
      * @param roleAdmin : roleAdmin
      */
-    public void setRoleAdmin(String roleAdmin) {
+    public void setRoleAdmin(final String roleAdmin) {
         this.roleAdmin = roleAdmin;
     }
 
@@ -168,7 +168,7 @@ public class UsersCmd {
      * Set-Method roleIssuer.
      * @param roleIssuer : roleIssuer
      */
-    public void setRoleIssuer(String roleIssuer) {
+    public void setRoleIssuer(final String roleIssuer) {
         this.roleIssuer = roleIssuer;
     }
 
@@ -184,7 +184,7 @@ public class UsersCmd {
      * Set-Method roleEditor.
      * @param roleEditor : roleEditor
      */
-    public void setRoleEditor(String roleEditor) {
+    public void setRoleEditor(final String roleEditor) {
         this.roleEditor = roleEditor;
     }
 
@@ -201,7 +201,7 @@ public class UsersCmd {
      * Set-Method für Roles-List.
      * @param roles : Roles-List
      */
-    public void setRoles(List<String> roles) {
+    public void setRoles(final List<String> roles) {
         this.roles = roles;
     }
 
@@ -217,7 +217,7 @@ public class UsersCmd {
      * Set-Method für PhoneNumber.
      * @param phoneNumber : integer.
      */
-    public void setPhoneNumber(Long phoneNumber) {
+    public void setPhoneNumber(final Long phoneNumber) {
         this.phoneNumber = phoneNumber;
     }
 
@@ -233,7 +233,7 @@ public class UsersCmd {
      * Set-Method für Email.
      * @param email : Email
      */
-    public void setEmail(String email) {
+    public void setEmail(final String email) {
         this.email = email;
     }
 
@@ -249,7 +249,7 @@ public class UsersCmd {
      * Set-Method für Password.
      * @param password : Password
      */
-    public void setPassword(String password) {
+    public void setPassword(final String password) {
         this.password = password;
     }
 
@@ -265,7 +265,7 @@ public class UsersCmd {
      * Set-Method für Birthday.
      * @param birthday : Birthday
      */
-    public void setBirthday(int birthday) {
+    public void setBirthday(final int birthday) {
         this.birthday = birthday;
     }
 
@@ -281,7 +281,7 @@ public class UsersCmd {
      * Set-Method für Lastname.
      * @param lastname : Lastname
      */
-    public void setLastname(String lastname) {
+    public void setLastname(final String lastname) {
         this.lastname = lastname;
     }
 
@@ -297,7 +297,7 @@ public class UsersCmd {
      * Set-Method für Firstname.
      * @param firstname : Firstname
      */
-    public void setFirstname(String firstname) {
+    public void setFirstname(final String firstname) {
         this.firstname = firstname;
     }
 
@@ -313,7 +313,7 @@ public class UsersCmd {
      * Set-Method für Username.
      * @param username : Username
      */
-    public void setUsername(String username) {
+    public void setUsername(final String username) {
         this.username = username;
     }
 
@@ -329,7 +329,7 @@ public class UsersCmd {
      * Set-Method für User.
      * @param user : user
      */
-    public void setUser(Users user) {
+    public void setUser(final Users user) {
         this.user = user;
     }
 
@@ -337,7 +337,7 @@ public class UsersCmd {
         return issuerRoomNumber;
     }
 
-    public void setIssuerRoomNumber(String issuerRoomNumber) {
+    public void setIssuerRoomNumber(final String issuerRoomNumber) {
         this.issuerRoomNumber = issuerRoomNumber;
     }
 
@@ -345,7 +345,7 @@ public class UsersCmd {
         return issuerFloor;
     }
 
-    public void setIssuerFloor(String issuerFloor) {
+    public void setIssuerFloor(final String issuerFloor) {
         this.issuerFloor = issuerFloor;
     }
 
@@ -353,7 +353,7 @@ public class UsersCmd {
         return issuerBuilding;
     }
 
-    public void setIssuerBuilding(String issuerBuilding) {
+    public void setIssuerBuilding(final String issuerBuilding) {
         this.issuerBuilding = issuerBuilding;
     }
 
@@ -361,7 +361,7 @@ public class UsersCmd {
         return requestedRole;
     }
 
-    public void setRequestedRole(String requestedRole) {
+    public void setRequestedRole(final String requestedRole) {
         this.requestedRole = requestedRole;
     }
 
@@ -369,7 +369,7 @@ public class UsersCmd {
         return requestedCredentials;
     }
 
-    public void setRequestedCredentials(List<Credential> requestedCredentials) {
+    public void setRequestedCredentials(final List<Credential> requestedCredentials) {
         this.requestedCredentials = requestedCredentials;
     }
 }

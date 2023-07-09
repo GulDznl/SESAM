@@ -11,6 +11,15 @@ public class CorporateDesignCmd {
    */
     private String companyName;
 
+    /* Hintergrundfarbe der Seite. */
+    private String backgroundColor;
+
+    /* Vordergrundfarbe der Seite. */
+    private String foregroundColor;
+
+    /* Schriftfarbe der Seite. */
+    private String fontColor;
+
     /*
      Staße des Unternehmens.
      */
@@ -40,18 +49,9 @@ public class CorporateDesignCmd {
     /* Name der Seite. */
     private String websiteName;
 
-    /* Hintergrundfarbe der Seite. */
-    private String backgroundColor;
-
-    /* Vordergrundfarbe der Seite. */
-    private String foregroundColor;
-
-    /* Schriftfarbe der Seite. */
-    private String fontColor;
-
 
     /**
-     * Get-Method für companyName des Unternehmens.
+     * Get-Method für companyName.
      * @return : String companyName
      */
     public String getCompanyName() {
@@ -59,7 +59,7 @@ public class CorporateDesignCmd {
     }
 
     /**
-     * Set-Method für companyName des Unternehmens.
+     * Set-Method für companyName.
      * @param companyName : String companyName
      */
     public void setCompanyName(final String companyName) {
@@ -67,87 +67,7 @@ public class CorporateDesignCmd {
     }
 
     /**
-     * Get-Method für street des Unternehmens.
-     * @return : String street
-     */
-    public String getStreet() {
-        return street;
-    }
-
-    /**
-     * Set-Method für street des Unternehmens.
-     * @param street : String street
-     */
-    public void setStreet(final String street) {
-        this.street = street;
-    }
-
-    /**
-     * Get-Method für city des Unternehmens.
-     * @return : String city
-     */
-    public String getCity() {
-        return city;
-    }
-
-    /**
-     * Set-Method für city des Unternehmens.
-     * @param city : String city
-     */
-    public void setCity(final String city) {
-        this.city = city;
-    }
-
-    /**
-     * Get-Method für streetNumber des Unternehmens.
-     * @return : Integer streetNumber
-     */
-    public int getStreetNumber() {
-        return streetNumber;
-    }
-
-    /**
-     * Set-Method für streetNumber des Unternehmens.
-     * @param streetNumber : Integer streetNumber
-     */
-    public void setStreetNumber(final int streetNumber) {
-        this.streetNumber = streetNumber;
-    }
-
-    /**
-     * Get-Method für postCode des Unternehmens.
-     * @return : Integer postCode
-     */
-    public int getPostCode() {
-        return postCode;
-    }
-
-    /**
-     * Set-Method für postCode des Unternehmens.
-     * @param postCode : Integer postCode
-     */
-    public void setPostCode(final int postCode) {
-        this.postCode = postCode;
-    }
-
-    /**
-     * Get-Method für Email des Unternehmens.
-     * @return : String Email
-     */
-    public String getEmail() {
-        return email;
-    }
-
-    /**
-     * Get-Method für Email des Unternehmens.
-     * @param email : String Email
-     */
-    public void setEmail(final String email) {
-        this.email = email;
-    }
-
-    /**
-     * Get-Method für phoneNumber des Unternehmens.
+     * Get-Method für phoneNumber.
      * @return : Long phoneNumber
      */
     public Long getPhoneNumber() {
@@ -155,7 +75,7 @@ public class CorporateDesignCmd {
     }
 
     /**
-     * Set-Method für phoneNumber des Unternehmens.
+     * Set-Method für phoneNumber.
      * @param phoneNumber : Long phoneNumber
      */
     public void setPhoneNumber(final Long phoneNumber) {
@@ -163,55 +83,54 @@ public class CorporateDesignCmd {
     }
 
     /**
-     * Get-Method für den websiteName der Seite.
-     * @return : String websiteName
+     * Get-Method für Email.
+     * @return : String Email
      */
-    public String getWebsiteName() {
-        return websiteName;
+    public String getEmail() {
+        return email;
     }
 
     /**
-     * Set-Method für den websiteName der Seite.
-     * @param websiteName : String websiteName
+     * Get-Method für Email.
+     * @param email : String Email
      */
-    public void setWebsiteName(final String websiteName) {
-        this.websiteName = websiteName;
+    public void setEmail(final String email) {
+        this.email = email;
     }
 
     /**
-     * Get-Method für die backgroundColor der Seite.
-     * @return : String backgroundColor
+     * Get-Method für street.
+     * @return : String street
      */
-    public String getBackgroundColor() {
-        return backgroundColor;
+    public String getStreet() {
+        return street;
     }
 
     /**
-     * Set-Method für die backgroundColor der Seite.
-     * @param backgroundColor : String backgroundColor
+     * Set-Method für street.
+     * @param street : String street
      */
-    public void setBackgroundColor(final String backgroundColor) {
-        this.backgroundColor = backgroundColor;
+    public void setStreet(final String street) {
+        this.street = street;
     }
 
     /**
-     * Get-Method für die foregroundColor der Seite.
-     * @return : String foregroundColor
+     * Get-Method für city.
+     * @return : String city
      */
-    public String getForegroundColor() {
-        return foregroundColor;
+    public String getCity() {
+        return city;
     }
 
     /**
-     * Set-Method für die foregroundColor der Seite.
-     * @param foregroundColor : String foregroundColor
+     * Set-Method für city.
+     * @param city : String city
      */
-    public void setForegroundColor(final String foregroundColor) {
-        this.foregroundColor = foregroundColor;
+    public void setCity(final String city) {
+        this.city = city;
     }
-
     /**
-     * Get-Method für die fontColor der Seite.
+     * Get-Method für die fontColor.
      * @return : String fontColor
      */
     public String getFontColor() {
@@ -219,10 +138,90 @@ public class CorporateDesignCmd {
     }
 
     /**
-     * Set-Method für die fontColor der Seite.
+     * Set-Method für die fontColor.
      * @param fontColor : String fontColor
      */
     public void setFontColor(final String fontColor) {
         this.fontColor = fontColor;
+    }
+
+    /**
+     * Get-Method für streetNumber.
+     * @return : Integer streetNumber
+     */
+    public int getStreetNumber() {
+        return streetNumber;
+    }
+
+    /**
+     * Set-Method für streetNumber.
+     * @param streetNumber : Integer streetNumber
+     */
+    public void setStreetNumber(final int streetNumber) {
+        this.streetNumber = streetNumber;
+    }
+
+    /**
+     * Get-Method für postCode.
+     * @return : Integer postCode
+     */
+    public int getPostCode() {
+        return postCode;
+    }
+
+    /**
+     * Set-Method für postCode.
+     * @param postCode : Integer postCode
+     */
+    public void setPostCode(final int postCode) {
+        this.postCode = postCode;
+    }
+
+    /**
+     * Get-Method für den websiteName.
+     * @return : String websiteName
+     */
+    public String getWebsiteName() {
+        return websiteName;
+    }
+
+    /**
+     * Set-Method für den websiteName.
+     * @param websiteName : String websiteName
+     */
+    public void setWebsiteName(final String websiteName) {
+        this.websiteName = websiteName;
+    }
+
+    /**
+     * Get-Method für die backgroundColor.
+     * @return : String backgroundColor
+     */
+    public String getBackgroundColor() {
+        return backgroundColor;
+    }
+
+    /**
+     * Set-Method für die backgroundColor.
+     * @param backgroundColor : String backgroundColor
+     */
+    public void setBackgroundColor(final String backgroundColor) {
+        this.backgroundColor = backgroundColor;
+    }
+
+    /**
+     * Get-Method für die foregroundColor.
+     * @return : String foregroundColor
+     */
+    public String getForegroundColor() {
+        return foregroundColor;
+    }
+
+    /**
+     * Set-Method für die foregroundColor.
+     * @param foregroundColor : String foregroundColor
+     */
+    public void setForegroundColor(final String foregroundColor) {
+        this.foregroundColor = foregroundColor;
     }
 }

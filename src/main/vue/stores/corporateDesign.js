@@ -53,6 +53,20 @@ export const useDesignStore = defineStore('corporateDesign', () => {
         });
     }
 
+    function updateName(design) {
+        return new Promise((resolve, reject) => {
+            api.corporateDesign.updateName(design)
+                .then(res => {
+                    // Promise wird resolved, wenn die Aktualisierung erfolgreich ist
+                    resolve(res.data);
+                })
+                .catch(error => {
+                    // Fehler bei der Aktualisierung der Namen
+                    reject(error);
+                });
+        });
+    }
 
-    return { design, requestDesigns, updateImpressum, updateColors}
+
+    return { design, requestDesigns, updateImpressum, updateColors, updateName}
 })

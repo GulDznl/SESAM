@@ -9,7 +9,7 @@ export default {
     get(companyName) {
         return axios.get('/api/design/${companyName}');
     },
-    // Macht PUT-Aufruf auf /api/design/{companyName}/updateImpressum und gibt das Ergebnis zurück.
+    // Macht PUT-Aufruf auf /api/design/updateImpressum und gibt das Ergebnis zurück.
     updateImpressum(design) {
         let designCmd = {companyName : design.companyName,
                         street : design.street,
@@ -23,6 +23,7 @@ export default {
 
         return axios.put('/api/design/updateImpressum', designCmd);
     },
+    // Macht PUT-Aufruf auf /api/design/updateColors und gibt das Ergebnis zurück.
     updateColors(design) {
         let designCmd = {companyName : design.companyName,
                         backgroundColor : design.backgroundColor,
@@ -34,5 +35,14 @@ export default {
         console.log('updateColors fontColorr: ',  design.fontColor);
 
         return axios.put('/api/design/updateColors', designCmd);
+    },
+    // Macht PUT-Aufruf auf /api/design/updateName und gibt das Ergebnis zurück.
+    updateName(design) {
+        let designCmd = {companyName : design.companyName,
+                        websiteName: design.websiteName}
+
+        console.log('updateName websiteName: ',  designCmd.websiteName);
+
+        return axios.put('/api/design/updateName', designCmd);
     }
 }

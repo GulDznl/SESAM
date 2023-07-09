@@ -31,7 +31,7 @@ public class CorporateDesignController {
     @GetMapping("/design")
     public List<CorporateDesign> showDesigns() {
 
-     List<CorporateDesign> designs = service.getDesigns();
+        final List<CorporateDesign> designs = service.getDesigns();
         return designs;
     }
 
@@ -57,9 +57,9 @@ public class CorporateDesignController {
      * @throws CorporateDesignNotFoundException
      */
     @PutMapping("/design/updateImpressum")
-    public void updateImpressum(@RequestBody CorporateDesignCmd designCmd) throws CorporateDesignNotFoundException {
+    public void updateImpressum(@RequestBody final CorporateDesignCmd designCmd) throws CorporateDesignNotFoundException {
 
-        System.out.println("getCompanyName: " +  designCmd.getStreet());
+        //System.out.println("getCompanyName: " +  designCmd.getStreet());
 
         service.updateImpressum(designCmd.getCompanyName(),
                 designCmd.getStreet(), designCmd.getCity(),
@@ -75,16 +75,28 @@ public class CorporateDesignController {
      * @throws CorporateDesignNotFoundException
      */
     @PutMapping("/design/updateColors")
-    public void updateColors(@RequestBody CorporateDesignCmd designCmd) throws CorporateDesignNotFoundException {
+    public void updateColors(@RequestBody final CorporateDesignCmd designCmd) throws CorporateDesignNotFoundException {
 
-        System.out.println("-----getCompanyName: " +  designCmd.getCompanyName());
+        /*System.out.println("-----getCompanyName: " +  designCmd.getCompanyName());
         System.out.println("-----getBackgroundColor: " +  designCmd.getBackgroundColor());
         System.out.println("-----getForegroundColor: " +  designCmd.getForegroundColor());
-        System.out.println("-----getFontColor: " +  designCmd.getFontColor());
+        System.out.println("-----getFontColor: " +  designCmd.getFontColor());*/
 
         service.updateColors(designCmd.getCompanyName(),
                 designCmd.getBackgroundColor(),
                 designCmd.getForegroundColor(),
                 designCmd.getFontColor());
+    }
+
+    /**
+     * Aktualisiert Farben.
+     * @param designCmd :  Daten vom Frontend
+     * @throws CorporateDesignNotFoundException
+     */
+    @PutMapping("/design/updateName")
+    public void updateName(@RequestBody final CorporateDesignCmd designCmd) throws CorporateDesignNotFoundException {
+
+        service.updateName(designCmd.getCompanyName(),
+                designCmd.getWebsiteName());
     }
 }

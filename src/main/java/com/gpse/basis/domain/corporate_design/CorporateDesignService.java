@@ -22,17 +22,17 @@ public interface CorporateDesignService {
      * @param fontColor : Schriftfarbe der Seite.
      * @return : CorporateDesign
      */
-    CorporateDesign createDesign(final String companyName,
-                                  final String street,
-                                  final String city,
-                                  final int streetNumber,
-                                  final int postCode,
-                                  final String email,
-                                  final Long phoneNumber,
-                                  final String websiteName,
-                                  final String backgroundColor,
-                                  final String foregroundColor,
-                                  final String fontColor);
+    CorporateDesign createDesign(String companyName,
+                                 String street,
+                                 String city,
+                                 int streetNumber,
+                                 int postCode,
+                                 String email,
+                                 Long phoneNumber,
+                                 String websiteName,
+                                 String backgroundColor,
+                                 String foregroundColor,
+                                 String fontColor);
 
     /**
      * Gibt die Lister der Designs zurück.
@@ -46,7 +46,7 @@ public interface CorporateDesignService {
      * @return : Corporate Design
      * @throws CorporateDesignNotFoundException
      */
-    Optional<CorporateDesign> getDesignByUsername(final String companyName)
+    Optional<CorporateDesign> getDesignByUsername(String companyName)
             throws CorporateDesignNotFoundException;
 
 
@@ -55,8 +55,8 @@ public interface CorporateDesignService {
      * @param companyName : Name des Unternehmens
      * @param websiteName : String Webseite-Name
      */
-    void updateName(final String companyName,
-                     final String websiteName) throws CorporateDesignNotFoundException;
+    void updateName(String companyName,
+                    String websiteName) throws CorporateDesignNotFoundException;
 
     /**
      * Aktualisiert das Impressum.
@@ -68,13 +68,13 @@ public interface CorporateDesignService {
      * @param email : Email des Unternehmens.
      * @param phoneNumber : Handynummer des Unternehmens.
      */
-    void updateImpressum(final String companyName,
-                          final String street,
-                          final String city,
-                          final int streetNumber,
-                          final int postCode,
-                          final String email,
-                          final Long phoneNumber) throws CorporateDesignNotFoundException;
+    void updateImpressum(String companyName,
+                         String street,
+                         String city,
+                         int streetNumber,
+                         int postCode,
+                         String email,
+                         Long phoneNumber) throws CorporateDesignNotFoundException;
 
     /**
      * Aktualisiert den Farben der Webseite.
@@ -83,8 +83,8 @@ public interface CorporateDesignService {
      * @param foregroundColor : Vordergrundfarbe der Seite.
      * @param fontColor : Schriftfarbe der Seite.
      */
-    void updateColors(final String companyName,
-                       final String backgroundColor,
-                       final String foregroundColor,
-                       final String fontColor) throws CorporateDesignNotFoundException;
+    void updateColors(String companyName,
+                      String backgroundColor,
+                      String foregroundColor,
+                      String fontColor) throws CorporateDesignNotFoundException;
 }

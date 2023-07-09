@@ -1,7 +1,7 @@
 <template>
   <div class="imprint-container">
     <h1>Impressum</h1>
-    <div class="imprint-content" v-if="!editing">
+    <div class="imprint-content">
       <p>{{ companyName }}</p>
       <p style="font-weight: bold;">Adresse:</p>
       <p>{{ street }} {{ streetNumber }}</p>
@@ -59,8 +59,18 @@ export default {
   name: "Impressum",
   data() {
     return {
-      editing: false,
+
     };
+  },
+
+  // Änderungen von Farben überwachen
+  watch: {
+    fontColor(newValue) {
+      this.fontColor = newValue;
+    },
+    foregroundColor(newValue) {
+      this.foregroundColor = newValue;
+    }
   },
 
   mounted() {

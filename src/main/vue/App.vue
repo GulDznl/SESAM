@@ -20,27 +20,33 @@
         <input type="file" accept="image/*" @change="handleImageUpload" style="display: none" ref="imageInput" />
 
         <q-toolbar-title>
-          <span v-if="!editTitle">{{ title }}</span>
-          <q-input
-              v-else-if="userStore.authenticated && userStore.admin" v-model="newTitle"
-              dense
-              filled
-              type="text"
-              size="20px"
-              @keydown.enter="saveTitle()"
-              @keydown.esc="cancelEdit()"
-              ref="input"
-              style="width: 120px"
-          />
-
-          <!-- Edit-Button für SESAM-Text -->
-          <q-icon v-if="!editTitle && userStore.authenticated && userStore.admin"
-                  name="edit"
-                  size="20px"
-                  class="cursor-pointer ml-2"
-                  @click="editTitle = true"></q-icon>
-
+        <span  v-if="userStore.authenticated && userStore.admin"
+               @click="startEditing" >{{ websiteName }}</span>
+          <span v-else >{{ websiteName }}</span>
         </q-toolbar-title>
+
+        <q-dialog v-model="editDialogVisible" persistent>
+          <q-card>
+            <q-card-section>
+              <q-form @submit="updateName">
+                <q-card-title>Edit website name</q-card-title>
+                <div class="q-gutter-md">
+                  <q-input v-model="editedName.websiteName" label="Website Name" />
+                  <q-btn
+                      type="submit"
+                      :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
+                      label="Save" />
+                  <q-btn
+                      type="reset"
+                      :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
+                      label="Cancel" @click="closeEditDialog" />
+                </div>
+              </q-form>
+            </q-card-section>
+          </q-card>
+        </q-dialog>
+
+
 
         <q-btn-dropdown
             v-if="userStore.authenticated"
@@ -106,6 +112,8 @@
             <q-toolbar>
               <q-toolbar-title>
               </q-toolbar-title>
+
+              <!-- FONTCOLOR -->
               <q-btn-dropdown
                   v-if="userStore.authenticated && userStore.admin"
                   v-model="isDropdownOpen1"
@@ -122,19 +130,21 @@
                     <q-btn
                         class="edit-button"
                         @click="updateColors"
-                        :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
+                        :style="{ backgroundColor: fontColor, color: fontColor === '#ffffff' ? 'black' : 'white' }"
                         label="Save"
                         round
                     ></q-btn>
                   </div>
                 </div>
               </q-btn-dropdown>
+
+              <!-- FOREGROUNDCOLOR -->
               <q-btn-dropdown
                   v-if="userStore.authenticated && userStore.admin"
                   v-model="isDropdownOpen2"
                   class="q-ma-md"
                   round
-                  :style="{ backgroundColor: backgroundColor === '#ffffff' ? '#000000' : backgroundColor }"
+                  :style="{ backgroundColor: foregroundColor === '#ffffff' ? '#000000' : foregroundColor }"
                   label="Vordergrundfarbe"
               >
                 <div class="column" style="text-align: center;">
@@ -152,6 +162,8 @@
                   </div>
                 </div>
               </q-btn-dropdown>
+
+              <!-- BACKGROUNDCOLOR -->
               <q-btn-dropdown
                   v-if="userStore.authenticated && userStore.admin"
                   v-model="isDropdownOpen3"
@@ -168,7 +180,7 @@
                     <q-btn
                         class="edit-button"
                         @click="updateColors"
-                        :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
+                        :style="{ backgroundColor: backgroundColor, color: backgroundColor === '#ffffff' ? 'black' : 'white' }"
                         label="Save"
                         round
                     ></q-btn>
@@ -194,8 +206,6 @@ import {reactive, ref} from "vue";
 export default {
   data() {
     return {
-      editTitle: false,
-      newTitle: "",
       fullName: this.loadUsername(),
       userAdmin: false,
       userIssuer: false,
@@ -205,11 +215,11 @@ export default {
       isDropdownOpen3: false,
       showColorOptions1: true,
       showColorOptions2: true,
-      showColorOptions3: true,
-      selectedBackgroundColor: '',
+      showColorOptions3: true
     };
   },
 
+  // Änderungen von Farben überwachen
   watch: {
     fontColor(newValue) {
       this.editedColors.fontColor = newValue;
@@ -238,16 +248,8 @@ export default {
       }
     },
     openImageUploader() {
-      this.$refs.imageInput.click(); // Öffne den Dateiauswahldialog, wenn auf das Bild geklickt wird
-    },
-
-    saveTitle() {
-      this.title = this.newTitle;
-      this.editTitle = false;
-      // Fügen Sie hier den Code ein, um den neuen Titel zu speichern
-    },
-    cancelEdit() {
-      this.editTitle = false;
+      // Den Dateiauswahldialog öffnen, wenn man auf das Bild klickt
+      this.$refs.imageInput.click();
     },
     loadUsername() {
       //const $q = useQuasar()
@@ -298,25 +300,9 @@ export default {
     const fontColor = ref(null)
     const backgroundColor  = ref(null)
     const foregroundColor  = ref(null)
-    const title = ref(null)
-
-
-    designStore.requestDesigns().then(() => { //<2>
-      fontColor.value = designStore.design[0].fontColor //<3>
-      backgroundColor.value = designStore.design[0].backgroundColor
-      foregroundColor.value = designStore.design[0].foregroundColor
-      title.value = designStore.design[0].websiteName
-
-      // Erste Werte in die editedImpressum kopieren
-      editedColors.companyName = designStore.design[0].companyName
-      editedColors.fontColor = fontColor.value
-      editedColors.backgroundColor = backgroundColor.value
-      editedColors.foregroundColor = foregroundColor.value
-
-      console.log('first backgroundColor: ',  editedColors.backgroundColor);
-      console.log('first foregroundColor: ',  editedColors.foregroundColor);
-      console.log('first fontColor: ',  editedColors.fontColor);
-    })
+    const websiteName = ref(null)
+    const companyName = ref(null)
+    const editDialogVisible = ref(false);
 
     const editedColors = reactive({
       companyName: "",
@@ -325,11 +311,38 @@ export default {
       foregroundColor: ""
     });
 
+    const editedName = reactive({
+      companyName: "",
+      websiteName: ""
+        }
+    )
+
+    designStore.requestDesigns().then(() => {
+      fontColor.value = designStore.design[0].fontColor
+      backgroundColor.value = designStore.design[0].backgroundColor
+      foregroundColor.value = designStore.design[0].foregroundColor
+      companyName.value = designStore.design[0]
+      websiteName.value = designStore.design[0].websiteName
+
+      // Erste Werte in die editedColors kopieren
+      editedColors.companyName = designStore.design[0].companyName
+      editedColors.fontColor = fontColor.value
+      editedColors.backgroundColor = backgroundColor.value
+      editedColors.foregroundColor = foregroundColor.value
+
+      // Erste Werte in die editedName kopieren
+      editedName.companyName = designStore.design[0].companyName
+      editedName.websiteName = websiteName.value
+
+      /*console.log('first backgroundColor: ',  editedColors.backgroundColor);
+      console.log('first foregroundColor: ',  editedColors.foregroundColor);
+      console.log('first fontColor: ',  editedColors.fontColor);*/
+    })
     function updateColors() {
-      console.log("updateColors called");
+     /* console.log("updateColors called");
       console.log('new backgroundColor: ',  editedColors.backgroundColor);
       console.log('new foregroundColor: ',  editedColors.foregroundColor);
-      console.log('new fontColor: ',  editedColors.fontColor);
+      console.log('new fontColor: ',  editedColors.fontColor);*/
 
       const colors = {
         companyName: editedColors.companyName,
@@ -338,9 +351,9 @@ export default {
         fontColor: editedColors.fontColor,
       };
 
-      console.log('colors.backgroundColor: ',  colors.backgroundColor);
+     /* console.log('colors.backgroundColor: ',  colors.backgroundColor);
       console.log('colors.foregroundColor: ',  colors.foregroundColor);
-      console.log('colors.fontColor: ',  colors.fontColor);
+      console.log('colors.fontColor: ',  colors.fontColor);*/
 
       return new Promise((resolve, reject) => {
         designStore.updateColors(colors)
@@ -350,14 +363,45 @@ export default {
               fontColor.value = colors.fontColor;
               backgroundColor.value = colors.backgroundColor;
               foregroundColor.value = colors.foregroundColor;
-              resolve(); // Erfolgreiches Promise-Resultat
+              // Promise wird resolved, wenn die Aktualisierung erfolgreich ist
+              resolve();
             })
             .catch((error) => {
               console.error("Fehler beim Aktualisieren der Farben:", error);
-              reject(error); // Fehlerhaftes Promise-Resultat
+              // Fehler bei der Aktualisierung der Farben
+              reject(error);
             });
       })
 
+    }
+
+    function updateName() {
+      console.log("updateName called");
+
+      const newTitle = {
+        companyName: editedName.companyName,
+        websiteName: editedName.websiteName
+      };
+
+      console.log('newTitle', newTitle.websiteName);
+      console.log('newTitle.companyName', newTitle.companyName);
+
+      designStore.updateName(newTitle)
+      console.log("Title erfolgreich aktualisiert");
+
+      // Daten aktualiseren
+      websiteName.value = newTitle.websiteName
+
+      closeEditDialog()
+    }
+
+    function startEditing() {
+      editDialogVisible.value = true;
+    }
+
+    function closeEditDialog() {
+      console.log("closeEditDialog");
+      editDialogVisible.value = false;
     }
 
     function logout(){
@@ -366,7 +410,9 @@ export default {
     }
 
     return {userStore, logout, designStore, imageSrc,
-      fontColor, backgroundColor, foregroundColor, title, editedColors, updateColors}
+      fontColor, backgroundColor, foregroundColor, companyName,
+      startEditing, closeEditDialog, websiteName, editDialogVisible, editedName,
+      editedColors, updateColors, updateName}
   },
 
   mounted() {
@@ -386,11 +432,5 @@ export default {
   object-fit: contain;
   cursor: pointer;
 }
-
-
-
-
-
-
 
 </style>

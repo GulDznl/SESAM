@@ -51,7 +51,7 @@ public class UsersController {
      */
     @PostMapping("/users")
     public ResponseEntity<Users> createUser(@RequestBody final UsersCmd usersCmd) {
-        String trueString = "true";
+        final String trueString = "true";
         final String mail = usersCmd.getEmail();
         boolean isAdmin = false;
         boolean isIssuer = false;
@@ -108,8 +108,8 @@ public class UsersController {
      * @return Username
      */
     @GetMapping("/getUsername")
-    public String getUsername(Principal principal) {
-        Users user = (Users) ((UsernamePasswordAuthenticationToken) principal).getPrincipal();
+    public String getUsername(final Principal principal) {
+        final Users user = (Users) ((UsernamePasswordAuthenticationToken) principal).getPrincipal();
         return user.getUsername();
     }
 
@@ -144,7 +144,7 @@ public class UsersController {
      */
     @GetMapping("/userList")
     public List<Users> getUserList() {
-        List<Users> users = usersService.getUserList();
+        final List<Users> users = usersService.getUserList();
         return users;
     }
 
@@ -154,8 +154,8 @@ public class UsersController {
      * @throws UsersNotFoundException
      */
     @PostMapping("/updateProfile")
-    public void updateProfile(@RequestBody UsersCmd userCmd) throws UsersNotFoundException {
-        Optional<Users> user = usersService.getUserByUsername(userCmd.getUsername());
+    public void updateProfile(@RequestBody final UsersCmd userCmd) throws UsersNotFoundException {
+        final Optional<Users> user = usersService.getUserByUsername(userCmd.getUsername());
         if (user.isEmpty()) {
             return;
         }
@@ -175,10 +175,10 @@ public class UsersController {
      * @throws UsersNotFoundException
      */
     @PostMapping("/profile/requestRole")
-    public void requestRole(@RequestBody UsersCmd userCmd) throws UsersNotFoundException {
-        String roleRequested = "Angefragt";
-        String rolename = userCmd.getRequestedRole();
-        Optional<Users> user = usersService.getUserByUsername(userCmd.getUsername());
+    public void requestRole(@RequestBody final UsersCmd userCmd) throws UsersNotFoundException {
+        final String roleRequested = "Angefragt";
+        final String rolename = userCmd.getRequestedRole();
+        final Optional<Users> user = usersService.getUserByUsername(userCmd.getUsername());
         if (user.isEmpty()) {
             return;
         }
@@ -209,9 +209,9 @@ public class UsersController {
      * @throws UsersNotFoundException
      */
     @PostMapping("/profile/requestCredential")
-    public void requestCredential(@RequestBody UsersCmd userCmd) throws UsersNotFoundException {
-        List <Credential> requestedCredentials = userCmd.getRequestedCredentials();
-        Optional<Users> user = usersService.getUserByUsername(userCmd.getUsername());
+    public void requestCredential(@RequestBody final UsersCmd userCmd) throws UsersNotFoundException {
+        final List <Credential> requestedCredentials = userCmd.getRequestedCredentials();
+        final Optional<Users> user = usersService.getUserByUsername(userCmd.getUsername());
         if (user.isEmpty()) {
             return;
         }
@@ -226,9 +226,9 @@ public class UsersController {
      */
     @GetMapping("/users/getCredentialIds")
     @Secured({"ISSUER", "ADMIN"})
-    public List<Long> getCredentialIds(Principal principal) {
-        Users user = (Users) ((UsernamePasswordAuthenticationToken) principal).getPrincipal();
-        List<Long> credentialIds = new ArrayList<>();
+    public List<Long> getCredentialIds(final Principal principal) {
+        final Users user = (Users) ((UsernamePasswordAuthenticationToken) principal).getPrincipal();
+        final List<Long> credentialIds = new ArrayList<>();
         for (Credential credential : user.getIssuerCredentials()) {
             if (!credentialIds.contains(credential.getId())) {
                 credentialIds.add(credential.getId());
@@ -244,8 +244,8 @@ public class UsersController {
      */
     @GetMapping("/users/getCredentials")
     @Secured("ISSUER")
-    public List<Credential> getCredentials(Principal principal) {
-        Users user = (Users) ((UsernamePasswordAuthenticationToken) principal).getPrincipal();
+    public List<Credential> getCredentials(final Principal principal) {
+        final Users user = (Users) ((UsernamePasswordAuthenticationToken) principal).getPrincipal();
         return new ArrayList<>(user.getIssuerCredentials());
     }
     /**
@@ -255,7 +255,7 @@ public class UsersController {
     @GetMapping("/users")
     //@Secured("Admin")
     public List<Users> showUsersList() {
-        List<Users> users = usersService.getUserList();
+        final List<Users> users = usersService.getUserList();
         return users;
     }
 
@@ -266,7 +266,7 @@ public class UsersController {
     @GetMapping("/admins")
     //@Secured("Admin")
     public List<Users> showAdminList() {
-        List<Users> admins = new ArrayList<>();
+        final List<Users> admins = new ArrayList<>();
 
         for (int i = 0; i < usersService.getUserList().size(); i++) {
             if (usersService.getUserList().get(i).isAdmin()) {
@@ -283,7 +283,7 @@ public class UsersController {
     @GetMapping("/issuers")
     //@Secured("Admin")
     public List<Users> showIssuerList() {
-        List<Users> issuers = new ArrayList<>();
+        final List<Users> issuers = new ArrayList<>();
 
         for (int i = 0; i < usersService.getUserList().size(); i++) {
             if (usersService.getUserList().get(i).isIssuer()) {
@@ -300,7 +300,7 @@ public class UsersController {
     @GetMapping("/editors")
     //@Secured("Admin")
     public List<Users> showEditorList() {
-        List<Users> editors = new ArrayList<>();
+        final List<Users> editors = new ArrayList<>();
 
         for (int i = 0; i < usersService.getUserList().size(); i++) {
             if (usersService.getUserList().get(i).isEditor()) {
@@ -327,7 +327,7 @@ public class UsersController {
      */
     @DeleteMapping("/users/{username}")
     //@Secured("ADMIN")
-    public void deleteUser(@PathVariable String username) {
+    public void deleteUser(@PathVariable final String username) {
         usersService.deleteUserByUsername(username);
     }
 
@@ -338,7 +338,7 @@ public class UsersController {
      * @param usersCmd : Daten vom Frontend
      */
     @PutMapping("/users/{username}")
-    public void update(@PathVariable("username") String username, @RequestBody UsersCmd usersCmd) {
+    public void update(@PathVariable("username") final String username, @RequestBody final UsersCmd usersCmd) {
 
         boolean isAdmin;
         boolean isIssuer;
@@ -357,9 +357,9 @@ public class UsersController {
                 usersCmd.getBirthday(), usersCmd.getPassword(), usersCmd.getEmail(),
                 usersCmd.getPhoneNumber(), isAdmin, isIssuer, isEditor,
                 usersCmd.getRoleAdmin(), usersCmd.getRoleIssuer(), usersCmd.getRoleEditor());
-        System.out.println("usersService isAdmin: " + usersCmd.getRoleAdmin());
+        /*System.out.println("usersService isAdmin: " + usersCmd.getRoleAdmin());
         System.out.println("usersService isIssuer: " + usersCmd.getRoleIssuer());
-        System.out.println("usersService isEditor: " + usersCmd.getRoleIssuer());
+        System.out.println("usersService isEditor: " + usersCmd.getRoleIssuer());*/
     }
 
 
@@ -368,20 +368,20 @@ public class UsersController {
      * @param username : username des Users
      */
     @PutMapping("/users/{username}/activate")
-    public void activate(@PathVariable String username) {
+    public void activate(@PathVariable final String username) {
         usersService.activateUser(username);
     }
 
     @PutMapping("/users/{username}/addToDo")
     public void addToDo(@PathVariable("username") final String username,
-                        @RequestParam(name = "toDo") String toDo) {
+                        @RequestParam(name = "toDo") final String toDo) {
         final Users user = (Users) usersService.loadUserByUsername(username);
         usersService.addToDo(user, toDo);
     }
 
     @DeleteMapping("/users/{username}/removeToDo")
     public void removeToDo(@PathVariable("username") final String username,
-                           @RequestParam(name = "index") int index) {
+                           @RequestParam(name = "index")final int index) {
         final Users user = (Users) usersService.loadUserByUsername(username);
         usersService.removeToDo(user, index);
     }
@@ -391,10 +391,10 @@ public class UsersController {
      * @param username : username des Users
      */
     @PutMapping("/users/{username}/addCredential/{credentialId}")
-    public void addCredential(@PathVariable String username, @PathVariable Long credentialId) {
+    public void addCredential(@PathVariable final String username, @PathVariable final Long credentialId) {
         try {
-            Optional<Credential> credential = credentialService.getCredentialById(credentialId);
-            Optional<Users> user = usersService.getUserByUsername(username);
+            final Optional<Credential> credential = credentialService.getCredentialById(credentialId);
+            final Optional<Users> user = usersService.getUserByUsername(username);
             usersService.addCredential(user.get(),credential.get());
             credentialService.addIssuer(credential.get(),user.get());
         } catch (Exception e) {
@@ -408,7 +408,7 @@ public class UsersController {
      */
     @PutMapping("/users/reject/{username}")
     @Secured("ADMIN")
-    public void reject(@PathVariable String username) {
+    public void reject(@PathVariable final String username) {
         usersService.rejectUserRoles(username);
     }
 }
