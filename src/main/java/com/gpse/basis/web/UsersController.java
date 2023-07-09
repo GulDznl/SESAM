@@ -16,6 +16,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
+import javax.security.auth.login.CredentialNotFoundException;
 import java.net.URI;
 import java.security.Principal;
 import java.util.ArrayList;
@@ -420,10 +421,20 @@ public class UsersController {
     @Secured("ADMIN")
     public void rejectIssuerRequest(@PathVariable String username, @PathVariable String credentialId) {
         System.out.println("Rejected request by "+username+" to issue credential with id "+credentialId);
+        usersService.removeRequestedCredential(username,Long.parseLong(credentialId));
+
     }
     @PutMapping("/users/{username}/acceptIssuerRequest/{credentialId}")
     @Secured("ADMIN")
     public void acceptIssuerRequest(@PathVariable String username, @PathVariable String credentialId) {
         System.out.println("Accepted request by "+username+" to issue credential with id "+credentialId);
+        usersService.removeRequestedCredential(username,Long.parseLong(credentialId));
+        try {
+            usersService.addCredential(usersService.getUserByUsername(username).get(), credentialService.getCredentialById(Long.parseLong(credentialId)).get());
+        }
+        catch (Exception e)
+        {
+            System.err.println("error");
+        }
     }
 }

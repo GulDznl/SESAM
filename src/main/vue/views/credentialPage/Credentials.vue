@@ -243,8 +243,13 @@ export default {
     }
   },
   async created() {
-    this.requestedIssuerPermissions  = this.userStore.profildata.requestedCredentials
     this.userRoles = await getUserRoles()
+  },
+
+  async mounted() {
+    await this.userStore.loadUser(this.userStore.profildata.username)
+    this.requestedIssuerPermissions  = this.userStore.profildata.requestedCredentials
+
   },
 
   setup() {
@@ -265,13 +270,14 @@ export default {
 
 
     async updateRequestedCredentials(credential) {
+      this.userStore.loadUser(this.userStore.profildata.username)
       console.log("credentials updated")
       const config = {headers: {'Content-Type': 'application/json'}};
       this.userStore.profildata["requestedCredentials"].push(credential)
+      this.requestedIssuerPermissions.push(credential)
       await axios.post("api/profile/requestCredential", this.userStore.profildata, config)
 
-
-      },
+    },
 
 
     addIssuerToCredential(username,credentialId) {

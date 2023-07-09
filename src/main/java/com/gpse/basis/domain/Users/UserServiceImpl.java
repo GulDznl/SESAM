@@ -303,4 +303,13 @@ public class UserServiceImpl implements UsersService {
         user.removeToDo(index);
         return usersRepository.save(user);
     }
+
+    @Override
+    public void removeRequestedCredential(String username, Long credentialId) {
+        Users user = usersRepository.findById(username)
+                .orElseThrow(BadRequestException::new);
+        user.getRequestedCredentials().removeIf(cred -> cred.getId() == credentialId);
+        usersRepository.save(user);
+    }
+
 }

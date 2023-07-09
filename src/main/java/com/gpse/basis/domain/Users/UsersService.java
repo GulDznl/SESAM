@@ -184,4 +184,9 @@ public interface UsersService extends UserDetailsService {
      */
     void rejectUserRoles(String username);
 
+    /**
+     * Entfernt das angefragte Credential
+     */
+    void removeRequestedCredential(String username, Long credentialId);
+
 }

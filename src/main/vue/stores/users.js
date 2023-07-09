@@ -284,7 +284,7 @@ export const useUserStore = defineStore('users', () => {
 
     return {authenticated, updateProfile, authenticate, requestToken, logout,
         users, requestUsers, requestAdmins, requestIssuers, requestEditors, admin, issuer,
-        editor, profildata, adminsOverview, deleteUser, activateUser, updateUser, loadUsername, fullName}
+        editor, profildata, adminsOverview, deleteUser, activateUser, updateUser, loadUsername, loadUser, fullName}
 })
 
 axios.defaults.headers['Authorization'] = localStorage.getItem('token') //<3>

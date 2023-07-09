@@ -135,6 +135,7 @@ export const useCredentialStore = defineStore('credentials', () => {
     // handle click on credential card //
 
     function credentialClickedHandler(id) {
+
         selectedCredential.value = getCredentialById(id)
         loadCredentialIssuers(id).then()
         console.log("set selected credential to " + selectedCredential.value.name)
