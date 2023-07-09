@@ -83,6 +83,18 @@ export const useAdminStartPageStore = defineStore('adminStartPage', () => {
                 })
 
             }
+            if(todos.value[i].type === 'IssuerRequest')
+            {
+
+                loadUserData(todos.value[i].username).then(res =>{
+                    todos.value[i]['description'] = generateIssuerRequestTodoDescription(res, todos.value[i].credentialId);
+
+                })
+
+
+            }
+
+
         }
 
 
@@ -142,6 +154,14 @@ export const useAdminStartPageStore = defineStore('adminStartPage', () => {
         }
 
         return userData.firstname + " " +userData.lastname + " " + userData.email + " - Angefragte Rollen: " + requestedRolesString
+    }
+
+    // generate a description for an issuer request to-do item
+    function generateIssuerRequestTodoDescription(userData, credentialId) {
+        let requestedCredentialString = credentialId
+
+
+        return userData.firstname + " " +userData.lastname + " " + userData.email + " - Angefragtes Credential: " + requestedCredentialString
     }
 
 

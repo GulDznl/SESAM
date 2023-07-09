@@ -113,6 +113,8 @@ export default {
       switch (type) {
         case 'UnlockUser':
           return "Nutzer-Freischaltung"
+        case 'IssuerRequest':
+          return "Credential-Herausgabeanfrage"
         default:
           return type
       }

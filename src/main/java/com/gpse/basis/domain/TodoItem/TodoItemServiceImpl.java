@@ -33,7 +33,7 @@ public class TodoItemServiceImpl implements TodoItemService {
         }
         // TODO delete from
         long id = (long) 1;
-        long cid = (long) 100;
+        long cid = (long) 2;
         this.createNewIssuerRequestTodo(id,"jana",cid);
         // until here, after creation of issuerrequests implemented
 
