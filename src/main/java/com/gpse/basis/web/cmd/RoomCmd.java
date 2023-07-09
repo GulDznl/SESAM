@@ -1,12 +1,12 @@
 package com.gpse.basis.web.cmd;
 
-import com.gpse.basis.domain.Door.Door;
-import com.gpse.basis.domain.RoomGroup.RoomGroup;
+import com.gpse.basis.domain.door.Door;
+import com.gpse.basis.domain.room_group.RoomGroup;
 
 import java.util.List;
 
 /**
- * Klasse zum erstellen und editieren von Räumen. {@link com.gpse.basis.domain.Room.Room}
+ * Klasse zum erstellen und editieren von Räumen. {@link com.gpse.basis.domain.room.Room}
  */
 public class RoomCmd {
     private String roomName;

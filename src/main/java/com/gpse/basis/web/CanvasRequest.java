@@ -1,8 +1,7 @@
 package com.gpse.basis.web;
 
-import com.gpse.basis.domain.Building.Building;
-import com.gpse.basis.domain.Building.Floor.Floor;
-import com.gpse.basis.domain.Canvas.Canvas;
+import com.gpse.basis.domain.Building.floor.Floor;
+import com.gpse.basis.domain.canvas.Canvas;
 
 /**
  * This class to send requests from client to server when creating and modifying floorplans.

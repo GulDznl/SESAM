@@ -1,7 +1,7 @@
 package com.gpse.basis.web;
-import com.gpse.basis.domain.Users.Users;
-import com.gpse.basis.domain.Users.UsersNotFoundException;
-import com.gpse.basis.domain.Users.UsersService;
+import com.gpse.basis.domain.users.Users;
+import com.gpse.basis.domain.users.UsersNotFoundException;
+import com.gpse.basis.domain.users.UsersService;
 import jakarta.mail.MessagingException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;

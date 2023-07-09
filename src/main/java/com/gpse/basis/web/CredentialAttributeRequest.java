@@ -1,6 +1,6 @@
 package com.gpse.basis.web;
 
-import com.gpse.basis.domain.Credentials.CredentialAttribute;
+import com.gpse.basis.domain.credentials.CredentialAttribute;
 
 public class CredentialAttributeRequest {
 

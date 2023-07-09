@@ -1,8 +1,8 @@
 package com.gpse.basis.domain.Building;
 
-import com.gpse.basis.domain.Building.Floor.Floor;
-import com.gpse.basis.domain.Room.Room;
-import com.gpse.basis.domain.RoomGroup.RoomGroup;
+import com.gpse.basis.domain.Building.floor.Floor;
+import com.gpse.basis.domain.room.Room;
+import com.gpse.basis.domain.room_group.RoomGroup;
 
 import java.util.List;
 import java.util.Optional;
