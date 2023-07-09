@@ -166,7 +166,7 @@
                   look = "text"
                   :credential-i-d = "credentialStore.selectedCredential.id"
                   v-if="userStore.authenticated && credentialStore.isIssuable(credentialStore.selectedCredential.id) "></IssueCredentialButton>
-              <div v-else-if="userStore.authenticated && credentialStore.isIssuer()" style="text-align: center">
+              <div v-else-if="userStore.authenticated && userRoles.isIssuer" style="text-align: center">
 
                 <div v-if="[...requestedIssuerPermissions].some(credential => credential.id === credentialStore.selectedCredential.id)" style="color: orange">
                   <q-icon class="material-symbols-outlined" name="hourglass_top" style="color:orange"/>
@@ -175,7 +175,7 @@
                 </div>
                 <div v-else style="color: darkred">
                   Sie haben keine Ausstellberechtigung für dieses Credential.
-                  <q-btn @click="">Anfragen</q-btn>
+                  <q-btn @click="updateRequestedCredentials(credentialStore.selectedCredential)">Anfragen</q-btn>
                 </div>
 
               </div>
@@ -265,15 +265,11 @@ export default {
 
 
     async updateRequestedCredentials(credential) {
-      console.log(this.userCredentials);
-      console.log(this.userCredentialsSearchResult);
-      this.availableCredentialsSearchResult = this.availableCredentialsSearchResult.filter(x => x.id !== credential.id);
-      this.availableCredentialsList = this.availableCredentialsList.filter(x => x.id !== credential.id);
-      this.userCredentials.push(credential)
-      this.currentProfilData.requestedCredentials.push(credential)
+      console.log("credentials updated")
       const config = {headers: {'Content-Type': 'application/json'}};
-      this.oldProfilData["requestedCredentials"].push(credential)
-      await axios.post("api/profile/requestCredential", this.oldProfilData, config)
+      this.userStore.profildata["requestedCredentials"].push(credential)
+      await axios.post("api/profile/requestCredential", this.userStore.profildata, config)
+
 
       },
 
