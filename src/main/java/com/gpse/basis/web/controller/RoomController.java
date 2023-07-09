@@ -9,7 +9,7 @@ import com.gpse.basis.domain.room.RoomService;
 import com.gpse.basis.domain.room_group.RoomGroup;
 import com.gpse.basis.domain.room_group.RoomGroupService;
 
-import com.gpse.basis.web.RoomExistException;
+import com.gpse.basis.domain.room.RoomExistException;
 
 import com.gpse.basis.web.cmd.RoomCmd;
 import org.springframework.beans.factory.annotation.Autowired;

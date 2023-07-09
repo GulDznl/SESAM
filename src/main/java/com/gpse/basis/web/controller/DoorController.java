@@ -3,7 +3,7 @@ package com.gpse.basis.web.controller;
 import com.gpse.basis.domain.credentials.Credential;
 import com.gpse.basis.domain.door.Door;
 import com.gpse.basis.domain.door.DoorService;
-import com.gpse.basis.web.DoorExistException;
+import com.gpse.basis.domain.door.DoorExistException;
 import com.gpse.basis.web.cmd.DoorCmd;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;

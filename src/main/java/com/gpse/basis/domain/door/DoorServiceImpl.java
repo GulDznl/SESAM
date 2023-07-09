@@ -1,7 +1,6 @@
 package com.gpse.basis.domain.door;
 
 import com.gpse.basis.domain.credentials.Credential;
-import com.gpse.basis.web.DoorExistException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.ArrayList;

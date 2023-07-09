@@ -1,7 +1,7 @@
 package com.gpse.basis.domain.room;
 
 import com.gpse.basis.domain.Building.floor.Floor;
-import com.gpse.basis.web.RoomExistException;
+
 import java.util.List;
 import java.util.Optional;
 

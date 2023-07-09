@@ -1,4 +1,4 @@
-package com.gpse.basis.web;
+package com.gpse.basis.domain.room;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ResponseStatus;

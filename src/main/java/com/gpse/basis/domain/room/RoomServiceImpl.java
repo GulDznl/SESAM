@@ -1,7 +1,6 @@
 package com.gpse.basis.domain.room;
 
 import com.gpse.basis.domain.Building.floor.Floor;
-import com.gpse.basis.web.RoomExistException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.ArrayList;

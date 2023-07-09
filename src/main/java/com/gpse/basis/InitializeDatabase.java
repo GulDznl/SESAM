@@ -20,7 +20,7 @@ import com.gpse.basis.domain.room_group.RoomGroupService;
 import com.gpse.basis.domain.to_do_item.TodoItemService;
 import com.gpse.basis.domain.users.Users;
 import com.gpse.basis.domain.users.UsersService;
-import com.gpse.basis.web.RoomExistException;
+import com.gpse.basis.domain.room.RoomExistException;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
