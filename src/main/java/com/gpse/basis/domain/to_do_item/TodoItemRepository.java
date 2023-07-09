@@ -1,4 +1,4 @@
-package com.gpse.basis.domain.todo_item;
+package com.gpse.basis.domain.to_do_item;
 
 import org.springframework.data.repository.CrudRepository;
 

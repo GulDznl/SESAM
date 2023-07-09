@@ -9,7 +9,7 @@ import com.gpse.basis.domain.credentials.*;
 import com.gpse.basis.domain.door.DoorService;
 import com.gpse.basis.domain.room.*;
 import com.gpse.basis.domain.room_group.RoomGroupService;
-import com.gpse.basis.domain.todo_item.TodoItemService;
+import com.gpse.basis.domain.to_do_item.TodoItemService;
 import com.gpse.basis.domain.corporate_design.CorporateDesignService;
 import com.gpse.basis.domain.users.*;
 import org.springframework.beans.factory.InitializingBean;

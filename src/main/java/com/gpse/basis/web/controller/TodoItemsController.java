@@ -1,8 +1,8 @@
 package com.gpse.basis.web.controller;
 
 
-import com.gpse.basis.domain.todo_item.TodoItem;
-import com.gpse.basis.domain.todo_item.TodoItemService;
+import com.gpse.basis.domain.to_do_item.TodoItem;
+import com.gpse.basis.domain.to_do_item.TodoItemService;
 import com.gpse.basis.web.BadRequestException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.annotation.Secured;
