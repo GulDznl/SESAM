@@ -43,6 +43,7 @@
 <script>
 import {useAdminStartPageStore} from "../../stores/adminStartPage";
 import {ref} from "vue";
+import credentials from "../credentialPage/Credentials.vue";
 
 export default {
   name: "AdminTodoList",
@@ -81,11 +82,28 @@ export default {
       const adminStartPageStore = useAdminStartPageStore()
       adminStartPageStore.rejectUser(username)
     }
+
+    // impl for "acceptIssuerRequest" action: accept requested credential
+    function acceptIssuerRequest(username,credentialId) {
+      const adminStartPageStore = useAdminStartPageStore()
+      adminStartPageStore.acceptIssuerRequest(username,credentialId)
+    }
+
+    // impl for "rejectIssuerRequest" action: reject requested credential
+    function rejectIssuerRequest(username,credentialId) {
+      const adminStartPageStore = useAdminStartPageStore()
+      adminStartPageStore.rejectIssuerRequest(username,credentialId)
+
+
+    }
+
     return {
       unlock,
       deleteTodo,
       todoList,
-      rejectUser
+      rejectUser,
+      acceptIssuerRequest,
+      rejectIssuerRequest
     }
   },
 
@@ -95,6 +113,11 @@ export default {
     // get username from to-do id
     getUsernameFromTodoId(todoList, todoId) {
       return todoList.find(todo => todo.id == todoId).username
+    },
+
+    // get credential id from to-do id
+    getCredentialIdFromTodoId(todoList, todoId) {
+      return todoList.find(todo => todo.id == todoId).credentialId
     },
 
     // translation of internal attribute values to user-friendly text or html code
@@ -173,11 +196,21 @@ export default {
             break
           case "reject":
             console.log("reject clicked")
-              this.rejectUser(this.getUsernameFromTodoId(this.todos, param))
+            this.rejectUser(this.getUsernameFromTodoId(this.todos, param))
               this.deleteTodo(param)
             break
           case "info":
             // todo
+              break
+          case "acceptIssuerRequest":
+            this.acceptIssuerRequest(this.getUsernameFromTodoId(this.todos,param),this.getCredentialIdFromTodoId(this.todos,param))
+            this.deleteTodo(param)
+              break
+          case "rejectIssuerRequest":
+            this.rejectIssuerRequest(this.getUsernameFromTodoId(this.todos,param),this.getCredentialIdFromTodoId(this.todos,param))
+            this.deleteTodo(param)
+              break
+
             console.error("Unknown action: " + action + ". Assign an action in AdminTodoList.vue:actionButtonClickedHandler")
             return
         }

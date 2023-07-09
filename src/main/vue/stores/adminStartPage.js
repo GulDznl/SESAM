@@ -149,6 +149,29 @@ export const useAdminStartPageStore = defineStore('adminStartPage', () => {
         })
     }
 
+    // accept credential issuer request
+    function acceptIssuerRequest(user,credentialId) {
+        return new Promise((resolve, reject) => {
+            api.users.acceptIssuerRequest(user,credentialId).then(res => {
+                user = res.data
+                resolve()
+            }).catch(() => {
+                reject()
+            })
+        })
+    }
+    // reject credential issuer request
+    function rejectIssuerRequest(user,credentialId) {
+        return new Promise((resolve, reject) => {
+            api.users.rejectIssuerRequest(user,credentialId).then(res => {
+                user = res.data
+                resolve()
+            }).catch(() => {
+                reject()
+            })
+        })
+    }
+
     // generate a description for an unlockUser to-do item
     function generateUnlockUserTodoDescription(userData) {
         let requestedRolesString = ""
@@ -215,6 +238,8 @@ export const useAdminStartPageStore = defineStore('adminStartPage', () => {
         getNumberOfTodos,
         getTodoById,
         todoClickedHandler,
+        acceptIssuerRequest,
+        rejectIssuerRequest,
         sortTodos,
         requestUnlockUser
     }
