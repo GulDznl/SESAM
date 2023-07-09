@@ -86,7 +86,11 @@
 
               </q-item>
               <q-page-sticky v-if="userRoles&&userRoles.isAdmin">
-                <q-btn v-if="userStore.admin" fab icon="add" color="primary" @click="prepareAddCredToMapList"/>
+                <q-btn v-if="userStore.admin"
+                       fab
+                       icon="add"
+                       :style="{ backgroundColor: foregroundColor, color:'#ffffff' }"
+                       @click="prepareAddCredToMapList"/>
               </q-page-sticky>
             </q-list>
 
@@ -104,7 +108,8 @@
                   <q-card-section>
                     <div style="display: flex; justify-content: space-between;">
                       <div>
-                        <q-checkbox v-model="credential.bool" color="primary"/>
+                        <q-checkbox v-model="credential.bool"
+                                    :style="{ backgroundColor: foregroundColor, color:'#ffffff' }"/>
                         {{ credential.name }}
 
 
@@ -122,8 +127,12 @@
         <div>
           <!--        </q-scroll-area>-->
           <q-card-actions align="right">
-            <q-btn label="Abbrechen" color="primary" v-close-popup/>
-            <q-btn label="Bestätigen" color="primary" @click="addCredentialToMapping" v-close-popup/>
+            <q-btn label="Abbrechen"
+                   :style="{ backgroundColor: foregroundColor, color:'#ffffff' }"
+                   v-close-popup/>
+            <q-btn label="Bestätigen"
+                   :style="{ backgroundColor: foregroundColor, color:'#ffffff' }"
+                   @click="addCredentialToMapping" v-close-popup/>
           </q-card-actions>
         </div>
       </q-dialog>
@@ -181,7 +190,9 @@
               </div>
               <br>
               <div>
-              <q-btn v-if="userRoles&&userRoles.isAdmin&&(credentialStore.selectedCredential.intern===true)&&userStore.admin" @click="toggleShowIssuerManagement">Herausgeber verwalten</q-btn>
+              <q-btn
+                  v-if="userRoles&&userRoles.isAdmin&&(credentialStore.selectedCredential.intern===true)&&userStore.admin"
+                  @click="toggleShowIssuerManagement">Herausgeber verwalten</q-btn>
               </div>
               </div>
             </q-card-actions>
@@ -196,7 +207,9 @@
               <q-input outlined type="" v-model="addIssuerInput" placeholder="Username">
               </q-input>
             <br>
-              <q-btn @click="addIssuerToCredential(this.addIssuerInput,this.credentialStore.selectedCredential.id)">Hinzufügen</q-btn>
+            <q-btn
+                @click="addIssuerToCredential(this.addIssuerInput,this.credentialStore.selectedCredential.id)"
+                :style="{ backgroundColor: foregroundColor, color:'#ffffff' }">Hinzufügen</q-btn>
 
           </q-card>
         </div>
@@ -219,6 +232,7 @@ import {useUserStore} from "@/main/vue/stores/users";
 import {getUserRoles} from "../../util/userdata"
 import api from "../../api";
 import axios from "axios";
+import {useDesignStore} from "@/main/vue/stores/corporateDesign";
 
 
 export default {
@@ -261,10 +275,21 @@ export default {
     credentialMappingStore.requestCredentialMappings()
 
 
+    const designStore = useDesignStore()
+
+    const fontColor = ref(null)
+    const foregroundColor  = ref(null)
+
+    designStore.requestDesigns().then(() => { //<2>
+      fontColor.value = designStore.design[0].fontColor //<3>
+      foregroundColor.value = designStore.design[0].foregroundColor
+    })
+
+
 
 
     return {credentialStore, credentialMappingStore, $q, showCredAddMapping: ref(false), link: ref('all'),
-    userStore}
+      userStore, designStore, fontColor, foregroundColor}
   },
   methods: {
 

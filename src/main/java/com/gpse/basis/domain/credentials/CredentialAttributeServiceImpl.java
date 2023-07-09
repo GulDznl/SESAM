@@ -1,5 +1,6 @@
 package com.gpse.basis.domain.credentials;
 
+import com.gpse.basis.domain.credentials.CredentialAttributeService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

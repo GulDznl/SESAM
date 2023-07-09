@@ -24,7 +24,9 @@
             style="width: 250px;"
         />
       </div>
-      <q-btn label="Laden" @click="fetchCanvasState" color="primary" :disabled="!selectedFloor"/>
+      <q-btn label="Laden" @click="fetchCanvasState"
+             :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
+             :disabled="!selectedFloor"/>
       </div>
     </div>
 
@@ -32,10 +34,23 @@
 
     <div class="q-pa-md row justify-center q-gutter-md">
       <div class="flex">
-        <q-btn label="Raum hinzufügen" @click="addRoom" color="primary" :disabled="!this.canvasObject"/>
-        <q-btn label="Öffentlichen Raum hinzufügen" @click="addOpenRoom" color="primary" :disabled="!this.canvasObject"/>
-        <q-btn label="Raum löschen" @click="deleteRoom" color="primary" :disabled="!this.canvasObject"/>
-        <q-btn label="Speichern" @click="saveCanvasState()" color="primary" :disabled="!this.canvasObject"/>
+        <q-btn
+            label="Raum hinzufügen"
+            @click="addRoom" :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
+            :disabled="!this.canvasObject"/>
+        <q-btn
+            label="Öffentlichen Raum hinzufügen"
+            @click="addOpenRoom" :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
+            :disabled="!this.canvasObject"/>
+        <q-btn
+            label="Raum löschen"
+            @click="deleteRoom" :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
+            :disabled="!this.canvasObject"/>
+        <q-btn
+            label="Speichern"
+            @click="saveCanvasState()"
+            :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
+            :disabled="!this.canvasObject"/>
       </div>
     </div>
 </template>
@@ -47,6 +62,8 @@
 import { fabric } from 'fabric';
 import axios from 'axios';
 import api from "@/main/vue/api";
+import {useDesignStore} from "@/main/vue/stores/corporateDesign";
+import {ref} from "vue";
 
 export default {
   data() {
@@ -58,6 +75,19 @@ export default {
       canvas: null,
       canvasObject: null,
     };
+  },
+  setup() {
+    const designStore = useDesignStore()
+
+    const fontColor = ref(null)
+    const foregroundColor  = ref(null)
+
+    designStore.requestDesigns().then(() => { //<2>
+      fontColor.value = designStore.design[0].fontColor //<3>
+      foregroundColor.value = designStore.design[0].foregroundColor
+    })
+
+    return {designStore, fontColor, foregroundColor}
   },
   watch: {
     // If a new building is selected, the list of floors has to be updated and

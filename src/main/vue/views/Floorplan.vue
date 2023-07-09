@@ -12,8 +12,15 @@
                 Wollen Sie Raum: {{selectedRoom.name}} wirklich löschen?
             </q-card-section>
             <div style="margin-bottom:  20px; margin-left: 20px">
-                <q-btn label="Löschen" v-close-popup @click="deleteRoom(this.selectedRoom)" color="primary"/>
-                <q-btn style="margin-left: 10px" label="Abbrechen" v-close-popup @click="this.selectedRoom = ''"  color="primary"/>
+                <q-btn
+                    label="Löschen"
+                    v-close-popup
+                    @click="deleteRoom(this.selectedRoom)"
+                    :style="{ backgroundColor: foregroundColor }"/>
+                <q-btn
+                    style="margin-left: 10px" label="Abbrechen"
+                    v-close-popup @click="this.selectedRoom = ''"
+                    :style="{ backgroundColor: foregroundColor }"/>
             </div>
         </q-card>
     </q-dialog>
@@ -51,8 +58,8 @@
                 </div>
                 <div style="margin-top: 16px; margin-left: 10px">
                   <q-btn
-
-                      round color="primary"
+                      round
+                      :style="{ backgroundColor: foregroundColor }"
                       style="margin-left: 5px"
                       type="submit"
                       icon="add">
@@ -90,7 +97,8 @@
                       <q-btn
                           v-if="userStore.editor"
                           @click="editDoor(door)"
-                          round color="primary"
+                          round
+                          :style="{ backgroundColor: foregroundColor }"
                           style="margin-left: 5px"
                           icon="edit">
                         <q-tooltip>
@@ -100,7 +108,8 @@
                       <q-btn
                           v-if="userStore.editor"
                           @click="deleteDoorFromRoom(selectedRoom,door)"
-                          round color="primary"
+                          round
+                          :style="{ backgroundColor: foregroundColor }"
                           style="margin-left: 5px"
                           icon="close">
                         <q-tooltip>
@@ -196,7 +205,8 @@
                         <q-btn
                             v-if="userStore.editor"
                             @click="this.selectedRoom = room; enableChangeRoomView()"
-                            round color="primary"
+                            round
+                            :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
                             style="margin-left: 5px"
                             icon="edit">
                           <q-tooltip>
@@ -206,7 +216,8 @@
                         <q-btn
                             v-if="userStore.editor"
                             @click="this.selectedRoom = room; roomDeletePopup = true"
-                            round color="primary"
+                            round
+                            :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
                             style="margin-left: 5px"
                             icon="delete">
                           <q-tooltip>
@@ -233,7 +244,8 @@
                         <q-btn
                             v-if="userStore.editor"
                             @click="this.selectedRoom = room; enableChangeRoomView()"
-                            round color="primary"
+                            round
+                            :style="{ backgroundColor: foregroundColor }"
                             style="margin-left: 5px"
                             icon="edit">
                           <q-tooltip>
@@ -243,7 +255,8 @@
                         <q-btn
                             v-if="userStore.editor"
                             @click="this.selectedRoom = room; roomDeletePopup = true"
-                            round color="primary"
+                            round
+                            :style="{ backgroundColor: foregroundColor }"
                             style="margin-left: 5px"
                             icon="delete">
                           <q-tooltip>
@@ -307,14 +320,14 @@
                     v-if="roomview"
                     style="width: 155px;"
                     label="Tür löschen"
-                    color="primary"
+                    :style="{ backgroundColor: foregroundColor }"
                     @click="enableDeleteDoorView"
                 />
                 <q-btn
                     style="width: 155px"
                     v-else
                     label="Tür löschen"
-                    color="primary"
+                    :style="{ backgroundColor: foregroundColor }"
                     @click=""
                 />
 
@@ -340,11 +353,12 @@
                         <q-btn
                             v-if="userStore.editor"
                             @click="configureRoomGroup(group)"
-                            round color="primary"
+                            round
+                            :style="{ backgroundColor: foregroundColor }"
                             style="margin-left: 5px"
                             icon="edit">
                           <q-tooltip>
-                            Alle Türen dieser Gruppe geimeinsam konfigurieren
+                            Alle Türen dieser Gruppe gemeinsam konfigurieren
                           </q-tooltip>
                         </q-btn>
                       </div>
@@ -387,7 +401,8 @@
                       <q-btn
                           @click="addCredential(credential)"
                           :disabled="credentialLast"
-                          round color="primary"
+                          round
+                          :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
                           style="margin-left: 5px"
                           icon="add_circle">
                         <q-tooltip>
@@ -416,7 +431,8 @@
                       <q-btn
                           @click="addMapping(mapping)"
                           :disabled="credentialLast"
-                          round color="primary"
+                          round
+                          :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
                           style="margin-left: 5px"
                           icon="add_circle">
                         <q-tooltip>
@@ -455,13 +471,13 @@
                @click="chooseSavingOption"
                :disabled="(connectionLast && !emptyPredicates) || (emptyAttributes && emptyPredicates)"
                label="Türkonfiguration speichern"
-               color="primary"
+               :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
         />
         <q-btn v-else
                @click="switchToPredicates"
                :disabled="connectionLast && !emptyAttributes || doorIdentifier.length === 0"
                label="Weiter"
-               color="primary"
+               :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
         />
         <div class="small-space"/>
         <q-btn
@@ -520,7 +536,10 @@
           </div>
         </div>
         <div>
-          <q-btn @click="addCredentialAttribute" label="Hinzufügen" color="primary" :disabled="!inputMade"/>
+          <q-btn @click="addCredentialAttribute"
+                 label="Hinzufügen"
+                 :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
+                 :disabled="!inputMade"/>
           <q-btn @click="cancelAddCredentialAttribute" label="Abbrechen"/>
         </div>
       </div>
@@ -564,7 +583,9 @@
               <q-btn class="fixed-bottom-right" style="margin-bottom: 20px; margin-right: 40px;" label="Abbrechen"
                      @click="onDiscardRoom"/>
               <q-btn class="fixed-bottom-left" style="margin-bottom: 20px; margin-left: 40px;" label="Raum speichern"
-                     type="submit" color="primary"/>
+                     type="submit"
+                     :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
+              />
             </div>
           </q-form>
         </div>
@@ -609,7 +630,9 @@
               <q-btn class="fixed-bottom-right" style="margin-bottom: 20px; margin-right: 40px;" label="Abbrechen"
                      @click="cancelChangeRoom"/>
               <q-btn class="fixed-bottom-left" style="margin-bottom: 20px; margin-left: 40px;" label="Raum speichern"
-                     type="submit" color="primary"/>
+                     type="submit"
+                     :style="{ backgroundColor: foregroundColor }"
+              />
             </div>
           </q-form>
         </div>
@@ -644,9 +667,13 @@
             />
             <div>
               <q-btn class="fixed-bottom-right" style="margin-bottom: 20px; margin-right: 40px;" label="Abbrechen"
-                     @click="cancelDeleteDoor" color="primary"/>
+                     @click="cancelDeleteDoor"
+                     :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
+              />
               <q-btn class="fixed-bottom-left" style="margin-bottom: 20px; margin-left: 40px;" label="Löschen"
-                     type="submit" color="primary"/>
+                     type="submit"
+                     :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
+              />
             </div>
           </q-form>
         </div>
@@ -669,6 +696,7 @@ import credential from "@/main/vue/api/credential";
 import axios from "axios";
 import CanvasComponentDisplay from './CanvasComponentDisplay.vue';
 import {useRoomGroupStore} from "@/main/vue/stores/roomGroup";
+import {useDesignStore} from "@/main/vue/stores/corporateDesign";
 
 export async function syncBuildings() {
   const buildings = []
@@ -710,15 +738,23 @@ export default {
     const userStore = useUserStore();
     const groupStore = useRoomGroupStore();
     const credentialStore = useCredentialStore()
+    const designStore = useDesignStore()
     credentialStore.requestCredentials()
 
     const credentialMappingStore = useCredentialMappingStore()
     credentialMappingStore.requestCredentialMappings()
 
+    const fontColor = ref(null)
+    const foregroundColor  = ref(null)
+
+    designStore.requestDesigns().then(() => { //<2>
+      fontColor.value = designStore.design[0].fontColor //<3>
+      foregroundColor.value = designStore.design[0].foregroundColor
+    })
+
     return {
       credentialStore, router, credentialMappingStore,
-      userStore, groupStore
-    }
+      userStore, groupStore, designStore, fontColor, foregroundColor}
   },
   data() {
     return {

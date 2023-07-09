@@ -23,8 +23,19 @@
                         hint="Geben Sie eine gültige Email-Adresse ein."
                 />
                 <div>
-                    <q-btn class="fixed-bottom-right" style="margin-bottom: 20px; margin-right: 30px;" label="Abbrechen" @click="$router.go(-1)" color="primary"/>
-                    <q-btn class="fixed-bottom-left" style="margin-bottom: 20px; margin-left: 30px;" type="submit" label="Bestätigen"   color="primary"/>
+                    <q-btn
+                        class="fixed-bottom-right"
+                        style="margin-bottom: 20px; margin-right: 30px;"
+                        label="Abbrechen"
+                        @click="$router.go(-1)"
+                        :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"/>
+                    <q-btn
+                        class="fixed-bottom-left"
+                        style="margin-bottom: 20px; margin-left: 30px;"
+                        type="submit"
+                        label="Bestätigen"
+                        :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
+                    />
                 </div>
             </q-form>
         </div>
@@ -37,7 +48,7 @@
 import {useQuasar} from "quasar";
 import {ref} from "vue";
 import {useForgotPasswordStore} from "@/main/vue/stores/forgotPassword"; //<1>
-
+import {useDesignStore} from "@/main/vue/stores/corporateDesign";
 
 /***
  * IsValidEmail
@@ -61,6 +72,16 @@ export default {
         const email = ref(null)
         const forgotPasswordStore = useForgotPasswordStore()
 
+        const designStore = useDesignStore()
+
+        const fontColor = ref(null)
+        const foregroundColor  = ref(null)
+
+        designStore.requestDesigns().then(() => { //<2>
+          fontColor.value = designStore.design[0].fontColor //<3>
+          foregroundColor.value = designStore.design[0].foregroundColor
+        })
+
         function onSubmit () {
             if (isValidEmail(email.value) === true) {
                 forgotPasswordStore.send(email.value)
@@ -75,6 +96,9 @@ export default {
         return {
             email,
             onSubmit,
+            designStore,
+            fontColor,
+            foregroundColor
         }
     }
 };

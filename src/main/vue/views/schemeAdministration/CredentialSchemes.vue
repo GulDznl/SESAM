@@ -219,7 +219,11 @@
 
         <div class="q-pa-ld">
         <div style="text-align: center; display: flex">
-    <q-btn unelevated rounded type="submit" color="primary">Neue
+    <q-btn unelevated
+           rounded
+           type="submit"
+           :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
+    >Neue
       Credential-Definition erstellen
     </q-btn>
         </div>
@@ -235,10 +239,10 @@
 <script>
 import {useCredentialSchemeStore} from "../../stores/credentialSchemes";
 import {useCredentialStore} from "@/main/vue/stores/credentials";
+import {useDesignStore} from "@/main/vue/stores/corporateDesign";
 import {ref} from "vue";
 import {useUserStore} from "@/main/vue/stores/users";
 import router from "@/main/vue/router";
-
 export default {
   name: "CredentialSchemes",
   data() {
@@ -315,6 +319,8 @@ export default {
       this.inputAttributes = this.selectedCredentialScheme.credentialSchemeAttributes.map(function (x) {
         return {attribute: x, value: null}
       })
+      console.log("Hii")
+      console.log(this.inputAttributes)
     }
   },
   setup() {
@@ -323,7 +329,17 @@ export default {
     const userStore = useUserStore()
     credentialSchemeStore.requestCredentialSchemes()
 
-    return {credentialSchemeStore, credentialStore, userStore}
+    const designStore = useDesignStore()
+
+    const fontColor = ref(null)
+    const foregroundColor  = ref(null)
+
+    designStore.requestDesigns().then(() => { //<2>
+      fontColor.value = designStore.design[0].fontColor //<3>
+      foregroundColor.value = designStore.design[0].foregroundColor
+    })
+
+    return {credentialSchemeStore, credentialStore, userStore, designStore, fontColor, foregroundColor}
   },
   created() {
     if (!this.userStore.admin) {

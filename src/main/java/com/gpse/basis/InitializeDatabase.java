@@ -2,25 +2,16 @@ package com.gpse.basis;
 
 import com.gpse.basis.domain.Building.BuildingNameNotFoundException;
 import com.gpse.basis.domain.Building.BuildingService;
-import com.gpse.basis.domain.Building.floor.FloorService;
-import com.gpse.basis.domain.credential_mapping.CredentialMapping;
-import com.gpse.basis.domain.credential_mapping.CredentialMappingService;
-
-import com.gpse.basis.domain.credential_scheme.CredentialScheme;
-import com.gpse.basis.domain.credential_scheme.CredentialSchemeAttribute;
-import com.gpse.basis.domain.credential_scheme.CredentialSchemeAttributeService;
-import com.gpse.basis.domain.credential_scheme.CredentialSchemeService;
-import com.gpse.basis.domain.credentials.Credential;
-import com.gpse.basis.domain.credentials.CredentialAttribute;
-import com.gpse.basis.domain.credentials.CredentialAttributeService;
-import com.gpse.basis.domain.credentials.CredentialService;
+import com.gpse.basis.domain.Building.floor.*;
+import com.gpse.basis.domain.credential_mapping.*;
+import com.gpse.basis.domain.credential_scheme.*;
+import com.gpse.basis.domain.credentials.*;
 import com.gpse.basis.domain.door.DoorService;
-import com.gpse.basis.domain.room.RoomService;
+import com.gpse.basis.domain.room.*;
 import com.gpse.basis.domain.room_group.RoomGroupService;
 import com.gpse.basis.domain.to_do_item.TodoItemService;
-import com.gpse.basis.domain.users.Users;
-import com.gpse.basis.domain.users.UsersService;
-import com.gpse.basis.domain.room.RoomExistException;
+import com.gpse.basis.domain.corporate_design.CorporateDesignService;
+import com.gpse.basis.domain.users.*;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -43,6 +34,8 @@ public class InitializeDatabase implements InitializingBean {
     private final FloorService floorService;
 
     private final DoorService doorService;
+
+    private final CorporateDesignService corporateDesignService;
 
     private final CredentialSchemeService credentialSchemeService;
     private final CredentialMappingService credentialMappingService;
@@ -69,6 +62,7 @@ public class InitializeDatabase implements InitializingBean {
                               final BuildingService buildingService,
                               final FloorService floorService,
                               final DoorService doorService,
+                              final CorporateDesignService corporateDesignService,
                               final TodoItemService todoService,
                               final RoomGroupService roomGroupService) {
 
@@ -76,6 +70,7 @@ public class InitializeDatabase implements InitializingBean {
         this.roomService = roomService;
         this.buildingService = buildingService;
         this.floorService = floorService;
+        this.corporateDesignService = corporateDesignService;
         this.roomGroupService = roomGroupService;
         this.doorService = doorService;
 
@@ -337,6 +332,19 @@ public class InitializeDatabase implements InitializingBean {
             doorService.createNewDoor("T.100", list);
 
             roomGroupService.createNewGroup("Labore", buildingService.getBuildingByName("Citec").get());
+
+            corporateDesignService.createDesign("GP-SE Gruppe 4.1 GmbH",
+                    "Universitätsstraße",
+                    "Bielefeld",
+                    25,
+                    33615,
+                    "info@companyname.com",
+                    12345L,
+                    "SESAM",
+                    "#f0c7d7",
+                    "#f0518e",
+                    "#000000",
+                    "src/main/resources/logo/telekomLogo.png");
         }
     }
 }

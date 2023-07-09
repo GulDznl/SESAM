@@ -1,39 +1,47 @@
 <template>
   <div class="imprint-container">
     <h1>Impressum</h1>
-    <div class="imprint-content" v-if="!editing">
-      <p>{{ editedTexts.companyName }}</p>
-      <p>Addresse:</p>
-      <p>{{ editedTexts.street }}</p>
-      <p>{{ editedTexts.postalCode }}</p>
-      <p>{{ editedTexts.country }}</p>
-      <p>{{ editedTexts.phone }}</p>
-      <p>{{ editedTexts.email }}</p>
+    <div class="imprint-content">
+      <p>{{ companyName }}</p>
+      <p style="font-weight: bold;">Adresse:</p>
+      <p>{{ street }} {{ streetNumber }}</p>
+      <p>{{ postCode }}</p>
+      <p>{{ city }}</p>
+      <p><strong>Phone:</strong> {{phoneNumber }}</p>
+      <p><strong>Email:</strong> {{email }}</p>
     </div>
-    <q-dialog v-model="editing" persistent>
+
+    <q-dialog v-model="editDialogVisible" persistent>
       <q-card>
         <q-card-section>
-          <q-card-title>Edit Impressum</q-card-title>
-          <q-card-main>
-            <q-input v-model="editedTexts.companyName" label="Company Name"></q-input>
-            <q-input v-model="editedTexts.street" label="Street"></q-input>
-            <q-input v-model="editedTexts.postalCode" label="Postal Code"></q-input>
-            <q-input v-model="editedTexts.country" label="Country"></q-input>
-            <q-input v-model="editedTexts.phone" label="Phone"></q-input>
-            <q-input v-model="editedTexts.email" label="Email"></q-input>
-          </q-card-main>
+          <q-form @submit="updateImpressum">
+            <q-card-title>Edit Impressum</q-card-title>
+            <div class="q-gutter-md">
+              <q-input v-model="editedImpressum.street" label="Street" :value="street" />
+              <q-input v-model="editedImpressum.streetNumber" label="Street Number" :value="streetNumber" />
+              <q-input v-model="editedImpressum.postCode" label="Postal Code" :value="postCode" />
+              <q-input v-model="editedImpressum.city" label="City" :value="city" />
+              <q-input v-model="editedImpressum.phoneNumber" label="Phone" :value="phoneNumber" />
+              <q-input v-model="editedImpressum.email" label="Email" :value="email" />
+              <q-btn
+                  type="submit"
+                  :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
+                  label="Save" />
+              <q-btn
+                  type="reset"
+                  :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
+                  label="Cancel" @click="closeEditDialog" />
+            </div>
+          </q-form>
         </q-card-section>
-        <q-card-actions align="right">
-          <q-btn label="Cancel" color="primary" @click="cancelEditing" flat></q-btn>
-          <q-btn label="Save" color="primary" @click="saveChanges" flat></q-btn>
-        </q-card-actions>
       </q-card>
     </q-dialog>
+
     <q-btn
         v-if="userStore.authenticated"
         class="edit-button"
         @click="startEditing"
-        color="primary"
+        :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
         icon="edit"
         round
       >
@@ -44,36 +52,27 @@
 
 <script>
 import {useUserStore} from "@/main/vue/stores/users";
-import {useRouter} from "vue-router";
+import {useDesignStore} from "@/main/vue/stores/corporateDesign";
+import {ref} from "vue";
+
 export default {
   name: "Impressum",
   data() {
     return {
-      editing: false,
-      editedTexts: {
-        companyName: "GP-SE Gruppe 4.1 GmbH",
-        street: "Universitätsstraße 25",
-        postalCode: "33615 Bielefeld",
-        country: "Deutschland",
-        phone: "Phone: +1 123-456-7890",
-        email: "Email: info@companyname.com"
-      }
+
     };
   },
-  methods: {
-    startEditing() {
-      this.editing = true;
-    },
-    saveChanges() {
-      localStorage.setItem("imprintTexts", JSON.stringify(this.editedTexts));
 
-      // Aktualisiere die Seite, um die Änderungen anzuzeigen
-      this.editing = false;
+  // Änderungen von Farben überwachen
+  watch: {
+    fontColor(newValue) {
+      this.fontColor = newValue;
     },
-    cancelEditing() {
-      this.editing = false;
+    foregroundColor(newValue) {
+      this.foregroundColor = newValue;
     }
   },
+
   mounted() {
     const savedTexts = localStorage.getItem("imprintTexts");
     if (savedTexts) {
@@ -82,8 +81,98 @@ export default {
   },
   setup() {
     const userStore = useUserStore()
+    const designStore = useDesignStore()
 
-    return {userStore}
+    const fontColor = ref(null)
+    const foregroundColor  = ref(null)
+
+    const companyName = ref(null)
+    const street = ref(null)
+    const streetNumber = ref(null)
+    const postCode = ref(null)
+    const city = ref(null)
+    const phoneNumber = ref(null)
+    const email = ref(null)
+
+    designStore.requestDesigns().then(() => { //<2>
+      fontColor.value = designStore.design[0].fontColor //<3>
+      foregroundColor.value = designStore.design[0].foregroundColor
+      companyName.value = designStore.design[0].companyName
+      street.value = designStore.design[0].street
+      streetNumber.value = designStore.design[0].streetNumber
+      postCode.value = designStore.design[0].postCode
+      city.value = designStore.design[0].city
+      phoneNumber.value = designStore.design[0].phoneNumber
+      email.value = designStore.design[0].email
+
+      // Erste Werte in die editedImpressum kopieren
+      editedImpressum.value.companyName = companyName.value
+      editedImpressum.value.street = street.value
+      editedImpressum.value.streetNumber = streetNumber.value
+      editedImpressum.value.postCode = postCode.value
+      editedImpressum.value.city = city.value
+      editedImpressum.value.phoneNumber = phoneNumber.value
+      editedImpressum.value.email = email.value
+    })
+
+    const editDialogVisible = ref(false);
+    const editedImpressum = ref({
+      companyName: companyName,
+      street: "",
+      city: "",
+      streetNumber: "",
+      postCode: "",
+      phoneNumber: "",
+      email: "",
+    });
+
+    function updateImpressum() {
+      console.log("updateImpressum called");
+
+      const impressum = {
+        ...editedImpressum.value,
+      };
+
+      designStore.updateImpressum(impressum)
+      console.log("Impressum updated successfully");
+
+      // Daten aktualiseren
+      street.value = impressum.street
+      city.value = impressum.city
+      streetNumber.value = impressum.streetNumber
+      postCode.value = impressum.postCode
+      phoneNumber.value = impressum.phoneNumber
+      email.value = impressum.email
+
+      closeEditDialog();
+
+    }
+
+    function startEditing() {
+      editDialogVisible.value = true;
+    }
+
+    function closeEditDialog() {
+      console.log("closeEditDialog");
+      editDialogVisible.value = false;
+    }
+
+    return {userStore,
+      designStore,
+      fontColor,
+      foregroundColor,
+      companyName,
+      street,
+      streetNumber,
+      postCode,
+      city,
+      phoneNumber,
+      email,
+      editedImpressum,
+      updateImpressum,
+      editDialogVisible,
+      startEditing,
+      closeEditDialog}
   }
 };
 </script>

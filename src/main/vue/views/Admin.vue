@@ -2,8 +2,12 @@
   <div class="q-pa-md">
     <div class="button-group">
       <div class="right-buttons">
-        <q-btn color="primary" glossy label="Activate" @click="activateUser" />
-        <q-btn color="primary" glossy label="Delete" @click="deleteUser" />
+        <q-btn
+            :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
+            glossy label="Activate" @click="activateUser" />
+        <q-btn
+            :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
+            glossy label="Delete" @click="deleteUser" />
       </div>
       <div class="left-buttons">
         <q-select
@@ -13,7 +17,7 @@
             map-options
             dense
             outlined
-            color="primary"
+            :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
         />
       </div>
     </div>
@@ -33,6 +37,7 @@
         selection="multiple"
         v-model:selected="selected"
         :filter="filter"
+        :style="{ color: fontColor }"
     >
       <template v-slot:header-selection="scope">
         <q-toggle v-model="scope.selected" />
@@ -49,7 +54,7 @@
       </template>
       <template v-slot:body-cell-edit="{ row }">
         <q-btn
-            color="primary"
+            :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
             @click="editUser(row)"
             class="q-mr-md"
             glossy flat dense icon="edit"
@@ -77,8 +82,14 @@
             <q-checkbox v-model="editedUser.roleEditor" :true-value="'Ja'" :false-value="'Nein'" label="Editor" />
           </div>
           <div class="q-gutter-md">
-            <q-btn type="submit" color="primary" label="Save" />
-            <q-btn type="reset" color="primary" label="Cancel" @click="closeEditDialog" />
+            <q-btn
+                type="submit"
+                :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
+                label="Save" />
+            <q-btn
+                type="reset"
+                :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
+                label="Cancel" @click="closeEditDialog" />
           </div>
         </q-form>
       </q-card-section>
@@ -87,6 +98,7 @@
 </template>
 <script>
 import {useUserStore} from "../stores/users"
+import {useDesignStore} from "@/main/vue/stores/corporateDesign";
 import {ref} from "vue";
 
 export default {
@@ -161,6 +173,17 @@ export default {
       roleIssuer: true,
       roleEditor: true,
     });
+
+    const designStore = useDesignStore()
+
+    const fontColor = ref(null)
+    const foregroundColor  = ref(null)
+
+    designStore.requestDesigns().then(() => { //<2>
+      fontColor.value = designStore.design[0].fontColor //<3>
+      foregroundColor.value = designStore.design[0].foregroundColor
+    })
+
     function updateUser() {
       console.log("updateUser called");
       const user = {
@@ -246,7 +269,10 @@ export default {
       editedUser,
       closeEditDialog,
       updateUser,
-      filter: ref('')
+      filter: ref(''),
+      designStore,
+      fontColor,
+      foregroundColor
     }
   }
 }

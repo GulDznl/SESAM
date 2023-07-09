@@ -6,7 +6,10 @@
             </div>
             <div style="flex-direction: column; display:flex; align-items: center; height: 100%; width: 100%;">
                 <p class="text-center"  style="margin-top: 10px; margin-bottom: 20px; font-size: 18px;">Dieser Link ist ungültig.</p>
-                <q-btn  label="Zurück"  @click="$router.push('/')" color="primary"/>
+                <q-btn
+                    label="Zurück"
+                    @click="$router.push('/')"
+                    :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"/>
             </div>
         </div>
 
@@ -44,8 +47,18 @@
                         :rules="[ val => this.password === val || 'Die Passwörter sind nicht identisch']"
                     />
                     <div style="flex-direction: column; display:flex; align-items: center; height: 100%; width: 100%;">
-                        <q-btn class="fixed-bottom-right" style="margin-bottom: 20px; margin-right: 30px;"  label="Abbrechen" @click="$router.push('/')"  color="primary"/>
-                        <q-btn class="fixed-bottom-left" style="margin-bottom: 20px;margin-left: 30px" label="Bestätigen" type="submit"   color="primary"/>
+                        <q-btn
+                            class="fixed-bottom-right"
+                            style="margin-bottom: 20px; margin-right: 30px;"
+                            label="Abbrechen"
+                            @click="$router.push('/')"
+                            :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"/>
+                        <q-btn
+                            class="fixed-bottom-left"
+                            style="margin-bottom: 20px;margin-left: 30px"
+                            label="Bestätigen"
+                            type="submit"
+                            :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"/>
                     </div>
                 </q-form>
             </div>
@@ -57,7 +70,10 @@
             </div>
             <div style="flex-direction: column; display:flex; align-items: center; height: 100%; width: 100%;">
                 <p class="text-center"  style="margin-top: 10px; margin-bottom: 20px; font-size: 20px;">Ihr Passwort wurde erfolgreich geändert.</p>
-                <q-btn  label="Zurück"  @click="$router.push('/')" color="primary"/>
+                <q-btn
+                    label="Zurück"
+                    @click="$router.push('/')"
+                    :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"/>
             </div>
         </div>
     </div>
@@ -67,6 +83,7 @@
 import {useQuasar} from "quasar";
 import {useResetPasswordStore} from "@/main/vue/stores/resetPassword";
 import {ref} from "vue";
+import {useDesignStore} from "@/main/vue/stores/corporateDesign";
 
 
 export default {
@@ -100,12 +117,24 @@ export default {
                 }
             }
         }
+
+      const designStore = useDesignStore()
+
+      const fontColor = ref(null)
+      const foregroundColor  = ref(null)
+
+      designStore.requestDesigns().then(() => { //<2>
+        fontColor.value = designStore.design[0].fontColor //<3>
+        foregroundColor.value = designStore.design[0].foregroundColor
+      })
+
         return {
             validToken,
             confirmed,
             password,
             passwordConfirm,
             onSubmit,
+            designStore, fontColor, foregroundColor
         }
     }
 };
