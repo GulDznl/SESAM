@@ -274,8 +274,9 @@ export default {
       console.log("credentials updated")
       const config = {headers: {'Content-Type': 'application/json'}};
       this.userStore.profildata["requestedCredentials"].push(credential)
-      this.requestedIssuerPermissions.push(credential)
       await axios.post("api/profile/requestCredential", this.userStore.profildata, config)
+      this.requestedIssuerPermissions.push(credential)
+
 
     },
 
