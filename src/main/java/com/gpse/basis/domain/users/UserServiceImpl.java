@@ -1,6 +1,6 @@
 package com.gpse.basis.domain.users;
 
-import com.gpse.basis.domain.Credentials.Credential;
+import com.gpse.basis.domain.credentials.Credential;
 import com.gpse.basis.web.BadRequestException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;

@@ -1,11 +1,11 @@
 package com.gpse.basis.web.cmd;
 
-import com.gpse.basis.domain.Credentials.Credential;
+import com.gpse.basis.domain.credentials.Credential;
 
 import java.util.List;
 
 /**
- * Klasse zum erstellen und editieren von Türen. {@link com.gpse.basis.domain.Door.Door}
+ * Klasse zum erstellen und editieren von Türen. {@link com.gpse.basis.domain.door.Door}
  */
 public class DoorCmd {
     private String doorName;

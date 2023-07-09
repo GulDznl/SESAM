@@ -1,6 +1,6 @@
 package com.gpse.basis.web.cmd;
 
-import com.gpse.basis.domain.Credentials.Credential;
+import com.gpse.basis.domain.credentials.Credential;
 import com.gpse.basis.domain.users.Users;
 
 import java.util.List;

@@ -1,6 +1,6 @@
 package com.gpse.basis.web;
 
-import com.gpse.basis.domain.Credentials.Credential;
+import com.gpse.basis.domain.credentials.Credential;
 
 import java.util.List;
 

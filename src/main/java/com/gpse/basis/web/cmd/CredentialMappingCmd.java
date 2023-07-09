@@ -4,7 +4,7 @@ import java.util.ArrayList;
 
 /**
  * Klasse zum erstellen und editieren von CredentialMappings.
- * {@link com.gpse.basis.domain.CredentialMapping.CredentialMapping}
+ * {@link com.gpse.basis.domain.credentialMapping.CredentialMapping}
  */
 public class CredentialMappingCmd {
     String title;

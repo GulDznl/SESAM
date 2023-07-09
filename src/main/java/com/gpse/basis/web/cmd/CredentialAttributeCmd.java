@@ -2,7 +2,7 @@ package com.gpse.basis.web.cmd;
 
 /**
  * Klasse zum erstellen und editieren von Credential Attributen.
- * {@link com.gpse.basis.domain.Credentials.CredentialAttribute}
+ * {@link com.gpse.basis.domain.credentials.CredentialAttribute}
  */
 public class CredentialAttributeCmd {
     String name;

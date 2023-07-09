@@ -1,7 +1,7 @@
 package com.gpse.basis.domain.users;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.gpse.basis.domain.Credentials.Credential;
+import com.gpse.basis.domain.credentials.Credential;
 import jakarta.persistence.*;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.AuthorityUtils;
@@ -183,17 +183,17 @@ public class Users implements UserDetails {
     }
 
     /**
-     * Konstrukter für den Nutzer.
-     * @param username
-     * @param firstname
-     * @param lastname
-     * @param birthday
-     * @param password
-     * @param email
-     * @param phoneNumber
-     * @param isAdmin
-     * @param isIssuer
-     * @param isEditor
+     * Konstruktor der Klasse.
+     * @param username : username des Users.
+     * @param firstname : firstname des Users.
+     * @param lastname : lastname des Users.
+     * @param birthday : birthday des Users.
+     * @param password : passwort des Users.
+     * @param email : email des Users.
+     * @param phoneNumber : phoneNumber des Users.
+     * @param isAdmin : ob User Admin ist.
+     * @param isIssuer : ob User Issuer ist.
+     * @param isEditor : ob User Editor ist.
      * @param issuerBuilding
      * @param issuerFloor
      * @param issuerRoomNumber
