@@ -1,5 +1,6 @@
 package com.gpse.basis.domain.TodoItem;
 
+import com.gpse.basis.domain.Credentials.Credential;
 import com.gpse.basis.domain.Users.Users;
 import com.gpse.basis.domain.Users.UsersService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,7 +20,7 @@ public class TodoListUtils {
         this.usersService = usersService;
     }
 
-    // generates to-do items
+    // returns usernames with at least one role request
     public List<String> getLockedUsernames() {
 
         List<String> lockedUsernames = new ArrayList<>();
@@ -32,4 +33,19 @@ public class TodoListUtils {
         }
         return lockedUsernames;
     }
+
+    public List<Users> getUsersWithCredentialRequests() {
+        List<Users> users = usersService.getUserList();
+        List<Users> usersWithCrReq = new ArrayList<>();
+        for(Users user: users) {
+            List<Credential> requestedCreds = user.getRequestedCredentials();
+            if(!(requestedCreds == null || requestedCreds.isEmpty())) {
+                usersWithCrReq.add(user);
+            }
+        }
+        return usersWithCrReq;
+
+    }
+
+
 }
