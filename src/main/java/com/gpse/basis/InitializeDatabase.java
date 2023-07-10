@@ -315,7 +315,7 @@ public class InitializeDatabase implements InitializingBean {
                             false,
                             false,
                             true,
-                            "ADMIN"
+                            "EDITOR"
                     );
                 }
                 try {

@@ -159,15 +159,6 @@ export default {
           this.searchResults = data;
           // Show the results in a dialog
           this.showSearchResultsDialog = true;
-        } else {
-          this.$q.notify({
-            position: "center",
-            color: 'white',
-            textColor: 'black',
-            icon: 'info',
-            message: "Es existiert kein Raum auf dieser Etage mit dem Credential-Namen '"
-                + this.credentialSearchQuery + "'."
-          })
         }
       } else {
         // Handle errors
@@ -176,7 +167,8 @@ export default {
           color: 'red',
           textColor: 'white',
           icon: 'info',
-          message: "Die Suche ist fehlgeschlagen."
+          message: "Es existiert kein Raum auf dieser Etage mit dem Credential-Namen '"
+              + this.credentialSearchQuery + "'."
         })
       }
       this.credentialSearchQuery = null;
