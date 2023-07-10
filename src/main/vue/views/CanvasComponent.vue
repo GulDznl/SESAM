@@ -1,6 +1,6 @@
 <template>
-  <div class="flex flex-center">
-    <div class="q-pa-md row justify-center items-start q-gutter-md">
+  <div class="flex flex-center flex-direction column" style="min-height: 100vh; justify-content: center; align-items: center;">
+    <div class="q-pa-sm row justify-center items-start q-gutter-md">
       <div>
         <q-select
             filled
@@ -27,24 +27,26 @@
       <q-btn label="Laden" @click="fetchCanvasState"
              :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
              :disabled="!selectedFloor"/>
-      </div>
     </div>
 
-    <canvas ref="canvasElement"></canvas>
+    <canvas ref="canvasElement" style="margin-top: 15px;"></canvas>
 
-    <div class="q-pa-md row justify-center q-gutter-md">
+    <div class="q-pa-sm row justify-center q-gutter-md" style="margin-top: 15px;">
       <div class="flex">
         <q-btn
             label="Raum hinzufügen"
-            @click="addRoom" :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
+            @click="addRoom"
+            :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
             :disabled="!this.canvasObject"/>
         <q-btn
             label="Öffentlichen Raum hinzufügen"
-            @click="addOpenRoom" :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
+            @click="addOpenRoom"
+            :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
             :disabled="!this.canvasObject"/>
         <q-btn
             label="Raum löschen"
-            @click="deleteRoom" :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
+            @click="deleteRoom"
+            :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
             :disabled="!this.canvasObject"/>
         <q-btn
             label="Speichern"
@@ -53,7 +55,9 @@
             :disabled="!this.canvasObject"/>
       </div>
     </div>
+  </div>
 </template>
+
 
 
 
