@@ -90,30 +90,11 @@ public class UserServiceImpl implements UsersService {
         return usersRepository.findAll();
     }
 
-    /**
-     * Method zum Löschen des Users.
-     * @param username : User ID.
-     */
     @Override
     public void deleteUserByUsername(String username) {
         usersRepository.deleteById(username);
     }
 
-
-    /**
-     * Method für die Aktualisierung des Users.
-     * @param username : username des Users.
-     * @param firstname : firstname des Users.
-     * @param lastname : lastname des Users.
-     * @param birthday : birthday des Users.
-     * @param password : password des Users.
-     * @param email : email des Users.
-     * @param phoneNumber : phoneNumber des Users.
-     * @param isAdmin : isAdmin des Users.
-     * @param isIssuer : isIssuer des Users.
-     * @param isEditor : isEditor des Users.
-     * @throws BadRequestException : Fehlermeldung, falls der User nicht existiert.
-     */
     @Override
     public void updateUser(final String username,
                            final String firstname,
@@ -174,10 +155,6 @@ public class UserServiceImpl implements UsersService {
 
     }
 
-    /**
-     * Method zum Freischalten des Users.
-     * @param username : username des Users
-     */
     @Override
     public void activateUser(final String username) {
         Users user = usersRepository.findById(username)
@@ -280,10 +257,6 @@ public class UserServiceImpl implements UsersService {
         return usersRepository.save(user);
     }
 
-    /**
-     * Entfernt angefragte Rollen für einen User
-     *  @param username : username des Users
-     */
     @Override
     public void rejectUserRoles(String username) {
         Users user = usersRepository.findById(username)
