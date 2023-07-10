@@ -386,6 +386,14 @@ public class UsersController {
         usersService.removeToDo(user, index);
     }
 
+    @PutMapping("/users/{username}/editToDo")
+    public void editToDo(@PathVariable("username") final String username,
+                         @RequestParam(name = "index")final int index,
+                         @RequestParam(name = "editedToDo") final String editedToDo) {
+        final Users user = (Users) usersService.loadUserByUsername(username);
+        usersService.editToDo(user, index, editedToDo);
+    }
+
     /**
      * Method zum Hinzufügen von Credential-Berechtigungen zu einem User.
      * @param username : username des Users

@@ -478,6 +478,10 @@ public class Users implements UserDetails {
     public void removeToDo(int index) {
         this.toDos.remove(index);
     }
+
+    public void editToDo(int index, String editedToDo) {
+        this.toDos.set(index, editedToDo);
+    }
     public List<Credential> getRequestedCredentials() {
         return requestedCredentials;
     }

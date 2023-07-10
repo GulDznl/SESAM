@@ -28,6 +28,14 @@
               </q-item-label>
             </q-item-section>
             <q-item-section side>
+              <div style="display: flex; align-items: center;">
+              <q-btn
+                  dense
+                  flat
+                  color="blue"
+                  icon="edit"
+                  @click.stop="editToDo(index)"
+              ></q-btn>
               <q-btn
                   dense
                   flat
@@ -35,11 +43,33 @@
                   icon="check"
                   @click.stop="removeToDo(index)"
               ></q-btn>
+              </div>
             </q-item-section>
           </q-item>
         </q-list>
       </q-scroll-area>
     </div>
+
+    <q-dialog v-model="editDialogVisible">
+      <q-card>
+        <q-card-section>
+          <q-input
+              outlined
+              style="width: 20vw;"
+              v-model="editedToDo"
+              label="ToDo bearbeiten"
+              @keyup.enter="saveEditedToDo"
+          ></q-input>
+        </q-card-section>
+        <q-card-actions align="right">
+          <q-btn
+              label="Abbrechen"
+              color="negative"
+              @click="cancelEditToDo"
+          />
+        </q-card-actions>
+      </q-card>
+    </q-dialog>
   </div>
 </template>
 
@@ -54,7 +84,10 @@ export default {
   data(){
     return {
       newToDo: "",
-      todos: []
+      todos: [],
+      editDialogVisible: false,
+      editedToDo: '',
+      editedIndex: null
     }
   },
   methods: {
@@ -89,6 +122,31 @@ export default {
           caption: 'ToDo konnte nicht entfernt werden.'
         })
       })
+    },
+    editToDo(index){
+      this.editedToDo = this.todos[index];
+      this.editedIndex = index;
+      this.editDialogVisible = true;
+    },
+    saveEditedToDo(){
+      const username = this.userStore.profildata.username;
+      const index = this.editedIndex;
+      const editedToDo = this.editedToDo
+      axios.put(`/api/users/${username}/editToDo?index=${index}&editedToDo=${editedToDo}`).then(() => {
+        this.userStore.loadUsername().then(() => {
+          this.todos = Array.from(this.userStore.profildata.toDos);
+          this.editDialogVisible = false;
+        })
+      }).catch(() => {
+        this.$q.notify({
+          type: 'negative',
+          message: 'Entfernen fehlgeschlagen',
+          caption: 'ToDo konnte nicht entfernt werden.'
+        })
+      })
+    },
+    cancelEditToDo(){
+      this.editDialogVisible = false;
     }
   },
   setup() {

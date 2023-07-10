@@ -305,6 +305,13 @@ public class UserServiceImpl implements UsersService {
     }
 
     @Override
+    public Users editToDo(final Users user, final int index,
+                          final String editedToDo) {
+        user.editToDo(index, editedToDo);
+        return usersRepository.save(user);
+    }
+
+    @Override
     public void removeRequestedCredential(String username, Long credentialId) {
         Users user = usersRepository.findById(username)
                 .orElseThrow(BadRequestException::new);
