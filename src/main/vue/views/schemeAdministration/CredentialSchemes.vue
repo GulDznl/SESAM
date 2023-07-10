@@ -207,7 +207,7 @@
           <div style="display: flex; justify-content: space-between;">
             <div
                 style="display: flex; align-items: center;">
-             requirement }}
+             {{ requirement }}
             </div>
               <div style="text-align: right; display: flex">
                 <q-btn fab icon="delete" @click="requirements.splice(requirements.indexOf(requirement),1) "/>

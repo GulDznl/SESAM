@@ -92,6 +92,11 @@ public class InitializeDatabase implements InitializingBean {
         try {
             credentialService.getCredentialById(1L);
         } catch (CredentialNotFoundException e) {
+
+            boolean tLabs = false;
+            boolean ubi = true;
+
+
             //Erstellt Schemaattribute
             List<CredentialSchemeAttribute> credentialSchemeAttributesUMember = new ArrayList<>();
             List<CredentialSchemeAttribute> credentialSchemeAttributesTMember = new ArrayList<>();
@@ -127,8 +132,8 @@ public class InitializeDatabase implements InitializingBean {
             ArrayList<CredentialAttribute> credentialAttributesUErsteHilfe = new ArrayList<>();
             ArrayList<CredentialAttribute> credentialAttributesTErsteHilfe = new ArrayList<>();
             ArrayList<CredentialAttribute> credentialAttributesTHazard = new ArrayList<>();
-//
-//
+
+
             for (CredentialSchemeAttribute att : credentialSchemeAttributesUMember) {
                 credentialAttributesTMember.add(this.credentialAttributeService.create(att.getName(), null, att.getDataType(), att.getClientRepresentation()));
                 credentialAttributesUMember.add(this.credentialAttributeService.create(att.getName(), null, att.getDataType(), att.getClientRepresentation()));
@@ -158,193 +163,233 @@ public class InitializeDatabase implements InitializingBean {
             requHazard.add("Nachweis eines abgeschlossenen Trainings mit Gefahrgütern");
 
 
-
-
-
             //Für die Endpräsentationen:
+            if (tLabs == true) {
+                //Für TLab Version:
+                CredentialScheme tmember = credentialSchemeService.createCredentialScheme("T-MEMBER", credentialSchemeAttributesTMember, true);
+                CredentialScheme ttraining = credentialSchemeService.createCredentialScheme("T-TRAINING", credentialSchemeAttributesTTraining, true);
 
-            //Für TLab Version:
-            CredentialScheme tmember = credentialSchemeService.createCredentialScheme("T-MEMBER", credentialSchemeAttributesTMember, true);
-            CredentialScheme ttraining = credentialSchemeService.createCredentialScheme("T-TRAINING", credentialSchemeAttributesTTraining, true);
+                CredentialScheme umember = credentialSchemeService.createCredentialScheme("U-MEMBER", credentialSchemeAttributesUMember, false);
+                CredentialScheme utraining = credentialSchemeService.createCredentialScheme("U-TRAINING", credentialSchemeAttributesUTraining, false);
 
-            CredentialScheme umember = credentialSchemeService.createCredentialScheme("U-MEMBER", credentialSchemeAttributesUMember, false);
-            CredentialScheme utraining = credentialSchemeService.createCredentialScheme("U-TRAINING", credentialSchemeAttributesUTraining, false);
+                credentialService.createNewCredential("T-Member", "Sie müssen ein Mitarbeiter der Telekom sein", credentialAttributesTMember, tmember, requMember, true);
+                Credential tErsteHilfe = credentialService.createNewCredential("T-Erste-Hilfe", "Sie müssen einen Erste-Hilfe Kurs absolviert haben", credentialAttributesTErsteHilfe, ttraining, requErsteHilfe, true);
 
-            credentialService.createNewCredential("T-Member", "Sie müssen ein Mitarbeiter der Telekom sein", credentialAttributesTMember, tmember, requMember, true);
-            Credential tErsteHilfe = credentialService.createNewCredential("T-Erste-Hilfe", "Sie müssen einen Erste-Hilfe Kurs absolviert haben", credentialAttributesTErsteHilfe, ttraining, requErsteHilfe, true);
+                credentialService.createNewCredential("U-Member", "Sie müssen ein Mitarbeiter der Universität Bielefeld sein", credentialAttributesUMember, umember, requMember, false);
+                Credential uErsteHilfe = credentialService.createNewCredential("U-Erste-Hilfe", "Sie müssen einen Erste-Hilfe Kurs absolviert haben", credentialAttributesUErsteHilfe, utraining, requErsteHilfe, false);
 
-            credentialService.createNewCredential("U-Member", "Sie müssen ein Mitarbeiter der Universität Bielefeld sein", credentialAttributesUMember, umember, requMember, false);
-            Credential uErsteHilfe = credentialService.createNewCredential("U-Erste-Hilfe", "Sie müssen einen Erste-Hilfe Kurs absolviert haben", credentialAttributesUErsteHilfe, utraining, requErsteHilfe, false);
+               Credential tHazard =  credentialService.createNewCredential("T-Gefahrguttraining", "Sie müssen ein Training mit Bezug auf Umgang mit Gefahrenstoffen absolviert haben", credentialAttributesTHazard, ttraining, requHazard, true);
 
-            credentialService.createNewCredential("T-Gefahrguttraining", "Sie müssen ein Training mit Bezug auf Umgang mit Gefahrenstoffen absolviert haben", credentialAttributesTHazard, ttraining, requHazard, true);
+                CredentialMapping mapping = credentialMappingService.createCredentialMap("Erste Hilfe");
+                List<Credential> inMapping = new ArrayList<>();
+                inMapping.add(tErsteHilfe);
+                inMapping.add(uErsteHilfe);
+                credentialMappingService.changeCredentials(Integer.toString(mapping.getId()), inMapping);
 
-            //Für UBI Version:
-//        CredentialScheme tmember = credentialSchemeService.createCredentialScheme(1, "T-MEMBER", null, credentialSchemeAttributesMember, false);
-//        CredentialScheme ttraining = credentialSchemeService.createCredentialScheme(2, "T-TRAINING", null, credentialSchemeAttributesTraining, false);
-//
-//        CredentialScheme umember = credentialSchemeService.createCredentialScheme(1, "U-MEMBER", null, credentialSchemeAttributesMember, true);
-//        CredentialScheme utraining = credentialSchemeService.createCredentialScheme(2, "U-TRAINING", null, credentialSchemeAttributesTraining, true);
-//
-//        credentialService.createNewCredential("T-Member", "Sie müssen ein Mitarbeiter der Telekom sein", credentialAttributesTMember, tmember, requMember, false);
-//        Credential tErsteHilfe =credentialService.createNewCredential("T-Erste-Hilfe", "Sie müssen einen Erste-Hilfe Kurs absolviert haben", credentialAttributesTErsteHilfe, ttraining, requErsteHilfe, false);
-//
-//        credentialService.createNewCredential("U-Member", "Sie müssen ein Mitarbeiter der Universität Bielefeld sein", credentialAttributesUMember, umember, requMember, true);
-//        Credential uErsteHilfe =credentialService.createNewCredential("U-Erste-Hilfe", "Sie müssen einen Erste-Hilfe Kurs absolviert haben", credentialAttributesUErsteHilfe, utraining, requErsteHilfe, true);
-//
+                //Herr Wunderlich kann T-Gefahrguttraining ausstellen
+                try {
+                    usersService.loadUserByUsername("wWunderlich");
+                } catch (UsernameNotFoundException exception) {
+                    final Users user = usersService.createUserWithLocation("wWunderlich",
+                            "Werner",
+                            "Wunderlich",
+                            123456789,
+                            "password",
+                            "jana@gmail.com",
+                            12345L,
+                            false,
+                            true,
+                            false,
+                            "Telekom-Tower",
+                            "1",
+                            "1.005",
+                            "ISSUER");
 
-            CredentialMapping mapping = credentialMappingService.createCredentialMap("Erste Hilfe");
-            List<Credential> inMapping = new ArrayList<>();
-            inMapping.add(tErsteHilfe);
-            inMapping.add(uErsteHilfe);
-            credentialMappingService.changeCredentials(Integer.toString(mapping.getId()), inMapping);
-        }
+                usersService.addCredential(user, tHazard);
+                credentialService.addIssuer(tHazard, user);
+                }
 
+                try {
+                    buildingService.getBuildingByName("Citec");
+                } catch (Exception e4) {
+                    buildingService.createNewBuilding("Telekom-Tower", "Musterstraße", "Mustermann");
 
-        try {
-            usersService.loadUserByUsername("user1");
-        } catch (UsernameNotFoundException e) {
-            final Users user1 = usersService.createUser("user1",
-                    "Max",
-                    "Mustermann",
-                    123456789,
-                    "password",
-                    "example@gmail.com",
-                    12345L,
-                    true,
-                    true,
-                    true,
-                    "ADMIN", "ISSUER", "EDITOR"
-            );
-        }
+                   Floor f1 =  floorService.createNewFloor(1L, buildingService.getBuildingByName("Telekom-Tower").get());
+                   Floor f2 =  floorService.createNewFloor(2L, buildingService.getBuildingByName("Telekom-Tower").get());
 
-        try {
-            usersService.loadUserByUsername("user2");
-        } catch (UsernameNotFoundException e) {
-            final Users user2 = usersService.createUser("user2",
-                    "Thomas",
-                    "Müller",
-                    28382726,
-                    "password",
-                    "thm@gmail.com",
-                    (long) 38991,
-                    true,
-                    false,
-                    false,
-                    "ADMIN"
-            );
-        }
+                    roomService.createNewRoom("0.001", f1);
+                    roomService.createNewRoom("0.002", f1);
+                    roomService.createNewRoom("0.003", f1);
+                    roomService.createNewRoom("0.004", f1);
 
 
-        try {
-            usersService.loadUserByUsername("user3");
-        } catch (UsernameNotFoundException e) {
+                    roomService.createNewRoom("1.005", f2);
+                    roomService.createNewRoom("1.006", f2);
+                    roomService.createNewRoom("1.007", f2);
+                    roomService.createNewRoom("1.008", f2);
 
 
-            final Users user3 = usersService.createUser("user3",
-                    "Dieter",
-                    "Meier",
-                    92929,
-                    "password",
-                    "dm@gmail.com",
-                    (long) 22222,
-                    false,
-                    false,
-                    true,
-                    "ADMIN"
-            );
-        }
+                    corporateDesignService.createDesign("Telekom Deutschland GmbH",
+                            "Landgrabenweg",
+                            "Bonn",
+                            151,
+                            53227,
+                            "info@telekom.com",
+                            12345L,
+                            "SESAM",
+                            "#fffffc",
+                            "#f0518e",
+                            "#000000",
+                            "src/main/resources/logo/telekomLogo.png");
+                }
+
+            } else if (ubi == true) {
+                //      Für UBI Version:
+                CredentialScheme tmember = credentialSchemeService.createCredentialScheme("T-MEMBER", credentialSchemeAttributesTMember, false);
+                CredentialScheme ttraining = credentialSchemeService.createCredentialScheme("T-TRAINING", credentialSchemeAttributesTTraining, false);
+
+                CredentialScheme umember = credentialSchemeService.createCredentialScheme("U-MEMBER", credentialSchemeAttributesUMember, true);
+                CredentialScheme utraining = credentialSchemeService.createCredentialScheme("U-TRAINING", credentialSchemeAttributesUTraining, true);
+
+                credentialService.createNewCredential("T-Member", "Sie müssen ein Mitarbeiter der Telekom sein", credentialAttributesTMember, tmember, requMember, false);
+                Credential tErsteHilfe = credentialService.createNewCredential("T-Erste-Hilfe", "Sie müssen einen Erste-Hilfe Kurs absolviert haben", credentialAttributesTErsteHilfe, ttraining, requErsteHilfe, false);
+
+                credentialService.createNewCredential("U-Member", "Sie müssen ein Mitarbeiter der Universität Bielefeld sein", credentialAttributesUMember, umember, requMember, true);
+                Credential uErsteHilfe = credentialService.createNewCredential("U-Erste-Hilfe", "Sie müssen einen Erste-Hilfe Kurs absolviert haben", credentialAttributesUErsteHilfe, utraining, requErsteHilfe, true);
+
+                CredentialMapping mapping = credentialMappingService.createCredentialMap("Erste Hilfe");
+                List<Credential> inMapping = new ArrayList<>();
+                inMapping.add(tErsteHilfe);
+                inMapping.add(uErsteHilfe);
+                credentialMappingService.changeCredentials(Integer.toString(mapping.getId()), inMapping);
+
+                //UBI Admin
+                try {
+                    usersService.loadUserByUsername("mMustermann");
+                } catch (UsernameNotFoundException e1) {
+                    final Users user1 = usersService.createUser("mMustermann",
+                            "Max",
+                            "Mustermann",
+                            123456789,
+                            "password",
+                            "example@gmail.com",
+                            12345L,
+                            true,
+                            false,
+                            false,
+                            "ADMIN"
+                    );
+                }
+
+                //UBI Mitarbeiter Jörn, Editor und Issuer angefragt, soll noch U-Training Cred zugewiesen bekommen
+                try {
+                    usersService.loadUserByUsername("jMüller");
+                } catch (UsernameNotFoundException e2) {
+                    final Users user2 = usersService.createUser("jMüller",
+                            "Jörn",
+                            "Müller",
+                            28382726,
+                            "password",
+                            "thm@gmail.com",
+                            (long) 38991,
+                            false,
+                            false,
+                            false,
+                            "ISSUER?", "EDITOR?"
+                    );
+                }
+
+//Mehr Dummy-Mitarbeiter
+                try {
+                    usersService.loadUserByUsername("user3");
+                } catch (UsernameNotFoundException e3) {
 
 
-        try {
-            usersService.loadUserByUsername("user4");
-        } catch (UsernameNotFoundException e) {
-            final Users user4 = usersService.createUser("user4",
-                    "Anna",
-                    "Berger",
-                    123456789,
-                    "password",
-                    "example@gmail.com",
-                    12345L,
-                    true,
-                    false,
-                    false,
-                    "ADMIN"
-            );
-        }
+                    final Users user3 = usersService.createUser("user3",
+                            "Dieter",
+                            "Meier",
+                            92929,
+                            "password",
+                            "dm@gmail.com",
+                            (long) 22222,
+                            false,
+                            false,
+                            true,
+                            "ADMIN"
+                    );
+                }
+                try {
+                    usersService.loadUserByUsername("user4");
+                } catch (UsernameNotFoundException e6) {
+                    final Users user4 = usersService.createUser("user4",
+                            "Anna",
+                            "Berger",
+                            123456789,
+                            "password",
+                            "example@gmail.com",
+                            12345L,
+                            true,
+                            false,
+                            false,
+                            "ISSUER", "EDITOR"
+                    );
+                }
 
-        try {
-            usersService.loadUserByUsername("jana");
-        } catch (UsernameNotFoundException exception) {
-            final Users user = usersService.createUserWithLocation("jana",
-                    "Jana",
-                    "Mustermann",
-                    123456789,
-                    "password",
-                    "jana@gmail.com",
-                    12345L,
-                    true,
-                    true,
-                    true,
-                    "Hauptgebäude",
-                    "1",
-                    "V-233",
-                    "ISSUER", "EDITOR", "ADMIN");
+                try {
+                    buildingService.getBuildingByName("Citec");
+                } catch (Exception e7) {
+                    buildingService.createNewBuilding("Citec", "Musterstraße", "Mustermann");
+                    buildingService.createNewBuilding("Hauptgebäude", "Musterstraße", "Mustermann");
 
-//                usersService.addCredential(user, tErsteHilfe);
-//                credentialService.addIssuer(tErsteHilfe, user);
-        }
+                    floorService.createNewFloor(1L, buildingService.getBuildingByName("Citec").get());
+                    floorService.createNewFloor(2L, buildingService.getBuildingByName("Citec").get());
+                    floorService.createNewFloor(1L, buildingService.getBuildingByName("Hauptgebäude").get());
+                    floorService.createNewFloor(2L, buildingService.getBuildingByName("Hauptgebäude").get());
 
-        try {
-            buildingService.getBuildingByName("Citec");
-        } catch (Exception e) {
-            buildingService.createNewBuilding("Citec", "Musterstraße", "Mustermann");
-            buildingService.createNewBuilding("Hauptgebäude", "Musterstraße", "Mustermann");
-
-            floorService.createNewFloor(1L, buildingService.getBuildingByName("Citec").get());
-            floorService.createNewFloor(2L, buildingService.getBuildingByName("Citec").get());
-            floorService.createNewFloor(1L, buildingService.getBuildingByName("Hauptgebäude").get());
-            floorService.createNewFloor(2L, buildingService.getBuildingByName("Hauptgebäude").get());
-
-            roomService.createNewRoom("0.001", floorService.getFloorById(1L).get());
-            roomService.createNewRoom("0.002", floorService.getFloorById(1L).get());
-            roomService.createNewRoom("0.003", floorService.getFloorById(1L).get());
-            roomService.createNewRoom("0.004", floorService.getFloorById(1L).get());
+                    roomService.createNewRoom("0.001", floorService.getFloorById(1L).get());
+                    roomService.createNewRoom("0.002", floorService.getFloorById(1L).get());
+                    roomService.createNewRoom("0.003", floorService.getFloorById(1L).get());
+                    roomService.createNewRoom("0.004", floorService.getFloorById(1L).get());
 
 
-            roomService.createNewRoom("H1", floorService.getFloorById(3L).get());
-            roomService.createNewRoom("H2", floorService.getFloorById(3L).get());
-            roomService.createNewRoom("H3", floorService.getFloorById(3L).get());
-            roomService.createNewRoom("H4", floorService.getFloorById(3L).get());
+                    roomService.createNewRoom("H1", floorService.getFloorById(3L).get());
+                    roomService.createNewRoom("H2", floorService.getFloorById(3L).get());
+                    roomService.createNewRoom("H3", floorService.getFloorById(3L).get());
+                    roomService.createNewRoom("H4", floorService.getFloorById(3L).get());
 
 
-            roomService.createNewRoom("0.005", floorService.getFloorById(2L).get());
-            roomService.createNewRoom("0.006", floorService.getFloorById(2L).get());
-            roomService.createNewRoom("0.007", floorService.getFloorById(2L).get());
-            roomService.createNewRoom("0.008", floorService.getFloorById(2L).get());
+                    roomService.createNewRoom("0.005", floorService.getFloorById(2L).get());
+                    roomService.createNewRoom("0.006", floorService.getFloorById(2L).get());
+                    roomService.createNewRoom("0.007", floorService.getFloorById(2L).get());
+                    roomService.createNewRoom("0.008", floorService.getFloorById(2L).get());
 
-            roomService.createNewRoom("H5", floorService.getFloorById(4L).get());
-            roomService.createNewRoom("H6", floorService.getFloorById(4L).get());
-            roomService.createNewRoom("H7", floorService.getFloorById(4L).get());
-            roomService.createNewRoom("H8", floorService.getFloorById(4L).get());
+                    roomService.createNewRoom("H5", floorService.getFloorById(4L).get());
+                    roomService.createNewRoom("H6", floorService.getFloorById(4L).get());
+                    roomService.createNewRoom("H7", floorService.getFloorById(4L).get());
+                    roomService.createNewRoom("H8", floorService.getFloorById(4L).get());
 
-            List<Credential> list = Arrays.asList(credentialService.getCredentialById(2L).get());
+                    List<Credential> list = Arrays.asList(credentialService.getCredentialById(2L).get());
 
-            doorService.createNewDoor("T.100", list);
+                    doorService.createNewDoor("T.100", list);
 
-            roomGroupService.createNewGroup("Labore", buildingService.getBuildingByName("Citec").get());
+                    roomGroupService.createNewGroup("Labore", buildingService.getBuildingByName("Citec").get());
 
-            corporateDesignService.createDesign("GP-SE Gruppe 4.1 GmbH",
-                    "Universitätsstraße",
-                    "Bielefeld",
-                    25,
-                    33615,
-                    "info@companyname.com",
-                    12345L,
-                    "SESAM",
-                    "#f0c7d7",
-                    "#f0518e",
-                    "#000000",
-                    "src/main/resources/logo/telekomLogo.png");
+                    corporateDesignService.createDesign("GP-SE Gruppe 4.1 GmbH",
+                            "Universitätsstraße",
+                            "Bielefeld",
+                            25,
+                            33615,
+                            "info@companyname.com",
+                            12345L,
+                            "SESAM",
+                            "#fffffc",
+                            "#2c8543",
+                            "#000000",
+                            "src/main/resources/logo/uniLogo.png");
+                }
+            }
+
         }
     }
 }
+
