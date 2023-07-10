@@ -81,10 +81,7 @@ public class UserServiceImpl implements UsersService {
         final Users saved = usersRepository.save(user);
         return saved;
     }
-    /**
-     * Method für die Liste aller Users.
-     * @return : Liste aller Users
-     */
+
     @Override
     public List<Users> getUserList() {
         return usersRepository.findAll();
