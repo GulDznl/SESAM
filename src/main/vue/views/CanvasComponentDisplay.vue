@@ -62,6 +62,7 @@
                     </q-card-section>
                     <q-card-section>
                       <q-item style="font-size: 20px; font-weight: bold">Credentials:</q-item>
+                      <q-item style="width: 53vh; font-size: 18px;">{{this.doorDescriptions.get(door.doorName)}}}</q-item>
                       <q-item :key="credential" v-for="credential in door.credentialList">
                         <q-card>
                           <q-card-section>
@@ -88,6 +89,7 @@
 import {fabric} from "fabric";
 import {useDesignStore} from "@/main/vue/stores/corporateDesign";
 import {ref} from "vue";
+import api from "@/main/vue/api";
 
 export default {
   name: "CanvasComponentDisplay.vue",
@@ -129,6 +131,7 @@ export default {
       credentialSearchQuery: '',
       searchResults: [],
       showSearchResultsDialog: false,
+      doorDescriptions: new Map(),
     }
   },
   mounted() {
@@ -140,6 +143,16 @@ export default {
     this.fetchCanvasState()
   },
   methods: {
+    async fetchDoorDescriptions() {
+      for (let door of this.selectedRoom.doorList) {
+        const description = await this.getDescription(door);
+        this.doorDescriptions.set(door.doorName, description);
+      }
+    },
+    async getDescription(door) {
+      const result = await api.floorplan.getDoorConfig(door.doorName);
+      return result["data"]["description"];
+    },
     async searchCredentials() {
       // Create the URL for the request, including the search query as a parameter.
       const url = `/api/searchCredentials?floorId=${this.selectedFloorId}&credentialName=${this.credentialSearchQuery}`;
@@ -186,6 +199,7 @@ export default {
       this.selectedFloorId = null;
       this.credentialSearchQuery = null;
       this.searchResults = [];
+      this.doorDescriptions = new Map();
     },
     async showDetails(objects) {
 
@@ -222,6 +236,8 @@ export default {
           const data = await response.json();
 
           this.selectedRoom = data;
+
+          await this.fetchDoorDescriptions();
 
           // show Pop-Up with details of the Room
           this.detailPopup = true;

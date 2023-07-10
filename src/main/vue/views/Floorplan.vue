@@ -269,7 +269,40 @@
                 </q-card>
               </q-item>
             </q-list>
+            <q-input v-if="selectedBuilding && selectedFloor&& !selectedGroup" filled v-model="this.credentialSearchQuery" placeholder="Suche Credential in Räumen"></q-input>
+            <q-btn
+                :style="{ backgroundColor: foregroundColor, color: foregroundColor === '#ffffff' ? 'black' : 'white' }"
+                label="Suchen"
+                @click="searchCredentials"
+                :disabled="!credentialSearchQuery"></q-btn>
           </q-scroll-area>
+          <q-dialog persistent square v-model="showSearchResultsDialog">
+            <q-card class="full-width">
+              <q-toolbar class="bg-primary text-white">
+                <q-btn icon="close" flat round dense @click="showSearchResultsDialog = false" />
+                <q-toolbar-title style="text-align: center; font-weight: bold; font-size: 33px">
+                  Räume
+                </q-toolbar-title>
+              </q-toolbar>
+              <q-card-section>
+                <q-scroll-area style="height: 30vh; width: auto">
+                  <q-list > <!--v-if="selectedBuilding && selectedFloor"> -->
+                    <q-item :key="room" v-for="room in this.searchResults">
+                      <q-card class="full-width">
+                        <q-card-section>
+                          <div style="display: flex; justify-content: space-between;">
+                            <div style="display: flex; align-items: center; font-weight: bold; font-size: 22px">
+                              {{ room.roomName }}
+                            </div>
+                          </div>
+                        </q-card-section>
+                      </q-card>
+                    </q-item>
+                  </q-list>
+                </q-scroll-area>
+              </q-card-section>
+            </q-card>
+          </q-dialog>
         </div>
         <div class="col-9" v-else>
           <p style="text-align: center; font-size: 28px"> Bitte Wählen Sie ein Gebäude und eine Etage aus.</p>
@@ -758,6 +791,9 @@ export default {
   },
   data() {
     return {
+      searchResults: null,
+      showSearchResultsDialog: false,
+      credentialSearchQuery: null,
       canvasComponent: 'CanvasComponentDisplay',
       doors: [],
       unusedDoors: [],
@@ -866,6 +902,39 @@ export default {
   methods: {
     enableStandardView() {
       this.view = 'standard';
+    },
+    async searchCredentials() {
+      // Create the URL for the request, including the search query as a parameter.
+      const url = `/api/searchCredentials?floorId=${this.selectedFloor.id}&credentialName=${this.credentialSearchQuery}`;
+
+      // Make the request to the server
+      const response = await fetch(url, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+
+        if(data != null && data.length>0){
+          this.searchResults = data;
+          // Show the results in a dialog
+          this.showSearchResultsDialog = true;
+        }
+      } else {
+        // Handle errors
+        this.$q.notify({
+          position: "center",
+          color: 'red',
+          textColor: 'white',
+          icon: 'info',
+          message: "Es existiert kein Raum auf dieser Etage mit dem Credential-Namen '"
+              + this.credentialSearchQuery + "'."
+        })
+      }
+      this.credentialSearchQuery = null;
     },
     switchToPredicates() {
       if (this.attributesBroken && !this.emptyAttributes) {  //Workaround solange Attribute kaputt sind
