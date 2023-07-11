@@ -383,7 +383,7 @@ public class InitializeDatabase implements InitializingBean {
                             12345L,
                             "SESAM",
                             "#fffffc",
-                            "#2c8543",
+                            "#8fbf9c",
                             "#000000",
                             "src/main/resources/logo/uniLogo.png");
                 }
